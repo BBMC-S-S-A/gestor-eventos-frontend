@@ -224,9 +224,21 @@ function EquipoDeLaOrganizacion() {
       {gente === null ? (
         <p className="text-sm text-text-3 py-4">Juntando los equipos de tus eventos…</p>
       ) : gente.length === 0 ? (
+        /* La ruta estaba mal y se contradecía con la de arriba, en este mismo
+           archivo: decía «desde cada evento» y acto seguido «Organización →
+           Equipo y roles», que son dos sitios distintos y el segundo no
+           existe. Lo encontró un tester el 30 de noviembre de 2026.
+
+           «Equipo y roles» es una pestaña DENTRO de un evento, así que sin
+           ningún evento creado no hay dónde invitar a nadie — y el texto
+           mandaba a buscarla al menú de Ajustes, donde nunca va a estar. Por
+           eso ahora se dice de dónde cuelga y se lleva de la mano hasta allí
+           en vez de nombrar una ruta para que la busque uno solo. */
         <p className="text-sm text-text-2 leading-relaxed">
-          Todavía no has invitado a nadie. Se invita desde cada evento, en
-          <strong className="text-text-1"> Organización → Equipo y roles</strong>.
+          Todavía no has invitado a nadie. Los equipos son de cada evento, no de la
+          cuenta: se invita entrando al evento, en su pestaña
+          <strong className="text-text-1"> Equipo y roles</strong>.{' '}
+          <Link to="/eventos" className="text-accent hover:underline">Ir a mis eventos →</Link>
         </p>
       ) : (
         <ul className="divide-y divide-border -mx-5">
