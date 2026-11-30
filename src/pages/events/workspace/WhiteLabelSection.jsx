@@ -3,6 +3,7 @@ import Icono from '../../../components/ui/Iconos.jsx';
 import { eventosApi } from '../../../api/eventos.js';
 import { useToast } from '../../../context/ToastContext.jsx';
 import ImagePicker from '../../../components/ui/ImagePicker.jsx';
+import { ETIQUETAS_DE_MARCA } from '../../../lib/etiquetasDeMarca.js';
 
 /* ──────────────────────────────────────────────────────────────────
    White Label del evento — Event Experience (Rework Fase 3.2)
@@ -122,7 +123,7 @@ export default function WhiteLabelSection({ evento, reload, valor, onChange }) {
             <Campo label="Nombre de la marca / plataforma">
               <input className="input" value={b.plataforma || ''} onChange={e => set('plataforma', e.target.value)} placeholder="Ej. TechLive Events" />
             </Campo>
-            <Campo label="Tagline (opcional)">
+            <Campo label={ETIQUETAS_DE_MARCA.tagline}>
               <input className="input" value={b.tagline || ''} onChange={e => set('tagline', e.target.value)} placeholder="El futuro de la tecnología, hoy." />
             </Campo>
             <Campo label="Logo">
@@ -186,9 +187,9 @@ export default function WhiteLabelSection({ evento, reload, valor, onChange }) {
           </div>
 
           <div className="grid sm:grid-cols-3 gap-4">
-            <ColorCampo label="Color principal" value={primary} onChange={v => set('primary', v)} />
-            <ColorCampo label="Color de acento" value={accent}  onChange={v => set('accent', v)} />
-            <ColorCampo label="Fondo de la página" value={bg}   onChange={v => set('bg', v)} />
+            <ColorCampo label={ETIQUETAS_DE_MARCA.primary} value={primary} onChange={v => set('primary', v)} />
+            <ColorCampo label={ETIQUETAS_DE_MARCA.accent} value={accent}  onChange={v => set('accent', v)} />
+            <ColorCampo label={ETIQUETAS_DE_MARCA.bg} value={bg}   onChange={v => set('bg', v)} />
           </div>
         </Card>
 
