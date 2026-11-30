@@ -898,18 +898,23 @@ function GaleriaEditor({ data, onChange, evento }) {
     </div>
   );
 }
-function GaleriaPreview({ data, reorder, isEditor }) {
-  const all = data.urls || [];
-  const visibleIndices = all.map((_, i) => i).filter(i => Boolean(all[i]));
+function GaleriaPreview({ data, reorder, isEditor, imagenesCompletas = false }) {
+  const all = Array.isArray(data.urls) ? data.urls : [];
+  const visibleIndices = all.map((_, i) => i).filter(i => imagenesCompletas
+    ? /^(https?:\/\/|\/)/i.test(all[i])
+    : Boolean(all[i]));
   if (visibleIndices.length === 0) {
     if (!isEditor) return null;
     return <VacioEditor titulo="Galería vacía" pista="Añade imágenes desde el panel. Se colocan en rejilla y se pueden reordenar arrastrándolas aquí." />;
   }
-  const grid = 'grid grid-cols-2 sm:grid-cols-3 gap-3';
+  const grid = imagenesCompletas
+    ? 'mx-auto grid max-w-4xl grid-cols-1 items-start gap-4 md:grid-cols-2'
+    : 'grid grid-cols-2 sm:grid-cols-3 gap-3';
   const cell = (i) => (
     <a key={i} href={all[i]} target="_blank" rel="noreferrer noopener"
-      className="block aspect-square rounded-2xl overflow-hidden border border-border hover:border-border-2 transition-all hover:scale-[1.02]">
-      <img src={all[i]} alt="" className="w-full h-full object-cover" loading="lazy" />
+      aria-label={imagenesCompletas ? `Abrir lámina ${visibleIndices.indexOf(i) + 1} de la programación` : undefined}
+      className={`block rounded-2xl overflow-hidden border border-border hover:border-border-2 transition-all ${imagenesCompletas ? '' : 'aspect-square hover:scale-[1.02]'}`}>
+      <img src={all[i]} alt="" className={imagenesCompletas ? 'block h-auto w-full' : 'w-full h-full object-cover'} loading="lazy" />
     </a>
   );
   return (
@@ -2560,6 +2565,12 @@ export const BLOCKS = {
     label: 'Galería custom', category: 'custom', icon: IconGaleria,
     defaults: { titulo: '', urls: [] },
     Editor: GaleriaEditor, Preview: GaleriaPreview,
+  },
+  programacion_imagenes: {
+    label: 'Programación en imágenes', category: 'custom', icon: IconGaleria,
+    defaults: { titulo: 'Programación oficial', urls: [] },
+    Editor: GaleriaEditor,
+    Preview: (props) => <GaleriaPreview {...props} imagenesCompletas />,
   },
   video: {
     label: 'Video', category: 'custom', icon: IconVideo,
