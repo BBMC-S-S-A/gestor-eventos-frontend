@@ -171,7 +171,8 @@ test('la lista de eventos no llama «total» a lo que cargo', () => {
      cabecera contaba mal y la busqueda de esa pantalla, que es sobre lo
      cargado, no encontraba lo que quedo fuera. */
   const src = leer('pages', 'events', 'EventsListPage.jsx');
-  assert.match(src, /total\s*:\s*totalEventos \|\| eventos\.length/);
+  assert.match(src, /total\s*:\s*totalEventos\s*,/);
+  assert.match(src, /page: pagina/, 'la consulta permite cargar las siguientes páginas');
   assert.match(src, /data\.total \?\?/, 'no lee el total que manda el servidor');
   assert.match(src, /eventos\.length < conteos\.total &&/,
     'no avisa cuando hay mas de los que se cargaron');

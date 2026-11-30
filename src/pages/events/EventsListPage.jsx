@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useI18n, tEstatico } from '../../context/I18nContext.jsx';
 import AccionEnCurso from '../../components/ui/AccionEnCurso.jsx';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
@@ -64,8 +64,7 @@ function pasaFiltroFecha(e, filtro) {
   }
 }
 
-/* Lo que se pide de una vez. Es el tope del servidor: pedir más no trae más.
-   Con más eventos que esto, la pantalla lo dice en vez de callarse. */
+/* Límite por página que acepta el servidor. */
 const POR_TANDA = 200;
 
 export default function EventsListPage() {
@@ -79,6 +78,10 @@ export default function EventsListPage() {
   const [eventos, setEventos] = useState([]);
   const [totalEventos, setTotalEventos] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [errorCarga, setErrorCarga] = useState(null);
+  const [pagina, setPagina] = useState(1);
+  const [esSoporte, setEsSoporte] = useState(false);
+  const ultimaCarga = useRef(0);
   const [categorias, setCategorias] = useState([]);
   const [q, setQ] = useState(searchParams.get('q') || '');
   const [filtros, setFiltros] = useState({ rol: '', estado: '', fecha: '', modalidad: '', categoria: '' });
@@ -89,18 +92,28 @@ export default function EventsListPage() {
   const [enCurso, setEnCurso] = useState(null);   // 'publicar' | 'duplicar' | null
 
   const cargar = useCallback(async () => {
+    const solicitud = ++ultimaCarga.current;
     setLoading(true);
+    setErrorCarga(null);
     try {
-      const data = await eventosApi.list({ limit: POR_TANDA });
-      setEventos(data.eventos || []);
-      /* Cuántos hay de verdad. Lo que se carga es la primera tanda, y los
-         conteos de la cabecera y la búsqueda de esta pantalla trabajan sobre
-         eso: si hay más, hay que decirlo en vez de dejar que se lea como el
-         universo entero. */
-      setTotalEventos(data.total ?? (data.eventos || []).length);
-    } catch (e) { err(e.message); }
-    finally { setLoading(false); }
-  }, [err]);
+      const data = await eventosApi.list({ limit: POR_TANDA, page: pagina });
+      if (solicitud !== ultimaCarga.current) return;
+      const filas = data.eventos || [];
+      const total = data.total ?? filas.length;
+      const ultimaPagina = Math.max(1, Math.ceil(total / POR_TANDA));
+      if (pagina > ultimaPagina) {
+        setPagina(ultimaPagina);
+        return;
+      }
+      setEsSoporte(data.esSoporte === true);
+      setEventos(filas);
+      setTotalEventos(total);
+    } catch (e) {
+      if (solicitud === ultimaCarga.current) setErrorCarga(e.message);
+    } finally {
+      if (solicitud === ultimaCarga.current) setLoading(false);
+    }
+  }, [pagina]);
 
   useEffect(() => { cargar(); }, [cargar]);
   /* Sólo alimenta el filtro de la lista. Si no llega, no hay filtro por
@@ -112,23 +125,13 @@ export default function EventsListPage() {
     return () => window.removeEventListener('gestek:refrescar-eventos', h);
   }, [cargar]);
 
-  /* Conteos de la cabecera, sobre lo cargado.
-   *
-   * Decían «sobre TODO el universo» y no era cierto: se cargan los primeros
-   * doscientos. Con menos de doscientos eventos —que es casi siempre— da lo
-   * mismo, y por eso nadie lo notó; con más, la cabecera contaba mal y la
-   * búsqueda de abajo, que también es sobre lo cargado, no encontraba lo que
-   * quedó fuera.
-   *
-   * `total` sí es el de verdad: lo manda el servidor. Los otros tres sólo se
-   * pueden contar sobre lo que hay aquí, así que cuando falta algo se dice
-   * —abajo, con `hayMas`— en vez de fingir que están completos. */
+  /* El total viene del servidor. Los conteos por estado corresponden a la página. */
   const conteos = useMemo(() => ({
-    total      : totalEventos || eventos.length,
+    total      : totalEventos,
     publicados : eventos.filter(e => e.estado === 'publicado').length,
     borradores : eventos.filter(e => ['borrador', 'configuracion'].includes(e.estado)).length,
     finalizados: eventos.filter(e => e.estado === 'finalizado').length,
-  }), [eventos]);
+  }), [eventos, totalEventos]);
 
   /* Búsqueda en tiempo real + filtros (client-side sobre la lista cargada) */
   const filtrados = useMemo(() => {
@@ -137,7 +140,7 @@ export default function EventsListPage() {
       if (filtros.rol) {
         const soyDueno = String(e.owner_id) === String(usuario?.id);
         if (filtros.rol === 'organizando' && !soyDueno) return false;
-        if (filtros.rol === 'colaborando' && soyDueno) return false;
+        if (filtros.rol === 'colaborando' && (soyDueno || (esSoporte && !e.esMiembro))) return false;
       }
       if (!filtros.estado && e.estado === 'archivado') return false; /* archivados solo bajo demanda */
       if (filtros.estado && e.estado !== filtros.estado) return false;
@@ -150,7 +153,10 @@ export default function EventsListPage() {
       }
       return true;
     });
-  }, [eventos, q, filtros, usuario?.id]);
+  }, [eventos, q, filtros, usuario?.id, esSoporte]);
+
+  const hayFiltros = Boolean(q.trim()) || Object.values(filtros).some(Boolean);
+  const hayResultados = conteos.total > 0;
 
   /* Orden: favoritos → recientes → fecha próxima */
   const ordenados = useMemo(() => {
@@ -238,25 +244,22 @@ export default function EventsListPage() {
       <header className="flex items-end justify-between gap-4 flex-wrap">
         <div>
           <h1 className="text-2xl sm:text-3xl font-bold font-display text-text-1 tracking-tight">{t('Eventos')}</h1>
-          <p className="text-sm text-text-2 mt-1.5 flex items-center gap-2 flex-wrap">
+          {!loading && !errorCarga && <p className="text-sm text-text-2 mt-1.5 flex items-center gap-2 flex-wrap">
             <span className="font-medium text-text-1">
               {conteos.total === 1 ? t('{n} evento', { n: 1 }) : t('{n} eventos', { n: conteos.total })}
             </span>
             <Dot /> {t('{n} publicados',  { n: conteos.publicados })}
             <Dot /> {t('{n} borradores',  { n: conteos.borradores })}
             <Dot /> {t('{n} finalizados', { n: conteos.finalizados })}
-            {/* Si hay mas de los que se cargaron, se dice: los tres conteos de
-                al lado y la busqueda de abajo son sobre lo cargado, y leerlos
-                como el total seria creerse un numero que no lo es. */}
             {eventos.length < conteos.total && (
               <>
                 <Dot />
                 <span className="text-text-3">
-                  se muestran los primeros {eventos.length}
+                  {t('Página {actual} de {total}', { actual: pagina, total: Math.ceil(conteos.total / POR_TANDA) })}
                 </span>
               </>
             )}
-          </p>
+          </p>}
         </div>
         <Link to="/eventos/nuevo" className="btn-gradient">
           <PlusIcon className="w-4 h-4" /> {t('Crear evento')}
@@ -276,7 +279,7 @@ export default function EventsListPage() {
           />
         </div>
         <div className="flex items-center gap-2 flex-wrap">
-          <Select value={filtros.rol}       onChange={v => setFiltros(f => ({ ...f, rol: v }))}       opciones={FILTRO_ROL} />
+          <Select value={filtros.rol}       onChange={v => setFiltros(f => ({ ...f, rol: v }))}       opciones={esSoporte ? [{ value: '', label: 'Todos los eventos' }, ...FILTRO_ROL.slice(1)] : FILTRO_ROL} />
           <Select value={filtros.estado}    onChange={v => setFiltros(f => ({ ...f, estado: v }))}    opciones={FILTRO_ESTADOS} />
           <Select value={filtros.fecha}     onChange={v => setFiltros(f => ({ ...f, fecha: v }))}     opciones={FILTRO_FECHAS} />
           <Select value={filtros.modalidad} onChange={v => setFiltros(f => ({ ...f, modalidad: v }))} opciones={FILTRO_MODALIDAD} />
@@ -302,11 +305,19 @@ export default function EventsListPage() {
       {/* ── Contenido ── */}
       {loading ? (
         <div className="flex justify-center py-24"><Spinner size="lg" /></div>
+      ) : errorCarga ? (
+        <div role="alert">
+          <EmptyState
+            title={t('No se pudieron cargar los eventos')}
+            description={errorCarga}
+            action={<button type="button" onClick={cargar} className="btn-primary">{t('Reintentar')}</button>}
+          />
+        </div>
       ) : ordenados.length === 0 ? (
         <EmptyState
-          titulo={q || filtros.estado || filtros.fecha ? t('Sin resultados') : t('Aún no tienes eventos')}
-          descripcion={q || filtros.estado || filtros.fecha ? t('Prueba ajustando la búsqueda o los filtros.') : t('Crea tu primer evento y empieza a organizarlo todo desde aquí.')}
-          accion={!q && !filtros.estado ? <Link to="/eventos/nuevo" className="btn-primary">{t('Crear evento')}</Link> : null}
+          title={hayFiltros || hayResultados ? t('Sin resultados') : t('Aún no tienes eventos')}
+          description={hayFiltros || hayResultados ? t('Prueba ajustando la búsqueda o los filtros.') : t('Crea tu primer evento y empieza a organizarlo todo desde aquí.')}
+          action={!hayFiltros && !hayResultados ? <Link to="/eventos/nuevo" className="btn-primary">{t('Crear evento')}</Link> : null}
         />
       ) : vista === 'lista' ? (
         <VistaLista eventos={ordenados} favoritos={favoritos} acciones={acciones} accionando={accionando} />
@@ -314,6 +325,12 @@ export default function EventsListPage() {
         <VistaCalendario eventos={ordenados} onAbrir={abrir} />
       ) : (
         <VistaGrid eventos={ordenados} favoritos={favoritos} acciones={acciones} accionando={accionando} />
+      )}
+      {!loading && !errorCarga && (pagina > 1 || conteos.total > POR_TANDA) && (
+        <nav className="flex justify-between gap-3" aria-label={t('Páginas de eventos')}>
+          <button type="button" className="btn-secondary" disabled={pagina === 1} onClick={() => setPagina(p => p - 1)}>{t('Anterior')}</button>
+          <button type="button" className="btn-secondary" disabled={pagina * POR_TANDA >= conteos.total} onClick={() => setPagina(p => p + 1)}>{t('Siguiente')}</button>
+        </nav>
       )}
     </div>
   );
@@ -532,7 +549,7 @@ function MenuAcciones({ e, acciones, ocupado }) {
           <div className="absolute right-0 bottom-10 z-20 w-52 card-glass rounded-xl overflow-hidden py-1.5">
             <Item onClick={() => run(acciones.abrir)}>Abrir evento</Item>
             <Item onClick={() => run(acciones.compartir)}>Compartir enlace público</Item>
-            <Item onClick={() => run(acciones.duplicar)}>Duplicar</Item>
+            {e.soyOwner !== false && <Item onClick={() => run(acciones.duplicar)}>Duplicar</Item>}
             <Item onClick={() => run(acciones.plantillaToggle)}>
               {e.page_json?.plantilla ? 'Quitar de plantillas' : 'Guardar como plantilla'}
             </Item>
@@ -544,8 +561,10 @@ function MenuAcciones({ e, acciones, ocupado }) {
             {archivado
               ? <Item onClick={() => run(acciones.restaurar)}>Restaurar</Item>
               : <Item onClick={() => run(acciones.archivar)}>Archivar</Item>}
-            <div className="border-t border-border my-1" />
-            <Item danger onClick={() => run(acciones.eliminar)}>Eliminar</Item>
+            {e.soyOwner !== false && <>
+              <div className="border-t border-border my-1" />
+              <Item danger onClick={() => run(acciones.eliminar)}>Eliminar</Item>
+            </>}
           </div>
         </>
       )}

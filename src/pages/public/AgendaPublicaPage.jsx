@@ -6,7 +6,7 @@ import { agendaApi } from '../../api/agenda.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 import GLoader from '../../components/ui/GLoader.jsx';
 import { TIPO_DEFECTO, tipoEspacio, tipoEstilo, tiposDelEvento } from '../../lib/espacio.js';
-import { ymdLocal } from '../../lib/fechaLocal.js';
+import { diaDeAgenda, horaDeAgenda, horaCorta } from '../../lib/horarioAgenda.js';
 import Icono from '../../components/ui/Iconos.jsx';
 import InscripcionSesionModal from './InscripcionSesionModal.jsx';
 import BarraEvento from '../../components/public/BarraEvento.jsx';
@@ -82,7 +82,7 @@ export default function AgendaPublicaPage() {
   useEffect(() => {
     eventosApi.agendaPublica(slug)
       .then(d => {
-        setEvento({ id: d.evento_id });
+        setEvento({ id: d.evento_id, timezone: d.evento?.timezone });
         /* El servidor avisa cuando NO puede aceptar inscripciones —le falta la
            migración de `sesion_inscripciones`— y contesta la agenda igual, sin
            `libres` ni `lleno`. Aquí se tiraba: los botones de «Apuntarme»
@@ -106,28 +106,16 @@ export default function AgendaPublicaPage() {
       .catch(e => setBloqueado(e.response?.data?.error || null));
   }, [evento, usuario]);
 
-  /* El día se calcula en hora LOCAL, no en UTC.
-
-     Con `toISOString().slice(0,10)` una sesión de las 8 de la noche del 15 en
-     Bogotá (UTC-5) da la clave 2026-09-16 y aparecía en la pestaña del día
-     siguiente. O sea que en un evento con actividades de tarde-noche —shows,
-     torneos, ceremonias de cierre— todo lo posterior a las 7 p. m. se movía un
-     día, y el asistente llegaba cuando ya había pasado.
-
-     El panel ya lo hacía bien (`ymd` en AgendaTab). El único sitio con el
-     cálculo en UTC era este, que es precisamente el que ve el público.
-
-     El cálculo vive ahora en `lib/fechaLocal.js`: era una línea copiada en
-     tres sitios, y por ser copia arreglar uno no arreglaba los demás — el
-     modal de programar partidos seguía con la versión mala. */
+  /* Los días de la agenda siguen el calendario del lugar del evento. */
   const dias = useMemo(() => {
     const map = {};
     for (const s of sessions) {
-      const k = ymdLocal(s.inicio);
+      const k = diaDeAgenda(s.inicio, evento?.timezone);
+      if (!k) continue;
       (map[k] = map[k] || []).push(s);
     }
     return Object.keys(map).sort().map(k => ({ fecha: k, sesiones: map[k].sort((a, b) => new Date(a.inicio) - new Date(b.inicio)) }));
-  }, [sessions]);
+  }, [sessions, evento?.timezone]);
 
   const [diaActivo, setDiaActivo] = useState(0);
   const [filtroTipo, setFiltroTipo] = useState('');
@@ -356,7 +344,7 @@ function AgendaLista({ evento, sesiones, favoritos, puedeMarcar, onToggle, slug,
 }
 
 function AgendaGridSalas({ evento, sesiones, tracks, favoritos, puedeMarcar, onToggle, slug, inscritas, onInscribir }) {
-  const horas = [...new Set(sesiones.map(s => new Date(s.inicio).getHours()))].sort((a, b) => a - b);
+  const horas = [...new Set(sesiones.map(s => horaDeAgenda(s.inicio, evento?.timezone)))].sort((a, b) => a - b);
 
   return (
     <div className="overflow-x-auto">
@@ -375,7 +363,7 @@ function AgendaGridSalas({ evento, sesiones, tracks, favoritos, puedeMarcar, onT
               {String(h).padStart(2, '0')}:00
             </div>
             {tracks.map(t => {
-              const items = sesiones.filter(s => (s.track || 'principal') === t && new Date(s.inicio).getHours() === h);
+              const items = sesiones.filter(s => (s.track || 'principal') === t && horaDeAgenda(s.inicio, evento?.timezone) === h);
               return (
                 <div key={t} className="flex-1 min-w-[220px] border-l border-border px-2 py-2 space-y-1.5">
                   {items.map(s => (
@@ -444,8 +432,8 @@ function BotonInscribir({ sesion, yaInscrito, onInscribir, compacto }) {
 }
 
 function SesionRow({ evento, sesion, esFavorita, puedeMarcar, onToggle, slug, yaInscrito, onInscribir }) {
-  const hi = new Date(sesion.inicio).toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' });
-  const hf = sesion.fin ? new Date(sesion.fin).toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' }) : null;
+  const hi = horaCorta(sesion.inicio, evento?.timezone);
+  const hf = sesion.fin ? horaCorta(sesion.fin, evento?.timezone) : null;
   const tip = tipoEspacio(sesion.tipo, evento);
   return (
     <div className="flex items-start gap-4 px-5 py-4" style={{ boxShadow: `inset 3px 0 0 ${tip.color}` }}>
@@ -508,7 +496,7 @@ function SesionChipPublica({ evento, sesion, esFavorita, puedeMarcar, onToggle, 
     <div className="rounded-xl border px-2.5 py-2 relative"
       style={esFavorita ? { borderColor: 'rgba(234,179,8,0.4)', background: 'rgba(234,179,8,0.1)' } : tipoEstilo(sesion.tipo, evento)}>
       <p className="text-[11px] font-mono tabular-nums opacity-80 pr-6">
-        <Icono nombre={tip.icono} className="w-3 h-3 inline-block align-[-2px]" /> {new Date(sesion.inicio).toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' })}
+        <Icono nombre={tip.icono} className="w-3 h-3 inline-block align-[-2px]" /> {horaCorta(sesion.inicio, evento?.timezone)}
       </p>
       <p className="text-sm font-semibold text-text-1 truncate pr-6">{sesion.titulo}</p>
       {sesion.speaker?.nombre && <p className="text-xs text-text-3 truncate">{sesion.speaker.nombre}</p>}

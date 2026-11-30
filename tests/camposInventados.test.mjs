@@ -35,7 +35,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
-const BACK = join('..', '..', '..', '..', 'gestor-eventos-backend');
+const BACK = process.env.GESTEK_BACKEND_DIR || join('..', 'gestor-eventos-backend');
 
 /* Nombres con guion bajo que NO vienen del servidor, y por qué. */
 const PROPIOS = {
@@ -54,6 +54,16 @@ const PROPIOS = {
   tipos_extra: 'tipos de sub-evento propios del organizador, en page_json',
   caja_mm: 'medida de la etiquetadora, en page_json',
   lado_mm: 'medida de la etiquetadora, en page_json',
+  imagen_url: 'imagen del plano configurada en page_json.mapa',
+  mostrar_explorar: 'preferencia editable de page_json.navbar',
+  mostrar_compartir: 'preferencia editable de page_json.navbar',
+  limite_por_compra: 'ajuste de page_json.checkout que consume el formulario público',
+  requiere_telefono: 'ajuste de page_json.checkout que consume el formulario público',
+  confirmacion_titulo: 'título de confirmación en page_json.checkout',
+  redirect_auto: 'preferencia de redirección en page_json.checkout',
+  og_image: 'imagen para compartir en page_json.seo',
+  ga_id: 'ajuste de analítica en page_json.seo',
+  meta_pixel: 'ajuste de analítica en page_json.seo',
   texto_mm: 'medida de la etiquetadora, en page_json',
   texto_alto_mm: 'medida de la etiquetadora, en page_json',
   formato_codigo: 'ajuste de la etiquetadora, en page_json',
