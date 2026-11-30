@@ -6,13 +6,12 @@ import { agendaApi } from '../../../api/agenda.js';
 import { torneosApi } from '../../../api/torneos.js';
 import GLoader from '../../../components/ui/GLoader.jsx';
 import { TIPO_DEFECTO, tipoEstilo, tiposDelEvento } from '../../../lib/espacio.js';
-/* Este archivo tenía la versión buena del cálculo; ahora la comparte en vez de
-   guardársela, que es lo que dejaba a la agenda pública y al torneo con la mala. */
 import { ymdLocal as ymd } from '../../../lib/fechaLocal.js';
+import { diaDeAgenda, horaCorta } from '../../../lib/horarioAgenda.js';
 import PedirDinamica from '../../../components/eventos/PedirDinamica.jsx';
 import Icono from '../../../components/ui/Iconos.jsx';
 import {
-  horaCorta, MES_LARGO, DIA_SEMANA,
+  horaDelCalendario, hoyDelCalendario, MES_LARGO, DIA_SEMANA,
   startOfDay, startOfMonth, startOfWeek, addDays, dmy,
   PlusIcon, ChevL, ChevR, EmptyState,
 } from './agenda/agendaComun.jsx';
@@ -58,7 +57,8 @@ export default function AgendaTab({ evento, vistaFija = null, recargarEvento = n
   const [loading,  setLoading]  = useState(true);
   const [view,     setView]     = useState(vistaFija || 'sessions'); // sessions | speakers
   const [subView,  setSubView]  = useState('lista');    // lista | dia | semana | mes | salas
-  const [cursor,   setCursor]   = useState(() => startOfMonth(new Date()));
+  const zonaHoraria = evento.timezone;
+  const [cursor,   setCursor]   = useState(() => startOfMonth(hoyDelCalendario(zonaHoraria)));
   const [creating, setCreating] = useState(false);
   /* Los tipos propios viven en `page_json`, así que al crear uno hay que releer
      el evento: sin eso, el tipo recién creado no aparece hasta recargar. */
@@ -129,14 +129,14 @@ export default function AgendaTab({ evento, vistaFija = null, recargarEvento = n
     const map = {};
     for (const s of sessionsVista) {
       if (!s.inicio) continue;
-      const k = ymd(new Date(s.inicio));
+      const k = diaDeAgenda(s.inicio, zonaHoraria);
       (map[k] = map[k] || []).push(s);
     }
     for (const k of Object.keys(map)) {
       map[k].sort((a, b) => new Date(a.inicio) - new Date(b.inicio));
     }
     return map;
-  }, [sessionsVista]);
+  }, [sessionsVista, zonaHoraria]);
 
   /* Cronograma maestro: choques de horario = dos sub-eventos en la MISMA sala
      (track) cuyos intervalos [inicio, fin) se solapan. Se calcula sobre TODAS
@@ -179,9 +179,9 @@ export default function AgendaTab({ evento, vistaFija = null, recargarEvento = n
     else { d.setDate(d.getDate() + delta * 7); setCursor(startOfWeek(d)); }
   };
   const goHoy = () => setCursor(
-    subView === 'mes' ? startOfMonth(new Date())
-    : (subView === 'dia' || subView === 'salas') ? startOfDay(new Date())
-    : startOfWeek(new Date())
+    subView === 'mes' ? startOfMonth(hoyDelCalendario(zonaHoraria))
+    : (subView === 'dia' || subView === 'salas') ? startOfDay(hoyDelCalendario(zonaHoraria))
+    : startOfWeek(hoyDelCalendario(zonaHoraria))
   );
 
   const openCreate = (date = null) => {
@@ -245,7 +245,7 @@ export default function AgendaTab({ evento, vistaFija = null, recargarEvento = n
               {conflictos.map(({ a, b }, i) => (
                 <li key={i} className="px-4 py-2.5 text-xs">
                   <p className="text-text-2">
-                    <span className="font-medium text-text-1">{a.track}</span> · {horaCorta(a.inicio)}–{horaCorta(a.fin)} vs {horaCorta(b.inicio)}–{horaCorta(b.fin)}
+                    <span className="font-medium text-text-1">{a.track}</span> · {horaCorta(a.inicio, zonaHoraria)}–{horaCorta(a.fin, zonaHoraria)} vs {horaCorta(b.inicio, zonaHoraria)}–{horaCorta(b.fin, zonaHoraria)}
                   </p>
                   <p className="text-text-3 truncate">«{a.titulo}» choca con «{b.titulo}»</p>
                 </li>
@@ -267,7 +267,7 @@ export default function AgendaTab({ evento, vistaFija = null, recargarEvento = n
               <li key={s.id} className="flex items-center gap-3 px-4 py-2.5">
                 <div className="flex-1 min-w-0">
                   <p className="text-sm text-text-1 truncate">{s.titulo}</p>
-                  <p className="text-xs text-text-3 truncate">{s.track ? `${s.track} · ` : ''}{horaCorta(s.inicio)}{s.fin ? `–${horaCorta(s.fin)}` : ''}</p>
+                  <p className="text-xs text-text-3 truncate">{s.track ? `${s.track} · ` : ''}{horaCorta(s.inicio, zonaHoraria)}{s.fin ? `–${horaCorta(s.fin, zonaHoraria)}` : ''}</p>
                 </div>
                 <button onClick={() => moderar(s, 'aprobado')} className="btn-primary btn-sm flex-shrink-0">Aprobar</button>
                 <button onClick={() => moderar(s, 'rechazado')} className="btn-ghost btn-sm text-text-3 flex-shrink-0">Rechazar</button>
@@ -288,7 +288,7 @@ export default function AgendaTab({ evento, vistaFija = null, recargarEvento = n
                   setSubView(k);
                   if (k === 'mes') setCursor(startOfMonth(cursor));
                   else if (k === 'semana') setCursor(startOfWeek(cursor));
-                  else if (k === 'dia' || k === 'salas') setCursor(startOfDay(new Date()));
+                  else if (k === 'dia' || k === 'salas') setCursor(startOfDay(hoyDelCalendario(zonaHoraria)));
                 }}
                 className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all ${subView === k ? 'bg-surface-3 text-text-1' : 'text-text-3 hover:text-text-2'}`}>
                 {l}
@@ -438,6 +438,7 @@ export default function AgendaTab({ evento, vistaFija = null, recargarEvento = n
       {view === 'sessions' && subView === 'dia' && (
         <DiaTimeline
           cursor={cursor}
+          zonaHoraria={zonaHoraria}
           sesiones={sessionsByDay[ymd(cursor)] || []}
           onCrearAt={(date) => openCreate(date)}
           onEditar={(s) => { setSubView('lista'); setEditing(s.id); }}
@@ -450,16 +451,17 @@ export default function AgendaTab({ evento, vistaFija = null, recargarEvento = n
       )}
 
       {view === 'sessions' && subView === 'semana' && (
-        <SemanaGrid cursor={cursor} sessionsByDay={sessionsByDay} onPickDay={openCreate} />
+        <SemanaGrid cursor={cursor} sessionsByDay={sessionsByDay} zonaHoraria={zonaHoraria} onPickDay={dia => openCreate(horaDelCalendario(dia))} />
       )}
 
       {view === 'sessions' && subView === 'mes' && (
-        <MesGrid cursor={cursor} sessionsByDay={sessionsByDay} onPickDay={openCreate} />
+        <MesGrid cursor={cursor} sessionsByDay={sessionsByDay} zonaHoraria={zonaHoraria} onPickDay={dia => openCreate(horaDelCalendario(dia))} />
       )}
 
       {view === 'sessions' && subView === 'salas' && (
         <SalasGrid
           cursor={cursor}
+          zonaHoraria={zonaHoraria}
           sesiones={sessionsByDay[ymd(cursor)] || []}
           onCrearAt={(date) => openCreate(date)}
           onEditar={(s) => { setSubView('lista'); setEditing(s.id); }}

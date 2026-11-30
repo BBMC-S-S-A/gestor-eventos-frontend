@@ -6,7 +6,7 @@ import { zonasDelEvento, etiquetaZona } from '../../../../lib/zonas.js';
 import PreguntasSubEvento from '../PreguntasSubEvento.jsx';
 import { torneosApi } from '../../../../api/torneos.js';
 import { networkingApi } from '../../../../api/networking.js';
-import { toLocalInput, withDefaultTime } from './agendaComun.jsx';
+import { fechaHoraEnZona, instanteDeAgenda } from '../../../../lib/horarioAgenda.js';
 
 /* El formulario de un sub-evento. Es la pieza más grande de la agenda con
    diferencia —tipo, horario, sala, cupo, modo de inscripción y el editor de
@@ -62,11 +62,12 @@ export default function SessionForm({ initial, speakers, prefillDate, torneos = 
      temporal de `form` y tiraba el formulario entero con un
      `ReferenceError: Cannot access 'form' before initialization`, en TODOS
      los renders, no de forma intermitente. */
+  const zonaHoraria = evento?.timezone;
   const [form, setForm] = useState({
     titulo     : initial?.titulo || '',
     descripcion: initial?.descripcion || '',
-    inicio     : initial?.inicio ? toLocalInput(initial.inicio) : (prefillDate ? toLocalInput(withDefaultTime(prefillDate, 9, 0)) : ''),
-    fin        : initial?.fin    ? toLocalInput(initial.fin)    : '',
+    inicio     : initial?.inicio ? fechaHoraEnZona(initial.inicio, zonaHoraria) : (prefillDate || ''),
+    fin        : fechaHoraEnZona(initial?.fin, zonaHoraria),
     track      : initial?.track || 'principal',
     ubicacion  : initial?.ubicacion || '',
     zona_id    : initial?.zona_id || '',
@@ -103,6 +104,7 @@ export default function SessionForm({ initial, speakers, prefillDate, torneos = 
   const ubicaciones  = useMemo(() => sitiosDelEvento(evento, sessions, 'ubicacion'), [evento, sessions]);
 
   const [saving, setSaving] = useState(false);
+  const [errorHorario, setErrorHorario] = useState('');
   /* Las llaves creadas SIN salir de aquí. La lista que llega por props se
      recarga cuando el padre vuelve a pedir la agenda; hasta entonces el torneo
      recién creado tiene que poder elegirse, o el formulario diría que no
@@ -178,33 +180,50 @@ export default function SessionForm({ initial, speakers, prefillDate, torneos = 
   const submit = async (e) => {
     e.preventDefault();
     if (!form.titulo.trim() || !form.inicio) return;
+    const inicio = instanteDeAgenda(form.inicio, zonaHoraria, initial?.inicio);
+    const fin = form.fin ? instanteDeAgenda(form.fin, zonaHoraria, initial?.fin) : null;
+    if (!inicio || (form.fin && !fin)) {
+      setErrorHorario('Elige una fecha y una hora válidas en la zona del evento.');
+      return;
+    }
+    if (fin && new Date(fin) <= new Date(inicio)) {
+      setErrorHorario('La hora de fin debe ser posterior a la de inicio.');
+      return;
+    }
+    setErrorHorario('');
     setSaving(true);
-    await onSave({
-      titulo     : form.titulo,
-      descripcion: form.descripcion || null,
-      inicio     : new Date(form.inicio).toISOString(),
-      fin        : form.fin ? new Date(form.fin).toISOString() : null,
-      track      : form.track,
-      ubicacion  : form.ubicacion || null,
-      zona_id    : form.zona_id || null,
-      speaker_id : form.speaker_id || null,
-      expositor_id  : form.expositor_id || null,
-      ticket_type_id: form.ticket_type_id || null,
-      tipo       : form.tipo,
-      subcategoria: form.subcategoria.trim() || null,
-      torneo_id  : competitivo ? (form.torneo_id || null) : null,
-      requiere_inscripcion: form.requiere_inscripcion,
-      /* Vacío = sin límite. No se convierte a 0, que significaría "lleno
-         desde el primer minuto". */
-      cupo       : form.requiere_inscripcion && form.cupo !== '' ? Number(form.cupo) : null,
-      formulario_modo: form.requiere_inscripcion ? form.formulario_modo : 'ninguno',
-    });
-    setSaving(false);
+    try {
+      await onSave({
+        titulo     : form.titulo,
+        descripcion: form.descripcion || null,
+        inicio,
+        fin,
+        track      : form.track,
+        ubicacion  : form.ubicacion || null,
+        zona_id    : form.zona_id || null,
+        speaker_id : form.speaker_id || null,
+        expositor_id  : form.expositor_id || null,
+        ticket_type_id: form.ticket_type_id || null,
+        tipo       : form.tipo,
+        subcategoria: form.subcategoria.trim() || null,
+        torneo_id  : competitivo ? (form.torneo_id || null) : null,
+        requiere_inscripcion: form.requiere_inscripcion,
+        /* Vacío = sin límite. No se convierte a 0, que significaría "lleno
+           desde el primer minuto". */
+        cupo       : form.requiere_inscripcion && form.cupo !== '' ? Number(form.cupo) : null,
+        formulario_modo: form.requiere_inscripcion ? form.formulario_modo : 'ninguno',
+      });
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
     <form onSubmit={submit} className="rounded-3xl border border-primary/25 bg-surface/40 p-5 space-y-3 animate-[fadeUp_0.3s_ease_both]">
       <p className="text-xs uppercase tracking-widest text-text-3 font-semibold">{initial ? 'Editar sub-evento' : 'Nuevo sub-evento'}</p>
+
+      {zonaHoraria && <p className="text-xs text-text-2">Horario del evento ({zonaHoraria})</p>}
+      {errorHorario && <p role="alert" className="text-sm text-danger">{errorHorario}</p>}
 
       {/* Tipo de sub-evento */}
       <div className="field">

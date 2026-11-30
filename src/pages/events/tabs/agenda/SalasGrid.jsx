@@ -1,12 +1,13 @@
 import { useMemo } from 'react';
 import Icono from '../../../../components/ui/Iconos.jsx';
 import { tipoEspacio, tipoEstilo } from '../../../../lib/espacio.js';
-import { pad, withDefaultTime, PlusIcon } from './agendaComun.jsx';
+import { pad, horaDelCalendario, PlusIcon } from './agendaComun.jsx';
+import { horaCorta, horaDeAgenda } from '../../../../lib/horarioAgenda.js';
 
 /* Vista por salas: una columna por espacio y las horas en vertical. Es la que
    se mira el día del evento para ver qué sala está libre. */
 
-export default function SalasGrid({ cursor, sesiones, onCrearAt, onEditar }) {
+export default function SalasGrid({ cursor, sesiones, zonaHoraria, onCrearAt, onEditar }) {
   const tracks = useMemo(() => {
     const set = new Set(sesiones.map(s => s.track || 'principal'));
     return [...set].sort((a, b) => (a === 'principal' ? -1 : b === 'principal' ? 1 : a.localeCompare(b)));
@@ -16,17 +17,17 @@ export default function SalasGrid({ cursor, sesiones, onCrearAt, onEditar }) {
     return (
       <div className="rounded-3xl border border-dashed border-border bg-surface/40 px-6 py-16 text-center">
         <p className="text-sm text-text-2">No hay sesiones programadas este día.</p>
-        <button onClick={() => onCrearAt(withDefaultTime(cursor, 9, 0))} className="btn-secondary btn-sm mt-4">
+        <button onClick={() => onCrearAt(horaDelCalendario(cursor))} className="btn-secondary btn-sm mt-4">
           + Agregar sesión
         </button>
       </div>
     );
   }
 
-  const horas = sesiones.map(s => new Date(s.inicio).getHours()).filter(Number.isFinite);
-  const finales = sesiones.map(s => new Date(s.fin || s.inicio).getHours() + 1).filter(Number.isFinite);
+  const horas = sesiones.map(s => horaDeAgenda(s.inicio, zonaHoraria)).filter(Number.isFinite);
+  const finales = sesiones.map(s => horaDeAgenda(s.fin || s.inicio, zonaHoraria) + 1).filter(Number.isFinite);
   const minH = Math.min(8, ...(horas.length ? horas : [8]));
-  const maxH = Math.max(19, ...(finales.length ? finales : [19]));
+  const maxH = Math.max(19, ...horas, ...finales);
   const rango = [];
   for (let h = minH; h <= Math.min(23, maxH); h++) rango.push(h);
 
@@ -50,7 +51,7 @@ export default function SalasGrid({ cursor, sesiones, onCrearAt, onEditar }) {
               {pad(h)}:00
             </div>
             {tracks.map(t => {
-              const items = sesiones.filter(s => (s.track || 'principal') === t && new Date(s.inicio).getHours() === h);
+              const items = sesiones.filter(s => (s.track || 'principal') === t && horaDeAgenda(s.inicio, zonaHoraria) === h);
               return (
                 <div key={t} className="flex-1 min-w-[220px] border-l border-border px-2 py-2 space-y-1.5 group/cell">
                   {items.map(s => (
@@ -59,15 +60,15 @@ export default function SalasGrid({ cursor, sesiones, onCrearAt, onEditar }) {
                       className="w-full text-left rounded-xl transition-colors px-2.5 py-2 hover:brightness-110">
                       <p className="text-[11px] font-mono tabular-nums opacity-80">
                         <Icono nombre={tipoEspacio(s.tipo).icono} className="w-3 h-3 inline-block align-[-2px]" />{' '}
-                        {new Date(s.inicio).toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' })}
-                        {s.fin ? ` – ${new Date(s.fin).toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' })}` : ''}
+                        {horaCorta(s.inicio, zonaHoraria)}
+                        {s.fin ? ` – ${horaCorta(s.fin, zonaHoraria)}` : ''}
                       </p>
                       <p className="text-sm font-semibold text-text-1 truncate">{s.titulo}</p>
                       {s.speaker?.nombre && <p className="text-xs text-text-3 truncate">{s.speaker.nombre}</p>}
                     </button>
                   ))}
                   {items.length === 0 && (
-                    <button onClick={() => onCrearAt(withDefaultTime(cursor, h, 0))}
+                    <button onClick={() => onCrearAt(horaDelCalendario(cursor, h))}
                       className="opacity-0 group-hover/cell:opacity-100 transition-opacity w-full text-left text-xs text-text-3 hover:text-primary-light py-1.5 flex items-center gap-1">
                       <PlusIcon className="w-3 h-3" /> Agregar
                     </button>

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import Icono from '../../../../components/ui/Iconos.jsx';
 import { tipoEspacio, tipoEstilo } from '../../../../lib/espacio.js';
 import { EditIcon, TrashIcon } from './agendaComun.jsx';
+import { fechaLarga, horaCorta } from '../../../../lib/horarioAgenda.js';
 import SessionForm from './SessionForm.jsx';
 import InscritosSesion from './InscritosSesion.jsx';
 import { zonasDelEvento } from '../../../../lib/zonas.js';
@@ -17,7 +18,7 @@ export default function SessionsList({ sessions, editing, speakers, torneos, eve
      lista con la que se planta uno en la puerta. */
   const [verInscritos, setVerInscritos] = useState(null);
   const grupos = sessions.reduce((acc, s) => {
-    const d = new Date(s.inicio).toLocaleDateString('es-CO', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' });
+    const d = fechaLarga(s.inicio, evento?.timezone);
     (acc[d] = acc[d] || []).push(s);
     return acc;
   }, {});
@@ -38,7 +39,7 @@ export default function SessionsList({ sessions, editing, speakers, torneos, eve
               ? <SessionForm key={s.id} initial={s} speakers={speakers} torneos={torneos} evento={evento} sessions={sessions}
                   expositores={expositores} tiposBoleta={tiposBoleta}
                   onCancel={() => onEdit(null)} onSave={(p) => onSave(s.id, p)} />
-              : <SessionRow key={s.id} session={s} hayZonas={hayZonas} onEdit={() => onEdit(s.id)} onDelete={() => onDelete(s)} onVerInscritos={() => setVerInscritos(s)} isLast={i === items.length - 1} />
+              : <SessionRow key={s.id} session={s} zonaHoraria={evento?.timezone} hayZonas={hayZonas} onEdit={() => onEdit(s.id)} onDelete={() => onDelete(s)} onVerInscritos={() => setVerInscritos(s)} isLast={i === items.length - 1} />
             )}
           </div>
         </div>
@@ -52,9 +53,9 @@ export default function SessionsList({ sessions, editing, speakers, torneos, eve
   );
 }
 
-function SessionRow({ session, hayZonas = false, onEdit, onDelete, onVerInscritos, isLast }) {
-  const hi = new Date(session.inicio).toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' });
-  const hf = session.fin ? new Date(session.fin).toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' }) : null;
+function SessionRow({ session, zonaHoraria, hayZonas = false, onEdit, onDelete, onVerInscritos, isLast }) {
+  const hi = horaCorta(session.inicio, zonaHoraria);
+  const hf = session.fin ? horaCorta(session.fin, zonaHoraria) : null;
   const tip = tipoEspacio(session.tipo);
   return (
     <div className={`flex items-start gap-4 px-5 py-4 ${!isLast ? 'border-b border-border' : ''} hover:bg-surface-2/30 transition-colors group`}

@@ -1,18 +1,19 @@
 import { ymdLocal as ymd } from '../../../../lib/fechaLocal.js';
+import { diaDeAgenda, horaCorta, horaDeAgenda } from '../../../../lib/horarioAgenda.js';
 import {
   DOW_SHORT, MES_LARGO, DIA_SEMANA,
-  addDays, pad, withDefaultTime, PlusIcon, EditIcon, TrashIcon,
+  addDays, pad, horaDelCalendario, PlusIcon, EditIcon, TrashIcon,
 } from './agendaComun.jsx';
 
 /* Las tres vistas de calendario: mes, semana y día, más la ficha corta que
    las tres pintan dentro de cada casilla. */
 
-export function MesGrid({ cursor, sessionsByDay, onPickDay }) {
+export function MesGrid({ cursor, sessionsByDay, zonaHoraria, onPickDay }) {
   const first  = new Date(cursor.getFullYear(), cursor.getMonth(), 1);
   const offset = (first.getDay() + 6) % 7;
   const start  = addDays(first, -offset);
   const days   = Array.from({ length: 42 }, (_, i) => addDays(start, i));
-  const today  = ymd(new Date());
+  const today  = diaDeAgenda(new Date(), zonaHoraria);
 
   return (
     <div className="rounded-3xl border border-border bg-surface/40 overflow-hidden animate-[fadeUp_0.35s_ease_both]">
@@ -36,7 +37,7 @@ export function MesGrid({ cursor, sessionsByDay, onPickDay }) {
                 {d.getDate()}
               </span>
               <div className="space-y-1 flex-1 overflow-hidden">
-                {items.slice(0, 3).map(s => <SessionChip key={s.id} session={s} />)}
+                {items.slice(0, 3).map(s => <SessionChip key={s.id} session={s} zonaHoraria={zonaHoraria} />)}
                 {items.length > 3 && (
                   <span className="text-xs text-text-3 px-1.5">+{items.length - 3} más</span>
                 )}
@@ -51,9 +52,9 @@ export function MesGrid({ cursor, sessionsByDay, onPickDay }) {
 
 /* ─────────── Vista Semana ─────────── */
 
-export function SemanaGrid({ cursor, sessionsByDay, onPickDay }) {
+export function SemanaGrid({ cursor, sessionsByDay, zonaHoraria, onPickDay }) {
   const days  = Array.from({ length: 7 }, (_, i) => addDays(cursor, i));
-  const today = ymd(new Date());
+  const today = diaDeAgenda(new Date(), zonaHoraria);
   return (
     <div className="grid grid-cols-1 sm:grid-cols-7 gap-3 animate-[fadeUp_0.35s_ease_both]">
       {days.map(d => {
@@ -71,7 +72,7 @@ export function SemanaGrid({ cursor, sessionsByDay, onPickDay }) {
             <div className="space-y-1 flex-1 overflow-hidden">
               {items.length === 0
                 ? <span className="text-xs text-text-3">Sin sesiones</span>
-                : items.slice(0, 5).map(s => <SessionChip key={s.id} session={s} detailed />)}
+                : items.slice(0, 5).map(s => <SessionChip key={s.id} session={s} zonaHoraria={zonaHoraria} detailed />)}
               {items.length > 5 && (
                 <span className="text-xs text-text-3 px-1.5">+{items.length - 5} más</span>
               )}
@@ -84,25 +85,26 @@ export function SemanaGrid({ cursor, sessionsByDay, onPickDay }) {
 }
 
 /* Vista DÍA — timeline por horas para planear el desarrollo del evento. */
-export function DiaTimeline({ cursor, sesiones, onCrearAt, onEditar, onDelete }) {
+export function DiaTimeline({ cursor, sesiones, zonaHoraria, onCrearAt, onEditar, onDelete }) {
   const horas = sesiones
-    .map(s => new Date(s.inicio).getHours())
+    .map(s => horaDeAgenda(s.inicio, zonaHoraria))
     .filter(h => Number.isFinite(h));
   const minH = Math.min(8, ...(horas.length ? horas : [8]));
   const maxFin = sesiones
-    .map(s => new Date(s.fin || s.inicio).getHours() + (s.fin ? 1 : 1))
+    .map(s => horaDeAgenda(s.fin || s.inicio, zonaHoraria) + 1)
     .filter(h => Number.isFinite(h));
-  const maxH = Math.max(20, ...(maxFin.length ? maxFin : [20]));
+  const maxH = Math.max(20, ...horas, ...maxFin);
   const rango = [];
   for (let h = minH; h <= Math.min(23, maxH); h++) rango.push(h);
 
   const porHora = {};
   for (const s of sesiones) {
-    const h = new Date(s.inicio).getHours();
+    const h = horaDeAgenda(s.inicio, zonaHoraria);
     (porHora[h] = porHora[h] || []).push(s);
   }
   const ahora = new Date();
-  const esHoy = ymd(ahora) === ymd(cursor);
+  const esHoy = diaDeAgenda(ahora, zonaHoraria) === ymd(cursor);
+  const horaActual = horaDeAgenda(ahora, zonaHoraria);
 
   return (
     <div className="rounded-3xl border border-border bg-surface/40 overflow-hidden">
@@ -118,7 +120,7 @@ export function DiaTimeline({ cursor, sesiones, onCrearAt, onEditar, onDelete })
       <div className="divide-y divide-border">
         {rango.map(h => {
           const items = (porHora[h] || []).sort((a, b) => new Date(a.inicio) - new Date(b.inicio));
-          const esHoraActual = esHoy && ahora.getHours() === h;
+          const esHoraActual = esHoy && horaActual === h;
           return (
             <div key={h} className="flex group/h">
               <div className={`w-16 flex-shrink-0 px-3 py-3 text-right text-xs font-mono tabular-nums
@@ -131,7 +133,7 @@ export function DiaTimeline({ cursor, sesiones, onCrearAt, onEditar, onDelete })
                 )}
                 {items.length === 0 ? (
                   <button
-                    onClick={() => onCrearAt(withDefaultTime(cursor, h, 0))}
+                    onClick={() => onCrearAt(horaDelCalendario(cursor, h))}
                     className="opacity-0 group-hover/h:opacity-100 transition-opacity
                                text-xs text-text-3 hover:text-primary-light flex items-center gap-1 py-1.5"
                   >
@@ -140,10 +142,8 @@ export function DiaTimeline({ cursor, sesiones, onCrearAt, onEditar, onDelete })
                 ) : (
                   <div className="space-y-2">
                     {items.map(s => {
-                      const ini = new Date(s.inicio);
-                      const fin = s.fin ? new Date(s.fin) : null;
-                      const rango2 = ini.toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' })
-                        + (fin ? ` – ${fin.toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' })}` : '');
+                      const rango2 = horaCorta(s.inicio, zonaHoraria)
+                        + (s.fin ? ` – ${horaCorta(s.fin, zonaHoraria)}` : '');
                       return (
                         <div key={s.id}
                           className="group/s rounded-xl border border-primary/25 bg-primary/10
@@ -191,8 +191,8 @@ export function DiaTimeline({ cursor, sesiones, onCrearAt, onEditar, onDelete })
   );
 }
 
-export function SessionChip({ session, detailed }) {
-  const hi = new Date(session.inicio).toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' });
+export function SessionChip({ session, zonaHoraria, detailed }) {
+  const hi = horaCorta(session.inicio, zonaHoraria);
   return (
     <span className="block truncate rounded-md bg-primary/15 border border-primary/20 text-primary-light text-xs px-1.5 py-0.5 hover:bg-primary/25 transition-colors">
       <span className="font-mono mr-1 opacity-70">{hi}</span>

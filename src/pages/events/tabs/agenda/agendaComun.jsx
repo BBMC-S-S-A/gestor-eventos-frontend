@@ -6,7 +6,8 @@
    cada módulo se habría hecho su propia copia de `startOfWeek`, y ahí es donde
    una semana empieza en lunes en una vista y en domingo en otra. */
 
-export const horaCorta = (d) => d ? new Date(d).toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' }) : '';
+import { ymdLocal } from '../../../../lib/fechaLocal.js';
+import { diaDeAgenda } from '../../../../lib/horarioAgenda.js';
 
 export const DOW_SHORT = ['Lu', 'Ma', 'Mi', 'Ju', 'Vi', 'Sa', 'Do'];
 export const MES_LARGO = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
@@ -22,17 +23,13 @@ export function EmptyState({ title, desc }) {
 }
 
 /* ─────────── helpers ─────────── */
-export function toLocalInput(iso) {
-  if (!iso) return '';
-  const d = iso instanceof Date ? iso : new Date(iso);
-  if (isNaN(d)) return '';
-  const pad = n => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+export function horaDelCalendario(dia, hora = 9) {
+  return `${ymdLocal(dia)}T${pad(hora)}:00`;
 }
-export function withDefaultTime(date, h, m) {
-  const d = new Date(date);
-  d.setHours(h, m, 0, 0);
-  return d;
+
+export function hoyDelCalendario(zona) {
+  const [y, m, d] = diaDeAgenda(new Date(), zona).split('-').map(Number);
+  return new Date(y, m - 1, d, 12);
 }
 export function startOfDay(d)   { const x = new Date(d); x.setHours(0,0,0,0); return x; }
 export function startOfMonth(d) { return new Date(d.getFullYear(), d.getMonth(), 1); }
