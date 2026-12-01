@@ -11,7 +11,7 @@ import { Seccion, ControlesPresentacion, Grupo, Opciones, Interruptor } from './
 import ImagePicker from '../../../components/ui/ImagePicker.jsx';
 import WalletCard from '../../../components/public/WalletCard.jsx';
 import { paletaEscarapela, varsDeMarca, disenoDeEntrada } from '../../../lib/paletaEscarapela.js';
-import { idEnlace, idsInvitados } from '../../../lib/invitacion.js';
+import { idsInvitados } from '../../../lib/invitacion.js';
 import { COVER_ASPECTOS, coverLayout } from '../../../components/public/EventChrome.jsx';
 import { tipoEspacio } from '../../../lib/espacio.js';
 import LlamaZona from '../../../components/aforo/LlamaZona.jsx';
@@ -489,6 +489,12 @@ function TicketsEditor({ data = {}, onChange, evento }) {
         <Opciones valor={data.columnas || 1} onChange={(v) => onChange({ ...data, columnas: v })}
           opciones={[[1, 'Una columna'], [2, 'Dos columnas']]} />
       </Grupo>
+      {/* El tamaño de la boleta digital dentro de cada tarjeta. «Sin
+          tarjeta» deja sólo nombre, precio y botón: una lista compacta. */}
+      <Grupo label="Tamaño de la boleta">
+        <Opciones valor={data.tamano_tarjeta || 'normal'} onChange={(v) => onChange({ ...data, tamano_tarjeta: v })}
+          opciones={[['pequena', 'Pequeña'], ['normal', 'Mediana'], ['grande', 'Grande'], ['sin', 'Sin tarjeta']]} />
+      </Grupo>
       <Grupo label="Texto del boton">
         <input value={data.texto_boton || ''} onChange={(e) => onChange({ ...data, texto_boton: e.target.value })}
           placeholder="Regístrate" className="input rounded-xl py-2 text-sm" />
@@ -552,6 +558,9 @@ function GaleriaEventoPreview({ data, evento, isEditor }) {
   );
 }
 
+/* Ancho de la boleta digital según «Tamaño de la boleta» del bloque. */
+const ANCHO_TARJETA = { pequena: '14rem', normal: '20rem', grande: '26rem' };
+
 /* TICKETS */
 function TicketsPreview({ data, evento, onReservar, onWaitlist, isEditor }) {
   /* La privada del enlace personal va sólo en el aviso de arriba. */
@@ -559,8 +568,11 @@ function TicketsPreview({ data, evento, onReservar, onWaitlist, isEditor }) {
   const privadaInvitada = invitadas.length > 0;
   const tickets = (evento.ticket_types || evento.tipos_ticket || [])
     .filter(t => t.activo && !invitadas.includes(t.id))
-    /* La escondida de un enlace `?entrada=` va en su aviso. */
-    .filter(t => !(t.id === idEnlace(evento) && t.visible_publico === false));
+    /* Sólo las que ve todo el mundo. La escondida de un enlace `?entrada=` va
+       en su aviso; y en el EDITOR —que recibe todas las del evento, no las
+       que filtra el servidor— no salen las privadas ni las «solo por enlace»:
+       el editor tiene que enseñar lo mismo que la página publicada. */
+    .filter(t => t.visible_publico !== false && !t.privada);
 
   /* Un evento cancelado no vende. El servidor ya rechaza las cuatro rutas de
      compra, así que esto no es el candado: es no hacerle rellenar veinte
@@ -634,7 +646,12 @@ function TicketsPreview({ data, evento, onReservar, onWaitlist, isEditor }) {
 
   return (
     <Seccion data={data}>
-      <div className="rounded-3xl border border-border-2 bg-surface/60 p-5 space-y-3">
+      {/* `boletas-cq` mide el ancho del BLOQUE, no de la pantalla (ver
+          index.css): en el editor el bloque vive en una columna estrecha
+          dentro de una pantalla ancha, y los `sm:` decidían por la pantalla
+          —la tarjeta se ponía al lado de los datos y los aplastaba—. */}
+      <div className="boletas-cq rounded-3xl border border-border-2 bg-surface/60 p-5 space-y-3"
+        style={{ '--ancho-tarjeta': ANCHO_TARJETA[data?.tamano_tarjeta] || ANCHO_TARJETA.normal }}>
       <p className="text-xs uppercase tracking-widest text-text-3 font-semibold">
         {data?.encabezado || 'Boletas disponibles'}
       </p>
@@ -651,7 +668,7 @@ function TicketsPreview({ data, evento, onReservar, onWaitlist, isEditor }) {
             <div key={g.rol}>
               <p className="text-[11px] uppercase tracking-widest text-text-2 font-semibold">{g.titulo}</p>
               {g.ayuda && <p className="text-[11px] text-warning mt-0.5 mb-2">{g.ayuda}</p>}
-              <div className={dosColumnas ? 'grid sm:grid-cols-2 gap-3 mt-2' : 'space-y-3 mt-2'}>
+              <div className={dosColumnas ? 'boletas-2col mt-2' : 'space-y-3 mt-2'}>
                 {g.tipos.map(t => (
                   <TarjetaBoleta key={t.id} t={t} evento={evento} aforoLleno={aforoLleno}
                     data={data} onReservar={onReservar} onWaitlist={onWaitlist} />
@@ -661,7 +678,7 @@ function TicketsPreview({ data, evento, onReservar, onWaitlist, isEditor }) {
           ))}
         </div>
       ) : (
-        <div className={dosColumnas ? 'grid sm:grid-cols-2 gap-3' : 'space-y-3'}>
+        <div className={dosColumnas ? 'boletas-2col' : 'space-y-3'}>
           {tickets.map(t => (
             <TarjetaBoleta key={t.id} t={t} evento={evento} aforoLleno={aforoLleno}
               data={data} onReservar={onReservar} onWaitlist={onWaitlist} />
@@ -692,7 +709,8 @@ function TarjetaBoleta({ t, evento, aforoLleno, data, onReservar, onWaitlist }) 
      otro precio sin que nadie se lo hubiera advertido.
      Una fecha límite que no se ve no es una fecha límite. */
   const dia = (f) => fmtFecha(f, { day: 'numeric', month: 'short' }, evento);
-  const tieneDiseno = Boolean(evento.page_json?.wallet || evento.page_json?.credenciales);
+  const tieneDiseno = data?.tamano_tarjeta !== 'sin'
+    && Boolean(evento.page_json?.wallet || evento.page_json?.credenciales);
   const quedan = t.cupo != null ? Math.max(0, t.cupo - (t.vendidos || 0)) : null;
   const avisos = [];
   if (hasEarly && !ventaCerr) avisos.push(`Este precio hasta el ${dia(t.early_bird_hasta)}`);
@@ -705,10 +723,10 @@ function TarjetaBoleta({ t, evento, aforoLleno, data, onReservar, onWaitlist }) 
     /* En pantallas anchas la tarjeta va a la izquierda con un ancho tope y
        los datos a la derecha: a todo el ancho medía medio metro de alto y
        empujaba el botón fuera de la pantalla. */
-    <div className={`rounded-2xl border border-border bg-surface/50 p-4 ${tieneDiseno ? 'sm:grid sm:grid-cols-[minmax(0,20rem)_1fr] sm:gap-5 sm:items-center' : ''}`}
+    <div className={`tarjeta-boleta min-w-0 rounded-2xl border border-border bg-surface/50 p-4 ${tieneDiseno ? 'con-diseno' : ''}`}
       style={varsDeMarca(paleta)}>
       {tieneDiseno && (
-        <div className="mb-4 sm:mb-0 max-w-sm">
+        <div className="tarjeta-boleta-diseno">
           <WalletCard
             design={disenoDeEntrada(evento.page_json, t.nombre)}
             evento={evento}
@@ -733,7 +751,7 @@ function TarjetaBoleta({ t, evento, aforoLleno, data, onReservar, onWaitlist }) 
           )}
         </div>
       </div>
-      <div className="flex items-end justify-between gap-3 mt-2">
+      <div className="flex flex-wrap items-end justify-between gap-3 mt-2">
         <div>
           {isFree
             ? <p className="text-xl font-bold font-display text-text-1">Gratis</p>
@@ -748,7 +766,7 @@ function TarjetaBoleta({ t, evento, aforoLleno, data, onReservar, onWaitlist }) 
         {agotado && !ventaCerr && onWaitlist ? (
           <button
             onClick={() => onWaitlist(t)}
-            className="px-4 py-2 rounded-full text-xs font-semibold border border-warning/40 bg-warning/10 text-warning hover:bg-warning/20 transition-all"
+            className="whitespace-nowrap px-4 py-2 rounded-full text-xs font-semibold border border-warning/40 bg-warning/10 text-warning hover:bg-warning/20 transition-all"
           >
             Anotarme en lista
           </button>
@@ -756,7 +774,7 @@ function TarjetaBoleta({ t, evento, aforoLleno, data, onReservar, onWaitlist }) 
           <button
             disabled={agotado || ventaCerr}
             onClick={onReservar ? () => onReservar(t) : undefined}
-            className={`px-4 py-2 rounded-full text-xs font-semibold transition-all disabled:bg-surface-3 disabled:text-text-3 disabled:cursor-not-allowed ${paleta ? 'btn-marca' : 'bg-text-1 text-bg hover:bg-white'}`}
+            className={`whitespace-nowrap px-4 py-2 rounded-full text-xs font-semibold transition-all disabled:bg-surface-3 disabled:text-text-3 disabled:cursor-not-allowed ${paleta ? 'btn-marca' : 'bg-text-1 text-bg hover:bg-white'}`}
           >
             {/* Agotado y Cerrado son ESTADO, no etiqueta: el texto
                 personalizado no debe taparlos.
