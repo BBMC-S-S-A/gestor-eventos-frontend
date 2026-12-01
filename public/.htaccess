@@ -49,4 +49,20 @@
   <FilesMatch "\.(js|css|woff2?|png|jpe?g|svg|webp)$">
     Header set Cache-Control "public, max-age=31536000, immutable"
   </FilesMatch>
+  # El service worker NO puede ir con la regla de arriba.
+  #
+  # `sw.js` no lleva hash en el nombre: es el mismo archivo con contenido
+  # nuevo en cada despliegue, y es lo que el navegador mira para saber si hay
+  # versión nueva. Con «un año, immutable» —que le caía por terminar en .js—
+  # cualquier caché en el camino podía seguir entregando el viejo, el
+  # navegador no veía nada nuevo, nunca salía el aviso de «versión nueva» y
+  # F5 volvía a la versión anterior. Sólo Ctrl+Shift+R la saltaba.
+  # Encontrado el 1 de diciembre de 2026. Igual el manifiesto, por la misma
+  # razón: nombre fijo, contenido que cambia.
+  #
+  # Va DESPUÉS de la regla de los .js a propósito: con `Header set`, la
+  # última sección que coincide es la que queda.
+  <FilesMatch "^(sw\.js|manifest\.webmanifest)$">
+    Header set Cache-Control "no-cache, no-store, must-revalidate"
+  </FilesMatch>
 </IfModule>
