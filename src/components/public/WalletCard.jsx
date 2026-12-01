@@ -12,13 +12,25 @@ export { WALLET_DEFECTO, walletConfig };
 function fondo(d) {
   if (d.estilo === 'oscuro') return { background: '#0A0F1A', color: '#fff', border: '1px solid rgba(255,255,255,0.1)' };
   if (d.estilo === 'claro')  return { background: '#F4F6FB', color: '#0A0F1A', border: '1px solid #e2e8f0' };
+  /* Los colores de la escarapela (ver lib/paletaEscarapela.js): el papel
+     manda y la banda entra por la esquina, como en la impresa. */
+  if (d.estilo === 'escarapela') return { background: `linear-gradient(135deg, ${d.papel} 0%, ${d.papel} 55%, ${d.banda} 100%)`, color: d.texto, border: 'none' };
   if (d.estilo === 'neon')   return { background: `radial-gradient(120% 120% at 0% 0%, ${d.color1}, #05070d 70%)`, color: '#fff', border: `1px solid ${d.color2}55` };
   return { background: `linear-gradient(135deg, ${d.color1}, ${d.color2})`, color: '#fff', border: 'none' };
 }
 
+/* ¿Es oscuro este color? Para saber si subtítulos y chips van en
+   transparencias de negro (letra oscura) o de blanco (letra clara). */
+function esOscuro(hex) {
+  const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || ''));
+  if (!m) return false;
+  const n = parseInt(m[1], 16);
+  return (0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) < 140;
+}
+
 export default function WalletCard({ design = WALLET_DEFECTO, evento = {}, ticket = {}, puntos = null }) {
   const d = { ...WALLET_DEFECTO, ...design };
-  const claro = d.estilo === 'claro';
+  const claro = d.estilo === 'claro' || (d.estilo === 'escarapela' && esOscuro(d.texto));
   const sub = claro ? 'rgba(10,15,26,0.6)' : 'rgba(255,255,255,0.75)';
   const chip = claro ? 'rgba(10,15,26,0.08)' : 'rgba(255,255,255,0.15)';
   const nombre = ticket.guest_nombre || ticket.nombre || 'Asistente';
@@ -27,8 +39,12 @@ export default function WalletCard({ design = WALLET_DEFECTO, evento = {}, ticke
   const marca = evento.page_json?.branding?.plataforma || evento.organizador?.empresa || evento.titulo || 'GESTEK';
 
   return (
-    <div className="rounded-3xl overflow-hidden shadow-2xl p-5 sm:p-6 flex flex-col justify-between"
-      style={{ ...fondo(d), aspectRatio: '16 / 10', minHeight: 220 }}>
+    /* La proporción y el alto mínimo, sólo desde `sm`. Con 220px y 16:10 la
+       tarjeta exigía 352px de ancho y en un celular se salía por la derecha;
+       y con la proporción fija en un ancho de celular, la segunda fila de
+       etiquetas quedaba cortada. En celular crece lo que necesite. */
+    <div className="rounded-3xl overflow-hidden shadow-2xl p-5 sm:p-6 flex flex-col justify-between gap-4 w-full sm:aspect-[16/10] sm:min-h-[220px]"
+      style={fondo(d)}>
       {/* Cabecera */}
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">

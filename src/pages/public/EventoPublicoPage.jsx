@@ -32,6 +32,7 @@ import DescargarEntrada from '../../components/public/DescargarEntrada.jsx';
 import { guardarProgreso, leerProgreso, olvidarProgreso } from '../../lib/registroEnCurso.js';
 import { esKiosco, useVueltaAlInicio, AVISO } from '../../lib/kiosco.js';
 import { datosIniciales } from '../../lib/datosDeQuienEntra.js';
+import { paletaEscarapela, varsDeMarca } from '../../lib/paletaEscarapela.js';
 import ElegirSitio from '../../components/public/ElegirSitio.jsx';
 import Instrucciones from '../../components/public/Instrucciones.jsx';
 import { loQueQueda, textoDeLoQueFalta } from '../../lib/loQueFalta.js';
@@ -516,7 +517,10 @@ export default function EventoPublicoPage() {
               ) : (
                 /* Full-bleed: se sale del ancho máximo y llega de borde a borde de la pantalla. */
                 <div className="relative left-1/2 right-1/2 -mx-[50vw] w-screen overflow-hidden border-y sm:border border-border sm:rounded-3xl -mt-[52px] pt-[52px]">
-                  <div className="w-full bg-surface-2" style={{ aspectRatio: ratio }}>
+                  {/* Con tope de alto: de borde a borde y en 21:9, en un PC de
+                      1440px medía 617px —la pantalla entera— y había que bajar
+                      para descubrir que existía un formulario. */}
+                  <div className="w-full bg-surface-2" style={{ aspectRatio: ratio, maxHeight: '58vh' }}>
                     <img src={evento.cover_url} alt={evento.titulo} className="w-full h-full object-cover" />
                   </div>
                 </div>
@@ -560,6 +564,8 @@ export default function EventoPublicoPage() {
           <AvisoInvitacion
             invitacion={evento.invitacion}
             tipo={(evento.ticket_types || []).find(x => x.id === evento.invitacion?.ticket_type_id)}
+            paleta={paletaEscarapela(evento.page_json,
+              (evento.ticket_types || []).find(x => x.id === evento.invitacion?.ticket_type_id)?.nombre)}
             onRegistrarme={(t) => setReservaTipo(t)} />
         )}
 
@@ -800,7 +806,7 @@ const CUPO_NO_VALE = {
 /* El aviso de arriba para quien llega con su enlace personal. Si el enlace no
    vale —se quitó su correo, o está mal copiado— se dice aquí, antes de que
    busque una entrada que no le va a aparecer. */
-function AvisoInvitacion({ invitacion, tipo, onRegistrarme }) {
+function AvisoInvitacion({ invitacion, tipo, paleta, onRegistrarme }) {
   if (!invitacion || !tipo) {
     return (
       <div role="status" className="mx-auto max-w-3xl my-4 rounded-2xl border border-warning/40 bg-warning/10 px-4 py-3 text-sm">
@@ -808,13 +814,24 @@ function AvisoInvitacion({ invitacion, tipo, onRegistrarme }) {
       </div>
     );
   }
+  /* Con los colores de la escarapela de esa entrada: es SU invitación, y
+     tiene que parecerse a la escarapela que va a llevar puesta. */
   return (
-    <div role="status" className="mx-auto max-w-3xl my-4 rounded-2xl border border-border bg-surface px-4 py-3 text-sm flex flex-wrap items-center gap-3">
-      <div className="flex-1 min-w-0">
-        <p className="font-semibold">Tienes una invitación personal a «{tipo.nombre}»</p>
-        <p className="text-text-3 text-xs">Para {invitacion.email}. Es personal: no la compartas.</p>
+    <div role="status"
+      className="mx-auto max-w-3xl my-4 rounded-2xl border border-border bg-surface px-4 py-3 sm:px-5 sm:py-4 text-sm flex flex-wrap items-center gap-3"
+      style={paleta ? {
+        ...varsDeMarca(paleta),
+        background: `linear-gradient(135deg, ${paleta.papel} 0%, ${paleta.papel} 70%, ${paleta.banda} 100%)`,
+        color: paleta.texto, borderColor: 'transparent',
+      } : undefined}>
+      <div className="flex-1 min-w-[12rem]">
+        <p className="font-semibold text-base">Tienes una invitación personal a «{tipo.nombre}»</p>
+        <p className={`text-xs ${paleta ? '' : 'text-text-3'}`} style={paleta ? { opacity: 0.8 } : undefined}>
+          Para {invitacion.email}. Es personal: no la compartas.
+        </p>
       </div>
-      <button type="button" className="btn-primary btn-sm" onClick={() => onRegistrarme(tipo)}>Registrarme</button>
+      <button type="button" className="btn-marca px-5 py-2.5 rounded-full text-sm font-semibold w-full sm:w-auto"
+        onClick={() => onRegistrarme(tipo)}>Registrarme</button>
     </div>
   );
 }
@@ -1289,7 +1306,9 @@ export function ReservaModal({ tipo, slug, currency, evento, cupoToken = '', inv
     <ModalShell onClose={onClose} embebido={embebido}
       ancho={anchoModal(checkout.modal_ancho, 'sm:max-w-3xl')}
       alto={altoModal(checkout.modal_alto)}>
-      <form onSubmit={submit} className="grid-form">
+      {/* Botones, foco y barra de pasos con la banda de la escarapela de
+          esta entrada (ver lib/paletaEscarapela.js). */}
+      <form onSubmit={submit} className="grid-form" style={varsDeMarca(paletaEscarapela(evento?.page_json, tipo.nombre))}>
         {/* La cabecera manda sobre todo lo demas: es el que y el cuanto. Ocupa
             la fila entera y el precio sube de tamano, que es el dato por el que
             la gente decide. */}
