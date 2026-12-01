@@ -516,3 +516,115 @@ Con esto no queda Realtime de Supabase corriendo en segundo plano. El chat es el
 único que sigue en tiempo real cuando la pestaña está activa — que es lo
 correcto. Pasarlo a SSE contra Express (MIGRACION-SUPABASE.md §6 etapa 5) es para
 cuando se corte Supabase, no urge.
+
+## 7 · GESTEK en el celular — revisión del 1 de diciembre de 2026
+
+Revisión del 1 de diciembre de 2026, después de los PR frontend #120–#122.
+Se recorrieron todas las pantallas a 390×844 px (táctil) con datos simulados realistas: nombres y correos largos, 25 asistentes, 12 sesiones y 8 miembros de equipo. Cada causa se comprobó en el código. Las rutas son de `gestor-eventos-frontend/src`.
+
+Gravedad:
+- **Alta**: impide o complica seriamente una tarea en el teléfono.
+- **Media**: claramente incómodo.
+- **Baja**: pulido.
+
+---
+
+### La causa que más se repite
+
+Muchas rejillas sólo definen columnas desde `sm:` o `lg:` en adelante (`grid sm:grid-cols-2`). En el teléfono queda una sola columna de ancho automático. Si dentro hay un texto con `truncate` (nombre, correo), la columna se ensancha hasta el largo completo de ese texto, a veces 500–700 px. Lo que sobra queda cortado y no se puede alcanzar: **los botones de editar y borrar quedan fuera de la pantalla**.
+
+Arreglo: `grid-cols-1` en la base (equivale a `minmax(0,1fr)`), o `min-w-0` en los hijos. Hay 127 rejillas con ese patrón. Sólo fallan las que tienen texto truncado; las confirmadas están abajo, marcadas con ⊞.
+
+---
+
+### Alta
+
+| # | Pantalla | Problema | Causa | Arreglo |
+|---|---|---|---|---|
+| 1 | Resumen → Resumen ⊞ | Las dos columnas se salen ~300 px. No se ven los valores de «Información general», «Revisar ahora» de Gestbot ni los roles del equipo. | `pages/events/workspace/ResumenSection.jsx:159` | `grid-cols-1 lg:grid-cols-3` + `min-w-0` |
+| 2 | Resumen → Analytics ⊞ | «Origen del tráfico» y «Ventas por tipo» cortados: no se leen porcentajes ni ingresos. | `pages/events/tabs/AnalyticsTab.jsx:87`, `:116` | `grid-cols-1 lg:grid-cols-2`, `min-w-0` en el nombre |
+| 3 | Resumen → Analytics | La gráfica «Visitas y tickets por día» sale vacía, **en cualquier pantalla**: las barras en `%` no tienen altura de la que tomar el porcentaje. | `pages/events/tabs/AnalyticsTab.jsx:162-163` | `h-full`/`self-stretch` en la columna, o alturas en px |
+| 4 | Actividades → Speakers ⊞ | Las tarjetas se salen; editar y borrar quedan fuera de la pantalla. | `pages/events/tabs/agenda/AgendaSpeakers.jsx:10` | `grid-cols-1 sm:grid-cols-2` |
+| 5 | Zonas → Stands ⊞ | Igual: editar y borrar en x≈575, inalcanzables. | `pages/events/tabs/StandsTab.jsx:330` | `grid-cols-1 sm:grid-cols-2 …` |
+| 6 | Entradas y dinero → Boletas ⊞ | Con nombres largos («Estudiante (con carné vigente)») la tarjeta se sale y el botón de borrar queda medio cortado. | `pages/events/tabs/TicketsTab.jsx:98`, `:155` | `grid-cols-1 sm:grid-cols-2` + `min-w-0` |
+| 7 | Equipo → Vacantes ⊞ | Las tarjetas se salen; editar, borrar y el estado quedan en x≈600. | `pages/events/tabs/VacantesTab.jsx:99`, `:103` | `grid-cols-1`, `flex-1 min-w-0` en el título |
+| 8 | Equipo → Equipo y roles | **No se ve quién es quién**: el selector de rol aplasta el nombre y el correo a 0 px. Se puede cambiar el rol o quitar a alguien sin saber a quién. | `pages/events/tabs/EquipoTab.jsx:694-735` (select l.721) | En el teléfono, nombre arriba; selector y papelera en una segunda línea |
+| 9 | Mensajes → Chats | Un canal de nombre largo empuja sus iconos fuera de la pantalla. Hay 5 iconos de 24 px pegados (entre ellos ×, que borra): 34 objetivos táctiles de menos de 28 px. | `pages/events/tabs/ChatTab.jsx:609`, `:643-692` | `min-w-0` en la fila; en táctil, un solo botón «⋯» de 40 px con menú |
+| 10 | Actividades → Rueda de negocios | La barra Parrilla / Informe / … / Mis citas es más ancha que la pantalla y no se desliza: «Mis citas» no se puede alcanzar. | `pages/events/tabs/NetworkingTab.jsx:70` | `overflow-x-auto` + `whitespace-nowrap` |
+| 11 | /chat (Mensajes general) | Diseño de escritorio: la lista de eventos (260 px) se come la pantalla y el chat queda en ~80 px. No se puede usar. | `pages/chat/ChatHubPage.jsx:35`, `:38` | En el teléfono, un panel a la vez: lista → chat con «← Mensajes» |
+| 12 | Página pública del evento ⊞ | Las tarjetas de speakers se salen: nombres y empresas cortados sin «…». | `pages/events/editor/blocks.jsx:1217` | `'grid grid-cols-1 sm:grid-cols-2 gap-3'` (revisar los demás bloques) |
+
+### Media
+
+| # | Pantalla | Problema | Causa | Arreglo |
+|---|---|---|---|---|
+| 13 | Menú lateral (todas las pantallas) | La barra de arriba tapa la X del menú. Tocarla abre el buscador y el teclado, y el botón ☰ no cierra el menú. | `components/layout/AppLayout.jsx:34`, `:44`; `TopBar.jsx:133` (ambos `z-40`) | Menú en `z-50` y que ☰ alterne |
+| 14 | Asistentes → Escanear | La pantalla abre en «Código», no en «Cámara», y no recuerda la elección. Los selectores de modo son píldoras de ~28 px: difíciles de tocar de pie en la puerta. | `pages/events/tabs/CheckinTab.jsx:61`, `:735-747` | Cámara por defecto en táctil, guardarla en localStorage, botones de ≥40 px |
+| 15 | Asistentes → Escanear | El campo del código no apaga el autocorrector ni las mayúsculas automáticas: el teclado puede «corregir» un código. | `pages/events/tabs/CheckinTab.jsx:961-967` | `autoCapitalize="characters" autoCorrect="off" spellCheck={false}` |
+| 16 | Asistentes → Clientes | Nombres y correos quedan en 3–4 letras («Ana …», «anam…»): el estado y dos botones les dejan ~85 px. | `pages/events/tabs/ClientesTab.jsx:478-533` | Esconder el ojo en el teléfono y poner el estado bajo el nombre |
+| 17 | Asistentes → Acreditación | La vista previa de las escarapelas (2 columnas de ~170 px) parte los nombres letra por letra. Se ve roto, aunque la impresión sale bien. | `pages/events/workspace/asistentes/CredencialesSection.jsx:401`, `:389` | `grid-cols-1 sm:grid-cols-2`; filtro `w-full sm:w-64` |
+| 18 | Formularios largos | Guardar queda al final de páginas de 3.500–4.500 px y no se avisa de cambios sin guardar: Formularios, Proceso de compra, Emails, Diseñar escarapela. | `pages/events/tabs/FormularioTab.jsx:809-825`; `comercial/CheckoutSection.jsx:321`; `comercial/EmailsSection.jsx:405`; `asistentes/CredencialesSection.jsx:363` | Barra fija abajo en el teléfono que aparece al haber cambios |
+| 19 | Actividades → Calendario (lista) | Cada sesión deja ~130 px para el título: se parte en una o dos palabras por línea y la página mide ~5.000 px. | `pages/events/tabs/agenda/AgendaLista.jsx:61-63`, `:126`, `:88-90` | En el teléfono, hora arriba del título; acciones agrupadas |
+| 20 | Zonas → Mapa del evento ⊞ | La paleta (Expos / Sub-ev. / Puntos / Zonas / Puertas) queda cortada, incluido el «＋». | `pages/events/workspace/MapaSection.jsx:217` | `grid-cols-1 lg:grid-cols-[1fr_280px]` |
+| 21 | Resumen → Reporte | Tablas con ancho mínimo y desplazamiento lateral sin aviso: Ingresos, Hora pico y En la puerta quedan ocultas. | `pages/events/tabs/ReporteTab.jsx:146-147`, `:195-196`, `:249` | Filas como tarjetas en el teléfono |
+| 22 | Entradas y dinero → Facturación | Tabla de 720 px: sólo se ve «Asistente». | `pages/events/workspace/comercial/FacturacionSection.jsx:79-80` | Filas como tarjetas en el teléfono |
+| 23 | Entradas y dinero → Dinero | «Por cobrar» y «Devuelto» ocultos. El estado de cada pago sale cortado («Wompi · rechaz…»), y es lo más importante de la fila. | `pages/events/workspace/comercial/DineroSection.jsx:78-86`, `:133-135` | El estado como insignia en una segunda línea |
+| 24 | Mensajes → Chats | Al tocar un canal no se ve nada: los mensajes están una pantalla más abajo, en un área con su propio desplazamiento. | `pages/events/tabs/ChatTab.jsx:156`, `:248`, `:386` | Lista → conversación con «volver», o `scrollIntoView` |
+| 25 | Entradas y dinero → Promociones | El formulario «Nueva promoción» siempre abierto empuja las promociones existentes ~900 px. Sus campos en 2 columnas cortan el texto. | `pages/events/workspace/comercial/PromocionesSection.jsx:92`, `:105`, `:123` | Formulario tras un botón; `grid-cols-1 sm:grid-cols-2` |
+| 26 | Zonas → Aforo por zonas | «Tomar reporte» y «Limpiar» son enlaces de 11 px pegados, en una pantalla que se usa en vivo. | `pages/events/workspace/asistentes/AforoSection.jsx:363-369` | `btn-ghost btn-sm` con separación |
+| 27 | /mi-ticket (asistente) | El QR grande que se escanea en la puerta queda debajo del primer pantallazo. La fecha y el lugar salen cortados («… a las 02:00…»). | `pages/public/MiTicketPage.jsx:258-262`, `:590-592` | QR justo después del título; filas sin `truncate` |
+| 28 | Página pública del evento | Nada en el primer pantallazo permite inscribirse: las boletas empiezan en y≈1.700 de 6.300 px. La barra fija ocupa ~120 px en dos filas. | `pages/public/EventoPublicoPage.jsx:427-429` | Barra fija abajo «Regístrate / Comprar»; barra de arriba en una fila |
+| 29 | /eventos | Los filtros ocupan 4 filas: el primer evento empieza en y≈570. | `pages/events/EventsListPage.jsx:270-299` | En el teléfono, botón «Filtros (n)» |
+| 30 | /eventos | El botón «⋯» de cada tarjeta tapa el % de aforo y la barra. | `pages/events/EventsListPage.jsx:395`, `:370` | `pr-12` en la tarjeta |
+| 31 | /mi-espacio → Mis tareas | Completar una tarea es un círculo de 18 px sin confirmación, y los títulos se cortan tanto que varias filas se leen igual. | `components/widgets/espacio/EspacioWidgets.jsx:50`, `:53` | Área táctil ≥40 px; `line-clamp-2` |
+| 32 | Formularios → preguntas | Cada pregunta comparte fila con ↑ ↓ ✕ y su título se corta. | `pages/events/tabs/FormularioTab.jsx:623-647` | Botones en una fila aparte |
+
+### Baja
+
+| # | Pantalla | Problema | Causa |
+|---|---|---|---|
+| 33 | Varias | La insignia `.badge` se parte en dos líneas («Sin conectar» en Pagos e Integraciones). | `index.css:396` → `whitespace-nowrap flex-shrink-0` |
+| 34 | Mensajes → Emails | Los tres botones del pie se parten en dos líneas, y «Volver a la de fábrica» queda pegado a Guardar. | `comercial/EmailsSection.jsx:405-417` |
+| 35 | Asistentes → Quién entra | El campo del documento mide 24 px y no parece editable. | `pages/events/tabs/AcreditadosTab.jsx:238-240` |
+| 36 | Equipo → Tareas | Arrastrar tareas no funciona con el dedo: solo hay `PointerSensor` y las columnas van apiladas. | `pages/events/tabs/TareasTab.jsx:173`, `:194` |
+| 37 | Entradas y dinero → Lo que incluye | Nombres cortados por la casilla y «Eliminar», y nada indica que la tarjeta se abre. | `pages/events/tabs/DerechosTab.jsx:159-184` |
+| 38 | Equipo → Auditoría | La fecha a la derecha parte cada entrada en 4–5 líneas. | `pages/events/tabs/EquipoTab.jsx:181-199` |
+| 39 | Actividades → Calendario | En las franjas por aprobar, Aprobar y Rechazar cortan el título de lo que se aprueba. | `pages/events/tabs/AgendaTab.jsx:267-273` |
+| 40 | Actividades → Calendario | Muestra «9283% de quien entró» antes del evento. | `pages/events/tabs/agenda/ParticipacionResumen.jsx:67-75` |
+| 41 | Actividades → Torneos | La insignia «Puntaje por jurado» se parte en dos líneas. | `pages/events/tabs/TorneoTab.jsx:226-227` |
+| 42 | Resumen → Reporte | En «Operación», valores partidos («2 / 9»). | `pages/events/tabs/ReporteTab.jsx:317`, `:339-341` |
+| 43 | Tu página → Marca | La vista previa queda al final: no se ve el color mientras se elige. | `pages/events/workspace/WhiteLabelSection.jsx:118`, `:277` |
+| 44 | Resumen → Analytics | El rango de fechas de la gráfica se parte junto a la leyenda. | `pages/events/tabs/AnalyticsTab.jsx:183-194` |
+| 45 | Campana de notificaciones | El panel (330 px) se corta 8 px por la izquierda. | `components/layout/TopBar.jsx:203` |
+| 46 | Menú lateral cerrado | Se puede llegar a él con Tab, aunque esté escondido. | `components/layout/AppLayout.jsx:33-41` → `inert` |
+| 47 | /inicio → Mi trabajo | Muestra el estado en crudo («en_revision»). | `components/widgets/items/MiTrabajoWidget.jsx:20` |
+| 48 | /mi-ticket | «Imprimir» y «Descargar» son enlaces de 21 px, y no hay «Compartir» nativo para WhatsApp. | `pages/public/MiTicketPage.jsx:232-249` |
+| 49 | Tarjeta de la boleta | Corta el nombre del titular («María Fernanda de los …»). | `components/public/WalletCard.jsx:64` |
+| 50 | /ajustes → Notificaciones | Las viñetas quedan sobre el borde de la tarjeta. | `pages/settings/SettingsPage.jsx:1394` |
+| 51 | Textos | Hay textos internos de desarrollo visibles («Aún sin disparador en el backend», «pendiente de backend») y referencias a secciones que ya no existen: «Comercial → Analytics», «Comercial → Pagos», «Asistentes → Credenciales». | `comercial/EmailsSection.jsx:29,31`; `comercial/SeoSection.jsx:75`; IntegracionesSection; Invitaciones |
+| 52 | Configuración → Automatizaciones | Hay dos acciones principales que compiten («Guardar» sobre un estado vacío y «+ Nueva»). | — |
+
+### Otros hallazgos (no son de diseño)
+
+- **El panel de Gestbot se monta dos veces** en cada pantalla del evento (escritorio y menú móvil): pide `/eventos/:id/solicitudes` dos veces y duplica su temporizador. `pages/events/workspace/EventWorkspace.jsx:~583` y `~589`.
+- **Aforo por zonas puede romperse** si el servidor devuelve una lista: `setUltimo(d.at || …)` toma `Array.prototype.at` como función. `pages/events/workspace/asistentes/AforoSection.jsx`.
+
+### Revisado y bien
+
+Configuración → General, Anuncios, Ingresos por hora, Invitaciones, Documentos y el formulario de registro de la página pública (cabe entero y «Confirmar reserva» se ve sin desplazar). El QR de /mi-ticket (220 px) es escaneable. El panel «Personalizar» de /inicio está bien escondido.
+
+**Sin revisar** porque los datos simulados no alcanzan: Plano de venta, torneos con equipos y partidos, y la agenda pública (`/explorar/:slug/agenda` salió vacía; conviene confirmarla con datos reales).
+
+## 8 · Hallazgos del tester (documento «Hallazgos – Pruebas GESTEK»)
+
+Estado comprobado en el código el 1 de diciembre de 2026.
+
+| # | Hallazgo | Estado |
+|---|---|---|
+| 1 | El correo de confirmación sale con la plantilla de Supabase: en inglés, remitente «Supabase Auth», sin la marca de GESTEK y con el enlace sin botón. | **Pendiente (configuración).** El registro propio con correo en español ya existe (`modules/auth` del backend), pero sólo se usa con `AUTH_PROPIA=true`, que está apagado. Mientras tanto se arregla en Supabase: Authentication → Email Templates (plantilla en español con botón) y SMTP propio para el remitente. |
+| 2 | Ajustes → Marca: textos mezclados en inglés y español, y nombres distintos a los de la marca del evento. | **Hecho** (frontend PR #106, `src/lib/etiquetasDeMarca.js`). |
+| 3 | Ajustes → Organización: mandaba a «Organización → Equipo y roles», que no existe. | **Hecho** (PR #106): ahora explica que el equipo es de cada evento y lleva a «Mis eventos». |
+| 4a | PDF: la descripción tomaba el párrafo de «Políticas». | **Hecho** (PR #106). |
+| 4b | PDF: la descripción quedaba cortada a media frase. | **Hecho** (PR #106): el recorte termina en una frase completa. |
+| 4c | PDF: precios mal detectados (toma los cupos 40 y 60 como precios), no detecta «Gratis» ni dice qué precio es de qué boleta. | **Pendiente.** `src/lib/pdfEvento.js` (`RE.precio` y el bloque «Precios») no cambió. |
+| 5 | Gestbot responde siempre «mucha demanda». | **Pendiente.** Ese mensaje sale cuando fallan TODOS los proveedores de IA (`lib/agente.js`, final de la función del chat), y también cuando el servidor no tiene ninguna llave válida (`GROQ_API_KEY`, `GEMINI_API_KEY` o `ANTHROPIC_API_KEY`). Revisar las llaves en el servidor y el log `[agente] todos los proveedores fallaron`; además, el mensaje debería decir la causa cuando no hay llaves. |
