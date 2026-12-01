@@ -10,6 +10,7 @@ import { agruparBoletas } from '../../../lib/rolDeBoleta.js';
 import { Seccion, ControlesPresentacion, Grupo, Opciones, Interruptor } from './presentacion.jsx';
 import ImagePicker from '../../../components/ui/ImagePicker.jsx';
 import WalletCard, { walletConfig } from '../../../components/public/WalletCard.jsx';
+import { paletaEscarapela, varsDeMarca, disenoConEscarapela } from '../../../lib/paletaEscarapela.js';
 import { COVER_ASPECTOS, coverLayout } from '../../../components/public/EventChrome.jsx';
 import { tipoEspacio } from '../../../lib/espacio.js';
 import LlamaZona from '../../../components/aforo/LlamaZona.jsx';
@@ -579,6 +580,9 @@ function TicketsPreview({ data, evento, onReservar, onWaitlist, isEditor }) {
      *
      * Así que se dice. «Todavía no» es la verdad tanto si aún no se crearon
      * como si se desactivaron, y a diferencia del silencio invita a volver. */
+    /* Salvo con invitación: su entrada está en el aviso de arriba, y decirle
+       «las inscripciones no están abiertas» justo debajo es contradecirse. */
+    if (privadaInvitada && !isEditor) return null;
     if (!isEditor) {
       return (
         <section className="rounded-3xl border border-dashed border-border bg-surface/30 px-6 py-8 text-center">
@@ -692,17 +696,23 @@ function TarjetaBoleta({ t, evento, aforoLleno, data, onReservar, onWaitlist }) 
   /* El cupo sólo cuando aprieta: «quedan 87» de 100 no cambia lo que hace
      nadie, y un número por decir algo entrena a no leer los avisos. */
   if (!agotado && quedan != null && quedan <= 10) avisos.push(`Quedan ${quedan}`);
+  const paleta = paletaEscarapela(evento.page_json, t.nombre);
   return (
-    <div className="rounded-2xl border border-border bg-surface/50 p-4">
+    /* En pantallas anchas la tarjeta va a la izquierda con un ancho tope y
+       los datos a la derecha: a todo el ancho medía medio metro de alto y
+       empujaba el botón fuera de la pantalla. */
+    <div className={`rounded-2xl border border-border bg-surface/50 p-4 ${tieneDiseno ? 'sm:grid sm:grid-cols-[minmax(0,20rem)_1fr] sm:gap-5 sm:items-center' : ''}`}
+      style={varsDeMarca(paleta)}>
       {tieneDiseno && (
-        <div className="mb-4">
+        <div className="mb-4 sm:mb-0 max-w-sm">
           <WalletCard
-            design={walletConfig(evento.page_json, { publico: 'asistentes', tipo: t.nombre })}
+            design={disenoConEscarapela(walletConfig(evento.page_json, { publico: 'asistentes', tipo: t.nombre }), paleta)}
             evento={evento}
             ticket={{ tipo: { nombre: t.nombre } }}
           />
         </div>
       )}
+      <div className="min-w-0">
       <div className="flex items-start justify-between gap-3 mb-2">
         <div className="min-w-0">
           <div className="flex items-center gap-1.5">
@@ -742,7 +752,7 @@ function TarjetaBoleta({ t, evento, aforoLleno, data, onReservar, onWaitlist }) 
           <button
             disabled={agotado || ventaCerr}
             onClick={onReservar ? () => onReservar(t) : undefined}
-            className="px-4 py-2 rounded-full text-xs font-semibold bg-text-1 text-bg hover:bg-white transition-all disabled:bg-surface-3 disabled:text-text-3 disabled:cursor-not-allowed"
+            className={`px-4 py-2 rounded-full text-xs font-semibold transition-all disabled:bg-surface-3 disabled:text-text-3 disabled:cursor-not-allowed ${paleta ? 'btn-marca' : 'bg-text-1 text-bg hover:bg-white'}`}
           >
             {/* Agotado y Cerrado son ESTADO, no etiqueta: el texto
                 personalizado no debe taparlos.
@@ -758,6 +768,7 @@ function TarjetaBoleta({ t, evento, aforoLleno, data, onReservar, onWaitlist }) 
               : (data?.texto_boton || (isFree ? 'Regístrate' : 'Comprar'))}
           </button>
         )}
+      </div>
       </div>
     </div>
   );
