@@ -22,6 +22,7 @@ import { BrandHeader } from '../../../components/public/Branding.jsx';
 import WhiteLabelSection from '../workspace/WhiteLabelSection.jsx';
 import PublicacionSection from '../workspace/PublicacionSection.jsx';
 import ExportIframeModal from './ExportIframeModal.jsx';
+import PaginaPropiaHtml from './PaginaPropiaHtml.jsx';
 import VistaDesarrollador from './VistaDesarrollador.jsx';
 import AjustesDelSitio from './AjustesDelSitio.jsx';
 import EstadoPagina from './EstadoPagina.jsx';
@@ -463,6 +464,15 @@ export default function ExperienceBuilder({ evento, onClose, abrirEnDatos = fals
           </button>
         </div>
       </div>
+
+      {/* Página propia en HTML: el camino de «hazla con tu IA». Va antes del
+          JSON porque es lo que busca casi todo el que abre este modo. */}
+      {verDatos && (
+        <PaginaPropiaHtml key={pageId} evento={eventoVista} pagina={page}
+          onAplicarHtml={(html) => setPages(prev => prev.map(p => (p.id === pageId
+            ? (html ? { ...p, modo: 'html', html } : { ...p, modo: undefined, html: undefined })
+            : p)))} />
+      )}
 
       {verDatos && (
         <VistaDesarrollador

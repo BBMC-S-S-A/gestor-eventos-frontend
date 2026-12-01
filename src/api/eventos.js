@@ -35,6 +35,8 @@ export const eventosApi = {
   /* Qué columna del archivo llena cada pregunta. Por id de pregunta, no por
      su enunciado: renombrar una pregunta no debe romper el prellenado. */
   guardarMapeoPadron: (id, mapeo) => client.put(`/eventos/${id}/padron/mapeo`, { mapeo }).then(r => r.data),
+  /* El encargo para que una IA haga la página propia del evento (HTML). */
+  promptPagina      : (id) => client.get(`/eventos/${id}/pagina/prompt`).then(r => r.data),
   guardarFormulario : (id, campos) => client.put(`/eventos/${id}/formulario`, { campos }).then(r => r.data),
   /* Públicas (sin auth) */
   publicos     : (params = {}) => client.get('/eventos/publicos', { params }).then(r => r.data),
