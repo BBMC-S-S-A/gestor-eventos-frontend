@@ -242,8 +242,8 @@ function TicketCard({ ticket, slug, isEditing, onStartEdit, onCancelEdit, onSave
 
 /* ─────────── Form crear/editar ─────────── */
 
-/* Entradas privadas: sólo las cuentas VERIFICADAS de esta lista ven la entrada
-   en la página del evento y pueden registrarse; para el resto no existe. Lo
+/* Entradas privadas: con lista de correos la entrada no sale en la página
+   para nadie; cada invitado entra con su enlace personal. Lo
    comprueba el servidor en todos los caminos (registro, lista de espera y las
    dos pasarelas), no sólo esta pantalla.
 
@@ -260,10 +260,14 @@ function AccesoEntrada({ eventoId, ticketId, slug, ocultaEnPagina }) {
      guardar todavía no tiene enlace que funcione. */
   const [enlaces, setEnlaces] = useState(null);
   const [sinSecreto, setSinSecreto] = useState(false);
+  /* El enlace directo de la entrada (`?entrada=`), para quien lo tenga. Sólo
+     existe sin lista de correos: con lista, cada invitado usa el suyo. */
+  const [enlaceEntrada, setEnlaceEntrada] = useState(null);
   const recibir = (d) => {
     setRestringida(d.correos !== null);
     setLista(d.correos?.join('\n') || '');
     setEnlaces(d.enlaces || null);
+    setEnlaceEntrada(d.enlace_entrada || null);
     setSinSecreto(Boolean(d.sin_secreto));
   };
   useEffect(() => {
@@ -323,11 +327,45 @@ function AccesoEntrada({ eventoId, ticketId, slug, ocultaEnPagina }) {
       {restringida && enlaces?.length > 0 && (
         <EnlacesPersonales enlaces={enlaces} slug={slug} />
       )}
+      {!restringida && enlaceEntrada && (
+        <EnlaceDirecto token={enlaceEntrada} slug={slug} ocultaEnPagina={ocultaEnPagina} />
+      )}
       {fallo && <p role="alert" className="text-sm text-danger">{fallo}</p>}
       <button type="button" className="btn-secondary btn-sm" onClick={guardar}>
         {guardando ? 'Guardando…' : 'Guardar acceso'}
       </button>
     </fieldset>
+  );
+}
+
+/* El enlace directo de una entrada: lleva a la página del evento con el
+   formulario de ESA entrada abierto. Si la entrada no sale en la página, es
+   la única manera de llegar a ella: sirve para mandar un formulario aparte
+   (un colegio, los ponentes, un patrocinador) sin que lo vea todo el mundo. */
+function EnlaceDirecto({ token, slug, ocultaEnPagina }) {
+  const toast = useToast();
+  const base = typeof window !== 'undefined' ? window.location.origin : '';
+  const url = `${base}/explorar/${slug}?entrada=${token}`;
+  async function copiar() {
+    try { await navigator.clipboard.writeText(url); toast.success('Enlace de la entrada copiado.'); }
+    catch { toast.error('No se pudo copiar. Selecciona el enlace y cópialo a mano.'); }
+  }
+  return (
+    <div className="space-y-2 border-t border-border pt-3">
+      <p className="text-sm font-semibold">Enlace directo a esta entrada</p>
+      <p className="text-xs text-text-3">
+        {ocultaEnPagina
+          ? 'Esta entrada no sale en la página: sólo quien tenga este enlace puede inscribirse. Cualquiera que lo reciba puede usarlo, así que compártelo sólo con quien quieras.'
+          : 'Abre la página con el formulario de esta entrada ya abierto. Útil para mandarlo por correo o WhatsApp.'}
+      </p>
+      <div className="flex flex-wrap items-center gap-2">
+        <input readOnly value={url} onFocus={e => e.target.select()}
+          className="input flex-1 min-w-0 text-xs font-mono" aria-label="Enlace directo a esta entrada" />
+        <button type="button" className="btn-secondary btn-sm whitespace-nowrap" onClick={copiar}>
+          Copiar enlace
+        </button>
+      </div>
+    </div>
   );
 }
 
@@ -882,7 +920,9 @@ function TicketForm({ initial, slug, eventoId, currency, onSubmit, onCancel }) {
                 <b className="text-text-1">No mostrar en la página pública</b>
                 <br />
                 <span className="text-[11px] text-text-3">
-                  Se sigue pudiendo emitir desde el panel, pero no sale a la venta.
+                  No sale en la lista de entradas de la página. Se sigue pudiendo emitir desde el panel, y quien
+                  tenga su enlace directo puede inscribirse (el enlace aparece abajo, en «Acceso a la entrada»,
+                  después de guardar).
                 </span>
               </span>
             </label>

@@ -13,13 +13,13 @@ const panel = sinComentarios('src/pages/events/tabs/TicketsTab.jsx');
 
 test('la página lee ?inv y se lo pasa al servidor', () => {
   assert.match(pagina, /const invToken = params\.get\('inv'\) \|\| '';/);
-  assert.match(pagina, /eventosApi\.publicoBySlug\(slug, undefined, invToken \|\| undefined\)/);
-  assert.match(pagina, /\}, \[slug, invToken\]\);/);
+  assert.match(pagina, /eventosApi\.publicoBySlug\(slug, undefined, invToken \|\| undefined, entradaToken \|\| undefined\)/);
+  assert.match(pagina, /\}, \[slug, invToken, entradaToken\]\);/);
 });
 
 test('con invitación la respuesta no se comparte con la de otros', () => {
   assert.match(api, /\.\.\.\(inv \? \{ inv \} : \{\}\)/);
-  assert.match(api, /return data\.session \|\| inv \? pedir\(\) : compartida\(/);
+  assert.match(api, /return data\.session \|\| inv \|\| entrada \? pedir\(\) : compartida\(/);
 });
 
 test('el registro manda la invitación y fija el correo', () => {

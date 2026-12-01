@@ -62,7 +62,9 @@ test('una boleta que ya no existe cae a la lista, no rompe', () => {
   /* Un botón viejo en la web de un cliente no puede convertirse en una puerta
      cerrada: si la boleta se desactivó, se enseña la lista. */
   const src = leer(EMBED_PAGE);
-  assert.match(src, /const t = tipos\.find\(x => String\(x\.id\) === boletaParam\)/);
+  /* `pedida` es `boletaParam` o, si no hay, la entrada de un enlace `?entrada=`. */
+  assert.match(src, /const pedida = boletaParam \|\| evento\?\.enlace_entrada\?\.ticket_type_id \|\| '';/);
+  assert.match(src, /const t = tipos\.find\(x => String\(x\.id\) === pedida\)/);
   assert.match(src, /if \(t\) setReservaTipo\(t\);/,
     'sin el `if`, una boleta borrada dejaría el formulario en un estado imposible');
 });
