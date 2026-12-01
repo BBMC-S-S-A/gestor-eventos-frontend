@@ -18,8 +18,9 @@ const client = axios.create({
 client.interceptors.request.use(async (config) => {
   /* getSession() refresca solo si el token está por caducar, así que aquí no
      hay que preocuparse de eso: siempre devuelve uno utilizable o ninguno. */
-  const { data } = await auth.getSession();
-  const token = data.session?.access_token;
+  const sesion = 'sesionFijada' in config ? config.sesionFijada : (await auth.getSession()).data.session;
+  delete config.sesionFijada;
+  const token = sesion?.access_token;
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
     config.__conSesion = true;
