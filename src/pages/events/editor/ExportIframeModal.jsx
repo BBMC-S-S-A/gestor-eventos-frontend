@@ -9,6 +9,16 @@ import { confirmDialog } from '../../../components/ui/Confirm.jsx';
    donde quiera y trae de GESTEK solo lo que le sirve (boletas, cómo llegar,
    llaves del torneo…). Se copia el snippet y listo. */
 
+/* Una página en blanco que hace de «la web del cliente» para probar el botón
+   con el código tal cual se va a pegar. */
+function paginaDePrueba(codigo) {
+  return `<!doctype html><html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{margin:0;min-height:200px;display:flex;align-items:center;justify-content:center;
+font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#fff;color:#111}</style>
+</head><body>${codigo}</body></html>`;
+}
+
 export default function ExportIframeModal({ evento, bloque, label, onClose }) {
   const toast = useToast();
   const [modo,   setModo]   = useState('tipo');   // tipo | exacta
@@ -148,16 +158,37 @@ export default function ExportIframeModal({ evento, bloque, label, onClose }) {
       <div className="grid lg:grid-cols-[minmax(0,1fr)_340px] gap-0 max-h-[75vh] overflow-y-auto">
         {/* Vista previa real: es el mismo iframe que verá el visitante */}
         <div className="p-6 border-r border-border min-w-0">
-          <p className="text-xs font-semibold text-text-2 mb-2">Vista previa</p>
-          <div className="rounded-xl border border-border overflow-hidden bg-surface-2">
-            <iframe
-              key={url}
-              src={url}
-              title="Vista previa del embed"
-              className="w-full block bg-transparent"
-              style={{ height: `${Math.min(Math.max(Number(alto) || 600, 200), 900)}px`, border: 0 }}
-            />
-          </div>
+          <p className="text-xs font-semibold text-text-2 mb-2">
+            Vista previa · {alcance === 'boton' ? 'sólo el botón' : alcance === 'contenido' ? 'sólo el contenido, sin fondo' : 'la sección completa'}
+          </p>
+          {/* La vista previa enseña lo que se va a llevar, no siempre la
+              sección entera: elegir «Sólo el botón» y seguir viendo la
+              sección completa hacía dudar de qué se estaba copiando.
+              · Botón: el mismo código que se copia, en una página en blanco
+                que hace de «tu web» —con el widget real, no un dibujo—.
+              · Sin fondo: sobre un damero, para que se vea que es
+                transparente y tomará el fondo de donde se pegue. */}
+          {alcance === 'boton' ? (
+            <div className="rounded-xl border border-border overflow-hidden bg-white">
+              <iframe
+                key={codigoFinal}
+                srcDoc={paginaDePrueba(codigoFinal)}
+                title="Vista previa del botón"
+                className="w-full block"
+                style={{ height: '220px', border: 0 }}
+              />
+            </div>
+          ) : (
+            <div className={`rounded-xl border border-border overflow-hidden ${alcance === 'contenido' ? 'fondo-damero' : 'bg-surface-2'}`}>
+              <iframe
+                key={url}
+                src={url}
+                title="Vista previa del embed"
+                className="w-full block bg-transparent"
+                style={{ height: `${Math.min(Math.max(Number(alto) || 600, 200), 900)}px`, border: 0 }}
+              />
+            </div>
+          )}
           <p className="text-[11px] text-text-3 mt-2">
             Dentro de una web ajena, comprar abre la página del evento en una pestaña nueva
             (los pagos no funcionan bien incrustados).

@@ -622,3 +622,38 @@ img { -webkit-user-drag: none; user-drag: none; }
 }
 :is(button, a)[class*="group-hover"][class*=":opacity-100"]:focus-visible,
 [class*="group-hover"][class*=":opacity-100"]:has(button, a):focus-within { opacity: 1; }
+
+/* ── Bloque de boletas: decide por SU ancho, no por el de la pantalla ─────
+   Con `sm:` la tarjeta se ponía al lado de los datos en cuanto la PANTALLA
+   medía 640 px, aunque el bloque estuviera en una columna de 300 px: en el
+   editor, con el panel de propiedades abierto, el nombre salía en cuatro
+   líneas y el botón «Regístrate» cortado. Con una consulta de contenedor el
+   bloque se pone en fila sólo cuando él mismo tiene sitio. */
+.boletas-cq { container: boletas / inline-size; }
+.tarjeta-boleta-diseno { max-width: var(--ancho-tarjeta, 20rem); margin-bottom: 1rem; }
+.boletas-2col { display: grid; grid-template-columns: minmax(0, 1fr); gap: .75rem; }
+@container boletas (min-width: 34rem) {
+  .tarjeta-boleta.con-diseno {
+    display: grid; align-items: center; column-gap: 1.25rem;
+    grid-template-columns: minmax(0, var(--ancho-tarjeta, 20rem)) minmax(9rem, 1fr);
+  }
+  .tarjeta-boleta.con-diseno .tarjeta-boleta-diseno { margin-bottom: 0; }
+}
+/* Dos columnas sólo si cada una cabe; dentro de cada columna la boleta va
+   siempre encima de sus datos (la regla de arriba mide el bloque entero). */
+@container boletas (min-width: 44rem) {
+  .boletas-2col { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .boletas-2col .tarjeta-boleta.con-diseno { display: block; }
+  .boletas-2col .tarjeta-boleta.con-diseno .tarjeta-boleta-diseno { margin-bottom: 1rem; }
+}
+
+/* Damero de la vista previa «sin fondo» (Exportar como iframe): deja ver que
+   lo exportado es transparente. */
+.fondo-damero {
+  background-color: #fff;
+  background-image:
+    linear-gradient(45deg, #e7e5e4 25%, transparent 25%), linear-gradient(-45deg, #e7e5e4 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #e7e5e4 75%), linear-gradient(-45deg, transparent 75%, #e7e5e4 75%);
+  background-size: 16px 16px;
+  background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+}

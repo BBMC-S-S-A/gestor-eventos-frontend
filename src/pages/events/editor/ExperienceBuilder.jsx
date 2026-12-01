@@ -494,8 +494,13 @@ export default function ExperienceBuilder({ evento, onClose, abrirEnDatos = fals
             botones de la derecha, al nombre le quedaban ~110 px —«Título del
             eve…», «Información (f…», «Gana puntos y…»—. La lista sirve para
             ORDENAR secciones, y no se puede ordenar lo que no se lee. */}
+        {/* Con el panel de propiedades abierto, las tres columnas no caben
+            en una pantalla de portátil: el lienzo del medio se quedaba en
+            ~130 px y la página se veía aplastada justo mientras se editaba.
+            Mientras hay una sección elegida, la lista se esconde salvo en
+            pantallas muy anchas; al cerrar el panel vuelve. */}
         {!esLienzoPagina && (
-        <aside className="hidden lg:flex flex-col flex-shrink-0 w-[260px] rounded-2xl border border-border bg-surface/70 overflow-hidden sticky top-[64px] max-h-[calc(100vh-90px)]">
+        <aside className={`${sel ? 'hidden 2xl:flex' : 'hidden lg:flex'} flex-col flex-shrink-0 w-[260px] rounded-2xl border border-border bg-surface/70 overflow-hidden sticky top-[64px] max-h-[calc(100vh-90px)]`}>
           <div className="flex border-b border-border">
             {[[false, 'Secciones'], [true, 'Plantillas']].map(([v, label]) => (
               <button key={label} onClick={() => setVerPlantillas(v)}
@@ -671,7 +676,7 @@ export default function ExperienceBuilder({ evento, onClose, abrirEnDatos = fals
              el cuerpo. Sin ese `min-h-0` un hijo flexible se niega a encogerse
              por debajo de su contenido, y el desbordamiento se escapa hacia
              afuera en vez de convertirse en barra. */
-          <aside className="hidden lg:flex flex-col flex-shrink-0 w-[400px] xl:w-[460px] rounded-2xl border border-border bg-surface/80 backdrop-blur overflow-hidden sticky top-[64px] h-[calc(100vh-90px)]">
+          <aside className="hidden lg:flex flex-col flex-shrink-0 w-[360px] xl:w-[400px] 2xl:w-[460px] rounded-2xl border border-border bg-surface/80 backdrop-blur overflow-hidden sticky top-[64px] h-[calc(100vh-90px)]">
             <header className="flex items-center justify-between px-4 py-3 border-b border-border flex-shrink-0">
               <h3 className="text-[13px] font-semibold text-text-1 truncate">{labelDe(sel.type)}</h3>
               <button onClick={() => setSelId(null)} aria-label="Cerrar" className="text-text-3 hover:text-text-1 text-xs">✕</button>

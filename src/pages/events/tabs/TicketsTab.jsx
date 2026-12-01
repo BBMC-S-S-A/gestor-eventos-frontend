@@ -95,7 +95,9 @@ export default function TicketsTab({ evento }) {
       {tickets.length === 0 && !creating ? (
         <EmptyState onCreate={() => setCreating(true)} />
       ) : (
-        <div className="grid sm:grid-cols-2 gap-3">
+        /* `grid-cols-1` en la base: sin él la columna del teléfono se
+           ensanchaba hasta el nombre más largo y el borrar quedaba fuera. */
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {tickets.map(t => (
             <TicketCard
               key={t.id}
@@ -152,7 +154,7 @@ function TicketCard({ ticket, slug, isEditing, onStartEdit, onCancelEdit, onSave
   const deActividades = ticket.sesiones || [];
 
   return (
-    <div className={`rounded-3xl border bg-surface/40 p-5 group transition-all hover:border-border-2
+    <div className={`min-w-0 rounded-3xl border bg-surface/40 p-5 group transition-all hover:border-border-2
       ${ticket.activo ? 'border-border' : 'border-border/40 opacity-60'}
     `}>
       <div className="flex items-start justify-between gap-3 mb-3">
@@ -235,6 +237,63 @@ function TicketCard({ ticket, slug, isEditing, onStartEdit, onCancelEdit, onSave
         <p className="text-[11px] text-text-3 mt-3">
           Venta cierra {new Date(ticket.venta_hasta).toLocaleDateString('es-CO', { day: '2-digit', month: 'short', year: 'numeric' })}
         </p>
+      )}
+
+      <AccesoEnTarjeta ticket={ticket} slug={slug} />
+    </div>
+  );
+}
+
+/* Quién llega a esta entrada y con qué enlace, a la vista en la lista.
+ *
+ * Antes había que abrir cada entrada y bajar hasta «Acceso a la entrada»
+ * para encontrar su enlace o saber si era privada. Las invitaciones se
+ * reparten desde aquí, así que el enlace tiene que estar aquí.
+ *
+ * Los datos vienen en la lista (`privada`, `invitados`, `enlace_entrada`);
+ * un servidor anterior no los manda y entonces no se pinta nada. */
+function AccesoEnTarjeta({ ticket, slug }) {
+  const toast = useToast();
+  const [copiando, setCopiando] = useState(false);
+  if (!slug || (!ticket.privada && !ticket.enlace_entrada)) return null;
+  const base = typeof window !== 'undefined' ? window.location.origin : '';
+
+  async function copiar(texto, aviso) {
+    try { await navigator.clipboard.writeText(texto); toast.success(aviso); }
+    catch { toast.error('No se pudo copiar. Abre la entrada y copia el enlace desde «Acceso a la entrada».'); }
+  }
+  async function copiarInvitaciones() {
+    setCopiando(true);
+    try {
+      const d = await ticketsApi.leerAcceso(ticket.evento_id, ticket.id);
+      if (d.sin_secreto) { toast.error('Los enlaces personales no están disponibles: falta configurar el secreto del servidor.'); return; }
+      const enlaces = d.enlaces || [];
+      if (!enlaces.length) { toast.error('Esta entrada todavía no tiene correos invitados.'); return; }
+      await copiar(enlaces.map(e => `${e.email}\t${base}/explorar/${slug}/invitacion?inv=${e.token}`).join('\n'),
+        `${enlaces.length} ${enlaces.length === 1 ? 'enlace copiado' : 'enlaces copiados'}: correo y enlace, listos para pegar en una hoja.`);
+    } catch (e) { toast.error(e.response?.data?.error || e.message); }
+    finally { setCopiando(false); }
+  }
+
+  const estado = ticket.privada
+    ? `Privada · ${ticket.invitados} ${ticket.invitados === 1 ? 'invitado' : 'invitados'}`
+    : ticket.visible_publico === false ? 'Solo por enlace' : 'En la página';
+  return (
+    <div className="mt-4 pt-3 border-t border-border flex flex-wrap items-center justify-between gap-2">
+      <span className={`text-[11px] font-semibold uppercase tracking-wider ${ticket.privada || ticket.visible_publico === false ? 'text-accent' : 'text-text-3'}`}>
+        {estado}
+      </span>
+      {ticket.privada ? (
+        <button type="button" className="btn-secondary btn-sm whitespace-nowrap" disabled={copiando} onClick={copiarInvitaciones}
+          title="Copia cada correo con su enlace personal, uno por línea">
+          {copiando ? 'Copiando…' : 'Copiar invitaciones'}
+        </button>
+      ) : (
+        <button type="button" className="btn-secondary btn-sm whitespace-nowrap"
+          onClick={() => copiar(`${base}/explorar/${slug}?entrada=${ticket.enlace_entrada}`, 'Enlace de la entrada copiado.')}
+          title="Abre la página con el formulario de esta entrada">
+          Copiar enlace
+        </button>
       )}
     </div>
   );
