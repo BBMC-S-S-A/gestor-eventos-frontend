@@ -907,6 +907,9 @@ function AvisoCupo({ cupo, onTomar, tipoDisponible = true }) {
 }
 
 export function ReservaModal({ tipo, slug, currency, evento, cupoToken = '', invitacion = null, origen = '', onClose, onSuccess, embebido = false, kiosco = false }) {
+  /* Los colores de la escarapela de ESTA entrada, si el evento la diseñó
+     (ver lib/paletaEscarapela.js). `null` → el formulario de siempre. */
+  const paleta = useMemo(() => paletaEscarapela(evento?.page_json, tipo?.nombre), [evento?.page_json, tipo?.nombre]);
   /* Lo que ya había escrito, si volvió a abrir esta misma boleta sin haber
      terminado. `useState(() => …)` para que `leerProgreso` (localStorage +
      JSON.parse) se ejecute una sola vez, en el primer render, y no en cada
@@ -1340,33 +1343,44 @@ export function ReservaModal({ tipo, slug, currency, evento, cupoToken = '', inv
       alto={altoModal(checkout.modal_alto)}>
       {/* Botones, foco y barra de pasos con la banda de la escarapela de
           esta entrada (ver lib/paletaEscarapela.js). */}
-      <form onSubmit={submit} className="grid-form" style={varsDeMarca(paletaEscarapela(evento?.page_json, tipo.nombre))}>
+      <form onSubmit={submit} className="grid-form" style={varsDeMarca(paleta)}>
         {/* La cabecera manda sobre todo lo demas: es el que y el cuanto. Ocupa
             la fila entera y el precio sube de tamano, que es el dato por el que
             la gente decide. */}
         <div className="ancho">
-          <p className="text-xs uppercase tracking-widest text-text-3 font-semibold mb-2">
+          {/* Con escarapela diseñada, la cabecera es una franja con sus colores
+              —papel que se va a la banda, letras de la escarapela—: es lo
+              primero que se ve y lo que dice «esto es de este evento». Los
+              campos siguen sobre el fondo de siempre, que es donde se leen. */}
+          <div className={paleta ? 'rounded-2xl px-5 py-4 sm:px-6 sm:py-5' : ''}
+            style={paleta ? {
+              background: `linear-gradient(135deg, ${paleta.papel} 0%, ${paleta.papel} 60%, ${paleta.banda} 100%)`,
+              color: paleta.texto,
+            } : undefined}>
+          <p className={`text-xs uppercase tracking-widest font-semibold mb-2 ${paleta ? '' : 'text-text-3'}`}
+            style={paleta ? { opacity: 0.8 } : undefined}>
             {isFree ? 'Reserva tu cupo' : 'Compra tu boleta'}
           </p>
-          <h2 className="text-2xl sm:text-3xl font-bold font-display text-text-1 tracking-tight">{tipo.nombre}</h2>
+          <h2 className={`text-2xl sm:text-3xl font-bold font-display tracking-tight ${paleta ? '' : 'text-text-1'}`}>{tipo.nombre}</h2>
           <div className="flex items-baseline gap-2 mt-2 flex-wrap">
             {/* Con descuento se enseñan los dos: el de antes tachado y el de
                 ahora. Enseñar sólo el nuevo esconde justo lo que la persona
                 quiere ver, que es cuánto se ahorró. */}
             {promo && promo.precio_lista > promo.precio && (
-              <p className="text-lg text-text-3 line-through tabular-nums">
+              <p className={`text-lg line-through tabular-nums ${paleta ? 'opacity-70' : 'text-text-3'}`}>
                 ${promo.precio_lista.toLocaleString('es-CO', { maximumFractionDigits: 0 })}
               </p>
             )}
-            <p className="text-3xl font-bold font-display text-text-1 tabular-nums">
+            <p className={`text-3xl font-bold font-display tabular-nums ${paleta ? '' : 'text-text-1'}`}>
               {isFree ? 'Gratis' : `$${precio.toLocaleString('es-CO', { maximumFractionDigits: 0 })}`}
             </p>
-            {!isFree && <span className="text-xs text-text-3">{tipo.currency || currency}</span>}
+            {!isFree && <span className={`text-xs ${paleta ? 'opacity-70' : 'text-text-3'}`}>{tipo.currency || currency}</span>}
             {promo && (
               <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">
                 {promo.codigo} · ahorras ${Number(promo.ahorro || 0).toLocaleString('es-CO', { maximumFractionDigits: 0 })}
               </span>
             )}
+          </div>
           </div>
           {/* Sólo si hay algo que descontar: en una boleta gratis un campo de
               código es una pregunta sin respuesta posible. */}
@@ -2161,7 +2175,7 @@ function TraerMisDatos({ slug, campos, onEncontrado }) {
         {[['codigo', 'Con el código de mi boleta'], ['documento', 'Con mi documento']].map(([id, texto]) => (
           <button key={id} type="button" onClick={() => { setModo(id); setResultado(null); }}
             className={`px-2.5 py-1 rounded-full text-[11px] border transition-colors
-              ${modo === id ? 'border-accent bg-accent/10 text-text-1' : 'border-border text-text-3 hover:text-text-1'}`}>
+              ${modo === id ? 'chip-marca-activo text-text-1' : 'border-border text-text-3 hover:text-text-1'}`}>
             {texto}
           </button>
         ))}
