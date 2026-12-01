@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
+import { createPortal } from 'react-dom';
 import { QRCodeSVG } from 'qrcode.react';
 import { clientesApi } from '../../../../api/clientes.js';
 import { ticketsApi } from '../../../../api/tickets.js';
@@ -385,21 +386,58 @@ export default function CredencialesSection({ evento }) {
           </ul>
         </div>
 
-        {/* Hoja imprimible */}
-        <div className="credenciales-print grid grid-cols-2 md:grid-cols-3 gap-4">
+        {/* Las que se van a imprimir, en pantalla. */}
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-4 no-print">
           {aImprimir.map(f => (
             <Escarapela key={f.id} f={f} cfg={cfg} evento={evento} campos={campos} tam={tam} />
           ))}
         </div>
+
+        {/* La HOJA de impresión, aparte y colgada directamente de <body>.
+
+            Antes se imprimía la página entera con todo escondido con
+            `visibility: hidden`: lo escondido seguía ocupando su sitio, la
+            escarapela quedaba flotando a media hoja, y salían el encabezado y
+            el pie del navegador (fecha, título, dirección). Colgada de <body>,
+            al imprimir se quita todo lo demás de verdad y las escarapelas
+            empiezan arriba a la izquierda, una detrás de otra. */}
+        {typeof document !== 'undefined' && createPortal(
+          <div className="hoja-escarapelas" aria-hidden="true">
+            {aImprimir.map(f => (
+              <Escarapela key={f.id} f={f} cfg={cfg} evento={evento} campos={campos} tam={tam} />
+            ))}
+          </div>,
+          document.body,
+        )}
       </>)}
 
       <style>{`
+        .hoja-escarapelas { display: none; }
         @media print {
-          body * { visibility: hidden; }
-          .credenciales-print, .credenciales-print * { visibility: visible; }
-          .credenciales-print { position: absolute; inset: 0; padding: 10mm; display: flex !important; flex-wrap: wrap; gap: 6mm; align-content: flex-start; }
-          .escarapela { break-inside: avoid; width: ${tam.w}mm !important; height: ${tam.h}mm !important; border: 1px solid #ddd !important; }
-          .no-print { display: none !important; }
+          /* Margen 0: es lo que hace que el navegador no imprima su
+             encabezado y su pie. El aire lo pone el relleno de la hoja. */
+          @page { size: auto; margin: 0; }
+          html, body { background: #fff !important; }
+          body > *:not(.hoja-escarapelas) { display: none !important; }
+          .hoja-escarapelas {
+            display: flex !important; flex-wrap: wrap; align-content: flex-start;
+            gap: 4mm; padding: 8mm;
+          }
+          /* LOS COLORES. Los navegadores quitan los fondos al imprimir para
+             ahorrar tinta, salvo que la página pida lo contrario: sin esto el
+             papel y la banda salían en blanco (1 de diciembre de 2026). */
+          .hoja-escarapelas, .hoja-escarapelas * {
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+            color-adjust: exact !important;
+          }
+          .hoja-escarapelas .escarapela {
+            break-inside: avoid; page-break-inside: avoid;
+            width: ${tam.w}mm !important; height: ${tam.h}mm !important;
+            aspect-ratio: auto !important;
+            /* Guía de corte fina, que no tape el color del borde. */
+            box-shadow: none !important; outline: 0.2mm dashed #bbb; outline-offset: 0;
+          }
         }
       `}</style>
     </div>
