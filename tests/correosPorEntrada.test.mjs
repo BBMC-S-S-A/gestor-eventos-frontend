@@ -29,7 +29,12 @@ test('la pantalla de acceso sale sólo para entradas ya creadas', () => {
   assert.match(tab, /\{initial\?\.id && \(\s*<AccesoEntrada /);
 });
 
-test('avisa si además está oculta en la página pública', () => {
+test('el acceso es UNA elección: pública, privada por enlace o por correos', () => {
   assert.match(tab, /ocultaEnPagina=\{!form\.visible_publico\}/);
-  assert.match(tab, /restringida && ocultaEnPagina &&/);
+  assert.match(tab, /const modo = restringida \? 'correos' : ocultaEnPagina \? 'enlace' : 'publica';/);
+  assert.match(tab, /\['enlace', 'Privada por enlace'/);
+  assert.match(tab, /\['correos', 'Privada por correos autorizados'/);
+  assert.match(tab, /onCambiarVisible=\{\(v\) => update\('visible_publico', v\)\}/);
+  // «Guardar acceso» guarda también si sale o no en la página.
+  assert.match(tab, /if \(!restringida\) await ticketsApi\.editar\(eventoId, ticketId, \{ visible_publico: !ocultaEnPagina \}\);/);
 });

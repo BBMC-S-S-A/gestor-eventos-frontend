@@ -309,7 +309,22 @@ function AccesoEnTarjeta({ ticket, slug }) {
    Se guarda APARTE del resto de la entrada —tiene su propio botón y su propia
    ruta—, así que hay que decirlo: si no, se pega la lista, se pulsa el
    «Guardar» de abajo, y la lista no se guarda. */
-function AccesoEntrada({ eventoId, ticketId, slug, ocultaEnPagina }) {
+/* Quién puede llegar a la entrada: las TRES formas, como una sola elección.
+ *
+ * Pedido del 1 de diciembre de 2026: «debe haber un tipo de entrada que sea
+ * enviando un link —un registro privado—, y ahora sólo se pueden poner
+ * correos autorizados». El enlace existía, pero escondido detrás de «No
+ * mostrar en la página pública», en otra parte del formulario. Ahora:
+ *
+ *   · Pública: sale en la página y cualquiera se registra.
+ *   · Privada por enlace: no sale en la página; se registra quien tenga el
+ *     enlace (se copia aquí mismo).
+ *   · Privada por correos: sólo los correos de la lista, cada uno con su
+ *     enlace personal.
+ *
+ * «Guardar acceso» guarda la elección entera: la lista y si sale o no en la
+ * página. */
+function AccesoEntrada({ eventoId, ticketId, slug, ocultaEnPagina, onCambiarVisible }) {
   const toast = useToast();
   const [lista, setLista] = useState(null);
   const [restringida, setRestringida] = useState(false);
@@ -337,10 +352,17 @@ function AccesoEntrada({ eventoId, ticketId, slug, ocultaEnPagina }) {
     return () => { vigente = false; };
   }, [eventoId, ticketId]);
 
+  const modo = restringida ? 'correos' : ocultaEnPagina ? 'enlace' : 'publica';
+  const elegir = (m) => {
+    setRestringida(m === 'correos');
+    if (m !== 'correos') onCambiarVisible?.(m === 'publica');
+  };
+
   async function guardar() {
     setGuardando(true);
     setFallo('');
     try {
+      if (!restringida) await ticketsApi.editar(eventoId, ticketId, { visible_publico: !ocultaEnPagina });
       await ticketsApi.guardarAcceso(eventoId, ticketId,
         restringida ? lista.split(/[\s,;]+/).filter(Boolean) : null);
       /* Se relee para traer los enlaces de los correos recién guardados. */
@@ -355,10 +377,21 @@ function AccesoEntrada({ eventoId, ticketId, slug, ocultaEnPagina }) {
   return (
     <fieldset className="rounded-2xl border border-border p-4 space-y-3" disabled={lista === null || guardando}>
       <legend className="px-2 text-sm font-semibold">Acceso a la entrada</legend>
-      <label className="flex items-center gap-2 text-sm">
-        <input type="checkbox" checked={restringida} onChange={e => setRestringida(e.target.checked)} />
-        Limitar a correos autorizados
-      </label>
+      <div className="space-y-2" role="radiogroup" aria-label="Quién puede registrarse">
+        {[
+          ['publica', 'Pública', 'Sale en la página del evento y cualquiera se puede registrar.'],
+          ['enlace', 'Privada por enlace', 'No sale en la página. Se registra quien reciba el enlace: lo copias abajo y lo mandas por correo o WhatsApp.'],
+          ['correos', 'Privada por correos autorizados', 'Sólo los correos de una lista. Cada invitado recibe su enlace personal, de un solo uso.'],
+        ].map(([v, t, n]) => (
+          <label key={v} className={`flex items-start gap-3 rounded-xl border px-3 py-2.5 cursor-pointer ${modo === v ? 'border-accent bg-accent/5' : 'border-border'}`}>
+            <input type="radio" name={`acceso-${ticketId}`} className="mt-1" checked={modo === v} onChange={() => elegir(v)} />
+            <span className="text-sm">
+              <b className="text-text-1">{t}</b>
+              <span className="block text-xs text-text-3">{n}</span>
+            </span>
+          </label>
+        ))}
+      </div>
       {restringida && (
         <label className="block text-sm">
           Correos autorizados
@@ -373,13 +406,7 @@ function AccesoEntrada({ eventoId, ticketId, slug, ocultaEnPagina }) {
       {restringida && cuantos === 0 && (
         <p className="text-xs text-warning">Con la lista vacía nadie puede registrarse en esta entrada.</p>
       )}
-      {restringida && ocultaEnPagina && (
-        <p className="text-xs text-text-3">
-          «No mostrar en la página pública» está marcado. No hace falta: con lista de correos la entrada ya no
-          sale en la página; sólo por el enlace personal.
-        </p>
-      )}
-      <p className="text-xs text-text-3">Esta lista se guarda con su propio botón, aparte del resto de la entrada.</p>
+      <p className="text-xs text-text-3">El acceso se guarda con su propio botón, aparte del resto de la entrada.</p>
       {restringida && sinSecreto && (
         <p className="text-xs text-warning">Los enlaces personales no están disponibles: falta configurar el secreto del servidor.</p>
       )}
@@ -972,6 +999,7 @@ function TicketForm({ initial, slug, eventoId, currency, onSubmit, onCancel }) {
               </div>
             )}
 
+            {!initial?.id && (
             <label className="flex items-start gap-2 text-sm text-text-2 cursor-pointer">
               <input type="checkbox" checked={!form.visible_publico}
                 onChange={e => update('visible_publico', !e.target.checked)} className="mt-1" />
@@ -979,19 +1007,20 @@ function TicketForm({ initial, slug, eventoId, currency, onSubmit, onCancel }) {
                 <b className="text-text-1">No mostrar en la página pública</b>
                 <br />
                 <span className="text-[11px] text-text-3">
-                  No sale en la lista de entradas de la página. Se sigue pudiendo emitir desde el panel, y quien
-                  tenga su enlace directo puede inscribirse (el enlace aparece abajo, en «Acceso a la entrada»,
-                  después de guardar).
+                  Privada por enlace: no sale en la página y se registra quien tenga su enlace. Al crearla podrás
+                  copiar el enlace, o limitarla a correos autorizados, en «Acceso a la entrada».
                 </span>
               </span>
             </label>
+            )}
           </div>
         </div>
       )}
 
       {initial?.id && (
         <AccesoEntrada key={initial.id} eventoId={eventoId} ticketId={initial.id} slug={slug}
-          ocultaEnPagina={!form.visible_publico} />
+          ocultaEnPagina={!form.visible_publico}
+          onCambiarVisible={(v) => update('visible_publico', v)} />
       )}
 
       <div className="flex items-center justify-end gap-2 pt-2">
