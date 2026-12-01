@@ -9,8 +9,8 @@ import { numeroDeStand } from '../../../lib/expositoresUi.js';
 import { agruparBoletas } from '../../../lib/rolDeBoleta.js';
 import { Seccion, ControlesPresentacion, Grupo, Opciones, Interruptor } from './presentacion.jsx';
 import ImagePicker from '../../../components/ui/ImagePicker.jsx';
-import WalletCard, { walletConfig } from '../../../components/public/WalletCard.jsx';
-import { paletaEscarapela, varsDeMarca, disenoConEscarapela } from '../../../lib/paletaEscarapela.js';
+import WalletCard from '../../../components/public/WalletCard.jsx';
+import { paletaEscarapela, varsDeMarca, disenoDeEntrada } from '../../../lib/paletaEscarapela.js';
 import { idEnlace, idsInvitados } from '../../../lib/invitacion.js';
 import { COVER_ASPECTOS, coverLayout } from '../../../components/public/EventChrome.jsx';
 import { tipoEspacio } from '../../../lib/espacio.js';
@@ -710,7 +710,7 @@ function TarjetaBoleta({ t, evento, aforoLleno, data, onReservar, onWaitlist }) 
       {tieneDiseno && (
         <div className="mb-4 sm:mb-0 max-w-sm">
           <WalletCard
-            design={disenoConEscarapela(walletConfig(evento.page_json, { publico: 'asistentes', tipo: t.nombre }), paleta)}
+            design={disenoDeEntrada(evento.page_json, t.nombre)}
             evento={evento}
             ticket={{ tipo: { nombre: t.nombre } }}
           />

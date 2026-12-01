@@ -1,5 +1,5 @@
 import { qrPng } from './qrPng.jsx';
-import { WALLET_DEFECTO } from './wallet.js';
+import { WALLET_DEFECTO, esOscuro } from './wallet.js';
 
 /* La tarjeta de ingreso entera como PNG — no sólo el QR.
  *
@@ -67,6 +67,12 @@ function pintarFondo(ctx, d, W, H) {
     ctx.fillStyle = '#0A0F1A';
   } else if (d.estilo === 'claro') {
     ctx.fillStyle = '#F4F6FB';
+  } else if (d.estilo === 'escarapela') {
+    const g = ctx.createLinearGradient(0, 0, W, H);   // 135deg, como en pantalla
+    g.addColorStop(0, d.papel);
+    g.addColorStop(0.55, d.papel);
+    g.addColorStop(1, d.banda);
+    ctx.fillStyle = g;
   } else if (d.estilo === 'neon') {
     const g = ctx.createRadialGradient(0, 0, 0, 0, 0, W * 1.2);
     g.addColorStop(0, d.color1);
@@ -112,8 +118,8 @@ export async function tarjetaPng({ design, evento = {}, ticket = {}, qrValue: qr
   const ctx = canvas.getContext('2d');
   if (!ctx) return null;
 
-  const claro = d.estilo === 'claro';
-  const tinta = claro ? '#0A0F1A' : '#FFFFFF';
+  const claro = d.estilo === 'claro' || (d.estilo === 'escarapela' && esOscuro(d.texto));
+  const tinta = d.estilo === 'escarapela' ? d.texto : (claro ? '#0A0F1A' : '#FFFFFF');
   const sub   = claro ? 'rgba(10,15,26,0.6)' : 'rgba(255,255,255,0.75)';
   const chip  = claro ? 'rgba(10,15,26,0.08)' : 'rgba(255,255,255,0.15)';
 

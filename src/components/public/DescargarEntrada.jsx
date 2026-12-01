@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { descargarQrPng } from '../../lib/qrPng.jsx';
 import { descargarTarjetaPng } from '../../lib/tarjetaPng.jsx';
-import { walletConfig } from './WalletCard.jsx';
+import { disenoDeEntrada } from '../../lib/paletaEscarapela.js';
 import { baseEnlaces } from '../../lib/enlacesPublicos.js';
 import { Flotante, usePosicionFlotante } from '../ui/Flotante.jsx';
 
@@ -53,10 +53,7 @@ export default function DescargarEntrada({
 
   /* El mismo diseño que la tarjeta en pantalla: la variante del organizador
      resuelta por público y por tipo de boleta. */
-  const design = walletConfig(evento.page_json, {
-    publico: 'asistentes',
-    tipo: ticket.tipo?.nombre,
-  });
+  const design = disenoDeEntrada(evento.page_json, ticket.tipo?.nombre);
 
   /* El PDF se pide aquí y no en un correo: el correo puede tardar, caer en spam
      o ni siquiera existir si el organizador no configuró remitente. Esto está

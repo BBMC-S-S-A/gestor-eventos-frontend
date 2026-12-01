@@ -1,5 +1,5 @@
 import { QRCodeSVG } from 'qrcode.react';
-import { WALLET_DEFECTO, walletConfig } from '../../lib/wallet.js';
+import { WALLET_DEFECTO, esOscuro, walletConfig } from '../../lib/wallet.js';
 
 /* Tarjeta wallet del asistente — carné digital tipo membresía con QR y
    puntos de asistencia (gamificación). El diseño lo configura el organizador
@@ -19,14 +19,8 @@ function fondo(d) {
   return { background: `linear-gradient(135deg, ${d.color1}, ${d.color2})`, color: '#fff', border: 'none' };
 }
 
-/* ¿Es oscuro este color? Para saber si subtítulos y chips van en
+/* `esOscuro` (lib/wallet.js) decide si subtítulos y chips van en
    transparencias de negro (letra oscura) o de blanco (letra clara). */
-function esOscuro(hex) {
-  const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || ''));
-  if (!m) return false;
-  const n = parseInt(m[1], 16);
-  return (0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) < 140;
-}
 
 export default function WalletCard({ design = WALLET_DEFECTO, evento = {}, ticket = {}, puntos = null }) {
   const d = { ...WALLET_DEFECTO, ...design };

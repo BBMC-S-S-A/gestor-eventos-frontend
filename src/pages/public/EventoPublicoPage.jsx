@@ -22,7 +22,7 @@ import { useAuth } from '../../context/AuthContext.jsx';
 import { verificar } from '../../lib/validarDato.js';
 import AceptarTerminos, { useLegalEvento } from '../../components/public/AceptarTerminos.jsx';
 import { dividirEnModulos, convienePaginar } from '../../lib/modulosFormulario.js';
-import WalletCard, { walletConfig } from '../../components/public/WalletCard.jsx';
+import WalletCard from '../../components/public/WalletCard.jsx';
 import InscripcionSesionModal from './InscripcionSesionModal.jsx';
 import { enlaceBoleta } from '../../lib/enlacesPublicos.js';
 import BoletaConocida, { guardarBoleta } from '../../components/public/BoletaConocida.jsx';
@@ -32,7 +32,7 @@ import DescargarEntrada from '../../components/public/DescargarEntrada.jsx';
 import { guardarProgreso, leerProgreso, olvidarProgreso } from '../../lib/registroEnCurso.js';
 import { esKiosco, useVueltaAlInicio, AVISO } from '../../lib/kiosco.js';
 import { datosIniciales } from '../../lib/datosDeQuienEntra.js';
-import { paletaEscarapela, varsDeMarca } from '../../lib/paletaEscarapela.js';
+import { disenoDeEntrada, paletaEscarapela, varsDeMarca } from '../../lib/paletaEscarapela.js';
 import { idEnlace, idsInvitados } from '../../lib/invitacion.js';
 import ElegirSitio from '../../components/public/ElegirSitio.jsx';
 import Instrucciones from '../../components/public/Instrucciones.jsx';
@@ -1921,7 +1921,7 @@ export function ConfirmacionModal({ ticket, evento = {}, slug, checkout = {}, on
             gente guarda— se parece a la boleta de verdad. */}
         <div className="max-w-sm mx-auto mb-4">
           <WalletCard
-            design={walletConfig(evento.page_json, { publico: 'asistentes', tipo: ticket.tipo?.nombre })}
+            design={disenoDeEntrada(evento.page_json, ticket.tipo?.nombre)}
             evento={evento} ticket={ticket} puntos={null} />
         </div>
         <div className="rounded-2xl border border-border-2 bg-surface px-4 py-3 mb-4">

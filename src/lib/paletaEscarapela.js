@@ -14,14 +14,21 @@
  * organizador para papel impreso y puede no leerse en pantalla (crema sobre
  * naranja da 2,5:1). `botonDeMarca` elige claro u oscuro y ajusta el fondo
  * hasta que se lea. */
-import { impresionConfig, WALLET_DEFECTO } from './wallet.js';
+import { impresionConfig, walletConfig, WALLET_DEFECTO } from './wallet.js';
 import { botonDeMarca } from './esquemaAnfitrion.js';
 
 const BLANCO = '#FFFFFF';
 
 export function paletaEscarapela(pageJson, tipoNombre) {
   if (!pageJson) return null;
-  const c = impresionConfig(pageJson, { publico: 'asistentes', tipo: tipoNombre });
+  /* De la variante de asistentes SIN tipo: es la que se diseña en
+     Acreditación → Diseñar escarapela, y con la que se imprimen las de todos
+     los tipos. Antes se resolvía con el tipo, y si una variante del carné
+     digital nombraba ese tipo, se leían SUS colores de papel —que nadie edita
+     y siguen de fábrica—: la página salía sin colores aunque la escarapela
+     impresa sí los tuviera. */
+  const c = impresionConfig(pageJson, { publico: 'asistentes' });
+  if (c.vincular_paleta === false) return null;
   const banda = (tipoNombre && c.colores?.[tipoNombre]) || null;
   const papel = (tipoNombre && c.fondos?.[tipoNombre]) || c.fondo || BLANCO;
   if (!banda && String(papel).toUpperCase() === BLANCO) return null;
@@ -52,9 +59,20 @@ export function varsDeMarca(p) {
    no le puso los suyos: si sigue con el dorado de fábrica, hereda la
    escarapela; si eligió colores, se respetan. */
 export function disenoConEscarapela(diseno, paleta) {
+  if (!diseno) return diseno;
   if (!paleta) return diseno;
   const deFabrica = (diseno.estilo || 'gradiente') === 'gradiente'
     && diseno.color1 === WALLET_DEFECTO.color1 && diseno.color2 === WALLET_DEFECTO.color2;
   if (!deFabrica) return diseno;
   return { ...diseno, estilo: 'escarapela', papel: paleta.papel, banda: paleta.banda, texto: paleta.texto };
+}
+
+/* El diseño de la boleta digital de un tipo, con los colores de la escarapela
+   si están vinculados. Un solo sitio para la tarjeta de la landing, la de la
+   confirmación, la de /mi-ticket y la imagen que se descarga o se envía: las
+   cuatro son la misma boleta y tienen que verse igual. */
+export function disenoDeEntrada(pageJson, tipoNombre) {
+  return disenoConEscarapela(
+    walletConfig(pageJson, { publico: 'asistentes', tipo: tipoNombre }),
+    paletaEscarapela(pageJson, tipoNombre));
 }
