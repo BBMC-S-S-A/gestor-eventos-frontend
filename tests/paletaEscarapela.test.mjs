@@ -68,3 +68,51 @@ test('el formulario de registro lleva la paleta: franja de cabecera, botones y o
   const css = readFileSync('src/index.css', 'utf8');
   assert.match(css, /\.chip-marca-activo \{[\s\S]*?var\(--brand-primary, rgb\(var\(--color-accent\)\)\)/);
 });
+
+/* ── Vincular o no: «si es que se quiere» ───────────────────────────── */
+test('apagar «Usar estos colores en la página» deja la página como estaba', () => {
+  const diseno = { fondo: '#02ab9f', colores: { VIP: '#f47c22' } };
+  assert.ok(paletaEscarapela(pj(diseno), 'VIP'));
+  assert.equal(paletaEscarapela(pj({ ...diseno, vincular_paleta: false }), 'VIP'), null);
+  // Sin la clave (eventos de antes) sigue vinculada: es lo que ya hacía.
+  assert.ok(paletaEscarapela(pj({ ...diseno, vincular_paleta: undefined }), 'VIP'));
+});
+
+test('la paleta sale de la escarapela que se diseña e imprime, no de un carné por tipo', () => {
+  /* Un carné digital propio para VIP (variante con `tipos: ['VIP']`) no
+     tiene colores de papel: nadie los edita. La escarapela de VIP se imprime
+     con la variante general, así que la página tiene que leer ésa. */
+  const pageJson = { wallet: { variantes: [
+    { id: 'v1', nombre: 'General', publico: 'asistentes', tipos: [], fondo: '#02ab9f', colores: { VIP: '#f47c22' } },
+    { id: 'v2', nombre: 'Carné VIP', publico: 'asistentes', tipos: ['VIP'], estilo: 'oscuro' },
+  ] } };
+  const p = paletaEscarapela(pageJson, 'VIP');
+  assert.equal(p?.banda, '#f47c22');
+  assert.equal(p?.papel, '#02ab9f');
+});
+
+test('disenoDeEntrada: la misma boleta en la landing, la confirmación, /mi-ticket y la descarga', async () => {
+  const { disenoDeEntrada } = await import('../src/lib/paletaEscarapela.js');
+  const d = disenoDeEntrada(pj({ fondo: '#02ab9f', colores: { VIP: '#f47c22' } }), 'VIP');
+  assert.equal(d.estilo, 'escarapela');
+  assert.equal(d.banda, '#f47c22');
+  // Apagado: el diseño del carné tal cual.
+  assert.equal(disenoDeEntrada(pj({ fondo: '#02ab9f', vincular_paleta: false }), 'VIP').estilo, WALLET_DEFECTO.estilo);
+  for (const f of ['src/pages/public/EventoPublicoPage.jsx', 'src/pages/public/MiTicketPage.jsx',
+    'src/components/public/DescargarEntrada.jsx', 'src/components/public/EnviarEntrada.jsx',
+    'src/pages/events/editor/blocks.jsx']) {
+    assert.match(readFileSync(f, 'utf8'), /disenoDeEntrada\(/, `${f} no usa disenoDeEntrada`);
+  }
+});
+
+test('la imagen PNG de la boleta también pinta el estilo escarapela', () => {
+  const png = readFileSync('src/lib/tarjetaPng.jsx', 'utf8');
+  assert.match(png, /d\.estilo === 'escarapela'/);
+  assert.match(png, /const tinta = d\.estilo === 'escarapela' \? d\.texto/);
+});
+
+test('el interruptor está en Diseñar escarapela y se guarda con el diseño', () => {
+  const ed = readFileSync('src/pages/events/workspace/asistentes/CredencialesSection.jsx', 'utf8');
+  assert.match(ed, /checked=\{cfg\.vincular_paleta !== false\}/);
+  assert.match(ed, /set\(\{ vincular_paleta: e\.target\.checked \}\)/);
+});

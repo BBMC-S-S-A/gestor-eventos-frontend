@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { clientesApi } from '../../api/clientes.js';
 import { useToast } from '../../context/ToastContext.jsx';
 import { tarjetaPng } from '../../lib/tarjetaPng.jsx';
-import { walletConfig } from './WalletCard.jsx';
+import { disenoDeEntrada } from '../../lib/paletaEscarapela.js';
 import { enlaceBoleta } from '../../lib/enlacesPublicos.js';
 import { Flotante, usePosicionFlotante } from '../ui/Flotante.jsx';
 
@@ -94,7 +94,7 @@ export default function EnviarEntrada({ evento = {}, ticket = {}, qrValue, class
 
       if (typeof navigator.canShare === 'function') {
         try {
-          const design = walletConfig(evento.page_json, { publico: 'asistentes', tipo: ticket.tipo?.nombre });
+          const design = disenoDeEntrada(evento.page_json, ticket.tipo?.nombre);
           /* `qrValue` va como tal y no disfrazado de `qr_token` dentro de una
              copia del ticket: era la única forma de decirle a la tarjeta qué
              imprimir antes de que aceptara el valor de frente. */

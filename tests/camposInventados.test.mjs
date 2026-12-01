@@ -42,6 +42,7 @@ const PROPIOS = {
   /* Ajustes dentro de `page_json`: el servidor guarda el bloque entero y no
      nombra lo que lleva dentro, así que nunca aparecerán en su código. */
   boton_como_llegar: 'ajuste del bloque de mapa, dentro de page_json',
+  vincular_paleta: 'ajuste de la escarapela (page_json.wallet.variantes): ¿la página toma sus colores?',
   sin_caja: 'ajuste de presentación del bloque de información',
   cierre_texto: 'texto de cierre de la página, en page_json',
   cierre_titulo: 'texto de cierre de la página, en page_json',

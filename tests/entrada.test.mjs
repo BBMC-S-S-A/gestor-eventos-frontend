@@ -119,7 +119,9 @@ test('el PDF acepta el diseño del organizador', () => {
   assert.match(pdf, /design\?\.logo/, 'el PDF no usa el logo de la marca');
 
   const comp = leer(COMPONENTE);
-  assert.match(comp, /walletConfig\(/, 'el componente no resuelve la variante del organizador');
+  /* `disenoDeEntrada` resuelve la variante (walletConfig) y le pone los
+     colores de la escarapela si están vinculados. */
+  assert.match(comp, /disenoDeEntrada\(/, 'el componente no resuelve la variante del organizador');
   assert.match(comp, /design,/, 'el componente no le pasa el diseño al PDF');
 });
 

@@ -330,6 +330,26 @@ export default function CredencialesSection({ evento }) {
             </div>
           </div>
 
+          {/* Que la página se vea como la escarapela, si se quiere. La
+              escarapela, la boletería y el formulario de registro son lo que
+              una misma persona ve de un mismo evento: en papel, en la lista
+              de boletas y al inscribirse. Por defecto van juntos; quien
+              prefiera que la página siga con los colores de la marca, lo
+              apaga aquí. */}
+          <label className="flex items-start gap-3 rounded-2xl border border-border bg-surface/60 px-4 py-3 cursor-pointer">
+            <input type="checkbox" className="mt-1"
+              checked={cfg.vincular_paleta !== false}
+              onChange={e => set({ vincular_paleta: e.target.checked })} />
+            <span className="text-sm text-text-2 leading-relaxed">
+              <b className="text-text-1">Usar estos colores en la página del evento</b>
+              <span className="block text-xs text-text-3 mt-0.5">
+                La tarjeta de cada boleta, el formulario de registro, los avisos de invitación y la boleta
+                digital que recibe quien se inscribe toman el papel y la banda de su tipo. Apágalo si
+                prefieres que la página siga con los colores de la marca del evento.
+              </span>
+            </span>
+          </label>
+
           <div className="rounded-2xl border border-border bg-surface/40 px-4 py-3 text-xs text-text-2 leading-relaxed">
             <strong className="text-text-1">Un solo QR para todo.</strong> El que se imprime aquí
             es exactamente el mismo de la boleta digital: sirve para entrar, para sumar puntos

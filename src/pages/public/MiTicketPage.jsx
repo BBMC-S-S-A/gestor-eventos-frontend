@@ -5,7 +5,8 @@ import { useParams, Link, useSearchParams } from 'react-router-dom';
 import { QRCodeSVG } from 'qrcode.react';
 import { eventosApi } from '../../api/eventos.js';
 import { pagosApi } from '../../api/pagos.js';
-import WalletCard, { walletConfig } from '../../components/public/WalletCard.jsx';
+import WalletCard from '../../components/public/WalletCard.jsx';
+import { disenoDeEntrada } from '../../lib/paletaEscarapela.js';
 import EscarapelaImprimible, { ESTILOS_DE_IMPRESION } from '../../components/public/EscarapelaImprimible.jsx';
 import Instrucciones from '../../components/public/Instrucciones.jsx';
 import GLoader from '../../components/ui/GLoader.jsx';
@@ -229,7 +230,7 @@ export default function MiTicketPage() {
       {/* Tarjeta wallet (diseño del organizador · gamificación) = escarapela digital */}
       <div className="mt-6">
         <WalletCard
-          design={walletConfig(ticket.evento?.page_json, { publico: 'asistentes', tipo: ticket.tipo?.nombre })}
+          design={disenoDeEntrada(ticket.evento?.page_json, ticket.tipo?.nombre)}
           evento={ticket.evento || {}} ticket={ticket} puntos={ticket.puntos ?? null} />
         <div className="mt-3 flex items-center justify-center gap-4 flex-wrap">
           <button onClick={() => window.print()}

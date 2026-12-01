@@ -49,9 +49,24 @@ export const IMPRESION_DEFECTO = {
   marca_agua_url: '',
   marca_agua_opacidad: 12,
   borde: true,
+  /* ¿La página pública toma los colores de esta escarapela? Tarjeta de cada
+     boleta, aviso de invitación, formulario de registro y la boleta digital
+     que recibe quien se inscribe. `true` por defecto: es lo que ya hacía
+     desde el 1 de diciembre de 2026, y quien no lo quiera lo apaga en
+     Acreditación → Diseñar escarapela. */
+  vincular_paleta: true,
 };
 
 export const CLAVES_IMPRESION = Object.keys(IMPRESION_DEFECTO);
+
+/* ¿Es oscuro este color? Para saber si sobre él va letra clara u oscura.
+   Lo usan la tarjeta en pantalla y su PNG, que tienen que coincidir. */
+export function esOscuro(hex) {
+  const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || ''));
+  if (!m) return false;
+  const n = parseInt(m[1], 16);
+  return (0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) < 140;
+}
 
 export const PUBLICOS = [
   { value: 'asistentes', label: 'Asistentes',     nota: 'Quien compra o reserva una boleta.' },
