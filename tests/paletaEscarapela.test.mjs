@@ -44,13 +44,17 @@ test('la tarjeta digital hereda la escarapela sólo si sigue con los colores de 
   assert.deepEqual(disenoConEscarapela({ ...WALLET_DEFECTO }, null).estilo, 'gradiente');
 });
 
-test('la tarjeta no fuerza un ancho que no cabe en un celular', () => {
-  const card = readFileSync('src/components/public/WalletCard.jsx', 'utf8');
+test('la tarjeta crece con su contenido y no corta el logo', () => {
+  const card = readFileSync('src/components/public/WalletCard.jsx', 'utf8')
+    .replace(/\/\*[\s\S]*?\*\//g, '');
   assert.doesNotMatch(card, /minHeight: 220/);
-  assert.match(card, /sm:aspect-\[16\/10\] sm:min-h-\[220px\]/);
+  assert.doesNotMatch(card, /aspect-\[16\/10\]|aspectRatio: '16 \/ 10'/);
+  assert.match(card, /sm:min-h-\[220px\]/);
+  assert.match(card, /h-8 sm:h-10 w-auto max-w-\[4\.5rem\] sm:max-w-\[6rem\] object-contain/);
 });
 
-test('la portada a pantalla completa tiene tope de alto', () => {
+test('la portada tiene tope de alto SIN cambiar su proporción', () => {
   const pag = readFileSync('src/pages/public/EventoPublicoPage.jsx', 'utf8');
-  assert.match(pag, /aspectRatio: ratio, maxHeight: '58vh'/);
+  assert.match(pag, /aspectRatio: ratio, maxHeight: '58vh', maxWidth: `calc\(58vh \* \$\{numeroDeProporcion\(ratio\)\}\)`/);
+  assert.match(pag, /setAjuste\(dif > 1\.05 \|\| dif < 0\.95 \? 'contain' : 'cover'\)/);
 });

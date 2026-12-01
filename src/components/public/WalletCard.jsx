@@ -39,20 +39,27 @@ export default function WalletCard({ design = WALLET_DEFECTO, evento = {}, ticke
   const marca = evento.page_json?.branding?.plataforma || evento.organizador?.empresa || evento.titulo || 'GESTEK';
 
   return (
-    /* La proporción y el alto mínimo, sólo desde `sm`. Con 220px y 16:10 la
-       tarjeta exigía 352px de ancho y en un celular se salía por la derecha;
-       y con la proporción fija en un ancho de celular, la segunda fila de
-       etiquetas quedaba cortada. En celular crece lo que necesite. */
-    <div className="rounded-3xl overflow-hidden shadow-2xl p-5 sm:p-6 flex flex-col justify-between gap-4 w-full sm:aspect-[16/10] sm:min-h-[220px]"
+    /* Sin proporción fija: crece lo que necesite su contenido.
+
+       Con `aspect-ratio: 16/10` y `overflow: hidden`, cuando las etiquetas
+       pasan a dos filas —el nombre del tipo es largo, la tarjeta es estrecha—
+       la segunda se cortaba abajo, en celular y en PC. Y con `minHeight: 220`
+       exigía 352px de ancho y en un celular se salía por la derecha. Queda
+       sólo un alto mínimo desde `sm`, para que no salga aplastada. */
+    <div className="rounded-3xl overflow-hidden shadow-2xl p-5 sm:p-6 flex flex-col justify-between gap-4 w-full sm:min-h-[220px]"
       style={fondo(d)}>
       {/* Cabecera */}
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="text-[10px] uppercase tracking-widest" style={{ color: sub }}>{marca}</p>
-          <p className="text-lg font-bold font-display leading-tight truncate">{evento.titulo || 'Evento'}</p>
+          {/* Pasa a dos líneas en vez de cortarse en «IV Fittca 2…». */}
+          <p className="text-lg font-bold font-display leading-tight break-words line-clamp-2">{evento.titulo || 'Evento'}</p>
         </div>
         {d.logo
-          ? <img src={d.logo} alt="" className="w-10 h-10 rounded-xl object-cover flex-shrink-0" />
+          /* `contain` y ancho libre hasta un tope: un logo apaisado metido en
+             un cuadrado con `cover` perdía los lados (el de FITTCA salía
+             cortado arriba a la derecha). */
+          ? <img src={d.logo} alt="" className="h-8 sm:h-10 w-auto max-w-[4.5rem] sm:max-w-[6rem] object-contain flex-shrink-0" />
           : <div className="w-10 h-10 rounded-xl flex items-center justify-center font-bold flex-shrink-0" style={{ background: chip }}>{marca.charAt(0).toUpperCase()}</div>}
       </div>
 
