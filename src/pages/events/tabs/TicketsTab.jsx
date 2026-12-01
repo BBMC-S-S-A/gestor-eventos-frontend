@@ -301,9 +301,9 @@ function AccesoEntrada({ eventoId, ticketId, slug, ocultaEnPagina }) {
           Correos autorizados
           <textarea className="input mt-1 w-full" rows={4} value={lista || ''} onChange={e => setLista(e.target.value)} />
           <span className="text-xs text-text-3">
-            Un correo por línea · {cuantos} {cuantos === 1 ? 'correo' : 'correos'}. La entrada solo la ven, y solo
-            pueden registrarse, quienes inicien sesión con uno de estos correos ya verificado. Para los demás no
-            aparece en la página del evento.
+            Un correo por línea · {cuantos} {cuantos === 1 ? 'correo' : 'correos'}. Con lista, la entrada no
+            aparece en la página del evento para nadie: cada invitado entra con su enlace personal, que sale
+            abajo al guardar.
           </span>
         </label>
       )}
@@ -312,8 +312,8 @@ function AccesoEntrada({ eventoId, ticketId, slug, ocultaEnPagina }) {
       )}
       {restringida && ocultaEnPagina && (
         <p className="text-xs text-text-3">
-          «No mostrar en la página pública» está marcado: los invitados sólo podrán registrarse con su enlace
-          personal, no iniciando sesión en la página del evento.
+          «No mostrar en la página pública» está marcado. No hace falta: con lista de correos la entrada ya no
+          sale en la página; sólo por el enlace personal.
         </p>
       )}
       <p className="text-xs text-text-3">Esta lista se guarda con su propio botón, aparte del resto de la entrada.</p>
