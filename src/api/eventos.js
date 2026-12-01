@@ -1,4 +1,5 @@
 import client from './client.js';
+import { auth } from '../lib/sesion.js';
 
 /* La página pública del evento la piden varias piezas a la vez al abrir
    —la barra, la página, el mapa…— y cada una lanzaba su propia petición por
@@ -41,9 +42,13 @@ export const eventosApi = {
      sección en vez de la landing entera. Sin ella, incrustar «Cómo llegar» en
      una web ajena metía en su DOM todos los demás bloques con su configuración.
      Ver `bloqueDeSeccion` en el backend. */
-  publicoBySlug: (slug, seccion) => compartida(`${slug}|${seccion ?? ''}`, () => client
-    .get(`/eventos/publicos/slug/${slug}`, seccion ? { params: { seccion } } : undefined)
-    .then(r => r.data)),
+  publicoBySlug: async (slug, seccion) => {
+    const { data } = await auth.getSession();
+    const pedir = () => client.get(`/eventos/publicos/slug/${slug}`, {
+      params: seccion ? { seccion } : undefined, sesionFijada: data.session ?? null,
+    }).then(r => r.data);
+    return data.session ? pedir() : compartida(`${slug}|${seccion ?? ''}`, pedir);
+  },
   /* Términos y privacidad PROPIOS del evento (migración 0059). El formulario
      de inscripción los enlaza siempre. */
   legalPublico : (slug)        => client.get(`/eventos/publicos/slug/${slug}/legal`).then(r => r.data),

@@ -9,6 +9,7 @@ import { numeroDeStand } from '../../../lib/expositoresUi.js';
 import { agruparBoletas } from '../../../lib/rolDeBoleta.js';
 import { Seccion, ControlesPresentacion, Grupo, Opciones, Interruptor } from './presentacion.jsx';
 import ImagePicker from '../../../components/ui/ImagePicker.jsx';
+import WalletCard, { walletConfig } from '../../../components/public/WalletCard.jsx';
 import { COVER_ASPECTOS, coverLayout } from '../../../components/public/EventChrome.jsx';
 import { tipoEspacio } from '../../../lib/espacio.js';
 import LlamaZona from '../../../components/aforo/LlamaZona.jsx';
@@ -680,6 +681,7 @@ function TarjetaBoleta({ t, evento, aforoLleno, data, onReservar, onWaitlist }) 
      otro precio sin que nadie se lo hubiera advertido.
      Una fecha límite que no se ve no es una fecha límite. */
   const dia = (f) => fmtFecha(f, { day: 'numeric', month: 'short' }, evento);
+  const tieneDiseno = Boolean(evento.page_json?.wallet || evento.page_json?.credenciales);
   const quedan = t.cupo != null ? Math.max(0, t.cupo - (t.vendidos || 0)) : null;
   const avisos = [];
   if (hasEarly && !ventaCerr) avisos.push(`Este precio hasta el ${dia(t.early_bird_hasta)}`);
@@ -689,6 +691,15 @@ function TarjetaBoleta({ t, evento, aforoLleno, data, onReservar, onWaitlist }) 
   if (!agotado && quedan != null && quedan <= 10) avisos.push(`Quedan ${quedan}`);
   return (
     <div className="rounded-2xl border border-border bg-surface/50 p-4">
+      {tieneDiseno && (
+        <div className="mb-4">
+          <WalletCard
+            design={walletConfig(evento.page_json, { publico: 'asistentes', tipo: t.nombre })}
+            evento={evento}
+            ticket={{ tipo: { nombre: t.nombre } }}
+          />
+        </div>
+      )}
       <div className="flex items-start justify-between gap-3 mb-2">
         <div className="min-w-0">
           <div className="flex items-center gap-1.5">
