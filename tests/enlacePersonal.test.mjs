@@ -35,3 +35,11 @@ test('el panel ofrece el enlace de cada invitado', () => {
   assert.match(panel, /<EnlacesPersonales enlaces=\{enlaces\} slug=\{slug\} \/>/);
   assert.match(panel, /recibir\(await ticketsApi\.leerAcceso\(eventoId, ticketId\)\)/);
 });
+
+test('con el enlace, la entrada privada no va en la lista de boletas, sólo en el aviso', () => {
+  const bloques = sinComentarios('src/pages/events/editor/blocks.jsx');
+  assert.match(bloques, /const privadaInvitada = evento\.invitacion\?\.ticket_type_id;/);
+  assert.match(bloques, /\.filter\(t => t\.activo && t\.id !== privadaInvitada\)/);
+  // El aviso la sigue encontrando: sale de evento.ticket_types, no de la lista pintada.
+  assert.match(pagina, /tipo=\{\(evento\.ticket_types \|\| \[\]\)\.find\(x => x\.id === evento\.invitacion\?\.ticket_type_id\)\}/);
+});
