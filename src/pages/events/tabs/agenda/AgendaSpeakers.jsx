@@ -7,7 +7,7 @@ import { EditIcon, TrashIcon } from './agendaComun.jsx';
 
 export default function SpeakersList({ speakers, ownerId, editing, onEdit, onSave, onDelete }) {
   return (
-    <div className="grid sm:grid-cols-2 gap-3">
+    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
       {speakers.map(s => editing === s.id
         ? <div key={s.id} className="sm:col-span-2"><SpeakerForm ownerId={ownerId} initial={s} onCancel={() => onEdit(null)} onSave={(p) => onSave(s.id, p)} /></div>
         : <SpeakerCard key={s.id} speaker={s} onEdit={() => onEdit(s.id)} onDelete={() => onDelete(s)} />
@@ -67,7 +67,7 @@ export function SpeakerForm({ initial, ownerId, onSave, onCancel }) {
         <label className="label">Foto</label>
         <ImagePicker value={form.foto_url} onChange={url => setForm(f => ({...f, foto_url: url}))} ownerId={ownerId} placeholder="URL o subir foto" />
       </div>
-      <div className="grid sm:grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <input value={form.nombre} onChange={e => setForm(f => ({...f, nombre: e.target.value}))}
           placeholder="Nombre completo" required autoFocus
           className="input-form font-medium" />

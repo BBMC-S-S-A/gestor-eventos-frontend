@@ -156,9 +156,9 @@ export default function ResumenSection({ evento, soyOwner, onEditar, onAnuncio, 
         <Kpi label={diasRestantes !== null && diasRestantes >= 0 ? t('Días para el evento') : t('Estado')} valor={diasRestantes !== null && diasRestantes >= 0 ? diasRestantes : (evento.estado || '—')} />
       </div>
 
-      <div className="grid lg:grid-cols-3 gap-5">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
         {/* ── Columna principal ── */}
-        <div className="lg:col-span-2 space-y-5">
+        <div className="lg:col-span-2 space-y-5 min-w-0">
           {/* Mi trabajo */}
           <Card titulo={t('Mi trabajo')} accion={<button onClick={irATareas} className="text-xs text-accent hover:underline">{t('Ver tareas →')}</button>}>
             {misTareas.length === 0 ? (
@@ -265,7 +265,7 @@ export default function ResumenSection({ evento, soyOwner, onEditar, onAnuncio, 
         </div>
 
         {/* ── Columna derecha ── */}
-        <div className="space-y-5">
+        <div className="space-y-5 min-w-0">
           {/* Gestbot */}
           <div className="rounded-3xl border border-accent/25 bg-gradient-to-br from-accent/15 to-transparent p-5">
             <div className="flex items-center gap-2.5 mb-3">
