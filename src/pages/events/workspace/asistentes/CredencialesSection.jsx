@@ -35,6 +35,7 @@ const DEFECTO = {
   campos_extra: [],           // ids de campos_formulario (ej. Empresa, Cargo)
   campos_libres: [],          // { etiqueta, valor } — texto fijo que el organizador escribe
   colores: {},                // { 'VIP': '#d4af37', 'Staff': '#ef4444' }
+  fondos: {},                 // papel por tipo; el que no tenga usa `fondo`
 
   /* ── Diseño ──
      La escarapela era blanca con una banda azul marino y no había más:
@@ -152,6 +153,14 @@ export default function CredencialesSection({ evento }) {
   };
 
   const demo = filas[0] || { nombre: 'María Restrepo', tipo: 'VIP', codigo: 'ABC123', respuestas: {} };
+
+  /* Una vista previa POR TIPO. Con banda y papel distintos por tipo, una sola
+     escarapela de muestra enseñaba un cuarto del diseño: el organizador
+     cambiaba el color de «Rueda de negocios» y no veía nada. Cada muestra usa
+     a alguien de ese tipo si lo hay; si no, el nombre de ejemplo con ese tipo. */
+  const muestras = tiposPresentes.length
+    ? tiposPresentes.map(t => filas.find(f => f.tipo === t) || { ...demo, id: undefined, tipo: t })
+    : [demo];
 
   if (loading) return <p className="text-sm text-text-3 py-8">Cargando asistentes…</p>;
 
@@ -292,16 +301,29 @@ export default function CredencialesSection({ evento }) {
                 <div>
                   <label className="label">Color por tipo de asistente</label>
                   <div className="space-y-2">
+                    {/* Dos colores por tipo: la banda y el papel. El papel por
+                        tipo es opcional: mientras no se toque, ese tipo usa el
+                        «Papel» general de arriba, así que una escarapela ya
+                        diseñada no cambia por abrir esta pantalla. */}
+                    <div className="flex items-center gap-3 text-[11px] text-text-3">
+                      <span className="w-10 text-center">Banda</span>
+                      <span className="w-10 text-center">Papel</span>
+                    </div>
                     {tiposPresentes.map(t => (
                       <div key={t} className="flex items-center gap-3">
                         <input type="color" value={cfg.colores[t] || '#0A0F1A'}
+                          aria-label={`Color de la banda para ${t}`}
                           onChange={e => set({ colores: { ...cfg.colores, [t]: e.target.value } })}
+                          className="w-10 h-8 rounded-md border border-border bg-surface cursor-pointer p-0.5" />
+                        <input type="color" value={(cfg.fondos || {})[t] || cfg.fondo || '#FFFFFF'}
+                          aria-label={`Color del papel para ${t}`}
+                          onChange={e => set({ fondos: { ...(cfg.fondos || {}), [t]: e.target.value } })}
                           className="w-10 h-8 rounded-md border border-border bg-surface cursor-pointer p-0.5" />
                         <span className="text-sm text-text-2">{t}</span>
                       </div>
                     ))}
                   </div>
-                  <p className="text-[11px] text-text-3 mt-1">Diferencia de un vistazo VIP, Staff, prensa…</p>
+                  <p className="text-[11px] text-text-3 mt-1">Diferencia de un vistazo VIP, Staff, prensa… El papel que no cambies usa el «Papel» general.</p>
                 </div>
               )}
             </div>
@@ -323,11 +345,16 @@ export default function CredencialesSection({ evento }) {
         </div>
 
         {/* Vista previa a tamaño real proporcional */}
-        <div className="xl:sticky xl:top-4 space-y-2">
-          <p className="text-[11px] font-semibold uppercase tracking-widest text-text-3">Vista previa</p>
-          <div className="mx-auto" style={{ width: '100%', maxWidth: 320 }}>
-            <Escarapela f={demo} cfg={cfg} evento={evento} campos={campos} tam={tam} />
-          </div>
+        <div className="xl:sticky xl:top-4 space-y-2 xl:max-h-[calc(100vh-2rem)] xl:overflow-y-auto">
+          <p className="text-[11px] font-semibold uppercase tracking-widest text-text-3">
+            Vista previa{muestras.length > 1 ? ` · ${muestras.length} tipos` : ''}
+          </p>
+          {muestras.map(m => (
+            <div key={m.tipo} className="mx-auto space-y-1" style={{ width: '100%', maxWidth: 320 }}>
+              {muestras.length > 1 && <p className="text-[11px] text-text-2 truncate">{m.tipo}</p>}
+              <Escarapela f={m} cfg={cfg} evento={evento} campos={campos} tam={tam} />
+            </div>
+          ))}
           <p className="text-xs text-text-3">{tam.label} · así saldrá impresa.</p>
         </div>
       </div>
@@ -383,7 +410,7 @@ export default function CredencialesSection({ evento }) {
    al imprimir, el CSS de arriba le fija los milímetros exactos. */
 function Escarapela({ f, cfg, evento, campos, tam }) {
   const color = cfg.colores?.[f.tipo] || '#0A0F1A';
-  const fondo = cfg.fondo || '#FFFFFF';
+  const fondo = cfg.fondos?.[f.tipo] || cfg.fondo || '#FFFFFF';
   const texto = cfg.texto || '#0F172A';
   const bandaTexto = cfg.banda_texto || '#FFFFFF';
   const vertical = tam.h > tam.w;
