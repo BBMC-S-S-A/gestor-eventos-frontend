@@ -44,14 +44,15 @@ export const eventosApi = {
      Ver `bloqueDeSeccion` en el backend. */
   /* `inv` es el enlace personal de un invitado a una entrada privada: la
      respuesta cambia con él (trae su entrada y su correo), así que no se
-     comparte con la de nadie más. */
-  publicoBySlug: async (slug, seccion, inv) => {
+     comparte con la de nadie más. Lo mismo `entrada`: el enlace de una
+     entrada que no sale en la página (ver `firmaEnlaceEntrada` en el backend). */
+  publicoBySlug: async (slug, seccion, inv, entrada) => {
     const { data } = await auth.getSession();
-    const params = { ...(seccion ? { seccion } : {}), ...(inv ? { inv } : {}) };
+    const params = { ...(seccion ? { seccion } : {}), ...(inv ? { inv } : {}), ...(entrada ? { entrada } : {}) };
     const pedir = () => client.get(`/eventos/publicos/slug/${slug}`, {
       params: Object.keys(params).length ? params : undefined, sesionFijada: data.session ?? null,
     }).then(r => r.data);
-    return data.session || inv ? pedir() : compartida(`${slug}|${seccion ?? ''}`, pedir);
+    return data.session || inv || entrada ? pedir() : compartida(`${slug}|${seccion ?? ''}`, pedir);
   },
   /* «Tus invitaciones»: todas las entradas privadas de un invitado en los
      eventos de un mismo organizador, con su enlace único. */

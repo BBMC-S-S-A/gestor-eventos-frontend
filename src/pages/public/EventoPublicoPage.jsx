@@ -33,7 +33,7 @@ import { guardarProgreso, leerProgreso, olvidarProgreso } from '../../lib/regist
 import { esKiosco, useVueltaAlInicio, AVISO } from '../../lib/kiosco.js';
 import { datosIniciales } from '../../lib/datosDeQuienEntra.js';
 import { paletaEscarapela, varsDeMarca } from '../../lib/paletaEscarapela.js';
-import { idsInvitados } from '../../lib/invitacion.js';
+import { idEnlace, idsInvitados } from '../../lib/invitacion.js';
 import ElegirSitio from '../../components/public/ElegirSitio.jsx';
 import Instrucciones from '../../components/public/Instrucciones.jsx';
 import { loQueQueda, textoDeLoQueFalta } from '../../lib/loQueFalta.js';
@@ -128,6 +128,12 @@ export default function EventoPublicoPage() {
      invitado en `evento.invitacion`. */
   const invToken = params.get('inv') || '';
 
+  /* Enlace de UNA entrada: `?entrada=<firma>`. Para entradas que no salen en
+     la página —un formulario para un colegio, los ponentes, un patrocinador—
+     o para llevar a alguien directo al formulario de una que sí sale. El
+     servidor la resuelve y la devuelve en `evento.enlace_entrada`. */
+  const entradaToken = params.get('entrada') || '';
+
   /* ¿Hay sesión? La página pública no lo preguntaba nunca, y por eso el
      organizador que entraba a ver su propio evento publicado se encontraba la
      vista de un desconocido: sin panel, sin vuelta al panel, y con los enlaces
@@ -157,11 +163,23 @@ export default function EventoPublicoPage() {
 
   useEffect(() => {
     setLoading(true);
-    eventosApi.publicoBySlug(slug, undefined, invToken || undefined)
+    eventosApi.publicoBySlug(slug, undefined, invToken || undefined, entradaToken || undefined)
       .then(d => setEvento(d.evento))
       .catch(e => setError(e.message))
       .finally(() => setLoading(false));
-  }, [slug, invToken]);
+  }, [slug, invToken, entradaToken]);
+
+  /* Con el enlace de una entrada, el formulario se abre solo, una vez: quien
+     llega por ese enlace viene a inscribirse en ESA entrada. Si lo cierra,
+     el aviso de arriba tiene el botón para volver a abrirlo. */
+  const abiertoPorEnlace = useRef(false);
+  useEffect(() => {
+    if (abiertoPorEnlace.current || !evento || evento.cancelado) return;
+    const t = (evento.ticket_types || []).find(x => x.id === idEnlace(evento));
+    if (!t) return;
+    abiertoPorEnlace.current = true;
+    setReservaTipo(t);
+  }, [evento]);
 
   /* Suelo de la página pública: un evento publicado tiene que poder venderse
      aunque nadie haya abierto el editor visual.
@@ -568,6 +586,13 @@ export default function EventoPublicoPage() {
             }} />
         )}
 
+        {entradaToken && !invToken && (
+          <AvisoEnlaceEntrada
+            tipo={(evento.ticket_types || []).find(x => x.id === idEnlace(evento))}
+            pageJson={evento.page_json}
+            onRegistrarme={(t) => setReservaTipo(t)} />
+        )}
+
         {invToken && (
           <AvisoInvitacion
             invitacion={evento.invitacion}
@@ -838,6 +863,40 @@ function ImagenPortada({ src, alt, ratio }) {
 /* El aviso de arriba para quien llega con su enlace personal. Si el enlace no
    vale —se quitó su correo, o está mal copiado— se dice aquí, antes de que
    busque una entrada que no le va a aparecer. */
+/* El aviso del enlace de una entrada (`?entrada=`). Como el de la
+   invitación, pero sin correo: el enlace es de quien lo tenga. */
+function AvisoEnlaceEntrada({ tipo, pageJson, onRegistrarme }) {
+  if (!tipo) {
+    return (
+      <div role="status" className="mx-auto max-w-3xl my-4 rounded-2xl border border-warning/40 bg-warning/10 px-4 py-3 text-sm">
+        Este enlace de inscripción no es válido o la entrada ya no está disponible. Si crees que es un error, escríbele a la organización.
+      </div>
+    );
+  }
+  const paleta = paletaEscarapela(pageJson, tipo.nombre);
+  return (
+    <div role="status"
+      className="mx-auto max-w-3xl my-4 rounded-2xl border border-border bg-surface px-4 py-3 sm:px-5 sm:py-4 text-sm flex flex-wrap items-center gap-3"
+      style={paleta ? {
+        ...varsDeMarca(paleta),
+        background: `linear-gradient(135deg, ${paleta.papel} 0%, ${paleta.papel} 70%, ${paleta.banda} 100%)`,
+        color: paleta.texto, borderColor: 'transparent',
+      } : undefined}>
+      <div className="flex-1 min-w-[12rem]">
+        <p className="font-semibold text-base">Inscripción a «{tipo.nombre}»</p>
+        <p className={`text-xs ${paleta ? '' : 'text-text-3'}`} style={paleta ? { opacity: 0.8 } : undefined}>
+          Llegaste con un enlace directo a esta entrada.
+        </p>
+      </div>
+      <button type="button"
+        className="btn-marca px-5 py-2.5 rounded-full text-sm font-semibold w-full sm:w-auto"
+        onClick={() => onRegistrarme(tipo)}>
+        Registrarme
+      </button>
+    </div>
+  );
+}
+
 function AvisoInvitacion({ invitacion, tipos, pageJson, onRegistrarme }) {
   if (!invitacion || !tipos.length) {
     return (

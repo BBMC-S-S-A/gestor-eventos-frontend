@@ -46,6 +46,6 @@ test('reintentar vuelve a pedir de verdad', () => {
   /* Un contador que sube y no está en las dependencias del efecto es un botón
      que no hace nada — y eso se lee peor que no tenerlo. */
   const src = sinComentarios(readFileSync(EMBED, 'utf8'));
-  assert.match(src, /\}, \[slug, seccion, intento\]\);/,
+  assert.match(src, /\}, \[slug, seccion, intento, entradaParam\]\);/,
     'el contador de reintentos no dispara la carga otra vez');
 });

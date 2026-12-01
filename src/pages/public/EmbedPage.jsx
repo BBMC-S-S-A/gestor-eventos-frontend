@@ -93,6 +93,9 @@ export default function EmbedPage() {
      escribe «vip» antes que un UUID, y rechazárselo sería exigirle que copie
      un identificador para algo que en su cabeza tiene nombre. */
   const boletaParam = (params.get('boleta') || '').trim();
+  /* El enlace firmado de una entrada que no sale en la página (`?entrada=`):
+     el servidor sólo la devuelve con él, y entonces se abre como `boleta`. */
+  const entradaParam = (params.get('entrada') || '').trim();
   const origen      = (params.get('origen') || '').trim();
 
   /* La fuente de la web anfitriona. Puede venir en la URL (para Notion, Wix y
@@ -233,7 +236,7 @@ export default function EmbedPage() {
        sea que el resto de la página viajaba igual, dentro de la web de otro.
        El `useMemo` de abajo se queda: sigue haciendo falta para resolver el
        alias y para las secciones que se pintan con sus valores por defecto. */
-    eventosApi.publicoBySlug(slug, seccion)
+    eventosApi.publicoBySlug(slug, seccion, undefined, entradaParam || undefined)
       .then(d => { if (vivo) { setEvento(d.evento); setEstado('ok'); } })
       .catch(e => {
         if (!vivo) return;
@@ -249,7 +252,7 @@ export default function EmbedPage() {
         setEstado(status === 404 ? 'no_existe' : 'sin_conexion');
       });
     return () => { vivo = false; };
-  }, [slug, seccion, intento]);
+  }, [slug, seccion, intento, entradaParam]);
 
   /* Alto automático: el anfitrión escucha este postMessage y redimensiona
      el iframe. Sin esto quedaría cortado o con un hueco enorme debajo.
@@ -312,10 +315,11 @@ export default function EmbedPage() {
    * la persona sigue pudiendo registrarse. Un botón viejo en una web ajena no
    * puede convertirse en una puerta cerrada. */
   useEffect(() => {
-    if (!boletaParam || !evento || reservaTipo) return;
+    const pedida = boletaParam || evento?.enlace_entrada?.ticket_type_id || '';
+    if (!pedida || !evento || reservaTipo) return;
     const tipos = (evento.ticket_types || evento.tipos_ticket || []).filter(t => t.activo);
-    const buscada = String(boletaParam).toLowerCase();
-    const t = tipos.find(x => String(x.id) === boletaParam)
+    const buscada = String(pedida).toLowerCase();
+    const t = tipos.find(x => String(x.id) === pedida)
       || tipos.find(x => String(x.nombre || '').trim().toLowerCase() === buscada);
     if (t) setReservaTipo(t);
     /* eslint-disable-next-line */
