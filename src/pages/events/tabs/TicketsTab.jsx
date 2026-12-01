@@ -240,6 +240,56 @@ function TicketCard({ ticket, isEditing, onStartEdit, onCancelEdit, onSave, onDe
 
 /* ─────────── Form crear/editar ─────────── */
 
+function AccesoEntrada({ eventoId, ticketId }) {
+  const toast = useToast();
+  const [lista, setLista] = useState(null);
+  const [restringida, setRestringida] = useState(false);
+  const [guardando, setGuardando] = useState(false);
+  const [fallo, setFallo] = useState('');
+  useEffect(() => {
+    let vigente = true;
+    ticketsApi.leerAcceso(eventoId, ticketId).then(({ correos }) => {
+      if (!vigente) return;
+      setRestringida(correos !== null);
+      setLista(correos?.join('\n') || '');
+    }).catch(e => { if (vigente) setFallo(e.message); });
+    return () => { vigente = false; };
+  }, [eventoId, ticketId]);
+
+  async function guardar() {
+    setGuardando(true);
+    setFallo('');
+    try {
+      const { correos } = await ticketsApi.guardarAcceso(eventoId, ticketId,
+        restringida ? lista.split(/[\s,;]+/).filter(Boolean) : null);
+      setLista(correos?.join('\n') || '');
+      toast.success('Acceso a la entrada guardado.');
+    } catch (e) { setFallo(e.message); }
+    finally { setGuardando(false); }
+  }
+
+  return (
+    <fieldset className="rounded-2xl border border-border p-4 space-y-3" disabled={lista === null || guardando}>
+      <legend className="px-2 text-sm font-semibold">Acceso a la entrada</legend>
+      <label className="flex items-center gap-2 text-sm">
+        <input type="checkbox" checked={restringida} onChange={e => setRestringida(e.target.checked)} />
+        Limitar a correos autorizados
+      </label>
+      {restringida && (
+        <label className="block text-sm">
+          Correos autorizados
+          <textarea className="input mt-1 w-full" rows={4} value={lista || ''} onChange={e => setLista(e.target.value)} />
+          <span className="text-xs text-text-3">Un correo por línea. La entrada solo se muestra a cuentas verificadas de esta lista.</span>
+        </label>
+      )}
+      {fallo && <p role="alert" className="text-sm text-danger">{fallo}</p>}
+      <button type="button" className="btn-secondary btn-sm" onClick={guardar}>
+        {guardando ? 'Guardando…' : 'Guardar acceso'}
+      </button>
+    </fieldset>
+  );
+}
+
 function TicketForm({ initial, eventoId, currency, onSubmit, onCancel }) {
   const toast = useToast();
   const [form, setForm] = useState({
@@ -756,6 +806,8 @@ function TicketForm({ initial, eventoId, currency, onSubmit, onCancel }) {
           </div>
         </div>
       )}
+
+      {initial?.id && <AccesoEntrada key={initial.id} eventoId={eventoId} ticketId={initial.id} />}
 
       <div className="flex items-center justify-end gap-2 pt-2">
         <button type="button" onClick={onCancel} className="btn-ghost btn-sm">Cancelar</button>

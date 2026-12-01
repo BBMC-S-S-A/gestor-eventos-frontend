@@ -1,6 +1,8 @@
 import client from './client.js';
 
 export const ticketsApi = {
+  leerAcceso: (eventoId, ticketId) => client.get(`/eventos/${eventoId}/tickets/${ticketId}/acceso`).then(r => r.data),
+  guardarAcceso: (eventoId, ticketId, correos) => client.put(`/eventos/${eventoId}/tickets/${ticketId}/acceso`, { correos }).then(r => r.data),
   list   : (eventoId)                    => client.get(`/eventos/${eventoId}/tickets`).then(r => r.data),
   crear  : (eventoId, body)              => client.post(`/eventos/${eventoId}/tickets`, body).then(r => r.data),
   /* Las boletas de un tipo que se vendieron ANTES de que el tipo dijera «crea

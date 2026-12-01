@@ -1,17 +1,12 @@
 import client from './client.js';
 import { auth } from '../lib/sesion.js';
 
-/* La página pública del evento la piden varias piezas a la vez al abrir
-   —la barra, la página, el mapa…— y cada una lanzaba su propia petición por
-   lo mismo. Se comparte la que está en vuelo y su respuesta durante 15 s; un
-   fallo no se guarda, así el siguiente intento vuelve a preguntar. */
-const EN_COMUN_MS = 15 * 1000;
-const enComun = new Map(); // clave → { promesa, hasta }
+/* La landing comparte las peticiones simultáneas de visitantes anónimos. */
+const enComun = new Map();
 function compartida(clave, pedir) {
-  const r = enComun.get(clave);
-  if (r && r.hasta > Date.now()) return r.promesa;
-  const promesa = pedir().catch((e) => { enComun.delete(clave); throw e; });
-  enComun.set(clave, { promesa, hasta: Date.now() + EN_COMUN_MS });
+  if (enComun.has(clave)) return enComun.get(clave);
+  const promesa = pedir().finally(() => enComun.delete(clave));
+  enComun.set(clave, promesa);
   return promesa;
 }
 
