@@ -12,6 +12,7 @@ import { guardarBrandingLocal } from '../../hooks/useBranding.js';
 import { auth } from '../../lib/sesion.js';
 import { PAISES, bandera } from '../../lib/paises.js';
 import { API } from '../../lib/apiUrl.js';
+import { ETIQUETAS_DE_MARCA } from '../../lib/etiquetasDeMarca.js';
 
 /* Pagos, Notificaciones y Recompensas viven ahora como secciones
    propias en el sidebar (páginas dedicadas). */
@@ -341,7 +342,7 @@ export function WhiteLabelTab() {
             </div>
 
             <div className="field">
-              <label className="label">Frase / tagline</label>
+              <label className="label">{ETIQUETAS_DE_MARCA.tagline}</label>
               <input
                 value={tagline} onChange={e => setTagline(e.target.value)}
                 placeholder="Experiencias inolvidables"
@@ -354,9 +355,9 @@ export function WhiteLabelTab() {
                 etiqueta se parte y el cuadradito deja de poderse tocar bien.
                 Se apilan en movil y vuelven a la fila en cuanto hay sitio. */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <ColorField label="Color primario"  value={primary} onChange={setPrimary} />
-              <ColorField label="Color accent"    value={accent}  onChange={setAccent} />
-              <ColorField label="Fondo público"   value={bg}      onChange={setBg} />
+              <ColorField label={ETIQUETAS_DE_MARCA.primary} value={primary} onChange={setPrimary} />
+              <ColorField label={ETIQUETAS_DE_MARCA.accent}  value={accent}  onChange={setAccent} />
+              <ColorField label={ETIQUETAS_DE_MARCA.bg}      value={bg}      onChange={setBg} />
             </div>
 
             <div className="field">

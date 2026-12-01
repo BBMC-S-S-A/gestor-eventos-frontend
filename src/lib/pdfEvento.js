@@ -215,6 +215,77 @@ function primeraLinea(texto) {
  * `campos` prellenan el formulario; `detectados` lista qué se encontró para
  * mostrárselo al organizador (transparencia del "extraer + recomendar").
  */
+/* ── Elegir la descripción ───────────────────────────────────────────────
+ *
+ * Encabezados que anuncian la descripción del evento. Van anclados y sin
+ * texto detrás —o con dos puntos— porque son líneas de título, no frases: sin
+ * anclar, una descripción que empiece por «Descripción del lugar…» se tomaría
+ * a sí misma por encabezado. */
+const ENCABEZADO_DESCRIPCION =
+  /^\s*(?:descripci[oó]n(?:\s+del\s+evento)?|acerca\s+del?\s+evento|sobre\s+el\s+evento|de\s+qu[eé]\s+se\s+trata|resumen|presentaci[oó]n)\s*:?\s*$/i;
+
+/* Encabezados cuyo texto es letra pequeña: nunca es la descripción.
+ *
+ * Es la lista que arregla el fallo. No se intenta adivinar por el contenido
+ * —«no se realizan devoluciones» no tiene nada que lo delate sin contexto—
+ * sino por la sección bajo la que está, que es lo que el documento sí dice. */
+const ENCABEZADO_LETRA_PEQUENA =
+  /^\s*(?:pol[ií]ticas?|t[eé]rminos|condiciones|t[eé]rminos\s+y\s+condiciones|reglamento|aviso\s+legal|privacidad|devoluciones|exenci[oó]n|responsabilidad)\b/i;
+
+/* Un encabezado cualquiera: línea corta, sin punto final. Sirve para saber
+   que la sección anterior se acabó, aunque no reconozcamos cuál empieza. */
+const PARECE_ENCABEZADO = (l) => l.length <= 45 && !/[.;]$/.test(l);
+
+const TOPE_DESCRIPCION = 600;
+
+/* Recorta sin partir una frase por la mitad.
+ *
+ * Antes se cortaba en el último espacio antes del tope, y el tester lo vio:
+ * la descripción terminaba en «…apto para mayores de», que da a entender algo
+ * distinto de lo que el documento dice. Cortar en el último punto deja una
+ * frase entera; sólo si no hay ningún punto se cae al espacio de antes. */
+function recortar(t) {
+  if (t.length <= TOPE_DESCRIPCION) return t;
+  const punto = t.lastIndexOf('. ', TOPE_DESCRIPCION);
+  /* El punto tiene que dejar algo que valga la pena; si cae muy al principio,
+     recortar ahí devolvería una sola línea de un párrafo entero. */
+  if (punto > TOPE_DESCRIPCION * 0.4) return t.slice(0, punto + 1);
+  const espacio = t.lastIndexOf(' ', TOPE_DESCRIPCION);
+  return t.slice(0, espacio > 0 ? espacio : TOPE_DESCRIPCION) + '…';
+}
+
+function elegirDescripcion(texto, titulo) {
+  const lineas = String(texto).split('\n').map(l => l.trim());
+
+  /* `seccion`: 'descripcion' | 'pequena' | 'otra'. Se arrastra línea a línea,
+     que es como se lee un documento. */
+  let seccion = 'otra';
+  const candidatos = [];
+
+  for (const l of lineas) {
+    if (!l) continue;
+    if (ENCABEZADO_DESCRIPCION.test(l))         { seccion = 'descripcion'; continue; }
+    if (ENCABEZADO_LETRA_PEQUENA.test(l))       { seccion = 'pequena';     continue; }
+    if (PARECE_ENCABEZADO(l))                   { seccion = 'otra';        continue; }
+    if (l.length > 60 && l !== titulo && !RE.url.test(l)) candidatos.push({ texto: l, seccion });
+  }
+  if (!candidatos.length) return null;
+
+  /* 1 · lo que el documento dice que es la descripción, y el primero: si la
+     sección trae varios párrafos, el de arriba es el que la abre. */
+  const dicho = candidatos.find(c => c.seccion === 'descripcion');
+  if (dicho) return recortar(dicho.texto);
+
+  /* 2 · el más largo que no sea letra pequeña. */
+  const masLargo = (lista) => lista.slice().sort((a, b) => b.texto.length - a.texto.length)[0];
+  const limpios = candidatos.filter(c => c.seccion !== 'pequena');
+  if (limpios.length) return recortar(masLargo(limpios).texto);
+
+  /* 3 · todo era letra pequeña. Se devuelve igual, marcado como no seguro:
+     un campo vacío tampoco ayuda, y quien revisa lo ve. */
+  return recortar(masLargo(candidatos).texto);
+}
+
 export function parsearEvento(texto) {
   const limpio = (texto || '').replace(/\r/g, '').replace(/[ \t]{2,}/g, ' ');
   const detectados = [];
@@ -327,16 +398,38 @@ export function parsearEvento(texto) {
     detectados.push({ campo: 'Precios detectados', valor: preciosUnicos.map(p => `$${p.toLocaleString('es-CO')}`).join(', '), seguro: false });
   }
 
-  /* Descripción: el párrafo más largo que no sea el título. */
-  const parrafos = limpio.split('\n').map(l => l.trim())
-    .filter(l => l.length > 60 && l !== titulo && !RE.url.test(l));
-  if (parrafos.length) {
-    /* Se corta en el ultimo espacio antes del limite: antes partia a mitad de
-       palabra y el resultado parecia texto corrupto. */
-    const crudo = parrafos.sort((a, b) => b.length - a.length)[0];
-    const desc = crudo.length <= 600 ? crudo : crudo.slice(0, crudo.lastIndexOf(' ', 600)) + '…';
-    campos.descripcion = desc;
-    detectados.push({ campo: 'Descripción', valor: desc.slice(0, 80) + (desc.length > 80 ? '…' : ''), seguro: false });
+  /* Descripción: la de la sección que lo dice, y si no, la más larga que no
+     sea letra pequeña.
+
+     ── El fallo ──────────────────────────────────────────────────────────
+     Antes era «el párrafo más largo», a secas. Lo cazó un tester el 30 de
+     noviembre de 2026 con un PDF de feria: la descripción que proponía era
+
+         «No se realizan devoluciones de dinero bajo ninguna circunstancia…»
+
+     que es el párrafo de POLÍTICAS. Y gana casi siempre, porque las
+     condiciones de un evento se escriben largas por obligación mientras que
+     la descripción se escribe corta por oficio. O sea que no era mala suerte
+     con ese PDF: era lo que iba a pasar con la mayoría.
+
+     Lo que lo hace peor que un campo vacío es que el texto propuesto se LEE
+     bien —es español correcto, del mismo documento— así que quien revisa
+     deprisa lo da por bueno, y la ficha pública del evento acaba empezando
+     por la letra pequeña.
+
+     ── Cómo se elige ahora ───────────────────────────────────────────────
+       1. El párrafo que va bajo un encabezado que dice «Descripción».
+       2. Si no hay, el más largo que NO esté bajo letra pequeña.
+       3. Si todo es letra pequeña, el más largo: mejor eso que nada, y queda
+          marcado como no seguro igual que antes. */
+  const descripcion = elegirDescripcion(limpio, titulo);
+  if (descripcion) {
+    campos.descripcion = descripcion;
+    detectados.push({
+      campo: 'Descripción',
+      valor: descripcion.slice(0, 80) + (descripcion.length > 80 ? '…' : ''),
+      seguro: false,
+    });
   }
 
   const aviso = detectados.length === 0 && dudas.length === 0
