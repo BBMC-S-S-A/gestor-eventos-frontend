@@ -69,10 +69,10 @@ export default function AcreditacionSection({ evento, soyOwner, permisos = [] })
         Se diseñan aquí y se imprimen desde aquí.
       </p>
       {vistas.length > 1 && (
-        <div className="flex items-center gap-1 bg-surface-2 border border-border rounded-xl p-1 w-fit">
+        <div className="flex items-center gap-1 bg-surface-2 border border-border rounded-xl p-1 max-w-full overflow-x-auto no-scrollbar sm:w-fit">
           {vistas.map(([k, l]) => (
             <button key={k} onClick={() => setVista(k)}
-              className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all ${vista === k ? 'bg-surface-3 text-text-1' : 'text-text-3 hover:text-text-2'}`}>
+              className={`shrink-0 whitespace-nowrap px-3 py-1.5 rounded-lg text-sm font-medium transition-all ${vista === k ? 'bg-surface-3 text-text-1' : 'text-text-3 hover:text-text-2'}`}>
               {l}
             </button>
           ))}

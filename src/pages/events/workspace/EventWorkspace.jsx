@@ -660,7 +660,7 @@ export default function EventWorkspace() {
                   <button
                     key={tab.id}
                     onClick={() => irA(seccion.id, tab.id)}
-                    className={`relative px-4 py-2.5 text-[14px] font-medium transition-colors
+                    className={`relative shrink-0 whitespace-nowrap px-4 py-2.5 text-[14px] font-medium transition-colors
                                 ${tabActivo?.id === tab.id ? 'text-text-1' : 'text-text-3 hover:text-text-2'}`}
                   >
                     {t(tab.label)}

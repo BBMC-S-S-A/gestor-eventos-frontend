@@ -307,13 +307,16 @@ export default function ExperienceBuilder({ evento, onClose, abrirEnDatos = fals
   return (
     <div className="space-y-3">
       {/* ── Toolbar mínima con jerarquía ── */}
-      <div className="flex items-center justify-between gap-3 rounded-2xl border border-border bg-surface/90 backdrop-blur px-4 py-2.5 sticky top-0 z-30">
-        <p className="text-sm text-text-2 min-w-0 truncate">
+      {/* En el celular no cabía en una línea: el título se encogía a nada y
+          «Guardar cambios» quedaba cortado contra el borde derecho, fuera
+          de la pantalla. Ahora el título va arriba y los botones bajan. */}
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-2xl border border-border bg-surface/90 backdrop-blur px-4 py-2.5 sticky top-0 z-30">
+        <p className="text-sm text-text-2 min-w-0 truncate basis-full sm:basis-auto">
           <span className="font-semibold text-text-1">Editor de la página pública</span>
           <span className="text-text-3"> · {esLienzoPagina ? 'lienzo libre' : `${page?.blocks?.length || 0} secciones`}</span>
           {dirty && <span className="text-warning"> · cambios sin guardar</span>}
         </p>
-        <div className="flex items-center gap-1.5 flex-shrink-0">
+        <div className="flex flex-wrap items-center gap-1.5 sm:flex-shrink-0">
           {/* Si la página se ve o no, y qué falta para que valga la pena — aquí,
               que es donde se termina de montar. Antes eso vivía dos pantallas
               más atrás, en la cabecera del panel, junto con el botón de
@@ -335,7 +338,7 @@ export default function ExperienceBuilder({ evento, onClose, abrirEnDatos = fals
               <span className="w-1.5 h-1.5 rounded-full bg-accent" aria-hidden="true" />
             )}
           </button>
-          <button onClick={guardar} disabled={saving || !dirty} className="btn-gradient btn-sm">
+          <button onClick={guardar} disabled={saving || !dirty} className="btn-gradient btn-sm whitespace-nowrap">
             {saving ? <><Spinner size="sm" /> Guardando…</> : 'Guardar cambios'}
           </button>
         </div>
