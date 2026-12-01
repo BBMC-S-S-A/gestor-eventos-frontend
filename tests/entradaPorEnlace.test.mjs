@@ -34,7 +34,7 @@ test('con el enlace, el formulario de esa entrada se abre solo una vez', () => {
 });
 
 test('la escondida del enlace va en su aviso, no en la lista de boletas', () => {
-  assert.match(bloques, /\.filter\(t => !\(t\.id === idEnlace\(evento\) && t\.visible_publico === false\)\)/);
+  assert.match(bloques, /\.filter\(t => t\.visible_publico !== false && !t\.privada\);/);
 });
 
 test('el embed también abre la entrada del enlace', () => {
