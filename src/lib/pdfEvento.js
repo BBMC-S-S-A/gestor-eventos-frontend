@@ -73,7 +73,6 @@ const RE = {
   /* 17/09/2026 · 17-09-2026 · 2026-09-17 */
   fechaNum:  /\b(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})\b|\b(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})\b/g,
   hora:      /\b(\d{1,2})(?::(\d{2}))?\s*(a\.?\s?m\.?|p\.?\s?m\.?|h(?:oras)?|hrs?)\b/gi,
-  precio:    /(?:\$|COP|USD|ARS|MXN|precio[:\s]*)\s?([\d][\d.,]{1,12})/gi,
   email:     /\b[\w.+-]+@[\w-]+\.[\w.-]+\b/i,
   url:       /\bhttps?:\/\/[^\s]+|\bwww\.[^\s]+/i,
   /* El aforo pide contexto de verdad, y la razón es un caso real: antes esta
@@ -286,6 +285,77 @@ function elegirDescripcion(texto, titulo) {
   return recortar(masLargo(candidatos).texto);
 }
 
+/* ── Precios y boletas ───────────────────────────────────────────────────
+   Un número solo es precio si lo precede una marca de moneda ($, COP, USD…)
+   o la palabra precio/valor, y no lo sigue una palabra de capacidad. Así
+   «Cupos: 40» o «Aforo máximo 60 personas» ya no cuentan como precios. */
+const RE_PRECIO_LINEA = /(?:\$|\b(?:COP|USD|ARS|MXN)\b|\b(?:precio|valor)\b)\s*:?\s*\$?\s*(\d[\d.,]*)(?:\s*(?:COP|USD|ARS|MXN)\b)?/gi;
+const RE_GRATIS = /(?<![\wáéíóú])(?:entrada libre|gratis|gratuit[oa]s?|sin costo)(?![\wáéíóú])|(?<=[:|—–-]\s{0,3})libre(?=\s*$)/gi;
+const RE_CAPACIDAD_DESPUES = /^\s*(?:cupos?|aforo|capacidad|personas|asistentes|sillas|puestos|pers\b)/i;
+const RE_CAPACIDAD_ANTES = /(?:cupos?|aforo|capacidad)\s*(?:m[aá]ximo|total)?\s*[:\-]?\s*$/i;
+
+function numeroDePrecio(raw) {
+  let t = raw.replace(/[.,]+$/, '');
+  if (/^\d{1,3}([.,]\d{3})+$/.test(t)) t = t.replace(/[.,]/g, '');
+  else if (/^\d{1,3}(\.\d{3})+,\d{1,2}$/.test(t)) t = t.replace(/\./g, '').replace(',', '.');
+  else t = t.replace(',', '.');
+  const n = Number(t);
+  return Number.isFinite(n) && n >= 0 && n < 100000000 ? n : null;
+}
+
+function limpiarNombre(txt) {
+  const n = txt.replace(/^[\s\-—–|:•·*>.\d)]+/, '')
+    .replace(/[\s\-—–|:•·*>.(]+$/, '')
+    .replace(/\s*\b(?:precio|valor|desde|hasta|por|a)\b$/i, '')
+    .replace(/[\s\-—–|:]+$/, '').trim();
+  if (/^(?:boleta|boleto|entrada|ticket)s?$/i.test(n)) return '';
+  const sin = n.replace(/^(?:boleta|boleto|entrada|ticket)s?\s+(?:de\s+)?/i, '').trim();
+  return sin || n;
+}
+
+export function formatoPrecio(p) {
+  return p === 0 ? 'Gratis' : `$${p.toLocaleString('es-CO')}`;
+}
+
+/* → { precios: number[] (sin 0, únicos, ordenados), boletas: [{nombre, precio}] } */
+export function detectarPrecios(texto) {
+  const precios = [];
+  const boletas = [];
+  for (const linea of (texto || '').replace(/\r/g, '').split('\n')) {
+    const hits = [];
+    RE_PRECIO_LINEA.lastIndex = 0;
+    let m;
+    while ((m = RE_PRECIO_LINEA.exec(linea))) {
+      const n = numeroDePrecio(m[1]);
+      if (n === null) continue;
+      if (RE_CAPACIDAD_DESPUES.test(linea.slice(m.index + m[0].length))) continue;
+      if (RE_CAPACIDAD_ANTES.test(linea.slice(0, m.index))) continue;
+      hits.push({ ini: m.index, fin: m.index + m[0].length, precio: n });
+    }
+    if (linea.length <= 90) {
+      RE_GRATIS.lastIndex = 0;
+      while ((m = RE_GRATIS.exec(linea))) {
+        hits.push({ ini: m.index, fin: m.index + m[0].length, precio: 0, libre: /libre/i.test(m[0]) });
+      }
+    }
+    hits.sort((a, b) => a.ini - b.ini);
+    let previo = 0;
+    for (const h of hits) {
+      if (h.ini < previo) continue;
+      let nombre = limpiarNombre(linea.slice(previo, h.ini));
+      previo = h.fin;
+      if (h.precio > 0) precios.push(h.precio);
+      if (!nombre && h.precio === 0) nombre = h.libre ? 'Entrada libre' : 'Entrada gratuita';
+      if (!nombre || nombre.length > 40 || nombre.split(/\s+/).length > 5) continue;
+      if (/^(?:cupos?|aforo|capacidad)$/i.test(nombre)) continue;
+      if (boletas.length < 8 && !boletas.some(b => b.nombre.toLowerCase() === nombre.toLowerCase())) {
+        boletas.push({ nombre, precio: h.precio });
+      }
+    }
+  }
+  return { precios: [...new Set(precios)].sort((a, b) => a - b).slice(0, 6), boletas };
+}
+
 export function parsearEvento(texto) {
   const limpio = (texto || '').replace(/\r/g, '').replace(/[ \t]{2,}/g, ' ');
   const detectados = [];
@@ -385,17 +455,14 @@ export function parsearEvento(texto) {
     }
   }
 
-  /* Precios: solo se listan como sugerencia (las boletas se crean aparte). */
-  const precios = [];
-  let m; RE.precio.lastIndex = 0;
-  while ((m = RE.precio.exec(limpio))) {
-    const n = Number(m[1].replace(/\.(?=\d{3}\b)/g, '').replace(',', '.'));
-    if (Number.isFinite(n) && n > 0 && n < 100000000) precios.push(n);
-  }
-  const preciosUnicos = [...new Set(precios)].sort((a, b) => a - b).slice(0, 6);
-  if (preciosUnicos.length) {
-    campos.precios_sugeridos = preciosUnicos;
-    detectados.push({ campo: 'Precios detectados', valor: preciosUnicos.map(p => `$${p.toLocaleString('es-CO')}`).join(', '), seguro: false });
+  /* Precios y boletas: línea a línea, para saber qué precio es de qué boleta. */
+  const { precios: preciosUnicos, boletas } = detectarPrecios(limpio);
+  if (preciosUnicos.length) campos.precios_sugeridos = preciosUnicos;
+  if (boletas.length) {
+    campos.boletas_sugeridas = boletas;
+    detectados.push({ campo: 'Precios detectados', valor: boletas.map(b => `${b.nombre}: ${formatoPrecio(b.precio)}`).join(' · '), seguro: false });
+  } else if (preciosUnicos.length) {
+    detectados.push({ campo: 'Precios detectados', valor: preciosUnicos.map(formatoPrecio).join(', '), seguro: false });
   }
 
   /* Descripción: la de la sección que lo dice, y si no, la más larga que no
