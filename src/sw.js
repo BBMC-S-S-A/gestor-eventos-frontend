@@ -6,6 +6,27 @@ import { NavigationRoute, registerRoute } from 'workbox-routing';
 
 precacheAndRoute(self.__WB_MANIFEST);
 
+/* EL BOTÓN «ACTUALIZAR» DEL AVISO DE VERSIÓN NUEVA.
+
+   Al pulsarlo, `registerSW` (src/main.jsx) le manda a ESTE service worker,
+   el nuevo que está esperando, el mensaje `SKIP_WAITING`, y recarga la página
+   cuando toma el control. Con `strategies: 'injectManifest'` ese mensaje no
+   lo atiende nadie si no se escribe aquí: el plugin sólo lo trae hecho en
+   `generateSW`.
+
+   Faltaba, y el botón no hacía nada: se quedaba en «Actualizando…» con la
+   versión vieja mandando. Cerrar las pestañas tampoco bastaba siempre (una
+   app instalada o una pestaña olvidada mantienen vivo al viejo), y la única
+   salida que funcionaba era Ctrl+Shift+R o F12, que no se le puede pedir a
+   un organizador. Encontrado el 1 de diciembre de 2026.
+
+   Sigue siendo decisión de quien usa la app: esto sólo corre cuando pulsa
+   el botón. No hay `skipWaiting()` automático, por la cola de escaneos de la
+   puerta (ver el comentario de `registerType` en vite.config.js). */
+self.addEventListener('message', (event) => {
+  if (event.data?.type === 'SKIP_WAITING') self.skipWaiting();
+});
+
 /* ─────────── Que la aplicación ABRA sin conexión ───────────
  *
  * ── El agujero que tapa ──────────────────────────────────────────────────

@@ -30,7 +30,12 @@ test('no se mete `skipWaiting` en el service worker', () => {
      esta aplicación se usa en la puerta con una cola de escaneos sin conexión,
      y cambiarle el paquete por debajo a alguien a mitad de una fila es peor
      que la versión vieja. */
-  const sw = leer('src/sw.js');
+  /* Lo único permitido es el `skipWaiting()` que pide el botón «Actualizar»
+     del aviso (mensaje SKIP_WAITING): eso lo decide la persona, no el
+     service worker. Ver tests/botonActualizar.test.mjs. */
+  const sw = leer('src/sw.js')
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/self\.addEventListener\('message',[\s\S]*?\}\);/, '');
   assert.doesNotMatch(sw, /skipWaiting/);
   assert.doesNotMatch(sw, /clientsClaim/);
 });
