@@ -121,6 +121,11 @@ export default function EventoPublicoPage() {
   const cupoToken = params.get('cupo') || '';
   const [cupo, setCupo] = useState(null);
 
+  /* Enlace personal de invitación a una entrada privada: `?inv=<token>`. El
+     servidor lo resuelve y, si vale, devuelve esa entrada y el correo del
+     invitado en `evento.invitacion`. */
+  const invToken = params.get('inv') || '';
+
   /* ¿Hay sesión? La página pública no lo preguntaba nunca, y por eso el
      organizador que entraba a ver su propio evento publicado se encontraba la
      vista de un desconocido: sin panel, sin vuelta al panel, y con los enlaces
@@ -150,11 +155,11 @@ export default function EventoPublicoPage() {
 
   useEffect(() => {
     setLoading(true);
-    eventosApi.publicoBySlug(slug)
+    eventosApi.publicoBySlug(slug, undefined, invToken || undefined)
       .then(d => setEvento(d.evento))
       .catch(e => setError(e.message))
       .finally(() => setLoading(false));
-  }, [slug]);
+  }, [slug, invToken]);
 
   /* Suelo de la página pública: un evento publicado tiene que poder venderse
      aunque nadie haya abierto el editor visual.
@@ -551,6 +556,13 @@ export default function EventoPublicoPage() {
             }} />
         )}
 
+        {invToken && (
+          <AvisoInvitacion
+            invitacion={evento.invitacion}
+            tipo={(evento.ticket_types || []).find(x => x.id === evento.invitacion?.ticket_type_id)}
+            onRegistrarme={(t) => setReservaTipo(t)} />
+        )}
+
         {/* Contenido de la página: lienzo libre o bloques ordenados */}
         {activePage?.modo === 'lienzo' && activePage?.canvas?.elementos?.length > 0 ? (
           <div key={activePage?.id} className="animate-[fadeUp_0.4s_ease_both]">
@@ -618,6 +630,8 @@ export default function EventoPublicoPage() {
           /* Sólo si la oferta es para ESTA boleta: el token guarda un cupo
              concreto, no una entrada libre a cualquier tipo del evento. */
           cupoToken={cupo && cupo.ticket_type_id === reservaTipo.id ? cupoToken : ''}
+          invitacion={evento.invitacion && evento.invitacion.ticket_type_id === reservaTipo.id
+            ? { token: invToken, email: evento.invitacion.email } : null}
           onClose={() => setReservaTipo(null)}
           onSuccess={(t) => {
             setReservaTipo(null);
@@ -783,6 +797,28 @@ const CUPO_NO_VALE = {
   },
 };
 
+/* El aviso de arriba para quien llega con su enlace personal. Si el enlace no
+   vale —se quitó su correo, o está mal copiado— se dice aquí, antes de que
+   busque una entrada que no le va a aparecer. */
+function AvisoInvitacion({ invitacion, tipo, onRegistrarme }) {
+  if (!invitacion || !tipo) {
+    return (
+      <div role="status" className="mx-auto max-w-3xl my-4 rounded-2xl border border-warning/40 bg-warning/10 px-4 py-3 text-sm">
+        Este enlace de invitación no es válido o ya no está vigente. Si crees que es un error, escríbele a la organización.
+      </div>
+    );
+  }
+  return (
+    <div role="status" className="mx-auto max-w-3xl my-4 rounded-2xl border border-border bg-surface px-4 py-3 text-sm flex flex-wrap items-center gap-3">
+      <div className="flex-1 min-w-0">
+        <p className="font-semibold">Tienes una invitación personal a «{tipo.nombre}»</p>
+        <p className="text-text-3 text-xs">Para {invitacion.email}. Es personal: no la compartas.</p>
+      </div>
+      <button type="button" className="btn-primary btn-sm" onClick={() => onRegistrarme(tipo)}>Registrarme</button>
+    </div>
+  );
+}
+
 function AvisoCupo({ cupo, onTomar, tipoDisponible = true }) {
   if (!cupo?.valida) {
     const { titulo, texto } = CUPO_NO_VALE[cupo?.motivo] || CUPO_NO_VALE.desconocido;
@@ -821,7 +857,7 @@ function AvisoCupo({ cupo, onTomar, tipoDisponible = true }) {
   );
 }
 
-export function ReservaModal({ tipo, slug, currency, evento, cupoToken = '', origen = '', onClose, onSuccess, embebido = false, kiosco = false }) {
+export function ReservaModal({ tipo, slug, currency, evento, cupoToken = '', invitacion = null, origen = '', onClose, onSuccess, embebido = false, kiosco = false }) {
   /* Lo que ya había escrito, si volvió a abrir esta misma boleta sin haber
      terminado. `useState(() => …)` para que `leerProgreso` (localStorage +
      JSON.parse) se ejecute una sola vez, en el primer render, y no en cada
@@ -841,7 +877,13 @@ export function ReservaModal({ tipo, slug, currency, evento, cupoToken = '', ori
      se arranca con quien entró. El refactor del 7-sep trajo el borrador (bien)
      y de paso quitó el prellenado (mal): las dos cosas caben, y sin ellas un
      usuario con cuenta vuelve a teclear su nombre y su correo. */
-  const [form, setForm] = useState(() => progresoInicial?.form || datosIniciales(usuario));
+  /* Con invitación, el correo es el de la invitación y no se cambia: el
+     servidor rechaza cualquier otro. Ni lo guardado a medias ni la cuenta con
+     la que se entró lo pisan. */
+  const [form, setForm] = useState(() => {
+    const base = progresoInicial?.form || datosIniciales(usuario);
+    return invitacion ? { ...base, email: invitacion.email } : base;
+  });
   const [respuestas, setRespuestas] = useState(() => progresoInicial?.respuestas || {});
   /* Lo que trajo el padrón, para poder decir qué queda por rellenar. */
   const [prellenado, setPrellenado] = useState(null);
@@ -1169,6 +1211,7 @@ export function ReservaModal({ tipo, slug, currency, evento, cupoToken = '', ori
           captcha_token: captcha, respuestas,
           ...(acepta ? { legal_aceptado: true } : {}),
           ...(cupoToken ? { waitlist_token: cupoToken } : {}),
+          ...(invitacion ? { invitacion: invitacion.token } : {}),
           ...(origen ? { origen } : {}),
           ...(promo ? { promocion_codigo: promo.codigo } : {}),
           /* La silla y el carrito que la retiene. El servidor comprueba que la
@@ -1375,6 +1418,7 @@ export function ReservaModal({ tipo, slug, currency, evento, cupoToken = '', ori
             : <span className="lowercase tracking-normal font-normal text-text-3">(opcional)</span>}</label>
           <input id="res-email" required={requiereEmail} type="email" inputMode="email" autoComplete="email"
             value={form.email} onChange={e => setForm(f => ({...f, email: e.target.value}))}
+            readOnly={Boolean(invitacion)} title={invitacion ? 'El correo de tu invitación' : undefined}
             onBlur={() => setErrForm(v => ({ ...v, email: verificar('email', form.email) }))}
             aria-invalid={Boolean(errForm.email)}
             className={`input-form ${errForm.email ? 'field-error' : ''}`} placeholder="tu@email.com" />
