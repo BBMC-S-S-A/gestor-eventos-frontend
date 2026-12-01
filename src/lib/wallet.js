@@ -42,6 +42,7 @@ export const IMPRESION_DEFECTO = {
   campos_extra: [],           // ids de campos_formulario (ej. Empresa, Cargo)
   campos_libres: [],          // { etiqueta, valor } — texto fijo del organizador
   colores: {},                // banda por tipo: { 'VIP': '#d4af37' }
+  fondos: {},                 // papel por tipo: { 'VIP': '#fbf3db' } — vacío = usa `fondo`
   fondo: '#FFFFFF',
   texto: '#0F172A',
   banda_texto: '#FFFFFF',
