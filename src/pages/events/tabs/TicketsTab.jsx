@@ -99,6 +99,7 @@ export default function TicketsTab({ evento }) {
           {tickets.map(t => (
             <TicketCard
               key={t.id}
+              slug={evento.slug}
               ticket={t}
               isEditing={editing === t.id}
               onStartEdit={() => setEditing(t.id)}
@@ -116,12 +117,13 @@ export default function TicketsTab({ evento }) {
 
 /* ─────────── Card individual ─────────── */
 
-function TicketCard({ ticket, isEditing, onStartEdit, onCancelEdit, onSave, onDelete, onToggleActivo }) {
+function TicketCard({ ticket, slug, isEditing, onStartEdit, onCancelEdit, onSave, onDelete, onToggleActivo }) {
   if (isEditing) {
     return (
       <div className="sm:col-span-2">
         <TicketForm
           initial={ticket}
+          slug={slug}
           eventoId={ticket.evento_id}
           currency={ticket.currency}
           onSubmit={onSave}
@@ -248,18 +250,26 @@ function TicketCard({ ticket, isEditing, onStartEdit, onCancelEdit, onSave, onDe
    Se guarda APARTE del resto de la entrada —tiene su propio botón y su propia
    ruta—, así que hay que decirlo: si no, se pega la lista, se pulsa el
    «Guardar» de abajo, y la lista no se guarda. */
-function AccesoEntrada({ eventoId, ticketId, ocultaEnPagina }) {
+function AccesoEntrada({ eventoId, ticketId, slug, ocultaEnPagina }) {
   const toast = useToast();
   const [lista, setLista] = useState(null);
   const [restringida, setRestringida] = useState(false);
   const [guardando, setGuardando] = useState(false);
   const [fallo, setFallo] = useState('');
+  /* Los enlaces personales tal como están GUARDADOS: un correo pegado y sin
+     guardar todavía no tiene enlace que funcione. */
+  const [enlaces, setEnlaces] = useState(null);
+  const [sinSecreto, setSinSecreto] = useState(false);
+  const recibir = (d) => {
+    setRestringida(d.correos !== null);
+    setLista(d.correos?.join('\n') || '');
+    setEnlaces(d.enlaces || null);
+    setSinSecreto(Boolean(d.sin_secreto));
+  };
   useEffect(() => {
     let vigente = true;
-    ticketsApi.leerAcceso(eventoId, ticketId).then(({ correos }) => {
-      if (!vigente) return;
-      setRestringida(correos !== null);
-      setLista(correos?.join('\n') || '');
+    ticketsApi.leerAcceso(eventoId, ticketId).then((d) => {
+      if (vigente) recibir(d);
     }).catch(e => { if (vigente) setFallo(e.response?.data?.error || e.message); });
     return () => { vigente = false; };
   }, [eventoId, ticketId]);
@@ -268,9 +278,10 @@ function AccesoEntrada({ eventoId, ticketId, ocultaEnPagina }) {
     setGuardando(true);
     setFallo('');
     try {
-      const { correos } = await ticketsApi.guardarAcceso(eventoId, ticketId,
+      await ticketsApi.guardarAcceso(eventoId, ticketId,
         restringida ? lista.split(/[\s,;]+/).filter(Boolean) : null);
-      setLista(correos?.join('\n') || '');
+      /* Se relee para traer los enlaces de los correos recién guardados. */
+      recibir(await ticketsApi.leerAcceso(eventoId, ticketId));
       toast.success('Acceso a la entrada guardado.');
     } catch (e) { setFallo(e.response?.data?.error || e.message); }
     finally { setGuardando(false); }
@@ -300,12 +311,18 @@ function AccesoEntrada({ eventoId, ticketId, ocultaEnPagina }) {
         <p className="text-xs text-warning">Con la lista vacía nadie puede registrarse en esta entrada.</p>
       )}
       {restringida && ocultaEnPagina && (
-        <p className="text-xs text-warning">
-          «No mostrar en la página pública» está marcado: así la entrada tampoco les sale a los invitados.
-          Para que se registren ellos mismos, desmárcalo.
+        <p className="text-xs text-text-3">
+          «No mostrar en la página pública» está marcado: los invitados sólo podrán registrarse con su enlace
+          personal, no iniciando sesión en la página del evento.
         </p>
       )}
       <p className="text-xs text-text-3">Esta lista se guarda con su propio botón, aparte del resto de la entrada.</p>
+      {restringida && sinSecreto && (
+        <p className="text-xs text-warning">Los enlaces personales no están disponibles: falta configurar el secreto del servidor.</p>
+      )}
+      {restringida && enlaces?.length > 0 && (
+        <EnlacesPersonales enlaces={enlaces} slug={slug} />
+      )}
       {fallo && <p role="alert" className="text-sm text-danger">{fallo}</p>}
       <button type="button" className="btn-secondary btn-sm" onClick={guardar}>
         {guardando ? 'Guardando…' : 'Guardar acceso'}
@@ -314,7 +331,46 @@ function AccesoEntrada({ eventoId, ticketId, ocultaEnPagina }) {
   );
 }
 
-function TicketForm({ initial, eventoId, currency, onSubmit, onCancel }) {
+/* Un enlace por invitado. Con él se registra sin crear cuenta, con su correo
+   ya puesto, y una sola vez. Quitar el correo de la lista lo invalida. */
+function EnlacesPersonales({ enlaces, slug }) {
+  const toast = useToast();
+  const base = typeof window !== 'undefined' ? window.location.origin : '';
+  const url = (token) => `${base}/explorar/${slug}?inv=${token}`;
+  async function copiar(texto, aviso) {
+    try { await navigator.clipboard.writeText(texto); toast.success(aviso); }
+    catch { toast.error('No se pudo copiar. Selecciona el enlace y cópialo a mano.'); }
+  }
+  return (
+    <div className="space-y-2 border-t border-border pt-3">
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-sm font-semibold">Enlaces personales</p>
+        <button type="button" className="btn-ghost btn-sm"
+          onClick={() => copiar(enlaces.map(e => `${e.email}\t${url(e.token)}`).join('\n'),
+            `${enlaces.length} enlaces copiados: correo y enlace, listos para pegar en una hoja.`)}>
+          Copiar todos
+        </button>
+      </div>
+      <p className="text-xs text-text-3">
+        Mándale a cada invitado SU enlace. Con él se registra sin crear cuenta y con su correo ya puesto.
+        Sirve una sola vez y sólo para esta entrada.
+      </p>
+      <ul className="space-y-1 max-h-64 overflow-y-auto">
+        {enlaces.map(e => (
+          <li key={e.email} className="flex items-center gap-2 text-xs">
+            <span className="truncate flex-1 min-w-0">{e.email}</span>
+            <button type="button" className="btn-secondary btn-sm"
+              onClick={() => copiar(url(e.token), `Enlace de ${e.email} copiado.`)}>
+              Copiar enlace
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function TicketForm({ initial, slug, eventoId, currency, onSubmit, onCancel }) {
   const toast = useToast();
   const [form, setForm] = useState({
     nombre           : initial?.nombre || '',
@@ -832,7 +888,7 @@ function TicketForm({ initial, eventoId, currency, onSubmit, onCancel }) {
       )}
 
       {initial?.id && (
-        <AccesoEntrada key={initial.id} eventoId={eventoId} ticketId={initial.id}
+        <AccesoEntrada key={initial.id} eventoId={eventoId} ticketId={initial.id} slug={slug}
           ocultaEnPagina={!form.visible_publico} />
       )}
 

@@ -42,12 +42,16 @@ export const eventosApi = {
      sección en vez de la landing entera. Sin ella, incrustar «Cómo llegar» en
      una web ajena metía en su DOM todos los demás bloques con su configuración.
      Ver `bloqueDeSeccion` en el backend. */
-  publicoBySlug: async (slug, seccion) => {
+  /* `inv` es el enlace personal de un invitado a una entrada privada: la
+     respuesta cambia con él (trae su entrada y su correo), así que no se
+     comparte con la de nadie más. */
+  publicoBySlug: async (slug, seccion, inv) => {
     const { data } = await auth.getSession();
+    const params = { ...(seccion ? { seccion } : {}), ...(inv ? { inv } : {}) };
     const pedir = () => client.get(`/eventos/publicos/slug/${slug}`, {
-      params: seccion ? { seccion } : undefined, sesionFijada: data.session ?? null,
+      params: Object.keys(params).length ? params : undefined, sesionFijada: data.session ?? null,
     }).then(r => r.data);
-    return data.session ? pedir() : compartida(`${slug}|${seccion ?? ''}`, pedir);
+    return data.session || inv ? pedir() : compartida(`${slug}|${seccion ?? ''}`, pedir);
   },
   /* Términos y privacidad PROPIOS del evento (migración 0059). El formulario
      de inscripción los enlaza siempre. */
