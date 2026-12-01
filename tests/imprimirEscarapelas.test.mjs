@@ -10,7 +10,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-const src = readFileSync('src/pages/events/workspace/asistentes/CredencialesSection.jsx', 'utf8');
+const crudo = readFileSync('src/pages/events/workspace/asistentes/CredencialesSection.jsx', 'utf8');
+/* Sin comentarios: el archivo EXPLICA el fallo de antes, y sus palabras no
+   pueden contar como si el código lo siguiera haciendo. */
+const src = crudo.replace(/\/\*[\s\S]*?\*\//g, '');
 
 test('la hoja se cuelga de <body> con un portal', () => {
   assert.match(src, /import \{ createPortal \} from 'react-dom';/);
