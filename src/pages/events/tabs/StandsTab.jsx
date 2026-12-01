@@ -261,7 +261,7 @@ function StandsEditor({ evento, gestiona }) {
             <p className="text-sm font-semibold text-text-1">{editando === 'nuevo' ? 'Nuevo stand' : 'Editar stand'}</p>
             <button onClick={cerrar} className="text-text-3 hover:text-text-1 text-sm">✕</button>
           </div>
-          <div className="grid sm:grid-cols-[1fr_180px] gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-[1fr_180px] gap-3">
             <div className="field">
               <label className="label text-xs">Nombre *</label>
               <input value={form.nombre} onChange={e => set({ nombre: e.target.value })}
@@ -298,7 +298,7 @@ function StandsEditor({ evento, gestiona }) {
             <textarea value={form.descripcion} onChange={e => set({ descripcion: e.target.value })}
               rows={2} className="input rounded-xl py-2.5 text-sm resize-none" placeholder="Qué ofrece este stand (opcional)" />
           </div>
-          <div className="grid sm:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="field">
               <label className="label text-xs">Logo</label>
               <ImagePicker value={form.logo_url} onChange={(url) => set({ logo_url: url })} ownerId={evento.id} placeholder="URL del logo o subir" />
@@ -327,7 +327,7 @@ function StandsEditor({ evento, gestiona }) {
           <button onClick={abrirNuevo} className="btn-primary btn-sm">Agregar el primero</button>
         </div>
       ) : (
-        <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
           {stands.map(s => (
             <TarjetaStand key={s.id} s={s} evento={evento}
               onEditar={() => abrirEdicion(s)} onBorrar={() => borrar(s)} />
@@ -398,7 +398,7 @@ function PasaporteConfig({ evento, configura }) {
           <label className="label text-xs">Descripción</label>
           <textarea value={form.descripcion} onChange={e => set({ descripcion: e.target.value })} rows={2} className="input rounded-xl py-2.5 text-sm resize-none" />
         </div>
-        <div className="grid sm:grid-cols-[140px_1fr] gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-[140px_1fr] gap-3">
           <div className="field">
             <label className="label text-xs">Sellos para completar</label>
             <input type="number" min="1" value={form.meta} onChange={e => set({ meta: e.target.value })} className="input rounded-xl py-2.5 text-sm" />
@@ -499,7 +499,7 @@ function MotivosEditor({ evento, motivos, configura, onGuardado }) {
         )}
         {lista.map(m => (
           <div key={m._key} className="rounded-2xl border border-border bg-surface/40 p-4">
-            <div className="grid sm:grid-cols-[1fr_130px_110px_auto] gap-2 items-end">
+            <div className="grid grid-cols-1 sm:grid-cols-[1fr_130px_110px_auto] gap-2 items-end">
               <div className="field">
                 <label className="label text-xs">Motivo</label>
                 <input value={m.nombre} onChange={e => set(m._key, { nombre: e.target.value })}

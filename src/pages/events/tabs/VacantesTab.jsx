@@ -96,11 +96,11 @@ export default function VacantesTab({ evento, soyOwner, puedeGestionar: puedePro
           <button onClick={() => setEditando('nueva')} className="btn-primary btn-sm">Publicar la primera</button>
         </div>
       ) : (
-        <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
           {vacantes.map(v => (
             <div key={v.id} className="rounded-2xl border border-border bg-surface/40 p-4 flex flex-col gap-2 group">
               <div className="flex items-start justify-between gap-2">
-                <div className="min-w-0">
+                <div className="flex-1 min-w-0">
                   <p className="text-sm font-semibold text-text-1 truncate">{v.titulo}</p>
                   <p className="text-xs text-text-3">{v.rol?.nombre || v.rol_texto || 'Sin rol'} · {v.ciudad || 'sin ciudad'}</p>
                 </div>
@@ -205,7 +205,7 @@ function FormVacante({ evento, roles, vacante, onListo, onCancel, onRolesChange 
           <input value={f.titulo} onChange={e => set({ titulo: e.target.value })} className="input rounded-xl py-2.5 text-sm" placeholder="Ej. Meseros para la feria" />
         </div>
 
-        <div className="grid sm:grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div className="field">
             <label className="label text-xs">Rol / categoría</label>
             <select value={f.rol_id} onChange={e => set({ rol_id: e.target.value })} className="input bg-surface-2 rounded-xl py-2.5 text-sm">
@@ -239,7 +239,7 @@ function FormVacante({ evento, roles, vacante, onListo, onCancel, onRolesChange 
 
         {/* Pago + comisión */}
         <div className="rounded-2xl border border-border bg-surface-2/40 p-4 space-y-3">
-          <div className="grid sm:grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div className="field sm:col-span-1">
               <label className="label text-xs">Pago del contrato *</label>
               <input type="number" min="0" value={f.pago_monto} onChange={e => set({ pago_monto: e.target.value })} className="input rounded-xl py-2.5 text-sm" placeholder="200000" />
@@ -263,7 +263,7 @@ function FormVacante({ evento, roles, vacante, onListo, onCancel, onRolesChange 
           </p>
         </div>
 
-        <div className="grid sm:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div className="field"><label className="label text-xs">Ciudad</label><input value={f.ciudad} onChange={e => set({ ciudad: e.target.value })} className="input rounded-xl py-2.5 text-sm" /></div>
           <div className="field"><label className="label text-xs">Cupos</label><input type="number" min="1" value={f.cupos} onChange={e => set({ cupos: e.target.value })} className="input rounded-xl py-2.5 text-sm" /></div>
           <div className="field">

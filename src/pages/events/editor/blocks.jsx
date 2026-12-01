@@ -372,7 +372,7 @@ function InfoPreview({ data = {}, evento, isEditor }) {
   const disposicion = data.disposicion || 'rejilla';
   const clase = disposicion === 'lista' ? 'flex flex-col gap-2'
     : disposicion === 'fila' ? 'flex flex-wrap gap-3'
-    : 'grid sm:grid-cols-2 gap-3';
+    : 'grid grid-cols-1 sm:grid-cols-2 gap-3';
 
   return (
     <Seccion data={data}>
@@ -651,7 +651,7 @@ function TicketsPreview({ data, evento, onReservar, onWaitlist, isEditor }) {
             <div key={g.rol}>
               <p className="text-[11px] uppercase tracking-widest text-text-2 font-semibold">{g.titulo}</p>
               {g.ayuda && <p className="text-[11px] text-warning mt-0.5 mb-2">{g.ayuda}</p>}
-              <div className={dosColumnas ? 'grid sm:grid-cols-2 gap-3 mt-2' : 'space-y-3 mt-2'}>
+              <div className={dosColumnas ? 'grid grid-cols-1 sm:grid-cols-2 gap-3 mt-2' : 'space-y-3 mt-2'}>
                 {g.tipos.map(t => (
                   <TarjetaBoleta key={t.id} t={t} evento={evento} aforoLleno={aforoLleno}
                     data={data} onReservar={onReservar} onWaitlist={onWaitlist} />
@@ -661,7 +661,7 @@ function TicketsPreview({ data, evento, onReservar, onWaitlist, isEditor }) {
           ))}
         </div>
       ) : (
-        <div className={dosColumnas ? 'grid sm:grid-cols-2 gap-3' : 'space-y-3'}>
+        <div className={dosColumnas ? 'grid grid-cols-1 sm:grid-cols-2 gap-3' : 'space-y-3'}>
           {tickets.map(t => (
             <TarjetaBoleta key={t.id} t={t} evento={evento} aforoLleno={aforoLleno}
               data={data} onReservar={onReservar} onWaitlist={onWaitlist} />
@@ -1214,7 +1214,7 @@ function SpeakersPreview({ data, reorder, isEditor }) {
       </div>
     );
   };
-  const grid = 'grid sm:grid-cols-2 gap-3';
+  const grid = 'grid grid-cols-1 sm:grid-cols-2 gap-3';
   return (
     <div>
       <CabeceraSeccion titulo={data.titulo} />
@@ -1654,7 +1654,7 @@ function RecompensasPreview({ data, evento, isEditor }) {
           <p className="text-sm text-text-3">Aún no hay premios publicados.</p>
         </div>
       ) : (
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
           {items.map(r => (
             <div key={r.id} className={`rounded-2xl border border-border bg-surface/40 p-4 ${r.agotada ? 'opacity-50' : ''}`}>
               <div className="flex items-start justify-between gap-2">
@@ -1986,7 +1986,7 @@ function ExpositoresPreview({ data, evento, isEditor }) {
           <p className="text-sm text-text-3">Aún no hay expositores publicados.</p>
         </div>
       ) : (
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
           {items.map(x => (
             /* `overflow-hidden` como cinturón además de los tirantes: un nombre
                larguisimo o una foto futura no pueden volver a pintar fuera. */
@@ -2256,7 +2256,7 @@ function TorneosPreview({ data = {}, evento, isEditor }) {
           <p className="text-sm text-text-3">Todavía no hay torneos.</p>
         </div>
       ) : (<>
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
           {items.map(t => (
             <div key={t.id} className="rounded-2xl border border-border bg-surface/40 p-4 min-w-0">
               <p className="text-sm font-semibold text-text-1 truncate">{t.nombre}</p>

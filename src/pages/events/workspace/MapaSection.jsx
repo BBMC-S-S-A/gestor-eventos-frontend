@@ -214,7 +214,7 @@ export default function MapaSection({ evento }) {
         </div>
       </div>
 
-      <div className="grid lg:grid-cols-[1fr_280px] gap-5 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-[1fr_280px] gap-5 items-start">
         {/* Lienzo del mapa (alto acotado a 65vh; el contenedor = la imagen) */}
         <div>
           {!imagen ? (

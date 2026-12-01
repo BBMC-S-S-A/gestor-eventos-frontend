@@ -67,22 +67,22 @@ export default function NetworkingTab({ evento, soyOwner, puedeGestionar }) {
             </a>.
           </p>
         </div>
-        <div className="flex items-center gap-1 bg-surface-2 border border-border rounded-xl p-1">
+        <div className="flex items-center gap-1 bg-surface-2 border border-border rounded-xl p-1 overflow-x-auto no-scrollbar max-w-full">
           {gestiona && (
             <button onClick={() => setSub('parrilla')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${sub === 'parrilla' ? 'bg-surface-3 text-text-1' : 'text-text-3 hover:text-text-2'}`}>
+              className={`shrink-0 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${sub === 'parrilla' ? 'bg-surface-3 text-text-1' : 'text-text-3 hover:text-text-2'}`}>
               Parrilla
             </button>
           )}
           {gestiona && (
             <button onClick={() => setSub('informe')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${sub === 'informe' ? 'bg-surface-3 text-text-1' : 'text-text-3 hover:text-text-2'}`}>
+              className={`shrink-0 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${sub === 'informe' ? 'bg-surface-3 text-text-1' : 'text-text-3 hover:text-text-2'}`}>
               Informe
             </button>
           )}
           {gestiona && (
             <button onClick={() => setSub('admin')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${sub === 'admin' ? 'bg-surface-3 text-text-1' : 'text-text-3 hover:text-text-2'}`}>
+              className={`shrink-0 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${sub === 'admin' ? 'bg-surface-3 text-text-1' : 'text-text-3 hover:text-text-2'}`}>
               Gestionar
             </button>
           )}
@@ -92,16 +92,16 @@ export default function NetworkingTab({ evento, soyOwner, puedeGestionar }) {
               mirarlo. */}
           {gestiona && (
             <button onClick={() => setSub('mesas')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${sub === 'mesas' ? 'bg-surface-3 text-text-1' : 'text-text-3 hover:text-text-2'}`}>
+              className={`shrink-0 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${sub === 'mesas' ? 'bg-surface-3 text-text-1' : 'text-text-3 hover:text-text-2'}`}>
               Por empresa
             </button>
           )}
           <button onClick={() => setSub('explorar')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${sub === 'explorar' ? 'bg-surface-3 text-text-1' : 'text-text-3 hover:text-text-2'}`}>
+            className={`shrink-0 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${sub === 'explorar' ? 'bg-surface-3 text-text-1' : 'text-text-3 hover:text-text-2'}`}>
             Explorar
           </button>
           <button onClick={() => setSub('mis-citas')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${sub === 'mis-citas' ? 'bg-surface-3 text-text-1' : 'text-text-3 hover:text-text-2'}`}>
+            className={`shrink-0 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${sub === 'mis-citas' ? 'bg-surface-3 text-text-1' : 'text-text-3 hover:text-text-2'}`}>
             Mis citas
           </button>
         </div>
@@ -179,7 +179,7 @@ export function ExplorarView({ evento }) {
   }
 
   return (
-    <div className="grid sm:grid-cols-2 gap-4">
+    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
       {data.map(exp => (
         <div key={exp.id} className="rounded-3xl border border-border bg-surface/40 p-5 space-y-4">
           <div className="flex items-center gap-3">

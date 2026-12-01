@@ -84,7 +84,7 @@ export default function AnalyticsTab({ evento }) {
         </div>
       </div>
 
-      <div className="grid lg:grid-cols-2 gap-5">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         {/* Origen del tráfico */}
         <div className="card">
           <div className="card-header">
@@ -113,7 +113,7 @@ export default function AnalyticsTab({ evento }) {
               <div className="space-y-2">
                 {data.ventas_por_tipo.map(t => (
                   <div key={t.nombre} className="flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl bg-surface-2/40 border border-border">
-                    <span className="text-sm text-text-1 truncate flex-1">{t.nombre}</span>
+                    <span className="text-sm text-text-1 truncate flex-1 min-w-0">{t.nombre}</span>
                     <span className="text-xs text-text-3 tabular-nums">{t.vendidos}</span>
                     <span className="text-sm font-semibold text-text-1 tabular-nums">${Math.round(t.ingresos).toLocaleString('es-CO')}</span>
                   </div>
@@ -159,7 +159,8 @@ function TimeSeries({ daily }) {
           const hViews   = (d.visitas / max) * 100;
           const hTickets = (d.tickets / max) * 100;
           return (
-            <div key={d.fecha} className="flex-1 flex flex-col-reverse items-center justify-end gap-0.5 group relative min-w-0">
+            // h-full: sin altura propia el wrapper h-full de las barras no resolvía el % y salían a 0
+            <div key={d.fecha} className="flex-1 h-full flex flex-col-reverse items-center justify-end gap-0.5 group relative min-w-0">
               <div className="w-full flex items-end gap-0.5 h-full">
                 <div className="flex-1 rounded-t-sm bg-primary/60 hover:bg-primary transition-all"
                   style={{ height: `${hViews}%`, minHeight: d.visitas > 0 ? '2px' : 0 }}
