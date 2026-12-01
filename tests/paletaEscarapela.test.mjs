@@ -58,3 +58,13 @@ test('la portada tiene tope de alto SIN cambiar su proporción', () => {
   assert.match(pag, /aspectRatio: ratio, maxHeight: '58vh', maxWidth: `calc\(58vh \* \$\{numeroDeProporcion\(ratio\)\}\)`/);
   assert.match(pag, /setAjuste\(dif > 1\.05 \|\| dif < 0\.95 \? 'contain' : 'cover'\)/);
 });
+
+test('el formulario de registro lleva la paleta: franja de cabecera, botones y opción elegida', () => {
+  const pag = readFileSync('src/pages/public/EventoPublicoPage.jsx', 'utf8');
+  assert.match(pag, /const paleta = useMemo\(\(\) => paletaEscarapela\(evento\?\.page_json, tipo\?\.nombre\)/);
+  assert.match(pag, /<form onSubmit=\{submit\} className="grid-form" style=\{varsDeMarca\(paleta\)\}>/);
+  assert.match(pag, /background: `linear-gradient\(135deg, \$\{paleta\.papel\} 0%, \$\{paleta\.papel\} 60%, \$\{paleta\.banda\} 100%\)`/);
+  assert.match(pag, /chip-marca-activo/);
+  const css = readFileSync('src/index.css', 'utf8');
+  assert.match(css, /\.chip-marca-activo \{[\s\S]*?var\(--brand-primary, rgb\(var\(--color-accent\)\)\)/);
+});

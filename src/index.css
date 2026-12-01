@@ -323,6 +323,14 @@
   /* Los tramos ya recorridos de la barra de pasos. */
   .paso-marca { background: var(--brand-primary, rgb(var(--color-primary))); }
 
+  /* La opción elegida de un grupo de chips del formulario («Con el código de
+     mi boleta» / «Con mi documento»): con la marca o la escarapela del evento
+     si las hay, y con el dorado de plataforma si no. */
+  .chip-marca-activo {
+    border-color: var(--brand-primary, rgb(var(--color-accent)));
+    background: color-mix(in srgb, var(--brand-primary, rgb(var(--color-accent))) 14%, transparent);
+  }
+
   .btn-sm  { @apply text-sm px-3.5 py-2 rounded-lg; }
   .btn-lg  { @apply text-base px-6 py-3 rounded-2xl; }
   .btn-icon { @apply btn p-2 rounded-xl; }
