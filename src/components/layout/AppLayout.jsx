@@ -31,7 +31,8 @@ export default function AppLayout() {
 
       {/* Drawer mobile */}
       <div
-        className={`lg:hidden fixed inset-0 z-40 transition-opacity ${open ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'}`}
+        inert={open ? undefined : ''}
+        className={`lg:hidden fixed inset-0 z-50 transition-opacity ${open ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'}`}
         data-testid="sidebar-mobile-overlay"
       >
         <div className="absolute inset-0 bg-bg/70 backdrop-blur-md" onClick={() => setOpen(false)} />
@@ -41,7 +42,7 @@ export default function AppLayout() {
       </div>
 
       <div className="flex flex-col flex-1 min-w-0 overflow-hidden">
-        <TopBar onMenu={() => setOpen(true)} />
+        <TopBar onMenu={() => setOpen(o => !o)} />
         <main className="relative flex-1 overflow-y-auto overflow-x-hidden">
           <div
             className="pointer-events-none fixed inset-0 z-0 overflow-hidden"

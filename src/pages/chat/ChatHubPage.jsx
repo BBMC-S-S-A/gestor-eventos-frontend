@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { eventosApi } from '../../api/eventos.js';
 import { useToast } from '../../context/ToastContext.jsx';
 import GLoader from '../../components/ui/GLoader.jsx';
+import Volver from '../../components/ui/Volver.jsx';
 import ChatTab from '../events/tabs/ChatTab.jsx';
 
 export default function ChatHubPage() {
@@ -19,7 +20,8 @@ export default function ChatHubPage() {
       .then(d => {
         const evs = d.eventos || [];
         setEventos(evs);
-        if (evs.length) setSel(evs[0]);
+        /* En móvil se empieza por la lista; en escritorio, con el primero abierto */
+        if (evs.length && window.matchMedia('(min-width: 1024px)').matches) setSel(evs[0]);
       })
       .catch(e => toastErr(e.message))
       .finally(() => setLoading(false));
@@ -35,8 +37,8 @@ export default function ChatHubPage() {
     <div className="max-w-[1500px] mx-auto h-[calc(100vh-7rem)] flex gap-4">
 
       {/* Lista de eventos */}
-      <aside className="w-[260px] flex-shrink-0 flex flex-col rounded-3xl border border-border-2
-                        bg-surface/70 overflow-hidden">
+      <aside className={`${sel ? 'hidden lg:flex' : 'flex'} w-full lg:w-[260px] lg:flex-shrink-0 flex-col rounded-3xl border border-border-2
+                        bg-surface/70 overflow-hidden`}>
         <div className="px-4 py-4 border-b border-border">
           <h1 className="text-lg font-display font-bold text-text-1">Mensajes</h1>
           <p className="text-xs text-text-3 mt-0.5">Chat de equipo de tus eventos</p>
@@ -67,9 +69,10 @@ export default function ChatHubPage() {
       </aside>
 
       {/* Chat del evento seleccionado */}
-      <div className="flex-1 min-w-0 rounded-3xl border border-border-2 bg-surface/70 overflow-hidden">
+      <div className={`${sel ? 'block' : 'hidden lg:block'} flex-1 min-w-0 rounded-3xl border border-border-2 bg-surface/70 overflow-hidden`}>
         {sel ? (
           <div className="h-full overflow-y-auto p-4 sm:p-5">
+            <Volver onClick={() => setSel(null)} className="lg:hidden mb-3 py-1">Mensajes</Volver>
             <div className="mb-4">
               <h2 className="text-xl font-display font-bold text-text-1">{sel.titulo}</h2>
               <p className="text-xs text-text-3">Chat del equipo</p>

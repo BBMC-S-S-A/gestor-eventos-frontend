@@ -25,6 +25,14 @@ export default function ChatTab({ evento }) {
 
   const [channels, setChannels] = useState([]);
   const [activeId, setActiveId] = useState(null);
+  const panelRef = useRef(null);
+  /* En pantallas estrechas el panel queda debajo de la lista: lo acerco. */
+  const elegirCanal = (id) => {
+    setActiveId(id);
+    if (window.matchMedia('(max-width: 1023px)').matches) {
+      panelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
   const [loadingChannels, setLoadingChannels] = useState(true);
   const [creating, setCreating] = useState(null); // null | 'root' | parentId
   const [verArchivados, setVerArchivados] = useState(false);
@@ -166,7 +174,7 @@ export default function ChatTab({ evento }) {
           )}
           {puedeCrear && (
             <button onClick={() => setCreating('root')} aria-label="Nuevo canal"
-              className="w-6 h-6 rounded-lg text-text-3 hover:text-text-1 hover:bg-surface-2 flex items-center justify-center">
+              className="w-8 h-8 sm:w-6 sm:h-6 flex-shrink-0 rounded-lg text-text-3 hover:text-text-1 hover:bg-surface-2 flex items-center justify-center">
               <PlusIcon className="w-3.5 h-3.5" />
             </button>
           )}
@@ -178,7 +186,7 @@ export default function ChatTab({ evento }) {
               <ChannelButton
                 channel={padre}
                 active={activeId === padre.id}
-                onClick={() => setActiveId(padre.id)}
+                onClick={() => elegirCanal(padre.id)}
                 onAddSub={puedeCrear ? () => setCreating(padre.id) : null}
                 onRenombrar={puedeCrear ? (n) => onRenombrar(padre, n) : null}
                 onBorrar={puedeCrear ? () => onBorrarCanal(padre) : null}
@@ -191,7 +199,7 @@ export default function ChatTab({ evento }) {
                   key={hijo.id}
                   channel={hijo}
                   active={activeId === hijo.id}
-                  onClick={() => setActiveId(hijo.id)}
+                  onClick={() => elegirCanal(hijo.id)}
                   onRenombrar={puedeCrear ? (n) => onRenombrar(hijo, n) : null}
                   onBorrar={puedeCrear ? () => onBorrarCanal(hijo) : null}
                   onAnclar={() => alternarPref(hijo, 'anclado')}
@@ -223,7 +231,7 @@ export default function ChatTab({ evento }) {
             <p className="text-[11px] uppercase tracking-widest text-text-3 font-semibold">Directos</p>
             {miembros.length > 0 && (
               <button onClick={() => setDmPicker(v => !v)} aria-label="Nuevo mensaje directo"
-                className="w-6 h-6 rounded-lg text-text-3 hover:text-text-1 hover:bg-surface-2 flex items-center justify-center">
+                className="w-8 h-8 sm:w-6 sm:h-6 flex-shrink-0 rounded-lg text-text-3 hover:text-text-1 hover:bg-surface-2 flex items-center justify-center">
                 <PlusIcon className="w-3.5 h-3.5" />
               </button>
             )}
@@ -245,7 +253,7 @@ export default function ChatTab({ evento }) {
           <div className="space-y-0.5">
             {dms.length === 0 && <p className="px-2 text-[11px] text-text-3">Escribe en privado a un miembro con el +.</p>}
             {dms.map(dm => (
-              <ChannelButton key={dm.id} channel={dm} active={activeId === dm.id} onClick={() => setActiveId(dm.id)}
+              <ChannelButton key={dm.id} channel={dm} active={activeId === dm.id} onClick={() => elegirCanal(dm.id)}
                 onAnclar={() => alternarPref(dm, 'anclado')}
                 onArchivar={() => alternarPref(dm, 'archivado')} />
             ))}
@@ -254,7 +262,7 @@ export default function ChatTab({ evento }) {
       </aside>
 
       {/* Mensajes */}
-      <section className="rounded-3xl border border-border bg-surface/40 flex flex-col overflow-hidden">
+      <section ref={panelRef} className="rounded-3xl border border-border bg-surface/40 flex flex-col overflow-hidden">
         {activeChannel
           ? <ChannelView key={activeChannel.id} evento={evento} channel={activeChannel} usuario={usuario} />
           : <EmptyState />
@@ -610,7 +618,7 @@ function ChannelButton({ channel, active, onClick, onAddSub, onRenombrar, onBorr
     <div className={`group flex items-center ${indent ? 'pl-5' : ''}`}>
       <button
         onClick={onClick}
-        className={`flex-1 flex items-center gap-2 px-2.5 py-2 rounded-xl text-left transition-colors
+        className={`flex-1 min-w-0 flex items-center gap-2 px-2.5 py-2 rounded-xl text-left transition-colors
           ${active ? 'bg-surface-2 text-text-1' : 'text-text-2 hover:text-text-1 hover:bg-surface-2/50'}
         `}
       >
@@ -640,7 +648,7 @@ function ChannelButton({ channel, active, onClick, onAddSub, onRenombrar, onBorr
           onClick={onAddSub}
           aria-label="Crear subgrupo"
           title="Crear subgrupo"
-          className="w-6 h-6 rounded-lg text-text-3 hover:text-text-1 hover:bg-surface-2 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity ml-1"
+          className="w-8 h-8 sm:w-6 sm:h-6 flex-shrink-0 rounded-lg text-text-3 hover:text-text-1 hover:bg-surface-2 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity ml-1"
         >
           <PlusIcon className="w-3 h-3" />
         </button>
@@ -650,7 +658,7 @@ function ChannelButton({ channel, active, onClick, onAddSub, onRenombrar, onBorr
           onClick={onAnclar}
           aria-label={channel.anclado ? `Desanclar ${nombre}` : `Anclar ${nombre}`}
           title={channel.anclado ? 'Desanclar' : 'Anclar arriba'}
-          className={`w-6 h-6 rounded-lg flex items-center justify-center transition-opacity ${
+          className={`w-8 h-8 sm:w-6 sm:h-6 flex-shrink-0 rounded-lg flex items-center justify-center transition-opacity ${
             channel.anclado
               ? 'text-accent opacity-100'
               : 'text-text-3 opacity-0 group-hover:opacity-100 focus:opacity-100 hover:text-text-1 hover:bg-surface-2'}`}
@@ -665,7 +673,7 @@ function ChannelButton({ channel, active, onClick, onAddSub, onRenombrar, onBorr
           onClick={onArchivar}
           aria-label={channel.archivado ? `Sacar ${nombre} del archivo` : `Archivar ${nombre}`}
           title={channel.archivado ? 'Sacar del archivo' : 'Archivar (sólo para ti)'}
-          className="w-6 h-6 rounded-lg text-text-3 hover:text-text-1 hover:bg-surface-2 flex items-center justify-center opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity"
+          className="w-8 h-8 sm:w-6 sm:h-6 flex-shrink-0 rounded-lg text-text-3 hover:text-text-1 hover:bg-surface-2 flex items-center justify-center opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity"
         >
           <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M4 7h16M4 7v12h16V7M4 7l1-3h14l1 3M10 12h4" />
@@ -677,7 +685,7 @@ function ChannelButton({ channel, active, onClick, onAddSub, onRenombrar, onBorr
           onClick={() => setRenombrando(channel.nombre)}
           aria-label={`Renombrar ${nombre}`}
           title="Renombrar"
-          className="w-6 h-6 rounded-lg text-text-3 hover:text-text-1 hover:bg-surface-2 flex items-center justify-center opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity"
+          className="w-8 h-8 sm:w-6 sm:h-6 flex-shrink-0 rounded-lg text-text-3 hover:text-text-1 hover:bg-surface-2 flex items-center justify-center opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity"
         >
           <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M16.86 3.86a2.6 2.6 0 113.68 3.68L8.5 19.6 3.5 21l1.4-5z" />
@@ -689,7 +697,7 @@ function ChannelButton({ channel, active, onClick, onAddSub, onRenombrar, onBorr
           onClick={onBorrar}
           aria-label={`Borrar ${nombre}`}
           title="Borrar canal"
-          className="w-6 h-6 rounded-lg text-text-3 hover:text-danger hover:bg-danger/10 flex items-center justify-center opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity"
+          className="w-8 h-8 sm:w-6 sm:h-6 flex-shrink-0 rounded-lg text-text-3 hover:text-danger hover:bg-danger/10 flex items-center justify-center opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity"
         >
           <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
