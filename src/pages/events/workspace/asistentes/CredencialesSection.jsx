@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import { clientesApi } from '../../../../api/clientes.js';
+import { ticketsApi } from '../../../../api/tickets.js';
 import { eventosApi } from '../../../../api/eventos.js';
 import { useToast } from '../../../../context/ToastContext.jsx';
 import ImagePicker from '../../../../components/ui/ImagePicker.jsx';
@@ -65,6 +66,8 @@ export default function CredencialesSection({ evento }) {
      tuvieran, así que nadie ve cambiar su escarapela. */
   const [cfg, setCfg] = useState(() => ({ ...DEFECTO, ...impresionConfig(evento.page_json, { publico: 'asistentes' }) }));
 
+  const [tiposEvento, setTiposEvento] = useState([]);
+
   const set = (patch) => setCfg(c => ({ ...c, ...patch }));
   const setMostrar = (k, v) => setCfg(c => ({ ...c, mostrar: { ...c.mostrar, [k]: v } }));
 
@@ -75,6 +78,13 @@ export default function CredencialesSection({ evento }) {
         setCampos(d.campos_formulario || []);
       })
       .finally(() => setLoading(false));
+    /* Los tipos del EVENTO, aparte de la gente. Van con `.catch` a propósito:
+       si esta lectura falla, la pantalla sigue sirviendo para imprimir —que es
+       a lo que se entra— y lo único que se pierde es poder colorear los tipos
+       que todavía no tienen a nadie. */
+    ticketsApi.list(evento.id)
+      .then(d => setTiposEvento((d.tickets || d.tipos || []).map(t => t.nombre).filter(Boolean)))
+      .catch(() => setTiposEvento([]));
   }, [evento.id]);
 
   /* Normaliza: el API devuelve guest_nombre y `tipo` como OBJETO {id, nombre}.
@@ -96,10 +106,31 @@ export default function CredencialesSection({ evento }) {
       || f.tipo.toLowerCase().includes(filtro.toLowerCase())),
   [clientes, filtro]);
 
-  const tiposPresentes = useMemo(
-    () => [...new Set(filas.map(f => f.tipo))],
-    [filas],
-  );
+  /* Los tipos que se pueden colorear.
+   *
+   * ── Los dos fallos que esto arregla ───────────────────────────────────
+   *
+   * Encontrados el 1 de diciembre de 2026, preparando las escarapelas de una
+   * feria con cuatro tipos de boleta y una sola persona registrada.
+   *
+   *   1. Salía de `filas`, que está FILTRADO por la caja de búsqueda. Escribir
+   *      un nombre para encontrar a alguien hacía desaparecer la sección de
+   *      colores entera. Un ajuste del diseño no puede depender de lo que
+   *      alguien tenga escrito en un buscador.
+   *
+   *   2. Sólo listaba los tipos de la gente YA REGISTRADA. Un evento con
+   *      cuatro tipos y una persona dejaba tres sin poder configurar —y son
+   *      justo los que hay que dejar listos ANTES de que llegue nadie, que es
+   *      cuando se imprimen las escarapelas.
+   *
+   * Ahora se juntan los dos orígenes: los tipos del evento y los que de hecho
+   * aparecen entre los asistentes. Lo segundo no sobra: una boleta borrada o
+   * renombrada deja gente con un tipo que ya no está en la lista, y esa banda
+   * también tiene que poder colorearse. */
+  const tiposPresentes = useMemo(() => {
+    const deLaGente = clientes.map(c => c.tipo?.nombre || c.ticket_nombre || 'General');
+    return [...new Set([...tiposEvento, ...deLaGente])];
+  }, [tiposEvento, clientes]);
 
   const toggle = (id) => setSel(s => { const n = new Set(s); n.has(id) ? n.delete(id) : n.add(id); return n; });
   const todos = () => setSel(s => s.size === filas.length ? new Set() : new Set(filas.map(f => f.id)));
