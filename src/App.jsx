@@ -24,6 +24,7 @@ const TorneosResumenPage = lazy(() => import('./pages/public/TorneosResumenPage.
 const RankingPublicoPage = lazy(() => import('./pages/public/RankingPublicoPage.jsx'));
 const MapaPublicoPage    = lazy(() => import('./pages/public/MapaPublicoPage.jsx'));
 const AgendaPublicaPage  = lazy(() => import('./pages/public/AgendaPublicaPage.jsx'));
+const InvitacionesPage   = lazy(() => import('./pages/public/InvitacionesPage.jsx'));
 const LegalEventoPage    = lazy(() => import('./pages/public/LegalEventoPage.jsx'));
 const MiTicketPage       = lazy(() => import('./pages/public/MiTicketPage.jsx'));
 const TarjetaContactoPage = lazy(() => import('./pages/public/TarjetaContactoPage.jsx'));
@@ -121,6 +122,7 @@ export default function App() {
                 <Route path="/explorar/:slug/torneos" element={<TorneosResumenPage />} />
                 <Route path="/explorar/:slug/ranking" element={<RankingPublicoPage />} />
                 <Route path="/explorar/:slug/agenda" element={<AgendaPublicaPage />} />
+                <Route path="/explorar/:slug/invitacion" element={<InvitacionesPage />} />
                 <Route path="/explorar/:slug/mapa"   element={<MapaPublicoPage />} />
                 {/* Faltaba, y sin ella el bloque de consentimiento del checkout
                     enlazaba a una ruta inexistente: quien pulsaba «léelos»

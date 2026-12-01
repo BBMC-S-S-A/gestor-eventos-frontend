@@ -33,6 +33,7 @@ import { guardarProgreso, leerProgreso, olvidarProgreso } from '../../lib/regist
 import { esKiosco, useVueltaAlInicio, AVISO } from '../../lib/kiosco.js';
 import { datosIniciales } from '../../lib/datosDeQuienEntra.js';
 import { paletaEscarapela, varsDeMarca } from '../../lib/paletaEscarapela.js';
+import { idsInvitados } from '../../lib/invitacion.js';
 import ElegirSitio from '../../components/public/ElegirSitio.jsx';
 import Instrucciones from '../../components/public/Instrucciones.jsx';
 import { loQueQueda, textoDeLoQueFalta } from '../../lib/loQueFalta.js';
@@ -570,9 +571,8 @@ export default function EventoPublicoPage() {
         {invToken && (
           <AvisoInvitacion
             invitacion={evento.invitacion}
-            tipo={(evento.ticket_types || []).find(x => x.id === evento.invitacion?.ticket_type_id)}
-            paleta={paletaEscarapela(evento.page_json,
-              (evento.ticket_types || []).find(x => x.id === evento.invitacion?.ticket_type_id)?.nombre)}
+            tipos={(evento.ticket_types || []).filter(x => idsInvitados(evento).includes(x.id))}
+            pageJson={evento.page_json}
             onRegistrarme={(t) => setReservaTipo(t)} />
         )}
 
@@ -643,7 +643,7 @@ export default function EventoPublicoPage() {
           /* Sólo si la oferta es para ESTA boleta: el token guarda un cupo
              concreto, no una entrada libre a cualquier tipo del evento. */
           cupoToken={cupo && cupo.ticket_type_id === reservaTipo.id ? cupoToken : ''}
-          invitacion={evento.invitacion && evento.invitacion.ticket_type_id === reservaTipo.id
+          invitacion={idsInvitados(evento).includes(reservaTipo.id)
             ? { token: invToken, email: evento.invitacion.email } : null}
           onClose={() => setReservaTipo(null)}
           onSuccess={(t) => {
@@ -838,32 +838,50 @@ function ImagenPortada({ src, alt, ratio }) {
 /* El aviso de arriba para quien llega con su enlace personal. Si el enlace no
    vale —se quitó su correo, o está mal copiado— se dice aquí, antes de que
    busque una entrada que no le va a aparecer. */
-function AvisoInvitacion({ invitacion, tipo, paleta, onRegistrarme }) {
-  if (!invitacion || !tipo) {
+function AvisoInvitacion({ invitacion, tipos, pageJson, onRegistrarme }) {
+  if (!invitacion || !tipos.length) {
     return (
       <div role="status" className="mx-auto max-w-3xl my-4 rounded-2xl border border-warning/40 bg-warning/10 px-4 py-3 text-sm">
         Este enlace de invitación no es válido o ya no está vigente. Si crees que es un error, escríbele a la organización.
       </div>
     );
   }
-  /* Con los colores de la escarapela de esa entrada: es SU invitación, y
-     tiene que parecerse a la escarapela que va a llevar puesta. */
+  /* Con los colores de la escarapela: es SU invitación, y tiene que parecerse
+     a la escarapela que va a llevar puesta. El recuadro toma la primera
+     entrada; cada botón, la suya. */
+  const paleta = paletaEscarapela(pageJson, tipos[0].nombre);
+  const varias = tipos.length > 1;
   return (
     <div role="status"
-      className="mx-auto max-w-3xl my-4 rounded-2xl border border-border bg-surface px-4 py-3 sm:px-5 sm:py-4 text-sm flex flex-wrap items-center gap-3"
+      className="mx-auto max-w-3xl my-4 rounded-2xl border border-border bg-surface px-4 py-3 sm:px-5 sm:py-4 text-sm space-y-3"
       style={paleta ? {
         ...varsDeMarca(paleta),
         background: `linear-gradient(135deg, ${paleta.papel} 0%, ${paleta.papel} 70%, ${paleta.banda} 100%)`,
         color: paleta.texto, borderColor: 'transparent',
       } : undefined}>
-      <div className="flex-1 min-w-[12rem]">
-        <p className="font-semibold text-base">Tienes una invitación personal a «{tipo.nombre}»</p>
+      <div>
+        <p className="font-semibold text-base">
+          {varias
+            ? `Tienes ${tipos.length} invitaciones personales en este evento`
+            : `Tienes una invitación personal a «${tipos[0].nombre}»`}
+        </p>
         <p className={`text-xs ${paleta ? '' : 'text-text-3'}`} style={paleta ? { opacity: 0.8 } : undefined}>
           Para {invitacion.email}. Es personal: no la compartas.
         </p>
       </div>
-      <button type="button" className="btn-marca px-5 py-2.5 rounded-full text-sm font-semibold w-full sm:w-auto"
-        onClick={() => onRegistrarme(tipo)}>Registrarme</button>
+      <ul className="space-y-2">
+        {tipos.map(t => (
+          <li key={t.id} className="flex flex-wrap items-center gap-2 sm:gap-3"
+            style={varsDeMarca(paletaEscarapela(pageJson, t.nombre))}>
+            {varias && <span className="flex-1 min-w-[10rem] font-semibold">{t.nombre}</span>}
+            <button type="button"
+              className={`btn-marca px-5 py-2.5 rounded-full text-sm font-semibold w-full sm:w-auto ${varias ? '' : 'sm:ml-auto'}`}
+              onClick={() => onRegistrarme(t)}>
+              Registrarme
+            </button>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

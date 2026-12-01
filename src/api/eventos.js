@@ -53,6 +53,9 @@ export const eventosApi = {
     }).then(r => r.data);
     return data.session || inv ? pedir() : compartida(`${slug}|${seccion ?? ''}`, pedir);
   },
+  /* «Tus invitaciones»: todas las entradas privadas de un invitado en los
+     eventos de un mismo organizador, con su enlace único. */
+  invitaciones : (slug, inv)   => client.get(`/eventos/publicos/slug/${slug}/invitaciones`, { params: { inv } }).then(r => r.data),
   /* Términos y privacidad PROPIOS del evento (migración 0059). El formulario
      de inscripción los enlaza siempre. */
   legalPublico : (slug)        => client.get(`/eventos/publicos/slug/${slug}/legal`).then(r => r.data),
