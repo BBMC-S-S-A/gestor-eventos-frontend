@@ -1029,7 +1029,7 @@ function AgendaPorEmpresa({ evento }) {
             <tbody>
               {datos.agenda.map(f => (
                 <tr key={f.horario_id} className="border-b border-border last:border-0">
-                  <td className="px-4 py-2.5 text-text-2 whitespace-nowrap align-top w-40 tabular-nums">
+                  <td className="px-4 py-2.5 text-text-2 whitespace-nowrap align-top w-24 sm:w-40 tabular-nums">
                     {hora(f.inicio)}
                   </td>
                   <td className="px-4 py-2.5">

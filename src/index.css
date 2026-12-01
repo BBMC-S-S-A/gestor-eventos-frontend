@@ -604,3 +604,21 @@ img { -webkit-user-drag: none; user-drag: none; }
 @media (prefers-reduced-motion: reduce) {
   .zona-llamas > span { animation: none; opacity: .85; }
 }
+
+/* ── Acciones que sólo salían al pasar el ratón ─────────────────────────
+   Editar, pausar y borrar una boleta, un miembro del equipo, una sesión de
+   la agenda… vivían en `opacity-0 group-hover:opacity-100`. En un celular no
+   hay «pasar el ratón»: los botones estaban ahí, tocables, pero invisibles —
+   había que adivinar dónde tocar. En pantallas táctiles se enseñan siempre.
+
+   Sólo los que SON botones o enlaces, o los contienen: los velos decorativos
+   (el degradado de una tarjeta, un tooltip) siguen apareciendo al pasar.
+   Y con teclado también: al llegar con Tab a uno de esos botones, se ve.
+   El selector va por atributo para cubrir también los grupos con nombre
+   (`group-hover/acc:opacity-100`, el «Quitar» de los accesos del menú). */
+@media (hover: none) {
+  :is(button, a)[class*="group-hover"][class*=":opacity-100"],
+  [class*="group-hover"][class*=":opacity-100"]:has(button, a) { opacity: 1; }
+}
+:is(button, a)[class*="group-hover"][class*=":opacity-100"]:focus-visible,
+[class*="group-hover"][class*=":opacity-100"]:has(button, a):focus-within { opacity: 1; }

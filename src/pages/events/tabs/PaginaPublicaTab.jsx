@@ -70,9 +70,13 @@ export default function PaginaPublicaTab({ evento }) {
           <span className="text-xs text-text-3 font-mono truncate hidden sm:inline">{url}</span>
         </div>
 
-        <div className="flex items-center gap-1">
+        {/* En el celular la barra no cabía en una línea y «Editar página
+            pública» —la acción principal— se salía por la derecha. Ahora
+            baja de línea, y el selector de dispositivo se esconde: en un
+            teléfono la vista previa ya ES la de teléfono. */}
+        <div className="flex flex-wrap items-center gap-1">
           {/* Device selector */}
-          <div className="flex items-center gap-0.5 bg-surface-2 border border-border rounded-xl p-0.5 mr-2">
+          <div className="hidden sm:flex items-center gap-0.5 bg-surface-2 border border-border rounded-xl p-0.5 mr-2">
             {DEVICES.map(d => (
               <button
                 key={d.id}
@@ -92,7 +96,7 @@ export default function PaginaPublicaTab({ evento }) {
             title="Recargar preview"
           >
             <ReloadIcon className="w-3.5 h-3.5" />
-            Recargar
+            <span className="hidden sm:inline">Recargar</span>
           </button>
 
           <a
@@ -112,13 +116,13 @@ export default function PaginaPublicaTab({ evento }) {
               el modo en el que trabaja quien programa. Nombrarlo así lo hace
               encontrable para quien lo necesita y deja de sonar a un botón que
               es mejor no tocar. */}
-          <button onClick={() => setMode('datos')} className="btn-secondary btn-sm"
+          <button onClick={() => setMode('datos')} className="btn-secondary btn-sm whitespace-nowrap"
             title="La página en el formato que valida el servidor: leerla, editarla, copiarla entera o por bloques, y llevártela a otra web">
             <span className="font-mono text-[11px]">{'{ }'}</span>
             <span className="hidden sm:inline">Modo desarrollador</span>
           </button>
 
-          <button onClick={() => setMode('edit')} className="btn-gradient btn-sm">
+          <button onClick={() => setMode('edit')} className="btn-gradient btn-sm whitespace-nowrap">
             <EditIcon className="w-3.5 h-3.5" />
             Editar página pública
           </button>
