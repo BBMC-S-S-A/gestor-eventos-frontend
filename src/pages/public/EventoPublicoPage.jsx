@@ -1,7 +1,7 @@
 import { useEffect, useState, useMemo, useRef, useCallback } from 'react';
 import { useAvisoAlSalir } from '../../components/ui/cierreSeguro.js';
 import Icono from '../../components/ui/Iconos.jsx';
-import { useParams, Link, useSearchParams } from 'react-router-dom';
+import { useParams, Link, useSearchParams, useNavigate } from 'react-router-dom';
 import { eventosApi } from '../../api/eventos.js';
 import { pagosApi }   from '../../api/pagos.js';
 import { promocionesApi } from '../../api/promociones.js';
@@ -23,6 +23,7 @@ import { verificar } from '../../lib/validarDato.js';
 import AceptarTerminos, { useLegalEvento } from '../../components/public/AceptarTerminos.jsx';
 import { dividirEnModulos, convienePaginar } from '../../lib/modulosFormulario.js';
 import WalletCard from '../../components/public/WalletCard.jsx';
+import PaginaHtmlPropia from '../../components/public/PaginaHtmlPropia.jsx';
 import InscripcionSesionModal from './InscripcionSesionModal.jsx';
 import { enlaceBoleta } from '../../lib/enlacesPublicos.js';
 import BoletaConocida, { guardarBoleta } from '../../components/public/BoletaConocida.jsx';
@@ -133,6 +134,7 @@ export default function EventoPublicoPage() {
      o para llevar a alguien directo al formulario de una que sí sale. El
      servidor la resuelve y la devuelve en `evento.enlace_entrada`. */
   const entradaToken = params.get('entrada') || '';
+  const navigate = useNavigate();
 
   /* ¿Hay sesión? La página pública no lo preguntaba nunca, y por eso el
      organizador que entraba a ver su propio evento publicado se encontraba la
@@ -601,8 +603,32 @@ export default function EventoPublicoPage() {
             onRegistrarme={(t) => setReservaTipo(t)} />
         )}
 
-        {/* Contenido de la página: lienzo libre o bloques ordenados */}
-        {activePage?.modo === 'lienzo' && activePage?.canvas?.elementos?.length > 0 ? (
+        {/* Contenido de la página: HTML propio, lienzo libre o bloques */}
+        {activePage?.modo === 'html' && activePage?.tiene_html ? (
+          /* La página hecha con IA, aislada. Pide; aquí se decide: registrarse
+             abre el formulario de GESTEK, y los destinos son una lista cerrada. */
+          <div key={activePage?.id} className="-mx-4 sm:mx-0 rounded-none sm:rounded-3xl overflow-hidden">
+            <PaginaHtmlPropia slug={slug} paginaId={activePage.id}
+              onRegistrar={(boleta) => {
+                const tipos = (evento.ticket_types || []).filter(t => t.activo);
+                const t = tipos.find(x => x.id === boleta) || (tipos.length === 1 ? tipos[0] : null);
+                if (t) setReservaTipo(t);
+                else document.getElementById('boletas-de-la-pagina')?.scrollIntoView({ behavior: 'smooth' });
+              }}
+              onAbrir={(destino) => {
+                const rutas = { agenda: 'agenda', mapa: 'mapa', rueda: 'rueda', ranking: 'ranking', legal: 'legal' };
+                if (rutas[destino]) navigate(`/explorar/${slug}/${rutas[destino]}`);
+                else if (destino === 'mi-entrada') navigate('/mis-boletas');
+              }} />
+            {/* Si la página pide registrarse sin decir en qué boleta y hay
+                varias, se baja aquí a elegirla. */}
+            {(evento.ticket_types || []).filter(t => t.activo).length > 1 && (
+              <div id="boletas-de-la-pagina" className="px-4 sm:px-0 mt-6">
+                <BloqueBoletasCanvas evento={evento} onReservar={setReservaTipo} onWaitlist={setWaitlistTipo} />
+              </div>
+            )}
+          </div>
+        ) : activePage?.modo === 'lienzo' && activePage?.canvas?.elementos?.length > 0 ? (
           <div key={activePage?.id} className="animate-[fadeUp_0.4s_ease_both]">
             <CanvasPublico
               canvas={activePage.canvas}
