@@ -240,6 +240,80 @@ function TicketCard({ ticket, isEditing, onStartEdit, onCancelEdit, onSave, onDe
 
 /* ─────────── Form crear/editar ─────────── */
 
+/* Entradas privadas: sólo las cuentas VERIFICADAS de esta lista ven la entrada
+   en la página del evento y pueden registrarse; para el resto no existe. Lo
+   comprueba el servidor en todos los caminos (registro, lista de espera y las
+   dos pasarelas), no sólo esta pantalla.
+
+   Se guarda APARTE del resto de la entrada —tiene su propio botón y su propia
+   ruta—, así que hay que decirlo: si no, se pega la lista, se pulsa el
+   «Guardar» de abajo, y la lista no se guarda. */
+function AccesoEntrada({ eventoId, ticketId, ocultaEnPagina }) {
+  const toast = useToast();
+  const [lista, setLista] = useState(null);
+  const [restringida, setRestringida] = useState(false);
+  const [guardando, setGuardando] = useState(false);
+  const [fallo, setFallo] = useState('');
+  useEffect(() => {
+    let vigente = true;
+    ticketsApi.leerAcceso(eventoId, ticketId).then(({ correos }) => {
+      if (!vigente) return;
+      setRestringida(correos !== null);
+      setLista(correos?.join('\n') || '');
+    }).catch(e => { if (vigente) setFallo(e.response?.data?.error || e.message); });
+    return () => { vigente = false; };
+  }, [eventoId, ticketId]);
+
+  async function guardar() {
+    setGuardando(true);
+    setFallo('');
+    try {
+      const { correos } = await ticketsApi.guardarAcceso(eventoId, ticketId,
+        restringida ? lista.split(/[\s,;]+/).filter(Boolean) : null);
+      setLista(correos?.join('\n') || '');
+      toast.success('Acceso a la entrada guardado.');
+    } catch (e) { setFallo(e.response?.data?.error || e.message); }
+    finally { setGuardando(false); }
+  }
+
+  const cuantos = restringida ? (lista || '').split(/[\s,;]+/).filter(Boolean).length : 0;
+
+  return (
+    <fieldset className="rounded-2xl border border-border p-4 space-y-3" disabled={lista === null || guardando}>
+      <legend className="px-2 text-sm font-semibold">Acceso a la entrada</legend>
+      <label className="flex items-center gap-2 text-sm">
+        <input type="checkbox" checked={restringida} onChange={e => setRestringida(e.target.checked)} />
+        Limitar a correos autorizados
+      </label>
+      {restringida && (
+        <label className="block text-sm">
+          Correos autorizados
+          <textarea className="input mt-1 w-full" rows={4} value={lista || ''} onChange={e => setLista(e.target.value)} />
+          <span className="text-xs text-text-3">
+            Un correo por línea · {cuantos} {cuantos === 1 ? 'correo' : 'correos'}. La entrada solo la ven, y solo
+            pueden registrarse, quienes inicien sesión con uno de estos correos ya verificado. Para los demás no
+            aparece en la página del evento.
+          </span>
+        </label>
+      )}
+      {restringida && cuantos === 0 && (
+        <p className="text-xs text-warning">Con la lista vacía nadie puede registrarse en esta entrada.</p>
+      )}
+      {restringida && ocultaEnPagina && (
+        <p className="text-xs text-warning">
+          «No mostrar en la página pública» está marcado: así la entrada tampoco les sale a los invitados.
+          Para que se registren ellos mismos, desmárcalo.
+        </p>
+      )}
+      <p className="text-xs text-text-3">Esta lista se guarda con su propio botón, aparte del resto de la entrada.</p>
+      {fallo && <p role="alert" className="text-sm text-danger">{fallo}</p>}
+      <button type="button" className="btn-secondary btn-sm" onClick={guardar}>
+        {guardando ? 'Guardando…' : 'Guardar acceso'}
+      </button>
+    </fieldset>
+  );
+}
+
 function TicketForm({ initial, eventoId, currency, onSubmit, onCancel }) {
   const toast = useToast();
   const [form, setForm] = useState({
@@ -755,6 +829,11 @@ function TicketForm({ initial, eventoId, currency, onSubmit, onCancel }) {
             </label>
           </div>
         </div>
+      )}
+
+      {initial?.id && (
+        <AccesoEntrada key={initial.id} eventoId={eventoId} ticketId={initial.id}
+          ocultaEnPagina={!form.visible_publico} />
       )}
 
       <div className="flex items-center justify-end gap-2 pt-2">
