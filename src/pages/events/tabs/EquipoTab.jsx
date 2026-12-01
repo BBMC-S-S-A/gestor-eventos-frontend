@@ -691,11 +691,11 @@ function MiembrosSection({ eventoId, equipo, roles, onChange }) {
 function MiembroRow({ avatarUrl, nombre, email, rolId, rolLabel, status, invitedAt, isOwner, soyYo = false, roles = [], onChangeRol, onRemove }) {
   const initials = (nombre || email || 'U').split(' ').slice(0, 2).map(w => w[0]).join('').toUpperCase();
   return (
-    <div className="flex items-center gap-4 px-6 py-4 border-b border-border last:border-0 hover:bg-surface-2/30 transition-colors group">
+    <div className="flex flex-wrap sm:flex-nowrap items-center gap-x-4 gap-y-3 px-4 sm:px-6 py-4 border-b border-border last:border-0 hover:bg-surface-2/30 transition-colors group">
       <div className="w-11 h-11 rounded-2xl overflow-hidden bg-gradient-to-br from-primary to-accent flex items-center justify-center text-white font-semibold text-sm flex-shrink-0">
         {avatarUrl ? <img src={avatarUrl} alt="" className="w-full h-full object-cover" /> : initials}
       </div>
-      <div className="flex-1 min-w-0">
+      <div className="flex-1 min-w-0 basis-[calc(100%-3.75rem)] sm:basis-0">
         <div className="flex items-center gap-2 flex-wrap">
           <p className="text-base font-medium text-text-1 truncate">{nombre}</p>
           {status === 'invited' && (
@@ -717,11 +717,11 @@ function MiembroRow({ avatarUrl, nombre, email, rolId, rolLabel, status, invited
           {rolLabel}{soyYo ? ' · tú' : ''}
         </span>
       ) : (
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 w-full sm:w-auto">
           <select
             value={rolId || ''}
             onChange={e => onChangeRol(e.target.value)}
-            className="text-sm bg-surface-2 border border-border rounded-xl px-3 py-1.5 text-text-1 hover:border-border-2 focus:outline-none focus:ring-1 focus:ring-primary/50 transition-colors"
+            className="flex-1 min-w-0 sm:flex-none w-full sm:w-auto text-sm bg-surface-2 border border-border rounded-xl px-3 py-1.5 text-text-1 hover:border-border-2 focus:outline-none focus:ring-1 focus:ring-primary/50 transition-colors"
           >
             {roles.map(r => <option key={r.id} value={r.id}>{r.nombre}</option>)}
           </select>
