@@ -336,7 +336,10 @@ function AccesoEntrada({ eventoId, ticketId, slug, ocultaEnPagina }) {
 function EnlacesPersonales({ enlaces, slug }) {
   const toast = useToast();
   const base = typeof window !== 'undefined' ? window.location.origin : '';
-  const url = (token) => `${base}/explorar/${slug}?inv=${token}`;
+  /* El enlace ÚNICO del invitado: lleva a «Tus invitaciones», que junta
+     todas sus entradas privadas de este organizador (y salta directo al
+     evento cuando sólo hay uno). Es el mismo en cada entrada donde esté. */
+  const url = (token) => `${base}/explorar/${slug}/invitacion?inv=${token}`;
   async function copiar(texto, aviso) {
     try { await navigator.clipboard.writeText(texto); toast.success(aviso); }
     catch { toast.error('No se pudo copiar. Selecciona el enlace y cópialo a mano.'); }
@@ -353,7 +356,7 @@ function EnlacesPersonales({ enlaces, slug }) {
       </div>
       <p className="text-xs text-text-3">
         Mándale a cada invitado SU enlace. Con él se registra sin crear cuenta y con su correo ya puesto.
-        Sirve una sola vez y sólo para esta entrada.
+        Es uno solo por persona: si está invitada a otras entradas o eventos tuyos, el mismo enlace se las muestra todas.
       </p>
       <ul className="space-y-1 max-h-64 overflow-y-auto">
         {enlaces.map(e => (

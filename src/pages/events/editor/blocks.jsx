@@ -11,6 +11,7 @@ import { Seccion, ControlesPresentacion, Grupo, Opciones, Interruptor } from './
 import ImagePicker from '../../../components/ui/ImagePicker.jsx';
 import WalletCard, { walletConfig } from '../../../components/public/WalletCard.jsx';
 import { paletaEscarapela, varsDeMarca, disenoConEscarapela } from '../../../lib/paletaEscarapela.js';
+import { idsInvitados } from '../../../lib/invitacion.js';
 import { COVER_ASPECTOS, coverLayout } from '../../../components/public/EventChrome.jsx';
 import { tipoEspacio } from '../../../lib/espacio.js';
 import LlamaZona from '../../../components/aforo/LlamaZona.jsx';
@@ -554,9 +555,10 @@ function GaleriaEventoPreview({ data, evento, isEditor }) {
 /* TICKETS */
 function TicketsPreview({ data, evento, onReservar, onWaitlist, isEditor }) {
   /* La privada del enlace personal va sólo en el aviso de arriba. */
-  const privadaInvitada = evento.invitacion?.ticket_type_id;
+  const invitadas = idsInvitados(evento);
+  const privadaInvitada = invitadas.length > 0;
   const tickets = (evento.ticket_types || evento.tipos_ticket || [])
-    .filter(t => t.activo && t.id !== privadaInvitada);
+    .filter(t => t.activo && !invitadas.includes(t.id));
 
   /* Un evento cancelado no vende. El servidor ya rechaza las cuatro rutas de
      compra, así que esto no es el candado: es no hacerle rellenar veinte
