@@ -512,16 +512,23 @@ export default function EventoPublicoPage() {
               const { contenido, ratio } = coverLayout(portadaData);
               return contenido ? (
                 <div className="overflow-hidden border border-border rounded-3xl bg-surface-2" style={{ aspectRatio: ratio }}>
-                  <img src={evento.cover_url} alt={evento.titulo} className="w-full h-full object-cover" />
+                  <ImagenPortada src={evento.cover_url} alt={evento.titulo} ratio={ratio} />
                 </div>
               ) : (
                 /* Full-bleed: se sale del ancho máximo y llega de borde a borde de la pantalla. */
                 <div className="relative left-1/2 right-1/2 -mx-[50vw] w-screen overflow-hidden border-y sm:border border-border sm:rounded-3xl -mt-[52px] pt-[52px]">
-                  {/* Con tope de alto: de borde a borde y en 21:9, en un PC de
-                      1440px medía 617px —la pantalla entera— y había que bajar
-                      para descubrir que existía un formulario. */}
-                  <div className="w-full bg-surface-2" style={{ aspectRatio: ratio, maxHeight: '58vh' }}>
-                    <img src={evento.cover_url} alt={evento.titulo} className="w-full h-full object-cover" />
+                  {/* Con tope de alto SIN cambiar la proporción.
+
+                      De borde a borde y en 21:9, en un PC de 1440px medía 617px
+                      —la pantalla entera—. El primer arreglo le puso sólo
+                      `maxHeight`, y eso estiraba el recuadro a lo ancho: la
+                      imagen se recortaba arriba y abajo (se perdía «Feria
+                      Internacional de Turismo»). Ahora, cuando llega al tope de
+                      alto, también se limita el ancho a lo que esa proporción
+                      permite, y queda centrada. */}
+                  <div className="mx-auto bg-surface-2"
+                    style={{ aspectRatio: ratio, maxHeight: '58vh', maxWidth: `calc(58vh * ${numeroDeProporcion(ratio)})` }}>
+                    <ImagenPortada src={evento.cover_url} alt={evento.titulo} ratio={ratio} />
                   </div>
                 </div>
               );
@@ -802,6 +809,31 @@ const CUPO_NO_VALE = {
     texto: 'O se usó, o se pasó el plazo y le tocó al siguiente de la lista.',
   },
 };
+
+/* «21 / 9» → 2.333… */
+function numeroDeProporcion(ratio) {
+  const [a, b] = String(ratio).split('/').map(n => Number(n.trim()));
+  return a > 0 && b > 0 ? a / b : 21 / 9;
+}
+
+/* La imagen de portada: llena el recuadro (`cover`) salvo cuando su
+   proporción se aparta más de un 5 % de la del recuadro. Una portada que es
+   un logo en franja —la de FITTCA mide 2,62:1 en un recuadro 21:9 (2,33)—
+   perdía con `cover` las letras de los lados; ahí se enseña entera
+   (`contain`) sobre el fondo del recuadro. Una foto con la proporción del
+   recuadro sigue llenándolo. */
+function ImagenPortada({ src, alt, ratio }) {
+  const [ajuste, setAjuste] = useState('cover');
+  return (
+    <img src={src} alt={alt} className="w-full h-full" style={{ objectFit: ajuste }}
+      onLoad={(e) => {
+        const { naturalWidth: w, naturalHeight: h } = e.currentTarget;
+        if (!w || !h) return;
+        const dif = (w / h) / numeroDeProporcion(ratio);
+        setAjuste(dif > 1.05 || dif < 0.95 ? 'contain' : 'cover');
+      }} />
+  );
+}
 
 /* El aviso de arriba para quien llega con su enlace personal. Si el enlace no
    vale —se quitó su correo, o está mal copiado— se dice aquí, antes de que
