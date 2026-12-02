@@ -13,6 +13,8 @@ import LandingHomePage from './pages/public/LandingHomePage.jsx';
 import AuthPage from './pages/AuthPage.jsx';
 
 const ComoFuncionaPage   = lazy(() => import('./pages/public/ComoFuncionaPage.jsx'));
+const CasosPage          = lazy(() => import('./pages/public/CasosPage.jsx'));
+const CasoExitoPage      = lazy(() => import('./pages/public/CasoExitoPage.jsx'));
 const ProductoPage       = lazy(() => import('./pages/public/ProductoPage.jsx'));
 const ExplorarPage       = lazy(() => import('./pages/public/ExplorarPage.jsx'));
 const EventoPublicoPage  = lazy(() => import('./pages/public/EventoPublicoPage.jsx'));
@@ -105,6 +107,8 @@ export default function App() {
                 <Route path="/"                  element={<PublicOnlyRoute><LandingHomePage /></PublicOnlyRoute>} />
                 <Route path="/como-funciona"     element={<ComoFuncionaPage />} />
                 <Route path="/producto"          element={<ProductoPage />} />
+                <Route path="/casos"             element={<CasosPage />} />
+                <Route path="/casos/:slug"       element={<CasoExitoPage />} />
                 <Route path="/explorar"          element={<ExplorarPage />} />
                 <Route path="/explorar/:slug"    element={<EventoPublicoPage />} />
                 {/* La rueda SIN sesión: quién recibe, en qué mesa y qué horas
