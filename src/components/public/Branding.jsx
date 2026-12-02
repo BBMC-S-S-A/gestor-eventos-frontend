@@ -4,6 +4,7 @@
 
 import { t } from '../../lib/i18n.js';
 import { botonDeMarca } from '../../lib/esquemaAnfitrion.js';
+import { enlaceSeguro, enlaceInstagram, imagenSegura } from '../../lib/enlaceSeguro.js';
 
 const FONTS = {
   sans   : "'Inter', system-ui, sans-serif",
@@ -62,11 +63,17 @@ export function BrandingProvider({ organizador, children }) {
   );
 }
 
+/* Defensa en profundidad: los href salen de datos del organizador, así que
+   pasan por el saneador aunque el backend ya los valide al guardar. Un valor
+   que no sea http(s) no se pinta. */
 function SocialLinks({ b }) {
+  const web = enlaceSeguro(b.web);
+  const instagram = enlaceInstagram(b.instagram);
+  const whatsapp = String(b.whatsapp || '').replace(/[^0-9]/g, '');
   const items = [
-    b.web && { href: b.web, label: 'Sitio web', icon: 'M3.6 9h16.8M3.6 15h16.8M12 3a15 15 0 010 18M12 3a15 15 0 000 18M3 12a9 9 0 1018 0 9 9 0 00-18 0z' },
-    b.instagram && { href: b.instagram, label: 'Instagram', icon: 'M7 2h10a5 5 0 015 5v10a5 5 0 01-5 5H7a5 5 0 01-5-5V7a5 5 0 015-5zm5 5a5 5 0 100 10 5 5 0 000-10zm5.5-.5h.01' },
-    b.whatsapp && { href: `https://wa.me/${String(b.whatsapp).replace(/[^0-9]/g, '')}`, label: 'WhatsApp', icon: 'M12 2a10 10 0 00-8.7 15l-1.3 5 5.1-1.3A10 10 0 1012 2z' },
+    web && { href: web, label: 'Sitio web', icon: 'M3.6 9h16.8M3.6 15h16.8M12 3a15 15 0 010 18M12 3a15 15 0 000 18M3 12a9 9 0 1018 0 9 9 0 00-18 0z' },
+    instagram && { href: instagram, label: 'Instagram', icon: 'M7 2h10a5 5 0 015 5v10a5 5 0 01-5 5H7a5 5 0 01-5-5V7a5 5 0 015-5zm5 5a5 5 0 100 10 5 5 0 000-10zm5.5-.5h.01' },
+    whatsapp && { href: `https://wa.me/${whatsapp}`, label: 'WhatsApp', icon: 'M12 2a10 10 0 00-8.7 15l-1.3 5 5.1-1.3A10 10 0 1012 2z' },
   ].filter(Boolean);
   if (!items.length) return null;
   return (
@@ -87,7 +94,7 @@ function SocialLinks({ b }) {
 export function BrandHeader({ organizador, size = 'sm' }) {
   if (!organizador) return null;
   const b = organizador.branding || {};
-  const logo       = organizador.empresa_logo_url;
+  const logo       = imagenSegura(organizador.empresa_logo_url);
   const plataforma = b.plataforma || organizador.empresa;
   const tagline    = b.tagline;
   if (!logo && !plataforma && !b.web && !b.instagram && !b.whatsapp) return null;
@@ -143,10 +150,13 @@ export function BrandHeader({ organizador, size = 'sm' }) {
 
 /* Redes del evento (bloque `redes` de la landing), en chips pequeños. */
 export function RedesCompactas({ redes }) {
-  if (!redes?.length) return null;
+  const seguras = (redes || [])
+    .map(r => ({ ...r, url: enlaceSeguro(r?.url) }))
+    .filter(r => r.url);
+  if (!seguras.length) return null;
   return (
     <div className="flex flex-wrap items-center justify-center gap-1.5">
-      {redes.map((r, i) => (
+      {seguras.map((r, i) => (
         <a key={i} href={r.url} target="_blank" rel="noreferrer noopener" data-fuera
            className="px-2.5 py-1 rounded-full border border-border text-[11px] text-text-2 hover:text-text-1 hover:bg-surface-2 transition capitalize">
           {r.tipo === 'x' ? 'X' : r.tipo === 'custom' ? 'Enlace' : r.tipo}
