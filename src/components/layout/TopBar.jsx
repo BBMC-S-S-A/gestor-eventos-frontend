@@ -200,7 +200,7 @@ export default function TopBar({ onMenu }) {
           {notifOpen && (
             <>
               <div className="fixed inset-0 z-40" onClick={() => setNotifOpen(false)} />
-              <div className="absolute right-0 top-11 z-50 w-80 card-glass rounded-2xl overflow-hidden animate-[scaleIn_0.15s_ease_both] origin-top-right">
+              <div className="fixed left-3 right-3 top-14 sm:absolute sm:left-auto sm:right-0 sm:top-11 z-50 sm:w-80 card-glass rounded-2xl overflow-hidden animate-[scaleIn_0.15s_ease_both] origin-top-right">
                 <div className="card-header">
                   <h3 className="text-sm font-semibold text-text-1">{t('Notificaciones')}</h3>
                   {unread > 0 && (

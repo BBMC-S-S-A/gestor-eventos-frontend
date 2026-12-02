@@ -399,7 +399,7 @@ function PreviewCompra({ evento, f, vista, tienePago, campos = [], tipos = [], t
         <p className="text-xl font-bold font-display text-text-1 tabular-nums">
           {!tipo ? '—' : precio === 0 ? 'Gratis' : `$${precio.toLocaleString('es-CO', { maximumFractionDigits: 0 })}`}
         </p>
-        {!tipo && <p className="text-[11px] text-warning-light mt-1">Crea una boleta en Comercial → Boletas o nadie podrá registrarse.</p>}
+        {!tipo && <p className="text-[11px] text-warning-light mt-1">Crea una boleta en Entradas y dinero → Boletas o nadie podrá registrarse.</p>}
         {tipos.length > 1 && <p className="text-[10px] text-text-3 mt-0.5">y {tipos.length - 1} tipo{tipos.length > 2 ? 's' : ''} más</p>}
       </div>
 

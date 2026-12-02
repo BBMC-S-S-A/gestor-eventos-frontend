@@ -235,7 +235,7 @@ export default function MiTicketPage() {
           evento={ticket.evento || {}} ticket={ticket} puntos={ticket.puntos ?? null} />
         <div className="mt-3 flex items-center justify-center gap-4 flex-wrap">
           <button onClick={() => window.print()}
-            className="inline-flex items-center gap-2 text-sm text-text-2 hover:text-text-1 transition-colors">
+            className="inline-flex items-center justify-center gap-2 text-sm text-text-1 border border-border rounded-full px-4 py-2.5 hover:bg-surface-2/60 transition-colors">
             <Icono nombre="imprimir" className="w-4 h-4" />Imprimir mi escarapela
           </button>
           {/* Eran tres acciones sueltas para el mismo objeto —«Descargar mi
@@ -246,8 +246,17 @@ export default function MiTicketPage() {
             evento={ticket.evento || {}} ticket={ticket} qrValue={qrValue}
             respuestas={ticket.respuestas} campos={ticket.evento?.campos_formulario}
             etiqueta="Descargar mi entrada"
-            className="inline-flex items-center gap-2 text-sm text-text-2 hover:text-text-1 transition-colors disabled:opacity-60"
+            className="inline-flex items-center justify-center gap-2 text-sm text-text-1 border border-border rounded-full px-4 py-2.5 hover:bg-surface-2/60 transition-colors disabled:opacity-60"
           />
+          {/* Sólo donde el navegador sabe compartir (móviles sobre todo) */}
+          {typeof navigator !== 'undefined' && typeof navigator.share === 'function' && (
+            <button
+              // Cancelar el panel de compartir lanza AbortError: no es un fallo
+              onClick={() => navigator.share({ title: ticket.evento?.titulo || 'Mi entrada', url: window.location.href }).catch(() => {})}
+              className="inline-flex items-center justify-center gap-2 text-sm text-text-1 border border-border rounded-full px-4 py-2.5 hover:bg-surface-2/60 transition-colors">
+              Compartir
+            </button>
+          )}
         </div>
         <p className="text-[11px] text-text-3 text-center mt-1">
           {/* Sin prometer lo que no es: mientras no esté pagada, este QR

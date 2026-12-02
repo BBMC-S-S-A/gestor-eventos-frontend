@@ -26,9 +26,9 @@ import { confirmDialog } from '../../../../components/ui/Confirm.jsx';
 
 const TIPOS = [
   { id: 'ticket',        label: 'Confirmación de compra', desc: 'Al comprar/reservar. Incluye QR y código.',            auto: true,  soportado: true },
-  { id: 'bienvenida',    label: 'Bienvenida',              desc: 'Primer correo al inscribirse. Aún sin disparador en el backend — solo puedes guardar el borrador.', auto: true,  soportado: false },
+  { id: 'bienvenida',    label: 'Bienvenida',              desc: 'Primer correo al inscribirse. Por ahora solo puedes guardar el borrador.', auto: true,  soportado: false },
   { id: 'recordatorio_1d', label: 'Recordatorio (1 día antes)', desc: 'Antes del evento. El backend también manda uno a 7 días y otro a 1 hora, con su propio texto por defecto.', auto: true, soportado: true },
-  { id: 'cancelacion',   label: 'Cancelación',             desc: 'Si se cancela una boleta o el evento. Aún sin disparador en el backend — solo puedes guardar el borrador.', auto: true,  soportado: false },
+  { id: 'cancelacion',   label: 'Cancelación',             desc: 'Si se cancela una boleta o el evento. Por ahora solo puedes guardar el borrador.', auto: true,  soportado: false },
   { id: 'personalizado',label: 'Campaña personalizada',   desc: 'Envío manual a un segmento que elijas.',  auto: false, soportado: true },
 ];
 

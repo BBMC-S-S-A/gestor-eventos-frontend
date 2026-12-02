@@ -282,7 +282,7 @@ export default function CanvasEditor({ canvas, onChange, evento }) {
               </Campo>
             )}
             {sel.type === 'boletas' && (
-              <p className="text-xs text-text-3">Muestra las boletas reales del evento con compra/reserva. Configúralas en Comercial → Boletas.</p>
+              <p className="text-xs text-text-3">Muestra las boletas reales del evento con compra/reserva. Configúralas en Entradas y dinero → Boletas.</p>
             )}
 
             {/* ── Animación ── */}

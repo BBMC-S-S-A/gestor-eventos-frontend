@@ -131,7 +131,7 @@ export default function DocumentosSection({ evento, puedeEditar = true }) {
 
       {/* Nota de seguridad */}
       <div className="rounded-2xl border border-warning/25 bg-warning/5 px-4 py-3 text-xs text-text-2 leading-relaxed">
-        <strong className="text-warning-light">Seguridad:</strong> se bloquean ejecutables y scripts (.exe, .js, .html, .svg…) y se limita el tamaño. El escaneo antivirus del contenido se hará del lado servidor (pendiente de backend); evita subir archivos de origen desconocido.
+        <strong className="text-warning-light">Seguridad:</strong> se bloquean ejecutables y scripts (.exe, .js, .html, .svg…) y se limita el tamaño. Evita subir archivos de origen desconocido.
       </div>
       </>)}
 
