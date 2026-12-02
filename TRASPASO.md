@@ -154,7 +154,7 @@ Es la mejora con más efecto sobre la capacidad del día del evento.
 
 ### 3.6 · El frontend se sirve en un plan que prohíbe el uso comercial
 
-Vercel Hobby. Si GESTEK factura eventos, la exposición es contractual, no
+(Histórico: estaba en Vercel Hobby; hoy está en cPanel.) Si GESTEK factura eventos, la exposición es contractual, no
 técnica.
 
 ### 3.7 · El escáner de sub-eventos no tiene cola offline
@@ -187,7 +187,7 @@ falta si se quiere emitir en horas en vez de en días.
 
 **Pendiente de comprobar en Render:** `CPANEL_SMTP_USER/PASS/HOST/PORT`,
 `EMAIL_FROM` y **`FRONTEND_URL`**, que según `POR-HACER.md` estaba sin poner —
-y sin ella los enlaces de los correos apuntan al dominio por defecto de Vercel.
+y sin ella los enlaces de los correos apuntan al dominio por defecto del hosting.
 
 ---
 

@@ -29,7 +29,7 @@ test('el modo desarrollador ofrece el prompt y pegar el HTML', () => {
 });
 
 test('la CSP deja enmarcar la página propia desde la API', () => {
-  for (const f of ['index.html', 'public/.htaccess', 'vercel.json']) {
+  for (const f of ['index.html', 'public/.htaccess']) {
     assert.match(leer(f), /frame-src 'self' https:\/\/api\.gestekeventost\.dpdns\.org/, f);
   }
 });

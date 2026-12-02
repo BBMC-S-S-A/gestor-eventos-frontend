@@ -127,7 +127,7 @@ export async function tarjetaPng({ design, evento = {}, ticket = {}, qrValue: qr
   const tipo = ticket.tipo?.nombre || ticket.ticket_nombre
     || (typeof ticket.tipo === 'string' ? ticket.tipo : '') || 'General';
   const qrValue = qrPedido || ticket.qr_token || ticket.codigo || ticket.qr || '';
-  const marca = evento.page_json?.branding?.plataforma || evento.organizador?.empresa
+  const marca = evento.page_json?.branding?.plataforma
     || evento.titulo || 'GESTEK';
 
   pintarFondo(ctx, d, W, H);

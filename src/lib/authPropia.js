@@ -16,7 +16,7 @@ import { API } from './apiUrl.js';/* Cliente de la identidad propia, con la MISM
  *
  * En localStorage, igual que lo dejaba Supabase. Lo suyo sería una cookie
  * httpOnly, que un XSS no puede leer, y es a donde hay que ir — pero hoy el
- * frontend está en Vercel y la API en otro dominio, y ahí las cookies de
+ * frontend (cPanel) y la API en otro dominio, y ahí las cookies de
  * terceros las bloquean los navegadores. Cuando los dos vivan bajo
  * gestekeventost.dpdns.org, la cookie pasa a ser posible y es el momento de
  * cambiarlo: sólo se toca este archivo.

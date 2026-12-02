@@ -1,16 +1,16 @@
-/* Tres archivos dicen la misma política de embebido, para tres formas de
- * desplegar (Vercel via `vercel.json`, Netlify/Cloudflare via
- * `public/_headers`, cPanel/Apache via `public/.htaccess`). Nadie los genera
+/* Dos archivos dicen la misma política de embebido, para dos formas de
+ * desplegar (Netlify/Cloudflare via `public/_headers`, cPanel/Apache via
+ * `public/.htaccess`). Nadie los genera
  * desde un solo sitio, así que nada impide que se separen.
  *
  * Y se separaron: `public/.htaccess` sólo traía la excepción de
  * `frame-ancestors *` para `/embed/*`. `/explorar/*` —la página pública
  * completa, que es la que de verdad se incrusta en la web del organizador—
  * se quedó con `frame-ancestors 'self'` del bloque general, y quien sirviera
- * desde cPanel en vez de Vercel veía el iframe en blanco con la consola
+ * desde cPanel veía el iframe en blanco con la consola
  * gritando «Framing … violates … frame-ancestors 'self'». Las otras dos
  * configuraciones ya la tenían bien: por eso no se veía en local con
- * `vite preview` ni en el despliegue de Vercel, sólo en producción cPanel.
+ * `vite preview` sólo en producción cPanel.
  *
  * Esta prueba no puede evaluar Apache ni el `<If>` de mod_headers —eso hace
  * falta comprobarlo contra un servidor de verdad—, pero sí puede comprobar
@@ -53,28 +53,13 @@ function rutasEmbebiblesDeHeadersPlano(src) {
   return rutas.sort();
 }
 
-function rutasEmbebiblesDeVercelJson(src) {
-  const cfg = JSON.parse(src);
-  const rutas = [];
-  for (const regla of cfg.headers || []) {
-    const cab = regla.source.match(/^\/([a-z]+)\//);
-    if (!cab) continue;
-    const csp = (regla.headers || []).find(h => h.key === 'Content-Security-Policy');
-    if (csp && /frame-ancestors \*/.test(csp.value)) rutas.push(cab[1]);
-  }
-  return rutas.sort();
-}
-
-test('.htaccess, _headers y vercel.json declaran embebibles las mismas rutas', () => {
+test('.htaccess y _headers declaran embebibles las mismas rutas', () => {
   const deHtaccess = rutasEmbebiblesDeHtaccess(leer('public/.htaccess'));
   const deHeaders  = rutasEmbebiblesDeHeadersPlano(leer('public/_headers'));
-  const deVercel   = rutasEmbebiblesDeVercelJson(leer('vercel.json'));
 
   assert.ok(deHtaccess.length > 0, 'public/.htaccess no declara ninguna ruta embebible');
   assert.deepEqual(deHtaccess, deHeaders,
     `.htaccess (${deHtaccess.join(', ')}) y _headers (${deHeaders.join(', ')}) no coinciden`);
-  assert.deepEqual(deHtaccess, deVercel,
-    `.htaccess (${deHtaccess.join(', ')}) y vercel.json (${deVercel.join(', ')}) no coinciden`);
 });
 
 test('las excepciones del .htaccess miran THE_REQUEST, no REQUEST_URI', () => {

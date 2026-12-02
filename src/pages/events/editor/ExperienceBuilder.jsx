@@ -17,8 +17,8 @@ import { TEMPLATES, instanciarTemplate } from './templates.jsx';
 import CanvasEditor from './canvas/CanvasEditor.jsx';
 import CanvasPublico from './canvas/CanvasPublico.jsx';
 import { ANIMACIONES } from './canvas/elementos.jsx';
-import { EventNavbar, blocksVisibles, resolveBranding, coverLayout, navbarConfig, SECCIONES_NAVBAR, NAVBAR_ALINEACION } from '../../../components/public/EventChrome.jsx';
-import { BrandHeader } from '../../../components/public/Branding.jsx';
+import { EventNavbar, blocksVisibles, redesDelEvento, resolveBranding, coverLayout, navbarConfig, SECCIONES_NAVBAR, NAVBAR_ALINEACION } from '../../../components/public/EventChrome.jsx';
+import { BrandHeader, RedesCompactas } from '../../../components/public/Branding.jsx';
 import WhiteLabelSection from '../workspace/WhiteLabelSection.jsx';
 import PublicacionSection from '../workspace/PublicacionSection.jsx';
 import ExportIframeModal from './ExportIframeModal.jsx';
@@ -949,7 +949,8 @@ function EyeIcon({ className }) { return <svg className={className} fill="none" 
    selecciona el bloque "Portada" para editarlo. */
 function EditorTopChrome({ evento, pages, onPortada, portadaData, navbar = {} }) {
   const hasCover = Boolean(evento.cover_url);
-  const { organizador, nombreOrg } = resolveBranding(evento);
+  const { logoUrl, identidad } = resolveBranding(evento);
+  const redes = redesDelEvento(pages);
   const { contenido: coverContenido, ratio: coverRatio } = coverLayout(portadaData);
   const nav = { alineacion: 'center', mostrar_explorar: true, mostrar_compartir: true, enlaces: [], ...navbar };
   const pillAlign = NAVBAR_ALINEACION[nav.alineacion] || 'justify-center';
@@ -990,15 +991,11 @@ function EditorTopChrome({ evento, pages, onPortada, portadaData, navbar = {} })
             <img src={evento.cover_url} alt={evento.titulo} className="w-full h-full object-cover" />
             <span className="absolute top-2 left-2 px-2 py-0.5 rounded-md text-[10px] font-semibold uppercase tracking-wider bg-surface/90 text-text-2 opacity-0 group-hover:opacity-100 transition-opacity">Portada (clic para editar)</span>
           </div>
-          {nombreOrg && (
-            <p className="text-xs text-text-3 text-center mt-3">
-              Presentado por <span className="text-text-2 font-medium">{nombreOrg}</span>
-            </p>
-          )}
+          {redes.length > 0 && <div className="mt-3"><RedesCompactas redes={redes} /></div>}
         </div>
       ) : (
         <div className="pointer-events-none px-6 sm:px-10 pt-4">
-          <BrandHeader organizador={organizador} size="lg" />
+          {logoUrl && <BrandHeader organizador={identidad} size="lg" />}
           {pages.length > 1 && (
             <div className={`flex ${pillAlign} mt-6`}>
               <EventNavbar evento={evento} pages={pages} activeIdx={0} />

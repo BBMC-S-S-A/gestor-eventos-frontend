@@ -30,7 +30,7 @@ export default function WalletCard({ design = WALLET_DEFECTO, evento = {}, ticke
   const nombre = ticket.guest_nombre || ticket.nombre || 'Asistente';
   const tipo = ticket.tipo?.nombre || ticket.ticket_nombre || (typeof ticket.tipo === 'string' ? ticket.tipo : '') || 'General';
   const qrValue = ticket.qr_token || ticket.codigo || ticket.qr || '';
-  const marca = evento.page_json?.branding?.plataforma || evento.organizador?.empresa || evento.titulo || 'GESTEK';
+  const marca = evento.page_json?.branding?.plataforma || evento.titulo || 'GESTEK';
 
   return (
     /* Sin proporción fija: crece lo que necesite su contenido.

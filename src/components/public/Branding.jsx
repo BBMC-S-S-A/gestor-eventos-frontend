@@ -141,6 +141,21 @@ export function BrandHeader({ organizador, size = 'sm' }) {
   );
 }
 
+/* Redes del evento (bloque `redes` de la landing), en chips pequeños. */
+export function RedesCompactas({ redes }) {
+  if (!redes?.length) return null;
+  return (
+    <div className="flex flex-wrap items-center justify-center gap-1.5">
+      {redes.map((r, i) => (
+        <a key={i} href={r.url} target="_blank" rel="noreferrer noopener" data-fuera
+           className="px-2.5 py-1 rounded-full border border-border text-[11px] text-text-2 hover:text-text-1 hover:bg-surface-2 transition capitalize">
+          {r.tipo === 'x' ? 'X' : r.tipo === 'custom' ? 'Enlace' : r.tipo}
+        </a>
+      ))}
+    </div>
+  );
+}
+
 export function PoweredBy({ organizador }) {
   const b = organizador?.branding || {};
   /* Rework: sin planes. El White Label del evento decide si se muestra
