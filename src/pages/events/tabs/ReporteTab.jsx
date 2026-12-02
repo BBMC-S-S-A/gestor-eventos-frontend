@@ -143,7 +143,7 @@ export default function ReporteTab({ evento }) {
             {/* En un movil de 375px, cuatro columnas con dinero y porcentajes no
                 caben: o se parten los numeros o se corta la tabla. Se deja que
                 ruede en horizontal, que es lo unico que no miente. */}
-            <div className="overflow-x-auto -mx-1 px-1">
+            <div className="hidden sm:block overflow-x-auto -mx-1 px-1">
             <table className="w-full text-sm min-w-[420px]">
               <thead>
                 <tr className="text-[10px] uppercase tracking-widest text-text-3">
@@ -180,6 +180,29 @@ export default function ReporteTab({ evento }) {
               </tbody>
             </table>
             </div>
+            {/* Móvil: una tarjeta por boleta, sin scroll horizontal oculto */}
+            <ul className="sm:hidden divide-y divide-border">
+              {ventas.map((t, i) => (
+                <li key={i} className="py-2.5">
+                  <div className="flex items-baseline justify-between gap-3">
+                    <span className="text-sm text-text-2">{t.nombre || t.tipo || 'Boleta'}</span>
+                    <span className="text-sm text-text-1 font-semibold tabular-nums whitespace-nowrap">{money(t.ingresos, evento.currency)}</span>
+                  </div>
+                  <p className="text-[11px] text-text-3 mt-0.5 tabular-nums">
+                    {t.vendidos} vendidas
+                    {' · '}
+                    {t.ingresaron == null ? 'entraron —' : (
+                      <>
+                        entraron {t.ingresaron}
+                        {t.vendidos > 0 && (
+                          <span className={`ml-1 ${t.asistencia >= 60 ? 'text-success' : t.asistencia >= 30 ? 'text-warning' : 'text-text-3'}`}>{t.asistencia}%</span>
+                        )}
+                      </>
+                    )}
+                  </p>
+                </li>
+              ))}
+            </ul>
           </Bloque>
         )}
 
@@ -192,7 +215,7 @@ export default function ReporteTab({ evento }) {
             formulario de pie se rellena en tres minutos. */}
         {puerta?.length > 0 && (
           <Bloque titulo="Cómo entró la gente">
-            <div className="overflow-x-auto -mx-1 px-1">
+            <div className="hidden sm:block overflow-x-auto -mx-1 px-1">
             <table className="w-full text-sm min-w-[460px]">
               <thead>
                 <tr className="text-[10px] uppercase tracking-widest text-text-3">
@@ -213,8 +236,8 @@ export default function ReporteTab({ evento }) {
                         <span className="ml-1.5 text-[11px] text-text-3 font-normal">+{d.reingresos} volvieron</span>
                       )}
                     </td>
-                    <td className="py-2 text-right text-text-3 tabular-nums">{HORA(d.primera)}–{HORA(d.ultima)}</td>
-                    <td className="py-2 text-right text-text-2 tabular-nums">
+                    <td className="py-2 text-right text-text-3 tabular-nums whitespace-nowrap">{HORA(d.primera)}–{HORA(d.ultima)}</td>
+                    <td className="py-2 text-right text-text-2 tabular-nums whitespace-nowrap">
                       {d.pico ? <>{HORA(d.pico.at)} <span className="text-text-3">({d.pico.n})</span></> : '—'}
                     </td>
                     {/* Por encima de un tercio de la fila inscribiéndose en la
@@ -230,6 +253,29 @@ export default function ReporteTab({ evento }) {
               </tbody>
             </table>
             </div>
+            {/* Móvil: una tarjeta por día */}
+            <ul className="sm:hidden divide-y divide-border">
+              {puerta.map(d => (
+                <li key={d.fecha.toDateString()} className="py-2.5">
+                  <div className="flex items-baseline justify-between gap-3">
+                    <span className="text-sm text-text-2 capitalize">{DIA_CORTO(d.fecha)}</span>
+                    <span className="text-sm text-text-1 font-semibold tabular-nums">
+                      {d.ingresos.toLocaleString('es-CO')} entradas
+                      {d.reingresos > 0 && (
+                        <span className="ml-1.5 text-[11px] text-text-3 font-normal">+{d.reingresos} volvieron</span>
+                      )}
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-text-3 mt-0.5 tabular-nums">
+                    <span className="whitespace-nowrap">{HORA(d.primera)}–{HORA(d.ultima)}</span>
+                    {' · pico '}
+                    <span className="whitespace-nowrap">{d.pico ? `${HORA(d.pico.at)} (${d.pico.n})` : '—'}</span>
+                    {' · en la puerta '}
+                    <span className={d.pctEnPuerta >= 35 ? 'text-warning font-semibold' : ''}>{d.pctEnPuerta}%</span>
+                  </p>
+                </li>
+              ))}
+            </ul>
             <p className="text-[11px] text-text-3 mt-2 leading-relaxed">
               «En la puerta» son quienes se registraron menos de 15 minutos antes de entrar: una estimación a
               partir de la hora de registro y la de ingreso, no una medición de la fila.
@@ -314,7 +360,7 @@ export default function ReporteTab({ evento }) {
 
         {/* Operación */}
         <Bloque titulo="Operación">
-          <div className="grid grid-cols-2 gap-3 text-sm">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
             <Dato k="Tareas completadas" v={`${tareasHechas} / ${data.tareas.length}`} />
             <Dato k="Vacantes publicadas" v={data.vacantes.length} />
           </div>

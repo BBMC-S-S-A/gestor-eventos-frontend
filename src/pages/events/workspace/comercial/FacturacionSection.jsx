@@ -76,7 +76,8 @@ export default function FacturacionSection({ evento }) {
       {filas.length === 0 ? (
         <div className="card p-10 text-center"><p className="text-sm text-text-2">Aún no hay ventas ni inscripciones registradas.</p></div>
       ) : (
-        <div className="rounded-2xl border border-border overflow-hidden overflow-x-auto">
+        <>
+        <div className="hidden sm:block rounded-2xl border border-border overflow-hidden overflow-x-auto">
           <table className="w-full text-sm min-w-[720px]">
             <thead>
               <tr className="text-left text-xs uppercase tracking-wider text-text-3 border-b border-border bg-surface/60">
@@ -103,6 +104,23 @@ export default function FacturacionSection({ evento }) {
             </tbody>
           </table>
         </div>
+        {/* Móvil: tarjeta por fila, sin columnas ocultas tras el scroll */}
+        <ul className="sm:hidden rounded-2xl border border-border divide-y divide-border">
+          {filas.map((f, i) => (
+            <li key={i} className="px-4 py-3">
+              <p className="text-sm text-text-1 break-words">{f.nombre}</p>
+              <p className="text-xs text-text-3 break-all">{f.email}</p>
+              <div className="flex items-baseline justify-between gap-3 mt-1.5">
+                <p className="text-xs text-text-2">
+                  {f.tipo} · <span className="capitalize">{f.estado}</span>
+                </p>
+                <p className="text-sm tabular-nums text-text-1 font-semibold whitespace-nowrap">${f.precio.toLocaleString('es-CO')}</p>
+              </div>
+              <p className="text-[11px] text-text-3 mt-0.5">{f.fecha ? new Date(f.fecha).toLocaleDateString('es-CO', { day: '2-digit', month: 'short', year: 'numeric' }) : '—'}</p>
+            </li>
+          ))}
+        </ul>
+        </>
       )}
     </div>
   );
