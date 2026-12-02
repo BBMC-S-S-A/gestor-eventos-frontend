@@ -4,6 +4,7 @@ import Criatura from '../../components/agente/Criatura.jsx';
 import { PasoAPaso, IncrustarEnTuWeb, CasosDeUso, VideoDemo, InventarioModulos } from './landing/Secciones.jsx';
 import CasosDestacados from './landing/CasosDestacados.jsx';
 import CierrePublico from './landing/CierrePublico.jsx';
+import ParDispositivos from './landing/MarcoDispositivo.jsx';
 import FigurasFondo from './landing/FigurasFondo.jsx';
 import { useI18n } from '../../context/I18nContext.jsx';
 
@@ -37,7 +38,7 @@ export default function LandingHomePage() {
       <FeatureSplit
         side="left"
         kicker="QR y gamificación"
-        ancla="asistencia"
+        ancla="puerta"
         title="Asistencia con QR y misiones para tus asistentes"
         desc="Genera un QR único por inscrito. Escanea para check-in y check-out. Premia con puntos, badges y ranking para subir la participación de tus eventos."
         bullets={[
@@ -46,12 +47,12 @@ export default function LandingHomePage() {
           'Badges desbloqueables y ranking en tiempo real',
           'Misiones por evento personalizables',
         ]}
-        visual={<QRMockup />}
+        visual={<ParDispositivos pc="puerta-pc" cel="puerta-cel" altPc="Diseño de escarapelas en el panel de GESTEK" altCel="Check-in en el celular" />}
       />
       <FeatureSplit
         side="right"
         kicker="Pagos con Bre-B"
-        ancla="pagos"
+        ancla="boleteria"
         title="Cobra tus boletas con BRE-B en menos de un minuto"
         desc="Pega tu llave BRE-B o sube tu código QR. El dinero llega directo a tu cuenta y GESTEK no toca ese flujo."
         bullets={[
@@ -60,7 +61,7 @@ export default function LandingHomePage() {
           'Recibos automáticos por email al asistente',
           'Gestión manual de reembolsos desde el panel',
         ]}
-        visual={<PayMockup />}
+        visual={<ParDispositivos pc="boleteria-pc" cel="boleteria-cel" altPc="Tipos de boleta del evento en el panel" altCel="Tipos de boleta en el celular" />}
       />
       <FeatureSplit
         side="left"
@@ -75,12 +76,12 @@ export default function LandingHomePage() {
           'Sugerencias, solicitudes y reportes del equipo al organizador',
           'Tareas tipo Kanban + recordatorios in-app (T-7d, T-1d, T-1h)',
         ]}
-        visual={<TeamMockup />}
+        visual={<ParDispositivos pc="equipo-pc" cel="equipo-cel" altPc="Tablero de tareas del equipo" altCel="Tareas del equipo en el celular" />}
       />
       <FeatureSplit
         side="right"
         kicker="Agenda y fidelidad"
-        ancla="gamificacion"
+        ancla="agenda"
         title="Programa el evento y premia a tu gente"
         desc="Arma la agenda con vistas Lista, Día (timeline por horas), Semana y Mes, con speakers y patrocinadores. Suma un programa de puntos y recompensas, ranking del equipo y analítica real."
         bullets={[
@@ -90,12 +91,12 @@ export default function LandingHomePage() {
           'Ranking del equipo por evento',
           'Analítica: visitas, conversión, ingresos por tipo',
         ]}
-        visual={<QRMockup />}
+        visual={<ParDispositivos pc="agenda-pc" cel="agenda-cel" altPc="Calendario de actividades del evento" altCel="Actividades del evento en el celular" />}
       />
       <FeatureSplit
         side="left"
         kicker="White-label"
-        ancla="white-label"
+        ancla="marca"
         title="Tu marca, no la nuestra"
         desc="Personaliza el panel y las páginas públicas: logo, nombre, colores, fondo, tipografía, radio de bordes, tagline y redes. Y si quieres, quitas la marca GESTEK y pones tu footer."
         bullets={[
@@ -104,12 +105,12 @@ export default function LandingHomePage() {
           'Tagline + enlaces (web, Instagram, WhatsApp)',
           'En Pro: sin "Powered by GESTEK" y footer propio',
         ]}
-        visual={<BrandMock />}
+        visual={<ParDispositivos pc="marca-pc" cel="marca-cel" altPc="Marca propia del evento: logo, colores y vista previa" altCel="Marca del evento en el celular" />}
       />
       <FeatureSplit
         side="right"
         kicker="API + Webhooks"
-        ancla="api"
+        ancla="equipo"
         title="Conecta GESTEK con todo tu stack"
         desc="GESTEK incluye una API REST de lectura con token, webhooks firmados que disparan al publicar un evento, al pagarse una boleta y en cada check-in, y auditoría de todas las acciones del equipo."
         bullets={[
@@ -118,7 +119,7 @@ export default function LandingHomePage() {
           'Auditoría de acciones del equipo (quién hizo qué y cuándo)',
           'Registro de cada entrega, con su estado y su respuesta',
         ]}
-        visual={<CodeMockup />}
+        
       />
       <IncrustarEnTuWeb />
       <FAQTeaser />
@@ -360,7 +361,7 @@ function FeatureSplit({ side, kicker, title, desc, bullets, visual, ancla }) {
   const isLeft = side === 'left';
   return (
     <section className="px-5 sm:px-8 py-20 sm:py-24">
-      <div ref={ref} className={`max-w-5xl mx-auto grid lg:grid-cols-2 gap-10 lg:gap-16 items-center`}>
+      <div ref={ref} className={`mx-auto grid ${visual ? 'max-w-5xl lg:grid-cols-2' : 'max-w-2xl'} gap-10 lg:gap-16 items-center`}>
         <div className={`${isLeft ? 'lg:order-1' : 'lg:order-2'} transition-all duration-700 ${visible ? 'opacity-100 translate-x-0' : `opacity-0 ${isLeft ? '-translate-x-6' : 'translate-x-6'}`}`}>
           <p className="text-xs uppercase tracking-widest text-primary-light font-semibold mb-4">{t(kicker)}</p>
           <h2 className="text-3xl sm:text-4xl font-bold font-display text-text-1 tracking-tight leading-tight mb-5">{t(title)}</h2>
@@ -393,181 +394,13 @@ function FeatureSplit({ side, kicker, title, desc, bullets, visual, ancla }) {
           )}
         </div>
 
-        <div className={`${isLeft ? 'lg:order-2' : 'lg:order-1'} transition-all duration-700 delay-150 ${visible ? 'opacity-100 scale-100' : 'opacity-0 scale-95'}`}>
-          {visual}
-        </div>
+        {visual && (
+          <div className={`${isLeft ? 'lg:order-2' : 'lg:order-1'} transition-all duration-700 delay-150 ${visible ? 'opacity-100 scale-100' : 'opacity-0 scale-95'}`}>
+            {visual}
+          </div>
+        )}
       </div>
     </section>
-  );
-}
-
-function QRMockup() {
-  const { t } = useI18n();
-  return (
-    <div className="rounded-3xl border border-border-2 bg-surface/60 backdrop-blur p-7">
-      <div className="flex items-center justify-between mb-5">
-        <span className="text-xs uppercase tracking-widest text-text-3">{t('Check-in')}</span>
-        <span className="px-3 py-1 rounded-full bg-success/15 border border-success/30 text-success text-xs font-semibold">{t('En vivo')}</span>
-      </div>
-      <div className="grid grid-cols-[auto_1fr] gap-5 items-center mb-5">
-        <div className="w-28 h-28 rounded-2xl bg-text-1 p-2.5">
-          <svg viewBox="0 0 100 100" className="w-full h-full">
-            {[...Array(8)].map((_, r) =>
-              [...Array(8)].map((__, c) => {
-                const k = (r * 7 + c * 3) % 5;
-                return <rect key={`${r}-${c}`} x={c * 12 + 2} y={r * 12 + 2} width="10" height="10" fill={k < 2 ? '#070C18' : 'transparent'} />;
-              })
-            )}
-          </svg>
-        </div>
-        <div>
-          <p className="text-base font-semibold text-text-1">Juan Medina</p>
-          <p className="text-xs text-text-2 mt-1">juan@empresa.com</p>
-          <p className="text-xs text-text-3 mt-2 font-mono">TICKET-A7K-302</p>
-        </div>
-      </div>
-      <div className="space-y-2 pt-4 border-t border-border">
-        {[
-          ['Asistencia', '120 pts'],
-          ['Networking', '30 pts'],
-          ['Talleres', '50 pts'],
-        ].map(([k, v]) => (
-          <div key={k} className="flex items-center justify-between text-sm">
-            <span className="text-text-2">{k}</span>
-            <span className="text-primary-light font-semibold">{v}</span>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function PayMockup() {
-  const { t } = useI18n();
-  return (
-    <div className="rounded-3xl border border-border-2 bg-surface/60 backdrop-blur p-7">
-      <div className="flex items-center justify-between mb-5">
-        <span className="text-xs uppercase tracking-widest text-text-3">{t('Boleta y pago')}</span>
-        <span className="px-3 py-1 rounded-full bg-primary/15 border border-primary/30 text-primary-light text-xs font-semibold">BRE-B</span>
-      </div>
-      <p className="text-3xl font-bold font-display text-text-1 mb-1">$ 80.000</p>
-      <p className="text-xs text-text-3 mb-5">{t('UX Workshop Bogotá, 22 de septiembre')}</p>
-
-      <div className="rounded-2xl bg-bg/60 border border-border p-4 mb-4 grid grid-cols-[auto_1fr] gap-4 items-center">
-        <div className="w-16 h-16 rounded-xl bg-text-1 p-1.5">
-          <svg viewBox="0 0 100 100" className="w-full h-full">
-            {[...Array(6)].map((_, r) =>
-              [...Array(6)].map((__, c) => {
-                const k = (r * 5 + c * 7) % 4;
-                return <rect key={`${r}-${c}`} x={c * 16 + 2} y={r * 16 + 2} width="14" height="14" fill={k < 2 ? '#070C18' : 'transparent'} />;
-              })
-            )}
-          </svg>
-        </div>
-        <div>
-          <p className="text-[10px] uppercase tracking-widest text-text-3 mb-1">{t('Llave BRE-B del organizador')}</p>
-          <p className="text-sm font-mono text-text-1 truncate">@gestek-events</p>
-        </div>
-      </div>
-
-      <button className="w-full py-3 rounded-2xl bg-text-1 text-bg text-sm font-semibold">{t('Pagar con BRE-B')}</button>
-    </div>
-  );
-}
-
-function TeamMockup() {
-  const { t } = useI18n();
-  const team = [
-    { name: 'Juan Medina',    role: 'Admin',  color: 'from-primary to-accent' },
-    { name: 'Laura Sánchez',  role: 'Editor', color: 'from-accent to-success' },
-    { name: 'Diego Restrepo', role: 'Editor', color: 'from-success to-primary' },
-    { name: 'María Torres',   role: 'Lector', color: 'from-primary-light to-accent-light' },
-  ];
-  return (
-    <div className="rounded-3xl border border-border-2 bg-surface/60 backdrop-blur p-7">
-      <div className="flex items-center justify-between mb-5">
-        <span className="text-xs uppercase tracking-widest text-text-3">{t('Equipo del evento')}</span>
-        <span className="px-3 py-1 rounded-full bg-success/15 border border-success/30 text-success text-xs font-semibold">4 activos</span>
-      </div>
-      <div className="space-y-3">
-        {team.map(m => (
-          <div key={m.name} className="flex items-center gap-3 p-3 rounded-2xl bg-bg/40 border border-border hover:bg-bg/60 transition-colors">
-            <div className={`w-10 h-10 rounded-full bg-gradient-to-br ${m.color} flex items-center justify-center text-bg font-bold text-sm`}>
-              {m.name[0]}
-            </div>
-            <div className="flex-1 min-w-0">
-              <p className="text-sm font-semibold text-text-1 truncate">{m.name}</p>
-              <p className="text-xs text-text-3">{m.role}</p>
-            </div>
-            <span className="text-[10px] uppercase tracking-widest text-primary-light font-semibold">
-              {m.role === 'Admin' ? 'Total' : m.role === 'Editor' ? 'Edita' : 'Lee'}
-            </span>
-          </div>
-        ))}
-      </div>
-      <button className="mt-4 w-full py-2.5 rounded-2xl text-xs font-semibold text-text-2 border border-dashed border-border-2 hover:border-text-3 hover:text-text-1 transition-colors">
-        + Invitar miembro
-      </button>
-    </div>
-  );
-}
-
-function BrandMock() {
-  const { t } = useI18n();
-  return (
-    <div className="rounded-3xl border border-border-2 overflow-hidden"
-         style={{ background: '#0E1630', fontFamily: "'Space Grotesk', sans-serif" }}>
-      <div className="px-5 py-3 flex items-center gap-2.5 border-b border-white/10">
-        <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#FCEFA1] to-[#A6731B]" />
-        <div>
-          <span className="block text-sm font-bold text-white">Tu Empresa</span>
-          <span className="block text-[11px] text-white/60">{t('Experiencias inolvidables')}</span>
-        </div>
-        <div className="ml-auto flex gap-1.5">
-          <span className="w-7 h-7 rounded-lg border border-white/15" />
-          <span className="w-7 h-7 rounded-lg border border-white/15" />
-        </div>
-      </div>
-      <div className="p-5 space-y-3">
-        <div className="aspect-video rounded-2xl bg-gradient-to-br from-primary/40 to-accent/25" />
-        <p className="text-base font-semibold text-white">{t('Tu evento, con tu marca')}</p>
-        <p className="text-sm text-white/60">{t('Colores, tipografía y fondo propios, sin la marca GESTEK.')}</p>
-        <span className="inline-flex h-8 px-4 items-center rounded-full text-xs font-semibold text-white bg-primary">
-          Reservar
-        </span>
-      </div>
-    </div>
-  );
-}
-
-function CodeMockup() {
-  return (
-    <div className="rounded-3xl border border-border-2 bg-bg/80 backdrop-blur overflow-hidden">
-      <div className="flex items-center gap-1.5 px-5 py-3 border-b border-border bg-surface/60">
-        <span className="w-2.5 h-2.5 rounded-full bg-danger/70" />
-        <span className="w-2.5 h-2.5 rounded-full bg-warning/70" />
-        <span className="w-2.5 h-2.5 rounded-full bg-success/70" />
-        <span className="ml-3 text-xs text-text-3 font-mono">POST /api/v1/eventos</span>
-      </div>
-      <pre className="px-5 py-4 text-xs leading-relaxed font-mono text-text-2 overflow-x-auto">
-{`curl -X POST https://api.gestek.io/v1/eventos \\
-  -H "Authorization: Bearer $GESTEK_KEY" \\
-  -H "Content-Type: application/json" \\
-  -d '{
-    "nombre": "Summit Tech 2026",
-    "fecha": "2026-08-15",
-    "modalidad": "hibrido",
-    "capacidad": 200,
-    "webhooks": ["https://crm.com/hook"]
-  }'
-
-`}<span className="text-success">{`{
-  "ok": true,
-  "id": "evt_2A7K9P",
-  "url_publica": "gestek.io/explorar/summit-tech-2026"
-}`}</span>
-      </pre>
-    </div>
   );
 }
 
@@ -648,7 +481,7 @@ function AIPro() {
         </div>
 
         <div className="text-center mt-12">
-          <Link to="/producto#gestbot"
+          <Link to="/producto"
             className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-gradient-primary
                        text-[#15171C] text-sm font-semibold hover:opacity-90 transition-all shadow-glow">
             {t('Conocer a Gestbot')}
