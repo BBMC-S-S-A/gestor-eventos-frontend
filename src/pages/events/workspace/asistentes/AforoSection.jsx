@@ -360,12 +360,12 @@ function Controles({ z, ocupado, onMover, onLimpiar, onReportar }) {
           {z.ultima_at ? `Último movimiento ${hora(z.ultima_at)}` : 'Sin movimientos'}
           {z.corte_at ? ` · limpiada ${hora(z.corte_at)}` : ''}
         </p>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2">
           {onReportar && (
-            <button onClick={onReportar} className="text-[11px] text-text-3 hover:text-text-1 transition-colors">Tomar reporte</button>
+            <button onClick={onReportar} className="btn-ghost btn-sm min-h-9">Tomar reporte</button>
           )}
           {onLimpiar && (
-            <button onClick={onLimpiar} className="text-[11px] text-text-3 hover:text-danger transition-colors">Limpiar</button>
+            <button onClick={onLimpiar} className="btn-ghost btn-sm min-h-9 hover:text-danger">Limpiar</button>
           )}
         </div>
       </div>

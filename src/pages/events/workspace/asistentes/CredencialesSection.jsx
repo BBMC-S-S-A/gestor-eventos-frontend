@@ -386,7 +386,7 @@ export default function CredencialesSection({ evento }) {
       ) : (<>
         <div className="flex items-center justify-between gap-3 flex-wrap no-print">
           <div className="flex items-center gap-2">
-            <input className="input !h-9 w-64" placeholder="Filtrar por nombre o tipo…" value={filtro} onChange={e => setFiltro(e.target.value)} />
+            <input className="input !h-9 w-full sm:w-64" placeholder="Filtrar por nombre o tipo…" value={filtro} onChange={e => setFiltro(e.target.value)} />
             <button onClick={todos} className="btn-ghost btn-sm">{sel.size === filas.length ? 'Quitar selección' : 'Seleccionar todos'}</button>
           </div>
           <button onClick={() => window.print()} className="btn-primary btn-sm">
@@ -407,7 +407,7 @@ export default function CredencialesSection({ evento }) {
         </div>
 
         {/* Las que se van a imprimir, en pantalla. */}
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-4 no-print">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 no-print">
           {aImprimir.map(f => (
             <Escarapela key={f.id} f={f} cfg={cfg} evento={evento} campos={campos} tam={tam} />
           ))}
