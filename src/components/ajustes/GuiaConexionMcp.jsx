@@ -16,7 +16,8 @@ export function encargoParaAgente(eventoId) {
   return `Diseña desde cero la página del evento ${eventoId} en GESTEK con total libertad creativa. `
     + 'Sigue: ver_contrato_pagina → ver_datos_pagina → ver_imagenes_evento → diseña pintando desde GESTEK.evento '
     + '→ validar_pagina_html → guardar_pagina_html → dame la url_vista_previa → itera con editar_pagina_html. '
-    + 'No publiques sin mi OK; cuando lo dé, usa publicar_pagina_html con el hash.';
+    + 'No publiques sin mi OK; cuando lo dé, usa publicar_pagina_html con el hash: eso deja la publicación '
+    + 'pendiente y yo la confirmo en el panel de GESTEK.';
 }
 
 export const comandoClaudeCode = (url = URL_MCP) =>

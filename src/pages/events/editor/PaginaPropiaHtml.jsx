@@ -30,6 +30,11 @@ import GuiaConexionMcp from '../../../components/ajustes/GuiaConexionMcp.jsx';
  * El HTML se ve siempre aislado (ver `PaginaHtmlPropia`): no puede tocar la
  * sesión de nadie, y registrar o cobrar lo sigue haciendo GESTEK.
  *
+ * PUBLICACIÓN PENDIENTE: cuando el agente llama a `publicar_pagina_html`, el
+ * servidor no publica; deja una petición que se confirma aquí («Tu agente
+ * pidió publicar una nueva versión»). Lo que publica siempre es una persona
+ * que pudo ver la vista previa.
+ *
  * `onPaginaHtml({id, nombre})` avisa al editor cuando el servidor creó la
  * página HTML (`pid = 'nueva'`), para que la landing la conserve al guardar;
  * `onPaginaHtml(null)` la devuelve al editor por secciones. */
@@ -49,6 +54,7 @@ export default function PaginaPropiaHtml({ evento, pagina, onPaginaHtml }) {
   const [vista, setVista] = useState(null);
   const [ocupado, setOcupado] = useState('');
   const [faltantes, setFaltantes] = useState(null);
+  const [pendiente, setPendiente] = useState(null); // publicación que pidió el agente
 
   /* Lo que hay en el servidor: publicado y borrador, con su HTML. */
   const cargar = useCallback(async () => {
@@ -60,12 +66,28 @@ export default function PaginaPropiaHtml({ evento, pagina, onPaginaHtml }) {
       setHtml(h => (h ? h : texto));
       setHtmlGuardado(d.borrador?.html ?? null);
       if (d.borrador?.hash) setHash(d.borrador.hash);
+      /* La publicación pendiente puede venir en el estado o por su ruta. */
+      if (d.pendiente !== undefined) setPendiente(d.pendiente || null);
+      else {
+        eventosApi.publicacionPendiente(evento.id, pagina.id)
+          .then(p => setPendiente(p?.pendiente || null))
+          .catch(() => setPendiente(null));
+      }
     } catch (e) {
       if (e?.response?.status !== 404) toast.error(errorDe(e, 'No se pudo leer la página.'));
       setEstado(null);
     }
   }, [esHtml, evento.id, pagina?.id]); // eslint-disable-line
   useEffect(() => { cargar(); }, [cargar]);
+
+  /* El agente trabaja en otra ventana: al volver a esta pestaña se mira si
+     dejó un borrador o una publicación pendiente. */
+  useEffect(() => {
+    if (!esHtml) return undefined;
+    const alVolver = () => { if (document.visibilityState === 'visible') cargar(); };
+    document.addEventListener('visibilitychange', alVolver);
+    return () => document.removeEventListener('visibilitychange', alVolver);
+  }, [esHtml, cargar]);
 
   const sucio = html.trim() !== '' && html !== htmlGuardado;
 
@@ -160,6 +182,50 @@ export default function PaginaPropiaHtml({ evento, pagina, onPaginaHtml }) {
     } finally { setOcupado(''); }
   }
 
+  /* La publicación que pidió el agente: ver, publicar o descartar. */
+  async function verPendiente() {
+    const w = window.open('', '_blank');
+    setOcupado('pendiente');
+    try {
+      const url = pendiente?.url_vista_previa
+        || (await eventosApi.vistaPreviaHtml(evento.id, pagina.id)).url_vista_previa;
+      if (w) { w.opener = null; w.location.href = url; } else window.open(url, '_blank', 'noopener');
+    } catch (e) {
+      w?.close();
+      toast.error(errorDe(e, 'No se pudo abrir la vista previa.'));
+    } finally { setOcupado(''); }
+  }
+
+  async function publicarPendiente() {
+    const ok = await confirmDialog({
+      title: 'Publicar lo que pidió tu agente',
+      message: 'Se publica la versión que tu agente dejó lista. Revísala antes en la vista previa. La versión publicada actual queda en el historial.',
+      confirmLabel: 'Publicar',
+    });
+    if (!ok) return;
+    setOcupado('pendiente');
+    try {
+      const r = await eventosApi.confirmarPublicacionPendiente(evento.id, pagina.id, pendiente?.hash);
+      setPendiente(null);
+      toast.success(r?.aviso || (r?.version ? `Publicada (v${r.version}).` : 'Publicada.'));
+      cargar();
+    } catch (e) {
+      if (e?.response?.status === 409) toast.error('El borrador cambió después de la petición; vuelve a revisar la vista previa.');
+      else toast.error(errorDe(e, 'No se pudo publicar.'));
+      cargar();
+    } finally { setOcupado(''); }
+  }
+
+  async function descartarPendiente() {
+    setOcupado('pendiente');
+    try {
+      await eventosApi.rechazarPublicacionPendiente(evento.id, pagina.id);
+      setPendiente(null);
+      toast.success('Petición descartada. Lo publicado no cambió y el borrador sigue ahí.');
+    } catch (e) { toast.error(errorDe(e, 'No se pudo descartar la petición.')); }
+    finally { setOcupado(''); }
+  }
+
   async function descartar() {
     const ok = await confirmDialog({
       title: 'Descartar el borrador',
@@ -195,6 +261,33 @@ export default function PaginaPropiaHtml({ evento, pagina, onPaginaHtml }) {
 
   return (
     <div className="space-y-4" data-modo-desarrollador>
+      {esHtml && pendiente && (
+        <div role="status" data-publicacion-pendiente
+          className="rounded-2xl border border-warning/50 bg-warning/10 px-4 py-3 flex items-center gap-x-3 gap-y-2 flex-wrap text-sm">
+          <p className="text-text-1 font-semibold flex-1 min-w-[12rem]">
+            Tu agente pidió publicar una nueva versión
+            {(pendiente.caracteres != null || pendiente.pedido_en) && (
+              <span className="block text-xs font-normal text-text-3">
+                {pendiente.caracteres != null ? `${Number(pendiente.caracteres).toLocaleString('es-CO')} caracteres` : ''}
+                {pendiente.caracteres != null && pendiente.pedido_en ? ' · ' : ''}
+                {pendiente.pedido_en ? fecha(pendiente.pedido_en) : ''}
+                {pendiente.nota ? ` · «${pendiente.nota}»` : ''}
+              </span>
+            )}
+          </p>
+          <div className="flex gap-2 flex-wrap">
+            <button type="button" className="btn-secondary btn-sm" disabled={Boolean(ocupado)} onClick={verPendiente}>
+              Ver vista previa
+            </button>
+            <button type="button" className="btn-marca btn-sm" disabled={Boolean(ocupado)} onClick={publicarPendiente}>
+              {ocupado === 'pendiente' ? 'Un momento…' : 'Publicar'}
+            </button>
+            <button type="button" className="btn-ghost btn-sm text-danger-light" disabled={Boolean(ocupado)} onClick={descartarPendiente}>
+              Descartar
+            </button>
+          </div>
+        </div>
+      )}
       <section className="rounded-2xl border border-border bg-surface/60 p-4 space-y-3">
         <div className="flex items-start justify-between gap-3 flex-wrap">
           <div>
@@ -231,7 +324,7 @@ export default function PaginaPropiaHtml({ evento, pagina, onPaginaHtml }) {
             <p className="text-xs text-text-2 leading-relaxed">
               Conecta tu agente (Claude u otro cliente MCP) y pégale el encargo. Lee los datos del evento, diseña la
               página, la valida y guarda un <b className="text-text-1">borrador</b>; te da un enlace de vista previa.
-              Aquí arriba verás el borrador; publícalo cuando te guste.
+              Si le pides que la publique, aquí arriba aparece la petición y eres tú quien la confirma.
             </p>
             <GuiaConexionMcp eventoId={evento.id} />
           </div>

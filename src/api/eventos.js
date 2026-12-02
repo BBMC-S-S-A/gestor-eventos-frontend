@@ -57,6 +57,20 @@ export const eventosApi = {
   vistaPreviaHtml   : (id, pid) =>
     client.post(`/eventos/${id}/paginas/${encodeURIComponent(pid)}/html/vista-previa`).then(r => r.data),
   validarPaginaHtml : (id, html) => client.post(`/eventos/${id}/pagina/validar`, { html }).then(r => r.data),
+  /* Publicar desde un agente (MCP) NO publica: deja una PUBLICACIÓN PENDIENTE
+     que el dueño confirma o rechaza aquí, en el panel. Así un hash que el
+     propio agente recibió no basta para publicar lo que ninguna persona vio.
+     NOTA: nombres elegidos según la especificación mientras el backend
+     (feat/pagina-ia-mcp-v2) publica las rutas; si cambian, cambiar sólo esto.
+       GET  …/html/pendiente            → { pendiente: null | { hash, caracteres?, nota?, via?, pedido_en?, url_vista_previa? } }
+       POST …/html/pendiente/confirmar  { hash } → ResultadoPublicar (409 si el borrador cambió)
+       POST …/html/pendiente/rechazar   → { ok: true } */
+  publicacionPendiente: (id, pid) =>
+    client.get(`/eventos/${id}/paginas/${encodeURIComponent(pid)}/html/pendiente`).then(r => r.data),
+  confirmarPublicacionPendiente: (id, pid, hash) =>
+    client.post(`/eventos/${id}/paginas/${encodeURIComponent(pid)}/html/pendiente/confirmar`, { hash }).then(r => r.data),
+  rechazarPublicacionPendiente: (id, pid) =>
+    client.post(`/eventos/${id}/paginas/${encodeURIComponent(pid)}/html/pendiente/rechazar`).then(r => r.data),
   guardarFormulario : (id, campos) => client.put(`/eventos/${id}/formulario`, { campos }).then(r => r.data),
   /* Casos de éxito: sólo cifras agregadas y anónimas. Guardar es de soporte. */
   guardarCasoExito  : (id, body) => client.put(`/eventos/${id}/caso-exito`, body).then(r => r.data),

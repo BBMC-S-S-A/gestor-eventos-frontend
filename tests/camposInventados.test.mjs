@@ -49,6 +49,7 @@ const PROPIOS = {
      Los escribe el backend en paralelo con la misma especificación. */
   url_vista_previa: 'contrato v2 de la página HTML: ResultadoGuardar / vista-previa',
   publicado_en: 'contrato v2 de la página HTML: EstadoPagina.publicado',
+  pedido_en: 'contrato v2 de la página HTML: la publicación pendiente que pidió el agente (GET …/html/pendiente)',
   cierre_texto: 'texto de cierre de la página, en page_json',
   cierre_titulo: 'texto de cierre de la página, en page_json',
   favicon_url: 'marca blanca del evento, en page_json',
