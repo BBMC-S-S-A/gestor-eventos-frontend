@@ -235,7 +235,7 @@ function Precio() {
 const FAQ = [
   { q: '¿Qué incluye GESTEK?', a: 'Boletería, registro, control de ingreso con QR, escarapelas, agenda, equipo con roles y página pública con tu marca.' },
   { q: '¿Cuánto cuesta?', a: 'Es gratis hasta 100 entradas por evento. Para eventos más grandes cotizamos a la medida.' },
-  { q: '¿Cobran comisión por las ventas con BRE-B?', a: 'No. El dinero va directo del asistente a tu cuenta vía BRE-B. GESTEK no toca ese flujo.' },
+  { q: '¿Cobran comisión por las ventas?', a: 'GESTEK no cobra comisión sobre tus boletas. Con Bre-B el dinero va directo a tu cuenta; con Mercado Pago o Wompi sólo aplica la tarifa de la pasarela.' },
   { q: '¿Funciona la puerta sin internet?', a: 'Sí, el escaneo de QR sigue funcionando desde el celular si se cae la conexión.' },
   { q: '¿Puedo conectarlo con mi CRM?', a: 'Sí, con la API REST y los webhooks firmados.' },
 ];
