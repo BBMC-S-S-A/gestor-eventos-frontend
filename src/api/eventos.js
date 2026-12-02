@@ -41,7 +41,7 @@ export const eventosApi = {
   /* Casos de éxito: sólo cifras agregadas y anónimas. Guardar es de soporte. */
   guardarCasoExito  : (id, body) => client.put(`/eventos/${id}/caso-exito`, body).then(r => r.data),
   /* Públicas (sin auth) */
-  casosPublicos     : () => client.get('/eventos/publicos/casos').then(r => r.data),
+  casosPublicos     : (params = {}) => client.get('/eventos/publicos/casos', { params }).then(r => r.data),
   casoPublico       : (slug) => client.get(`/eventos/publicos/casos/${encodeURIComponent(slug)}`).then(r => r.data),
   publicos     : (params = {}) => client.get('/eventos/publicos', { params }).then(r => r.data),
   /* `seccion` es para el embed: el servidor devuelve SÓLO el bloque de esa

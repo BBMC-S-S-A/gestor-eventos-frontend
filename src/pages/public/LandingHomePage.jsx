@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { useEffect, useRef, useState } from 'react';
 import Criatura from '../../components/agente/Criatura.jsx';
 import { PasoAPaso, IncrustarEnTuWeb, CasosDeUso, VideoDemo, InventarioModulos } from './landing/Secciones.jsx';
+import CasosDestacados from './landing/CasosDestacados.jsx';
 import CierrePublico from './landing/CierrePublico.jsx';
 import FigurasFondo from './landing/FigurasFondo.jsx';
 import { useI18n } from '../../context/I18nContext.jsx';
@@ -24,6 +25,7 @@ export default function LandingHomePage() {
     <>
       <Hero />
       <Marquee />
+      <CasosDestacados />
       <PasoAPaso />
       <VideoDemo />
       <AIPro />
@@ -136,9 +138,9 @@ function Hero() {
   const [ref, visible] = useReveal(0);
 
   const APOYOS = [
-    ['33', 'funciones construidas'],
-    ['0', 'comisión sobre tus boletas'],
-    ['2', 'idiomas, y tu marca en todo'],
+    ['Gratis', 'hasta 100 entradas por evento'],
+    ['A la medida', 'cotización para eventos grandes'],
+    ['Tu marca', 'en las páginas de tu evento'],
   ];
 
   return (
@@ -173,13 +175,13 @@ function Hero() {
             to="/register"
             className="w-full sm:w-auto px-8 py-4 rounded-full text-base font-semibold text-[#15171C] bg-gradient-primary transition-all shadow-glow hover:shadow-[0_0_60px_rgba(224,177,43,0.45)] hover:scale-[1.02] active:scale-[0.98]"
           >
-            {t('Crear mi cuenta')}
+            {t('Empieza gratis')}
           </Link>
           <Link
-            to="/como-funciona"
+            to="/cotizar"
             className="w-full sm:w-auto px-8 py-4 rounded-full text-base font-medium text-text-1 border border-border-2 hover:bg-surface-2 hover:border-text-3 transition-all"
           >
-            {t('Ver cómo funciona')}
+            {t('Cotiza tu evento')}
           </Link>
         </div>
 
@@ -188,7 +190,7 @@ function Hero() {
         <div className={`mt-14 grid grid-cols-3 gap-4 sm:gap-8 max-w-2xl mx-auto pt-8 border-t border-border transition-all duration-700 delay-500 ${visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}>
           {APOYOS.map(([dato, que]) => (
             <div key={que}>
-              <p className="text-3xl sm:text-4xl font-bold font-display text-primary tabular-nums leading-none">{dato}</p>
+              <p className="text-xl sm:text-3xl font-bold font-display text-primary leading-none">{dato}</p>
               <p className="mt-2 text-xs sm:text-sm text-text-3 leading-snug">{t(que)}</p>
             </div>
           ))}
@@ -238,16 +240,16 @@ function Stats() {
   const { t } = useI18n();
   const props = [
     {
-      kicker: 'Velocidad',
-      title: 'Eventos grandes',
-      highlight: '< 15 min',
-      desc: 'Wizard de 4 pasos. Sin curva de aprendizaje, sin onboarding obligatorio.',
+      kicker: 'Rapidez',
+      title: 'Crea tu evento',
+      highlight: 'paso a paso',
+      desc: 'Un asistente de 4 pasos te guía. Sin curva de aprendizaje, sin onboarding obligatorio.',
     },
     {
-      kicker: 'Cero comisiones',
+      kicker: 'Tu dinero',
       title: 'Cobra boletas',
       highlight: 'directo a ti',
-      desc: 'Pasarela BRE-B con tu llave o QR. El dinero entra a tu cuenta, no a la nuestra.',
+      desc: 'Pasarela BRE-B con tu llave o QR. El dinero entra a tu cuenta.',
     },
     {
       kicker: 'Sin trucos',
@@ -300,10 +302,10 @@ function FreeIntro() {
           {t('Plan gratuito')}
         </p>
         <h2 className="text-4xl sm:text-5xl font-bold font-display text-text-1 tracking-tight leading-tight mb-5">
-          {t('El plan gratuito incluye lo esencial para operar tus eventos.')}
+          {t('Gratis para eventos pequeños, a la medida para los grandes.')}
         </h2>
         <p className="text-base sm:text-lg text-text-2 leading-relaxed">
-          {t('Asistentes ilimitados, QR de check-in, agenda con vista por día, equipo con roles y chat, programa de fidelidad con puntos y ranking, pagos BRE-B sin comisión y página pública con tu marca. Sin costo.')}
+          {t('Para eventos de hasta 100 entradas: QR de check-in, agenda con vista por día, equipo con roles y chat, programa de fidelidad con puntos y ranking, pagos BRE-B y página pública con tu marca. Sin costo. Para eventos más grandes, cotizamos a la medida.')}
         </p>
       </div>
     </section>
@@ -314,8 +316,8 @@ function Pillars() {
   const { t } = useI18n();
   const [ref, visible] = useReveal();
   const items = [
-    { title: 'Todo incluido', desc: 'Asistentes ilimitados, QR de check-in, agenda, equipo con roles, fidelidad, chat y página pública.' },
-    { title: 'Pagos sin fricción', desc: 'Conecta tu llave o QR de BRE-B y vende boletas. El dinero llega directo a tu cuenta y GESTEK no se queda con comisión.' },
+    { title: 'Todo incluido', desc: 'QR de check-in, agenda, equipo con roles, fidelidad, chat y página pública.' },
+    { title: 'Pagos sin fricción', desc: 'Conecta tu llave o QR de BRE-B y vende boletas. El dinero llega directo a tu cuenta.' },
     { title: 'IA que trabaja contigo', desc: 'Gestbot crea y opera eventos, arma boletas y analiza documentos hablando en lenguaje natural.' },
   ];
   return (
@@ -663,7 +665,7 @@ function AIPro() {
 function FAQTeaser() {
   const { t } = useI18n();
   const items = [
-    { q: '¿Qué incluye GESTEK?', a: 'Asistentes ilimitados, QR de check-in, agenda, equipo con roles, fidelidad, IA y página pública con tu marca.' },
+    { q: '¿Qué incluye GESTEK?', a: 'QR de check-in, agenda, equipo con roles, fidelidad, IA y página pública con tu marca.' },
     { q: '¿Cobran comisión por las ventas con BRE-B?', a: 'No. El dinero va directo del asistente a tu cuenta vía BRE-B. GESTEK no toca ese flujo.' },
   ];
   const [open, setOpen] = useState(0);

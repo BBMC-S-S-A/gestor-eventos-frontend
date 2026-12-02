@@ -19,6 +19,8 @@ export default function CasoExitoSection({ evento }) {
     testimonio: base.testimonio || '',
     testimonio_autor: base.testimonio_autor || '',
     mostrar_ingresos: base.mostrar_ingresos === true,
+    destacado: base.destacado === true,
+    orden: Number.isFinite(Number(base.orden)) ? Number(base.orden) : 0,
   });
   const [guardando, setGuardando] = useState(false);
   const set = (k, v) => setF(x => ({ ...x, [k]: v }));
@@ -45,6 +47,18 @@ export default function CasoExitoSection({ evento }) {
           <input type="checkbox" checked={f.mostrar_ingresos} onChange={e => set('mostrar_ingresos', e.target.checked)} />
           <span>Mostrar el ingreso total cobrado</span>
         </label>
+        <label className="flex items-center gap-2">
+          <input type="checkbox" checked={f.destacado} onChange={e => set('destacado', e.target.checked)} />
+          <span>Destacar en el inicio</span>
+        </label>
+        {f.destacado && (
+          <label className="flex items-center gap-2">
+            <span>Orden</span>
+            <input type="number" min={0} max={999} className="input w-24" value={f.orden}
+              onChange={e => set('orden', e.target.value === '' ? 0 : Number(e.target.value))} />
+            <span className="text-xs text-text-3">Menor sale primero; el inicio muestra máximo 4.</span>
+          </label>
+        )}
         <input className="input" maxLength={120} placeholder="Título (opcional)" value={f.titulo} onChange={e => set('titulo', e.target.value)} />
         <textarea className="input" rows={3} maxLength={600} placeholder="Resumen" value={f.resumen} onChange={e => set('resumen', e.target.value)} />
         <textarea className="input" rows={3} maxLength={600} placeholder="Testimonio" value={f.testimonio} onChange={e => set('testimonio', e.target.value)} />

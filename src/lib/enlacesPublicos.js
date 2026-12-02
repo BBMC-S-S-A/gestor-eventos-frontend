@@ -47,4 +47,7 @@ export function enlaceEvento(evento) {
  * (`contacto@`, `hola@`) es cambiar esta línea — pero conviene comprobar antes
  * que ese buzón existe y que alguien lo lee, porque si rebota, rebota un aviso
  * legal. */
-export const CORREO_CONTACTO = 'juan.medina@hytrex.co';
+export const CORREO_CONTACTO = 'gestek02@gmail.com';
+
+/* Buzón al que escriben quienes quieren cotizar un evento grande. */
+export const CORREO_COTIZACION = 'gestek02@gmail.com';

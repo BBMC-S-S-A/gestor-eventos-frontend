@@ -9,8 +9,9 @@ const NAV_LINKS = [
   { to: '/',              label: 'Inicio'        },
   { to: '/como-funciona', label: 'Cómo funciona' },
   { to: '/producto',      label: 'Producto'      },
+  { to: '/casos',         label: 'Casos de éxito' },
+  { to: '/precios',       label: 'Precios'       },
   { to: '/explorar',      label: 'Explorar'      },
-  { to: '/faq',           label: 'FAQ'           },
 ];
 
 export default function PublicNavbar() {
@@ -34,7 +35,7 @@ export default function PublicNavbar() {
   return (
     <header className="fixed top-0 inset-x-0 z-50 px-3 sm:px-6 pt-3 sm:pt-4">
       <nav
-        className={`mx-auto max-w-6xl flex items-center justify-between gap-3 rounded-full pl-3 pr-2 py-2.5
+        className={`mx-auto max-w-7xl flex items-center justify-between gap-3 rounded-full pl-3 pr-2 py-2.5
           transition-all duration-300 ${scrolled
             ? 'bg-surface/85 backdrop-blur-xl border border-border-2 shadow-card'
             : 'bg-surface/60 backdrop-blur-md border border-border'}`}
@@ -67,7 +68,7 @@ export default function PublicNavbar() {
                 to={l.to}
                 end={l.to === '/'}
                 className={({ isActive }) =>
-                  `px-4 py-2.5 rounded-full text-base font-medium transition-colors
+                  `whitespace-nowrap px-2.5 xl:px-3 py-2.5 rounded-full text-sm xl:text-[15px] font-medium transition-colors
                    ${isActive ? 'text-text-1 bg-surface-2' : 'text-text-2 hover:text-text-1 hover:bg-surface-2/60'}`
                 }
               >
@@ -79,14 +80,20 @@ export default function PublicNavbar() {
 
         {/* Right side: auth */}
         <div className="hidden md:flex items-center gap-2 flex-shrink-0">
-          <Link to="/login" className="px-4 py-2.5 text-base text-text-2 hover:text-text-1 transition-colors rounded-full">
+          <Link to="/login" className="whitespace-nowrap px-3 py-2.5 text-sm xl:text-base text-text-2 hover:text-text-1 transition-colors rounded-full">
             {t('Iniciar sesión')}
           </Link>
           <Link
             to="/register"
-            className="px-5 py-2.5 text-base font-semibold text-[#15171C] bg-gradient-primary rounded-full transition-all shadow-glow-sm hover:shadow-glow"
+            className="hidden 2xl:inline-flex whitespace-nowrap px-4 py-2.5 text-base font-medium text-text-1 border border-border-2 hover:bg-surface-2 rounded-full transition-colors"
           >
-            {t('Registrarse')}
+            {t('Empieza gratis')}
+          </Link>
+          <Link
+            to="/cotizar"
+            className="whitespace-nowrap px-4 xl:px-5 py-2.5 text-sm xl:text-base font-semibold text-[#15171C] bg-gradient-primary rounded-full transition-all shadow-glow-sm hover:shadow-glow"
+          >
+            {t('Cotiza tu evento')}
           </Link>
         </div>
 
@@ -131,8 +138,11 @@ export default function PublicNavbar() {
             <Link to="/login" className="block w-full text-center py-3 rounded-2xl text-base text-text-2 hover:bg-surface-2 transition-colors">
               {t('Iniciar sesión')}
             </Link>
-            <Link to="/register" className="block w-full text-center py-3 rounded-2xl text-base font-semibold text-[#15171C] bg-gradient-primary transition-colors">
-              {t('Registrarse')}
+            <Link to="/cotizar" className="block w-full text-center py-3 rounded-2xl text-base font-semibold text-[#15171C] bg-gradient-primary transition-colors">
+              {t('Cotiza tu evento')}
+            </Link>
+            <Link to="/register" className="block w-full text-center py-3 rounded-2xl text-base text-text-1 border border-border-2 hover:bg-surface-2 transition-colors">
+              {t('Empieza gratis')}
             </Link>
           </div>
         </div>

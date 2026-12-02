@@ -322,14 +322,18 @@ export function CasosDeUso() {
 /* ══════════════════════════════════════════════════════════════════
    4 · VIDEO DE DEMOSTRACIÓN
    Cuando exista el video, basta con poner su URL de incrustación aquí
-   (YouTube /embed/…, Vimeo /video/…) y la sección lo reproduce sola.
+   (YouTube /embed/…, Vimeo /video/…) y la sección aparece y lo reproduce.
+   Mientras sea null, la sección no se pinta: sin hueco ni marcador de posición.
    ══════════════════════════════════════════════════════════════════ */
-const VIDEO_DEMO_URL = '';
+export const VIDEO_URL = null;
+const VIDEO_DEMO_URL = VIDEO_URL;
 
 export function VideoDemo() {
   const { t } = useI18n();
   const [ref, visible] = useReveal(0.12);
   const [reproduciendo, setReproduciendo] = useState(false);
+
+  if (!VIDEO_URL) return null;
 
   return (
     <section className="px-5 sm:px-8 py-24 sm:py-28 border-y border-border bg-surface/25">
@@ -381,23 +385,6 @@ export function VideoDemo() {
                   </svg>
                 </button>
 
-                {!VIDEO_DEMO_URL && (
-                  <>
-                    <p className="mt-7 text-sm font-semibold uppercase tracking-[0.22em] text-[#F2D66B]">
-                      {t('Video en camino')}
-                    </p>
-                    <p className="mt-3 max-w-md text-sm leading-relaxed text-white/65">
-                      {t('Estamos grabando el recorrido completo. Mientras tanto puedes crear tu evento y probarlo tú mismo.')}
-                    </p>
-                    <Link
-                      to="/register"
-                      className="mt-6 px-6 py-3 rounded-full text-sm font-semibold text-[#15171C]
-                                 bg-gradient-primary shadow-glow-sm hover:shadow-glow transition-all"
-                    >
-                      {t('Empezar gratis')}
-                    </Link>
-                  </>
-                )}
               </div>
             </>
           )}

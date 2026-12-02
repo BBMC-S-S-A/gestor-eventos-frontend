@@ -14,6 +14,7 @@ import AuthPage from './pages/AuthPage.jsx';
 
 const ComoFuncionaPage   = lazy(() => import('./pages/public/ComoFuncionaPage.jsx'));
 const CasosPage          = lazy(() => import('./pages/public/CasosPage.jsx'));
+const PreciosPage        = lazy(() => import('./pages/public/PreciosPage.jsx'));
 const CasoExitoPage      = lazy(() => import('./pages/public/CasoExitoPage.jsx'));
 const ProductoPage       = lazy(() => import('./pages/public/ProductoPage.jsx'));
 const ExplorarPage       = lazy(() => import('./pages/public/ExplorarPage.jsx'));
@@ -38,6 +39,7 @@ const EmbedPage          = lazy(() => import('./pages/public/EmbedPage.jsx'));
 const ExpositorPage      = lazy(() => import('./pages/public/ExpositorPage.jsx'));
 const EquipoTorneoPage   = lazy(() => import('./pages/public/EquipoTorneoPage.jsx'));
 const FAQPage            = lazy(() => import('./pages/public/FAQPage.jsx'));
+const CotizarPage        = lazy(() => import('./pages/public/CotizarPage.jsx'));
 const PrivacidadPage     = lazy(() => import('./pages/public/PrivacidadPage.jsx'));
 const TerminosPage       = lazy(() => import('./pages/public/TerminosPage.jsx'));
 const RecuperarPage      = lazy(() => import('./pages/RecuperarPage.jsx'));
@@ -107,6 +109,7 @@ export default function App() {
                 <Route path="/"                  element={<PublicOnlyRoute><LandingHomePage /></PublicOnlyRoute>} />
                 <Route path="/como-funciona"     element={<ComoFuncionaPage />} />
                 <Route path="/producto"          element={<ProductoPage />} />
+                <Route path="/precios"           element={<PreciosPage />} />
                 <Route path="/casos"             element={<CasosPage />} />
                 <Route path="/casos/:slug"       element={<CasoExitoPage />} />
                 <Route path="/explorar"          element={<ExplorarPage />} />
@@ -159,6 +162,7 @@ export default function App() {
                     inscripción. Mismo patrón que el expositor. */}
                 <Route path="/equipo/:codigo"     element={<EquipoTorneoPage />} />
                   <Route path="/faq"               element={<FAQPage />} />
+                <Route path="/cotizar"           element={<CotizarPage />} />
                 <Route path="/privacidad"        element={<PrivacidadPage />} />
                 <Route path="/terminos"          element={<TerminosPage />} />
               </Route>
