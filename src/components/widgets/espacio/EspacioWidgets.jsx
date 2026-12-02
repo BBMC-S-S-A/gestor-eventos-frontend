@@ -47,10 +47,13 @@ export function MisTareasWidget() {
               onClick={() => completar(t)}
               disabled={completando === t.id}
               aria-label="Completar tarea"
-              className="w-4.5 h-4.5 w-[18px] h-[18px] rounded-full border-2 border-border-2 hover:border-accent hover:bg-accent/20 transition-colors flex-shrink-0 disabled:opacity-40"
-            />
+              className="group/c w-10 h-10 -mx-2.5 -my-2 flex items-center justify-center flex-shrink-0 disabled:opacity-40"
+            >
+              {/* Círculo de 18px; el botón (40px) es la zona de toque */}
+              <span className="block w-[18px] h-[18px] rounded-full border-2 border-border-2 group-hover/c:border-accent group-hover/c:bg-accent/20 transition-colors" />
+            </button>
             <div className="flex-1 min-w-0">
-              <p className="text-sm text-text-1 truncate">{t.titulo}</p>
+              <p className="text-sm text-text-1 line-clamp-2 break-words">{t.titulo}</p>
               <p className="text-[11px] text-text-3 truncate flex items-center gap-1.5">
                 {t.prioridad && (
                   <span className={`px-1.5 py-px rounded-full text-[9px] font-semibold uppercase tracking-wide

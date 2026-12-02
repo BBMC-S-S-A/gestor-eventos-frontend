@@ -289,6 +289,20 @@ export default function EventoPublicoPage() {
 
   if (salidaExterna) return <SalidaAWebPropia evento={evento} />;
 
+  /* Barra de compra móvil (ver más abajo). */
+  const tiposActivos = (evento.ticket_types || []).filter(x => x.activo);
+  const hayModal = Boolean(reservaTipo || reservaOk || waitlistTipo);
+  const barraCompra = (!kiosco && !evento.cancelado && tiposActivos.length > 0 && !hayModal)
+    ? {
+        desde: Math.min(...tiposActivos.map(x => Number(x.precio) || 0)),
+        etiqueta: tiposActivos.every(x => !(Number(x.precio) > 0)) ? 'Regístrate' : 'Comprar',
+      }
+    : null;
+  const irAComprar = () => {
+    if (tiposActivos.length === 1) setReservaTipo(tiposActivos[0]);
+    else document.getElementById('boletas-de-la-pagina')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
   const hasCover = Boolean(evento.cover_url);
   const nav = navbarConfig(evento.page_json);
   const pillAlign = NAVBAR_ALINEACION[nav.alineacion] || 'justify-center';
@@ -428,7 +442,7 @@ export default function EventoPublicoPage() {
           parecer otra cosa pegada. */}
       <div className="sticky top-0 z-30 -mx-5 sm:-mx-8 px-5 sm:px-8 py-3 mb-6
                       bg-gradient-to-b from-bg via-bg/90 to-bg/0 backdrop-blur-md
-                      flex items-center justify-between gap-4 flex-wrap"
+                      flex items-center justify-between gap-2 sm:gap-4 flex-nowrap sm:flex-wrap"
            style={{ borderBottom: '1px solid color-mix(in srgb, var(--brand-primary, #C9A227) 20%, transparent)' }}>
         {(isStandalone || !nav.mostrar_explorar) ? <span /> : (
           /* La vuelta respeta la sesión. Con cuenta iniciada iba a `/explorar`,
@@ -634,7 +648,7 @@ export default function EventoPublicoPage() {
               canvas={activePage.canvas}
               evento={evento}
               boletasRender={
-                <BloqueBoletasCanvas evento={evento} onReservar={setReservaTipo} onWaitlist={setWaitlistTipo} />
+                <div id="boletas-de-la-pagina"><BloqueBoletasCanvas evento={evento} onReservar={setReservaTipo} onWaitlist={setWaitlistTipo} /></div>
               }
             />
           </div>
@@ -659,7 +673,8 @@ export default function EventoPublicoPage() {
             const animStyle = block.data?._anim ? { animationDuration: `${block.data?._animDur || 0.8}s`, animationDelay: `${block.data?._animDelay || 0}s` } : undefined;
             const ancho = block.data?._ancho === 'full' ? '' : block.data?._ancho === 'angosto' ? 'max-w-xl mx-auto' : 'max-w-4xl mx-auto';
             return (
-              <div key={block.id} className={`gk-bloque ${animCls} ${ancho}`} style={animStyle}>
+              <div key={block.id} id={block.type === 'tickets' ? 'boletas-de-la-pagina' : undefined}
+                className={`gk-bloque ${animCls} ${ancho}`} style={animStyle}>
                 <Preview data={block.data || {}} evento={evento} onReservar={setReservaTipo} onWaitlist={setWaitlistTipo} />
               </div>
             );
@@ -681,6 +696,28 @@ export default function EventoPublicoPage() {
           <PoweredBy organizador={organizador} />
         </div>
       </div>
+
+      {/* Barra de compra fija, solo móvil: la acción principal queda al alcance
+          del pulgar sin buscar las boletas. Fuera en kiosco (su cuenta atrás
+          ya va fija abajo), cancelado, sin boletas activas o con un modal abierto. */}
+      {barraCompra && (
+        <>
+          <div className="sm:hidden h-24" aria-hidden="true" />
+          <div className="sm:hidden fixed inset-x-0 bottom-0 z-30 border-t border-border bg-bg/95 backdrop-blur-md px-4 pt-3 flex items-center gap-3"
+               style={{ paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 0.75rem)' }}>
+            <div className="min-w-0 flex-1">
+              <p className="text-[10px] uppercase tracking-widest text-text-3 font-semibold">{barraCompra.desde > 0 ? 'Desde' : 'Entrada'}</p>
+              <p className="text-base font-bold text-text-1 truncate">
+                {barraCompra.desde > 0 ? `$${barraCompra.desde.toLocaleString('es-CO', { maximumFractionDigits: 0 })}` : 'Gratis'}
+              </p>
+            </div>
+            <button type="button" onClick={irAComprar}
+              className="btn-marca px-6 py-3 rounded-full text-sm font-semibold flex-shrink-0">
+              {barraCompra.etiqueta}
+            </button>
+          </div>
+        </>
+      )}
 
       {/* Modales */}
       {reservaTipo && (
@@ -732,11 +769,13 @@ function ShareButton() {
   };
   return (
     <button onClick={copy}
-      className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-border text-sm text-text-2 hover:text-text-1 hover:bg-surface-2 transition-colors">
+      aria-label="Compartir"
+      className="inline-flex items-center gap-2 px-3 sm:px-4 py-2 rounded-full border border-border text-sm text-text-2 hover:text-text-1 hover:bg-surface-2 transition-colors flex-shrink-0">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
         <path d="M4 12v8a2 2 0 002 2h12a2 2 0 002-2v-8M16 6l-4-4-4 4M12 2v13" strokeLinecap="round" strokeLinejoin="round"/>
       </svg>
-      {copied ? '¡Copiado!' : 'Compartir'}
+      {/* Solo icono en móvil; el texto vuelve desde sm */}
+      <span className={copied ? '' : 'hidden sm:inline'}>{copied ? '¡Copiado!' : 'Compartir'}</span>
     </button>
   );
 }
