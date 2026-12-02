@@ -330,8 +330,9 @@ export default {
   'Crea tu cuenta': 'Create your account',
   'Registro en 2 pasos. Datos básicos + perfil del organizador. Sin tarjeta de crédito, sin demos, sin esperas.':
     'A 2-step signup. Basic details plus your organizer profile. No credit card, no demos, no waiting.',
-  'Confirmas el email con un enlace de Supabase y entras directo al panel de organizador. Todo lo principal queda activado desde el segundo uno.':
+  'Confirmas el email con un enlace seguro y entras directo al panel de organizador. Todo lo principal queda activado desde el segundo uno.':
     'Confirm your email through a link and land straight in the organizer panel. Everything essential is on from second one.',
+  'La cadena es GESTEK.': 'The chain is GESTEK.',
   'Configura tu entorno de trabajo': 'Set up your workspace',
   'Cuéntanos en lenguaje natural qué tipo de eventos organizas: Gestbot propone la estructura inicial, o usa el wizard paso a paso.':
     'Tell us in plain language what kind of events you run: Gestbot proposes the starting structure, or use the step-by-step wizard.',
