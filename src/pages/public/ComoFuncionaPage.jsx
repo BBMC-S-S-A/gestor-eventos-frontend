@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { useEffect, useRef, useState } from 'react';
 import CierrePublico from './landing/CierrePublico.jsx';
 import CasosDestacados from './landing/CasosDestacados.jsx';
-import CadenaHelice from './landing/CadenaHelice.jsx';
+import CadenaEslabones from './landing/CadenaEslabones.jsx';
 import { useI18n } from '../../context/I18nContext.jsx';
 
 function useReveal(threshold = 0.15) {
@@ -23,7 +23,7 @@ const STEPS = [
     n: '01',
     title: 'Crea tu cuenta',
     desc: 'Registro en 2 pasos. Datos básicos + perfil del organizador. Sin tarjeta de crédito, sin demos, sin esperas.',
-    detail: 'Confirmas el correo con un enlace y entras directo al panel de organizador. Todo lo principal queda activado desde el segundo uno.',
+    detail: 'Confirmas el email con un enlace seguro y entras directo al panel de organizador. Todo lo principal queda activado desde el segundo uno.',
   },
   {
     n: '02',
@@ -119,14 +119,14 @@ function Flow() {
         </h2>
       </div>
 
-      <CadenaHelice pasos={STEPS}>
+      <CadenaEslabones pasos={STEPS}>
         {(paso, i) => <TarjetaPaso paso={paso} index={i} />}
-      </CadenaHelice>
+      </CadenaEslabones>
     </section>
   );
 }
 
-/* La tarjeta de cada paso. El eslabón lo dibuja CadenaHelice; aquí solo va
+/* La tarjeta de cada paso. El eslabón lo dibuja CadenaEslabones; aquí solo va
    lo que se lee, que no gira ni cambia de tamaño: girar el texto sería
    bonito un segundo e ilegible el resto. */
 function TarjetaPaso({ paso, index }) {
