@@ -264,13 +264,13 @@ export default function AgendaTab({ evento, vistaFija = null, recargarEvento = n
           </div>
           <ul className="divide-y divide-accent/15">
             {pendientes.map(s => (
-              <li key={s.id} className="flex items-center gap-3 px-4 py-2.5">
-                <div className="flex-1 min-w-0">
+              <li key={s.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2.5">
+                <div className="flex-1 min-w-0 basis-full sm:basis-0">
                   <p className="text-sm text-text-1 truncate">{s.titulo}</p>
                   <p className="text-xs text-text-3 truncate">{s.track ? `${s.track} · ` : ''}{horaCorta(s.inicio, zonaHoraria)}{s.fin ? `–${horaCorta(s.fin, zonaHoraria)}` : ''}</p>
                 </div>
-                <button onClick={() => moderar(s, 'aprobado')} className="btn-primary btn-sm flex-shrink-0">Aprobar</button>
-                <button onClick={() => moderar(s, 'rechazado')} className="btn-ghost btn-sm text-text-3 flex-shrink-0">Rechazar</button>
+                <button onClick={() => moderar(s, 'aprobado')} className="btn-primary btn-sm flex-shrink-0 min-h-[36px] sm:min-h-0">Aprobar</button>
+                <button onClick={() => moderar(s, 'rechazado')} className="btn-ghost btn-sm text-text-3 flex-shrink-0 min-h-[36px] sm:min-h-0">Rechazar</button>
               </li>
             ))}
           </ul>

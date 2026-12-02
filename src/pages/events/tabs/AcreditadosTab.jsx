@@ -230,17 +230,21 @@ function Fila({ p, onAutorizar, onRevocar, onCorregir }) {
 
       <div className="min-w-0 flex-1">
         <p className="font-medium text-text-1 truncate">{p.nombre || <span className="text-text-3">Sin nombre</span>}</p>
-        <p className="text-xs text-text-3">
+        <div className="text-xs text-text-3 flex items-center gap-x-1.5 gap-y-1 flex-wrap">
           {/* El documento es editable en línea porque la corrección se hace en
               el mostrador, con la cédula en la mano: mandar a la cuadrilla a
               buscar a quien tiene el código del stand por un dígito mal escrito
               es lo que hace que nadie corrija nada. */}
-          <input defaultValue={p.documento || ''} placeholder="Documento"
-            onBlur={e => onCorregir(p, 'documento', e.target.value.trim())}
-            className="input !h-6 !py-0 !px-1 text-xs font-mono w-32 inline-block" />
-          {p.boleta && <> · <span className="font-mono">{p.boleta}</span></>}
-          {p.tipo && <> · {p.tipo}</>}
-        </p>
+          <label className="relative block w-full sm:w-auto">
+            <PencilIcon className="w-3.5 h-3.5 text-text-3 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none sm:hidden" />
+            <input defaultValue={p.documento || ''} placeholder="Documento"
+              aria-label="Documento (editable)"
+              onBlur={e => onCorregir(p, 'documento', e.target.value.trim())}
+              className="input !h-9 sm:!h-6 !py-0 !pl-8 sm:!pl-1 !pr-2 sm:!px-1 text-sm sm:text-xs font-mono w-full sm:w-32" />
+          </label>
+          {p.boleta && <span className="font-mono">{p.boleta}</span>}
+          {p.tipo && <span>{p.tipo}</span>}
+        </div>
         {p.autorizado_at && (
           <p className="text-xs text-success mt-1">
             Autorizado {hora(p.autorizado_at)}{p.autorizado_por && <> por {p.autorizado_por}</>}
@@ -275,4 +279,8 @@ function Fila({ p, onAutorizar, onRevocar, onCorregir }) {
       )}
     </div>
   );
+}
+
+function PencilIcon({ className }) {
+  return <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4 12.5-12.5z" /></svg>;
 }

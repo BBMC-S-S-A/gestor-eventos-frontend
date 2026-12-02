@@ -64,9 +64,11 @@ export default function ParticipacionResumen({ evento }) {
   /* Qué porcentaje de los que entraron al evento se apuntó a algo. Sólo se
      enseña si de verdad entró alguien: dividir por cero da un número que
      miente con mucha seguridad. */
-  const pct = t.entraron_al_evento > 0
+  const pctBruto = t.entraron_al_evento > 0
     ? Math.round((t.inscripciones / t.entraron_al_evento) * 100)
     : null;
+  /* Más de 100% es antes del evento (casi nadie ha entrado): no se enseña. */
+  const pct = pctBruto != null && pctBruto <= 100 ? pctBruto : null;
 
   return (
     <div className="rounded-2xl border border-border bg-surface/40 px-5 py-4">

@@ -156,9 +156,12 @@ function Tarjeta({ evento, derecho, tipos, abierto, onAbrir, onEditar, onElimina
 
   return (
     <div className="rounded-2xl border border-border bg-surface-2 overflow-hidden">
-      <div className="flex items-center gap-3 p-4 flex-wrap">
-        <button onClick={onAbrir} className="text-left min-w-0 flex-1">
-          <h3 className="font-semibold text-text-1 truncate">
+      <div className="flex items-center gap-x-3 gap-y-1 p-4 flex-wrap">
+        <button onClick={onAbrir} aria-expanded={abierto} className="text-left min-w-0 flex-1 basis-full sm:basis-0 flex items-start gap-2">
+          {/* Chevron: indica que la tarjeta se abre. */}
+          <svg className={`w-4 h-4 mt-1 flex-shrink-0 text-text-3 transition-transform ${abierto ? 'rotate-90' : ''}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 6l6 6-6 6" /></svg>
+          <span className="min-w-0 flex-1">
+          <h3 className="font-semibold text-text-1 sm:truncate">
             {derecho.nombre}
             {!derecho.activo && <span className="ml-2 text-xs text-text-3">(desactivado)</span>}
           </h3>
@@ -174,14 +177,16 @@ function Tarjeta({ evento, derecho, tipos, abierto, onAbrir, onEditar, onElimina
             {' · '}
             {nTipos ? `${nTipos} tipo${nTipos === 1 ? '' : 's'} de boleta` : 'todas las boletas'}
           </p>
+          </span>
         </button>
 
-        <label className="flex items-center gap-2 text-xs text-text-2">
-          <input type="checkbox" checked={derecho.activo}
+        {/* En el teléfono: segunda línea, con área táctil amplia. */}
+        <label className="flex items-center gap-2 text-xs text-text-2 min-h-[40px] pr-2 cursor-pointer">
+          <input type="checkbox" className="w-5 h-5 sm:w-4 sm:h-4" checked={derecho.activo}
             onChange={e => onEditar({ activo: e.target.checked })} />
           Activo
         </label>
-        <button className="btn btn-ghost btn-sm text-danger" onClick={onEliminar}>Eliminar</button>
+        <button className="btn btn-ghost btn-sm text-danger ml-auto sm:ml-0 min-h-[40px] sm:min-h-0" onClick={onEliminar}>Eliminar</button>
       </div>
 
       {abierto && (

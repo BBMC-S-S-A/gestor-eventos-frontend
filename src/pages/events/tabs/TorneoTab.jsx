@@ -222,11 +222,11 @@ function TorneoView({ evento, torneo, equipos, partidos, soyOwner, onReload }) {
     <div className="space-y-5">
       <div className="flex items-end justify-between flex-wrap gap-3">
         <div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-wrap">
             <h2 className="text-2xl font-bold font-display text-text-1 tracking-tight">{torneo.nombre}</h2>
-            <span className="badge badge-blue text-[10px]">{nombreFormato}</span>
+            <span className="badge badge-blue text-[10px] whitespace-nowrap">{nombreFormato}</span>
             {esGrupos && (
-              <span className="badge badge-gray text-[10px]">
+              <span className="badge badge-gray text-[10px] whitespace-nowrap">
                 {torneo.fase_actual === 'grupos' ? 'Fase de grupos' : torneo.fase_actual === 'eliminacion' ? 'Fase eliminatoria' : 'Sin iniciar'}
               </span>
             )}

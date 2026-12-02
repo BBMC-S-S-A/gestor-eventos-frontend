@@ -191,6 +191,8 @@ function AuditoriaSection({ eventoId }) {
                   <span className="font-medium">{a.actor?.nombre || a.actor_email || 'Alguien'}</span>
                   {' · '}
                   <span className="text-text-2">{ACCION_LABEL[a.accion] || a.accion}</span>
+                  {/* En el teléfono la fecha va en la misma línea del actor. */}
+                  <span className="sm:hidden text-[11px] text-text-3 tabular-nums"> · {fmt(a.created_at)}</span>
                 </p>
                 {a.detalle && Object.keys(a.detalle).length > 0 && (
                   <p className="text-xs text-text-3 truncate">
@@ -198,7 +200,7 @@ function AuditoriaSection({ eventoId }) {
                   </p>
                 )}
               </div>
-              <span className="text-[11px] text-text-3 tabular-nums whitespace-nowrap">{fmt(a.created_at)}</span>
+              <span className="hidden sm:block text-[11px] text-text-3 tabular-nums whitespace-nowrap">{fmt(a.created_at)}</span>
             </div>
           ))}
         </div>
