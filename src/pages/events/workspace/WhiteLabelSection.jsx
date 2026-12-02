@@ -59,6 +59,7 @@ export default function WhiteLabelSection({ evento, reload, valor, onChange }) {
   const base = useMemo(() => ({ ...(evento.page_json?.branding || {}) }), [evento.page_json]);
   const [propio, setPropio] = useState(base);
   const [saving, setSaving] = useState(false);
+  const [verPrevia, setVerPrevia] = useState(false);   // sólo teléfono
   const [paleta, setPaleta] = useState(null);      // [{hex, peso}]
   const [paletaCargando, setPaletaCargando] = useState(false);
 
@@ -113,6 +114,40 @@ export default function WhiteLabelSection({ evento, reload, valor, onChange }) {
   const accent  = b.accent  || '#F2D66B';
   const bg      = b.bg      || '#12100B';
   const bgClaro = esClaro(bg);
+
+  const previa = (
+      <div className="rounded-3xl border border-border overflow-hidden shadow-card" style={{ background: bg }}>
+        {/* mini navbar */}
+        <div className="flex items-center gap-2.5 px-4 py-3" style={{ borderBottom: `1px solid ${bgClaro ? '#00000014' : '#ffffff14'}` }}>
+          {b.logo_url
+            ? <img src={b.logo_url} alt="" className="w-7 h-7 rounded-lg object-cover" />
+            : <span className="w-7 h-7 rounded-lg flex items-center justify-center text-white text-xs font-bold" style={{ background: `linear-gradient(135deg, ${primary}, ${accent})` }}>{(b.plataforma || evento.titulo || 'E')[0].toUpperCase()}</span>}
+          <span className="text-sm font-semibold" style={{ color: bgClaro ? '#0F172A' : '#F1F5F9' }}>{b.plataforma || 'Tu marca'}</span>
+        </div>
+        {/* mini hero */}
+        <div className="p-5">
+          <span className="inline-block text-[9px] font-semibold uppercase tracking-widest px-2 py-0.5 rounded-full mb-3" style={{ background: `${primary}22`, color: primary }}>
+            {evento.categoria?.nombre || 'Evento'}
+          </span>
+          <p className="text-lg font-bold leading-tight mb-1.5" style={{ color: bgClaro ? '#0F172A' : '#F1F5F9', fontFamily: b.font === 'serif' ? 'Georgia, serif' : b.font === 'mono' ? 'monospace' : 'inherit' }}>
+            {evento.titulo}
+          </p>
+          <p className="text-xs mb-4" style={{ color: bgClaro ? '#475569' : '#94A3B8' }}>
+            {b.tagline || 'Así verán tu página los asistentes.'}
+          </p>
+          <div className="flex gap-2">
+            <span className="px-3.5 py-1.5 rounded-xl text-xs font-semibold text-white" style={{ background: primary, borderRadius: b.radius === 'none' ? 0 : undefined }}>Comprar boleta</span>
+            <span className="px-3.5 py-1.5 rounded-xl text-xs font-medium" style={{ color: bgClaro ? '#0F172A' : '#F1F5F9', border: `1px solid ${bgClaro ? '#00000022' : '#ffffff22'}`, borderRadius: b.radius === 'none' ? 0 : undefined }}>Ver agenda</span>
+          </div>
+        </div>
+        {/* mini footer */}
+        <div className="px-5 py-3 text-center" style={{ borderTop: `1px solid ${bgClaro ? '#00000014' : '#ffffff14'}` }}>
+          <p className="text-[10px]" style={{ color: bgClaro ? '#64748B' : '#64748B' }}>
+            {b.footer || (b.ocultar_marca ? '' : 'Eventos gestionados con GESTEK')}
+          </p>
+        </div>
+      </div>
+  );
 
   return (
     <div className="grid lg:grid-cols-[1fr_360px] gap-6 items-start">
@@ -190,6 +225,15 @@ export default function WhiteLabelSection({ evento, reload, valor, onChange }) {
             <ColorCampo label={ETIQUETAS_DE_MARCA.primary} value={primary} onChange={v => set('primary', v)} />
             <ColorCampo label={ETIQUETAS_DE_MARCA.accent} value={accent}  onChange={v => set('accent', v)} />
             <ColorCampo label={ETIQUETAS_DE_MARCA.bg} value={bg}   onChange={v => set('bg', v)} />
+          </div>
+
+          {/* En el teléfono la vista previa queda al final: aquí se ve el color mientras se elige. */}
+          <div className="lg:hidden mt-4">
+            <button type="button" onClick={() => setVerPrevia(v => !v)} aria-expanded={verPrevia}
+              className="btn-secondary btn-sm min-h-[40px] w-full">
+              {verPrevia ? 'Ocultar vista previa' : 'Ver vista previa'}
+            </button>
+            {verPrevia && <div className="mt-3">{previa}</div>}
           </div>
         </Card>
 
@@ -274,39 +318,9 @@ export default function WhiteLabelSection({ evento, reload, valor, onChange }) {
       </div>
 
       {/* ── Vista previa en vivo ── */}
-      <div className="lg:sticky lg:top-4">
+      <div className="hidden lg:block lg:sticky lg:top-4">
         <p className="text-xs font-semibold uppercase tracking-widest text-text-3 mb-2">Vista previa</p>
-        <div className="rounded-3xl border border-border overflow-hidden shadow-card" style={{ background: bg }}>
-          {/* mini navbar */}
-          <div className="flex items-center gap-2.5 px-4 py-3" style={{ borderBottom: `1px solid ${bgClaro ? '#00000014' : '#ffffff14'}` }}>
-            {b.logo_url
-              ? <img src={b.logo_url} alt="" className="w-7 h-7 rounded-lg object-cover" />
-              : <span className="w-7 h-7 rounded-lg flex items-center justify-center text-white text-xs font-bold" style={{ background: `linear-gradient(135deg, ${primary}, ${accent})` }}>{(b.plataforma || evento.titulo || 'E')[0].toUpperCase()}</span>}
-            <span className="text-sm font-semibold" style={{ color: bgClaro ? '#0F172A' : '#F1F5F9' }}>{b.plataforma || 'Tu marca'}</span>
-          </div>
-          {/* mini hero */}
-          <div className="p-5">
-            <span className="inline-block text-[9px] font-semibold uppercase tracking-widest px-2 py-0.5 rounded-full mb-3" style={{ background: `${primary}22`, color: primary }}>
-              {evento.categoria?.nombre || 'Evento'}
-            </span>
-            <p className="text-lg font-bold leading-tight mb-1.5" style={{ color: bgClaro ? '#0F172A' : '#F1F5F9', fontFamily: b.font === 'serif' ? 'Georgia, serif' : b.font === 'mono' ? 'monospace' : 'inherit' }}>
-              {evento.titulo}
-            </p>
-            <p className="text-xs mb-4" style={{ color: bgClaro ? '#475569' : '#94A3B8' }}>
-              {b.tagline || 'Así verán tu página los asistentes.'}
-            </p>
-            <div className="flex gap-2">
-              <span className="px-3.5 py-1.5 rounded-xl text-xs font-semibold text-white" style={{ background: primary, borderRadius: b.radius === 'none' ? 0 : undefined }}>Comprar boleta</span>
-              <span className="px-3.5 py-1.5 rounded-xl text-xs font-medium" style={{ color: bgClaro ? '#0F172A' : '#F1F5F9', border: `1px solid ${bgClaro ? '#00000022' : '#ffffff22'}`, borderRadius: b.radius === 'none' ? 0 : undefined }}>Ver agenda</span>
-            </div>
-          </div>
-          {/* mini footer */}
-          <div className="px-5 py-3 text-center" style={{ borderTop: `1px solid ${bgClaro ? '#00000014' : '#ffffff14'}` }}>
-            <p className="text-[10px]" style={{ color: bgClaro ? '#64748B' : '#64748B' }}>
-              {b.footer || (b.ocultar_marca ? '' : 'Eventos gestionados con GESTEK')}
-            </p>
-          </div>
-        </div>
+        {previa}
         <p className="text-[11px] text-text-3 mt-3 leading-relaxed">
           El branding del evento pisa el del organizador únicamente en la página pública de este evento.
         </p>

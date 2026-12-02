@@ -181,8 +181,8 @@ function TimeSeries({ daily }) {
           );
         })}
       </div>
-      <div className="flex items-center justify-between mt-3 text-xs">
-        <div className="flex items-center gap-4">
+      <div className="flex items-center justify-between flex-wrap gap-x-4 gap-y-1 mt-3 text-xs">
+        <div className="flex items-center gap-4 flex-wrap">
           <span className="inline-flex items-center gap-1.5 text-text-3">
             <span className="w-2.5 h-2.5 rounded-sm bg-primary/60" /> Visitas
           </span>
@@ -190,7 +190,7 @@ function TimeSeries({ daily }) {
             <span className="w-2.5 h-2.5 rounded-sm bg-success/60" /> Tickets
           </span>
         </div>
-        <div className="text-text-3 tabular-nums">
+        <div className="text-text-3 tabular-nums w-full sm:w-auto">
           {daily[0]?.fecha} → {daily[daily.length - 1]?.fecha}
         </div>
       </div>

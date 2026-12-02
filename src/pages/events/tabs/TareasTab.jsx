@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { confirmDialog } from '../../../components/ui/Confirm.jsx';
-import { DndContext, DragOverlay, closestCenter, PointerSensor, useSensor, useSensors, useDraggable, useDroppable } from '@dnd-kit/core';
+import { DndContext, DragOverlay, closestCenter, PointerSensor, TouchSensor, useSensor, useSensors, useDraggable, useDroppable } from '@dnd-kit/core';
 import { tareasApi } from '../../../api/tareas.js';
 import { equipoApi } from '../../../api/equipo.js';
 import { rolesApi } from '../../../api/roles.js';
@@ -170,7 +170,11 @@ export default function TareasTab({ evento, puedeAsignar = true }) {
 /* ─────────── Kanban con dnd-kit ─────────── */
 
 function KanbanView({ tareas, onMover, onOpen }) {
-  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }));
+  /* Táctil: arrastrar tras pulsar ~200 ms, para no estorbar al desplazamiento. */
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
+    useSensor(TouchSensor, { activationConstraint: { delay: 200, tolerance: 5 } }),
+  );
   const [activeId, setActiveId] = useState(null);
   const active = tareas.find(t => t.id === activeId);
 
@@ -198,6 +202,7 @@ function KanbanView({ tareas, onMover, onOpen }) {
             estado={estado}
             tareas={tareas.filter(t => t.estado === estado.id)}
             onOpen={onOpen}
+            onMover={onMover}
           />
         ))}
       </div>
@@ -208,7 +213,7 @@ function KanbanView({ tareas, onMover, onOpen }) {
   );
 }
 
-function KanbanColumn({ estado, tareas, onOpen }) {
+function KanbanColumn({ estado, tareas, onOpen, onMover }) {
   const { isOver, setNodeRef } = useDroppable({ id: estado.id });
   return (
     <div ref={setNodeRef}
@@ -226,22 +231,30 @@ function KanbanColumn({ estado, tareas, onOpen }) {
         {tareas.length === 0 ? (
           <p className="text-xs text-text-3 text-center py-6">Arrastra tareas aquí</p>
         ) : tareas.map(t => (
-          <DraggableTarea key={t.id} tarea={t} onOpen={onOpen} />
+          <DraggableTarea key={t.id} tarea={t} onOpen={onOpen} onMover={onMover} />
         ))}
       </div>
     </div>
   );
 }
 
-function DraggableTarea({ tarea, onOpen }) {
+function DraggableTarea({ tarea, onOpen, onMover }) {
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({ id: tarea.id });
   const style = transform
     ? { transform: `translate3d(${transform.x}px, ${transform.y}px, 0)`, opacity: isDragging ? 0.4 : 1 }
     : { opacity: isDragging ? 0.4 : 1 };
   return (
-    <div ref={setNodeRef} style={style} {...attributes} {...listeners}
-      onClick={() => !isDragging && onOpen(tarea.id)}>
-      <TareaCard tarea={tarea} />
+    <div ref={setNodeRef} style={style}>
+      <div {...attributes} {...listeners}
+        onClick={() => !isDragging && onOpen(tarea.id)}>
+        <TareaCard tarea={tarea} />
+      </div>
+      {/* En el teléfono arrastrar es incómodo: cambiar el estado con un selector. */}
+      <select value={tarea.estado} aria-label="Cambiar estado de la tarea"
+        onChange={e => onMover(tarea.id, e.target.value)}
+        className="input !h-10 text-sm mt-1.5 w-full sm:hidden">
+        {ESTADOS.map(e => <option key={e.id} value={e.id}>{e.label}</option>)}
+      </select>
     </div>
   );
 }
