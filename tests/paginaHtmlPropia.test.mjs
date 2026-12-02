@@ -45,9 +45,40 @@ test('la página pública la usa y decide qué hacer con lo que pide', () => {
   assert.match(p, /resolverBoleta\(datosPagina\?\.boletas/);
   assert.doesNotMatch(p, /onRegistrar=\{\(boleta\) => \{\s*const tipos = \(evento\.ticket_types/);
   /* El código de la boleta se usa en el host para «mi entrada». */
-  assert.match(p, /rutaDeDestino\(slug, payload\.destino, codigoDeBoletaConocida\(slug\)\)/);
+  assert.match(p, /rutaDeDestino\(slug, payload\.destino, codigoDeBoletaConocida\(slug\), \{ conSesion \}\)/);
   /* Una página HTML nunca publicada no sale en el menú. */
   assert.match(p, /p\?\.modo === 'html' && p\?\.tiene_html === false/);
+  /* El aviso de autoría va FUERA del iframe. */
+  assert.match(p, /data-aviso-organizador[\s\S]{0,200}Contenido creado por el organizador/);
+  /* El `#` de la página padre va filtrado. */
+  assert.match(p, /hashSeguro\(window\.location\.hash\)/);
+});
+
+test('sandbox mínimo: scripts y ventanas, sin formularios ni escape', () => {
+  const c = leer('src/components/public/PaginaHtmlPropia.jsx');
+  assert.match(c, /SANDBOX/);
+  const l = leer('src/lib/puentePagina.js');
+  assert.match(l, /export const SANDBOX = 'allow-scripts allow-popups';/);
+  assert.doesNotMatch(sinComentarios(l), /allow-forms|allow-popups-to-escape-sandbox/);
+  assert.doesNotMatch(sinComentarios(c), /allow-forms|allow-popups-to-escape-sandbox/);
+});
+
+test('el host: datos agrupados, hash filtrado, ir con tope, recarga si navega, externo confirmado', () => {
+  const c = sinComentarios(leer('src/components/public/PaginaHtmlPropia.jsx'));
+  assert.match(c, /agrupador\(/);
+  assert.match(c, /intervaloMs: 5000/);
+  assert.match(c, /if \(accion === 'datos'\) \{ solicitarDatos\(\); return; \}/);
+  assert.match(c, /c\.hash = hashSeguro\(c\.hash\)/);
+  assert.match(c, /if \(!permitirIr\(\)\) return;/);
+  /* Una segunda carga que no pidió el host vuelve a `src`. */
+  assert.match(c, /onLoad=\{alCargar\}/);
+  assert.match(c, /iframe\.src = src/);
+  /* WebKit: el foco cuenta 1,5 s desde el blur de la ventana, no para siempre. */
+  assert.match(c, /window\.addEventListener\('blur'/);
+  assert.match(leer('src/components/public/PaginaHtmlPropia.jsx'), /VENTANA_FOCO_MS = 1500/);
+  /* Enlaces externos: confirmación y noopener,noreferrer. */
+  assert.match(c, /Vas a salir de la página del evento/);
+  assert.match(c, /window\.open\(url, '_blank', 'noopener,noreferrer'\)/);
 });
 
 test('el modo desarrollador: prompt, borrador, validar, vista previa y publicar con hash', () => {
@@ -61,6 +92,12 @@ test('el modo desarrollador: prompt, borrador, validar, vista previa y publicar 
   assert.match(e, /El borrador cambió; vuelve a revisar la vista previa/);
   assert.match(e, /eventosApi\.datosPagina\(evento\.id\)/);
   assert.match(e, /<GuiaConexionMcp eventoId=\{evento\.id\} \/>/);
+  /* Lo que publica el agente queda pendiente y lo confirma el dueño aquí. */
+  assert.match(e, /Tu agente pidió publicar una nueva versión/);
+  for (const f of ['publicacionPendiente', 'confirmarPublicacionPendiente', 'rechazarPublicacionPendiente']) {
+    assert.match(e, new RegExp(`eventosApi\\.${f}\\(`), f);
+  }
+  assert.match(e, /Ver vista previa/);
   /* El HTML ya no viaja dentro de la landing. */
   const b = leer('src/pages/events/editor/ExperienceBuilder.jsx');
   assert.doesNotMatch(b, /\{ \.\.\.p, modo: 'html', html \}/);
@@ -102,7 +139,7 @@ test('la autorización OAuth acota: leer fijo, página por defecto, el resto sin
 });
 
 test('la CSP deja enmarcar la página propia desde la API', () => {
-  for (const f of ['index.html', 'public/.htaccess']) {
+  for (const f of ['index.html', 'public/.htaccess', 'public/_headers']) {
     assert.match(leer(f), /frame-src 'self' https:\/\/api\.gestekeventost\.dpdns\.org/, f);
   }
   /* Y el build añade el origen de VITE_API_URL (y localhost:3000 en desarrollo). */

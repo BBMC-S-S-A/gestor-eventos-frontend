@@ -13,14 +13,25 @@
  * cambie el contrato). */
 
 export const VERSION_PUENTE = 2;
-export const ACCIONES = ['lista', 'altura', 'registrar', 'inscribir', 'abrir', 'ir', 'datos'];
+export const ACCIONES = ['lista', 'altura', 'registrar', 'inscribir', 'abrir', 'ir', 'datos', 'externo'];
 export const DESTINOS = ['agenda', 'mapa', 'mi-entrada', 'rueda', 'rueda-inscribirse', 'ranking', 'legal', 'torneos', 'networking', 'conectar'];
 export const EVENTOS_HOST = ['contexto', 'datos', 'registrado'];
 export const SECCIONES = ['evento', 'boletas', 'agenda', 'speakers', 'expositores', 'recompensas', 'torneos'];
 
-/* Las acciones que abren algo en la página de GESTEK. Sólo se aceptan con un
-   gesto real del visitante (ver `PaginaHtmlPropia`). */
-export const ACCIONES_DE_UI = ['registrar', 'inscribir', 'abrir'];
+/* Las acciones que abren algo en la página de GESTEK (o una pestaña nueva,
+   `externo`). Sólo se aceptan con un gesto real del visitante (ver
+   `PaginaHtmlPropia`). */
+export const ACCIONES_DE_UI = ['registrar', 'inscribir', 'abrir', 'externo'];
+
+/* El sandbox del iframe. Igual al de la CSP que manda el backend
+   (`cabecerasPagina`): sin `allow-same-origin`, sin `allow-top-navigation*`,
+   sin `allow-forms` (los formularios los pinta GESTEK) y sin
+   `allow-popups-to-escape-sandbox` (una ventana que abra la página sigue
+   aislada; los enlaces de verdad los abre el host con la acción `externo`). */
+export const SANDBOX = 'allow-scripts allow-popups';
+
+/* Lo más largo que se acepta en una URL de `externo`. */
+export const URL_MAX = 2048;
 
 export const ALTO_MIN = 200;
 export const ALTO_MAX = 40000;
@@ -73,21 +84,50 @@ export function validarMensaje(d) {
       if (d.seccion == null || d.seccion === '') return { accion, payload: {} };
       if (typeof d.seccion !== 'string' || !SECCIONES.includes(d.seccion)) return null;
       return { accion, payload: { seccion: d.seccion } };
+    case 'externo': {
+      const url = urlExterna(d.url);
+      return url ? { accion, payload: { url } } : null;
+    }
     default:
       return null;
   }
+}
+
+/* Una URL de `externo` → su forma normalizada, o `null`. Sólo `http(s)`
+   absolutas, sin usuario ni contraseña (`https://gestek@evil`), y de largo
+   acotado. */
+export function urlExterna(v) {
+  if (typeof v !== 'string' || v.length === 0 || v.length > URL_MAX) return null;
+  let u;
+  try { u = new URL(v); } catch { return null; }
+  if (u.protocol !== 'https:' && u.protocol !== 'http:') return null;
+  if (u.username || u.password) return null;
+  return u.href;
+}
+
+/* El `hash` de la página padre que se le pasa a la página en `contexto`. Se
+   filtra con la misma regla que el servidor (`contextoCompleto`): sólo
+   `#nombre-corto`. Así nunca viaja al iframe un token que otra ruta hubiera
+   dejado en el fragmento (`#access_token=…`). */
+export const HASH_VALIDO = /^#?[\w-]{0,64}$/;
+export function hashSeguro(h) {
+  return typeof h === 'string' && HASH_VALIDO.test(h) ? h : '';
 }
 
 /* A dónde lleva cada destino. Rutas que ya existen en `App.jsx`.
  *
  * `mi-entrada` usa el código de la boleta que este navegador ya conoce (el que
  * se guarda al reservar). Ese código se usa AQUÍ, en el host: nunca se manda
- * al iframe, porque con él se ve el QR de la entrada. */
-export function rutaDeDestino(slug, destino, codigoGuardado) {
+ * al iframe, porque con él se ve el QR de la entrada. Sin código: con sesión,
+ * `/mis-boletas`; sin sesión, `/verificar`, donde se busca la boleta con el
+ * código del correo (`/mis-boletas` exige cuenta y mandaba al visitante
+ * anónimo al login). */
+export function rutaDeDestino(slug, destino, codigoGuardado, { conSesion = false } = {}) {
   if (!DESTINOS.includes(destino)) return null;
   const base = `/explorar/${encodeURIComponent(slug)}`;
   if (destino === 'mi-entrada') {
-    return codigoGuardado ? `/mi-ticket/${encodeURIComponent(codigoGuardado)}` : '/mis-boletas';
+    if (codigoGuardado) return `/mi-ticket/${encodeURIComponent(codigoGuardado)}`;
+    return conSesion ? '/mis-boletas' : '/verificar';
   }
   if (destino === 'rueda-inscribirse') return `${base}/rueda/inscribirse`;
   return `${base}/${destino}`;
@@ -132,6 +172,52 @@ export function limitador(max = 5, ventanaMs = 10000, ahora = () => Date.now()) 
     if (marcas.length >= max) return false;
     marcas.push(t);
     return true;
+  };
+}
+
+/* Agrupa y espacia las peticiones de datos frescos que pide la página
+ * (`GESTEK.datos()`): como mucho UNA en vuelo y UNA cada `intervaloMs`. Lo que
+ * llega mientras tanto se contesta con la última copia (o nada, si aún no
+ * hay: la página ya tiene los datos inyectados). Sin esto, un
+ * `setInterval(GESTEK.datos, 10)` en la página hacía que cada visitante
+ * agotara el límite por IP de la API —y en un recinto detrás de una sola NAT,
+ * dejaba sin página a todos—.
+ *
+ *   pedir()            → promesa con los datos frescos (o null).
+ *   entregar(v, fresca) → se llama con lo fresco o con la copia.
+ *
+ * Devuelve `solicitar(forzar?)`, que dice qué hizo: 'pedida', 'copia' o
+ * 'en-vuelo'. `forzar` salta el espaciado (tras una reserva), pero no la
+ * regla de una en vuelo: si hay una, se repite al terminar. */
+export function agrupador(pedir, entregar, { intervaloMs = 5000, ahora = () => Date.now() } = {}) {
+  let enVuelo = false;
+  let ultima = -Infinity;
+  let copia;
+  let repetir = false;
+
+  const lanzar = () => {
+    enVuelo = true;
+    ultima = ahora();
+    Promise.resolve()
+      .then(pedir)
+      .then(
+        (v) => { if (v != null) { copia = v; entregar(v, true); } },
+        () => { if (copia !== undefined) entregar(copia, false); },
+      )
+      .finally(() => {
+        enVuelo = false;
+        if (repetir) { repetir = false; lanzar(); }
+      });
+  };
+
+  return function solicitar(forzar = false) {
+    if (enVuelo) { if (forzar) repetir = true; return 'en-vuelo'; }
+    if (!forzar && ahora() - ultima < intervaloMs) {
+      if (copia !== undefined) entregar(copia, false);
+      return 'copia';
+    }
+    lanzar();
+    return 'pedida';
   };
 }
 

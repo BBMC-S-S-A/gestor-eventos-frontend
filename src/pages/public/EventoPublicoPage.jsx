@@ -28,7 +28,7 @@ import InscripcionSesionModal from './InscripcionSesionModal.jsx';
 import { enlaceBoleta } from '../../lib/enlacesPublicos.js';
 import BoletaConocida, { guardarBoleta, codigoDeBoletaConocida } from '../../components/public/BoletaConocida.jsx';
 import { useT, getLang } from '../../lib/i18n.js';
-import { resolverBoleta, rutaDeDestino } from '../../lib/puentePagina.js';
+import { resolverBoleta, rutaDeDestino, hashSeguro } from '../../lib/puentePagina.js';
 import { irAPagar } from '../../lib/embed.js';
 import DescargarEntrada from '../../components/public/DescargarEntrada.jsx';
 import { guardarProgreso, leerProgreso, olvidarProgreso } from '../../lib/registroEnCurso.js';
@@ -282,12 +282,14 @@ export default function EventoPublicoPage() {
     tema: typeof document !== 'undefined' && document.documentElement.classList.contains('dark') ? 'oscuro' : 'claro',
     idioma: getLang() === 'en' ? 'en' : 'es',
     invitado: Boolean(evento?.invitacion),
-    hash: typeof window !== 'undefined' ? window.location.hash : '',
+    hash: typeof window !== 'undefined' ? hashSeguro(window.location.hash) : '',
   }), [evento?.invitacion]);
 
   const resolverAccionPagina = useCallback((accion, payload) => {
     if (!evento) return;
     if (accion === 'registrar') {
+      /* `payload.cantidad` (1..10) llega validada, pero no se usa: ReservaModal
+         reserva de una en una (no tiene prop de cantidad). */
       const invitada = (evento.ticket_types || []).find(x => idsInvitados(evento).includes(x.id)) || null;
       const r = resolverBoleta(datosPagina?.boletas, payload.boleta, { invitacion: invitada });
       const bajar = () => document.getElementById('boletas-de-la-pagina')?.scrollIntoView({ behavior: 'smooth' });
@@ -306,10 +308,10 @@ export default function EventoPublicoPage() {
       return;
     }
     if (accion === 'abrir') {
-      const ruta = rutaDeDestino(slug, payload.destino, codigoDeBoletaConocida(slug));
+      const ruta = rutaDeDestino(slug, payload.destino, codigoDeBoletaConocida(slug), { conSesion });
       if (ruta) navigate(ruta);
     }
-  }, [evento, datosPagina, slug, navigate]);
+  }, [evento, datosPagina, slug, navigate, conSesion]);
 
   if (loading) return (
     <section className="px-5 sm:px-8 py-12 max-w-5xl mx-auto">
@@ -666,12 +668,19 @@ export default function EventoPublicoPage() {
         {activePage?.modo === 'html' && activePage?.tiene_html ? (
           /* La página hecha con IA, aislada. Pide; aquí se decide: registrarse
              abre el formulario de GESTEK, y los destinos son una lista cerrada. */
-          <div key={activePage?.id} className="-mx-4 sm:mx-0 rounded-none sm:rounded-3xl overflow-hidden">
-            <PaginaHtmlPropia slug={slug} paginaId={activePage.id}
-              contexto={contextoPagina}
-              onAccion={resolverAccionPagina}
-              onDatos={setDatosPagina}
-              avisoRegistrado={avisoRegistrado} />
+          <div key={activePage?.id}>
+            <div className="-mx-4 sm:mx-0 rounded-none sm:rounded-3xl overflow-hidden">
+              <PaginaHtmlPropia slug={slug} paginaId={activePage.id}
+                contexto={contextoPagina}
+                onAccion={resolverAccionPagina}
+                onDatos={setDatosPagina}
+                avisoRegistrado={avisoRegistrado} />
+            </div>
+            {/* Fuera del iframe, donde la página no lo puede tapar: lo de
+                arriba lo escribió el organizador (o su IA), no GESTEK. */}
+            <p data-aviso-organizador className="mt-1.5 px-4 sm:px-1 text-[11px] text-text-3 text-right">
+              Contenido creado por el organizador
+            </p>
             {/* Si la página pide registrarse sin decir en qué boleta y hay
                 varias, se baja aquí a elegirla. */}
             {((datosPagina?.boletas?.length ?? (evento.ticket_types || []).filter(t => t.activo).length) > 1) && (

@@ -14,6 +14,7 @@ import { readFileSync } from 'node:fs';
 import {
   VERSION_PUENTE, ACCIONES, DESTINOS, EVENTOS_HOST, SECCIONES,
   validarMensaje, rutaDeDestino, resolverBoleta, limitador, horaDeCaducidad,
+  urlExterna, hashSeguro, agrupador, ACCIONES_DE_UI,
 } from '../src/lib/puentePagina.js';
 
 const CONTRATO = JSON.parse(readFileSync(new URL('./__fixtures__/contratoPagina.json', import.meta.url), 'utf8'));
@@ -87,7 +88,7 @@ test('rutaDeDestino: los 10 destinos', () => {
   const esperado = {
     agenda: '/explorar/feria/agenda',
     mapa: '/explorar/feria/mapa',
-    'mi-entrada': '/mis-boletas',
+    'mi-entrada': '/verificar',
     rueda: '/explorar/feria/rueda',
     'rueda-inscribirse': '/explorar/feria/rueda/inscribirse',
     ranking: '/explorar/feria/ranking',
@@ -101,10 +102,86 @@ test('rutaDeDestino: los 10 destinos', () => {
   assert.equal(rutaDeDestino('feria', 'ajustes', ''), null);
 });
 
-test('rutaDeDestino: mi-entrada con y sin código guardado', () => {
+test('rutaDeDestino: mi-entrada con y sin código guardado, con y sin sesión', () => {
   assert.equal(rutaDeDestino('feria', 'mi-entrada', 'FT123456'), '/mi-ticket/FT123456');
-  assert.equal(rutaDeDestino('feria', 'mi-entrada', ''), '/mis-boletas');
-  assert.equal(rutaDeDestino('feria', 'mi-entrada', null), '/mis-boletas');
+  assert.equal(rutaDeDestino('feria', 'mi-entrada', 'FT123456', { conSesion: true }), '/mi-ticket/FT123456');
+  /* Anónimo: /mis-boletas exige cuenta y lo mandaba al login. */
+  assert.equal(rutaDeDestino('feria', 'mi-entrada', ''), '/verificar');
+  assert.equal(rutaDeDestino('feria', 'mi-entrada', null), '/verificar');
+  assert.equal(rutaDeDestino('feria', 'mi-entrada', '', { conSesion: true }), '/mis-boletas');
+});
+
+test('externo: sólo http(s) absolutas, sin credenciales y acotadas; exige gesto', () => {
+  assert.ok(ACCIONES_DE_UI.includes('externo'));
+  assert.deepEqual(validarMensaje({ gestek: true, accion: 'externo', url: 'https://ejemplo.com/a?b=1' }),
+    { accion: 'externo', payload: { url: 'https://ejemplo.com/a?b=1' } });
+  assert.equal(urlExterna('http://ejemplo.com'), 'http://ejemplo.com/');
+  for (const mala of ['javascript:alert(1)', 'data:text/html,x', '/explorar/x', '//evil.example', 'https://gestek@evil.example',
+    'https://u:p@evil.example', 'ftp://x', '', null, 42, `https://x.co/${'a'.repeat(2048)}`]) {
+    assert.equal(validarMensaje({ gestek: true, accion: 'externo', url: mala }), null, String(mala).slice(0, 40));
+  }
+  /* Lo que sobra no pasa. */
+  assert.deepEqual(validarMensaje({ gestek: true, accion: 'externo', url: 'https://a.co', features: 'opener' }).payload,
+    { url: 'https://a.co/' });
+});
+
+test('hashSeguro: sólo #nombre-corto, como el servidor', () => {
+  assert.equal(hashSeguro('#boletas'), '#boletas');
+  assert.equal(hashSeguro('agenda_2'), 'agenda_2');
+  assert.equal(hashSeguro(''), '');
+  assert.equal(hashSeguro('#access_token=abc&type=recovery'), '');
+  assert.equal(hashSeguro(`#${'a'.repeat(65)}`), '');
+  assert.equal(hashSeguro('#a b'), '');
+  assert.equal(hashSeguro(undefined), '');
+});
+
+test('agrupador: una en vuelo, una cada 5 s, y si no la última copia', async () => {
+  let t = 0;
+  let pedidas = 0;
+  let soltar;
+  const entregas = [];
+  const pedir = () => { pedidas++; return new Promise(r => { soltar = r; }); };
+  const solicitar = agrupador(pedir, (v, fresca) => entregas.push([v, fresca]), { intervaloMs: 5000, ahora: () => t });
+  const tic = () => new Promise(r => setTimeout(r, 0));
+
+  assert.equal(solicitar(), 'pedida');
+  await tic();
+  for (let i = 0; i < 50; i++) assert.equal(solicitar(), 'en-vuelo');
+  assert.equal(pedidas, 1);
+  soltar({ v: 1 }); await tic(); await tic();
+  assert.deepEqual(entregas, [[{ v: 1 }, true]]);
+
+  t = 4999;
+  assert.equal(solicitar(), 'copia');
+  assert.deepEqual(entregas.at(-1), [{ v: 1 }, false]);
+  assert.equal(pedidas, 1);
+
+  t = 5000;
+  assert.equal(solicitar(), 'pedida');
+  await tic();
+  assert.equal(pedidas, 2);
+  /* Forzar (tras una reserva) con una en vuelo: se repite al terminar. */
+  assert.equal(solicitar(true), 'en-vuelo');
+  soltar({ v: 2 }); await tic(); await tic(); await tic();
+  assert.equal(pedidas, 3);
+  soltar({ v: 3 }); await tic(); await tic();
+  assert.deepEqual(entregas.slice(-2), [[{ v: 2 }, true], [{ v: 3 }, true]]);
+});
+
+test('agrupador: si falla, contesta con la copia (o nada si no hay)', async () => {
+  const entregas = [];
+  let fallar = true;
+  let t = 0;
+  const solicitar = agrupador(() => (fallar ? Promise.reject(new Error('x')) : Promise.resolve({ ok: 1 })),
+    (v) => entregas.push(v), { intervaloMs: 5000, ahora: () => t });
+  solicitar();
+  await new Promise(r => setTimeout(r, 5));
+  assert.deepEqual(entregas, []);
+  fallar = false; t = 6000; solicitar();
+  await new Promise(r => setTimeout(r, 5));
+  fallar = true; t = 12000; solicitar();
+  await new Promise(r => setTimeout(r, 5));
+  assert.deepEqual(entregas, [{ ok: 1 }, { ok: 1 }]);
 });
 
 const BOLETAS = [
