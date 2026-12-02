@@ -86,6 +86,7 @@ export default function EventsListPage() {
   const [q, setQ] = useState(searchParams.get('q') || '');
   const [filtros, setFiltros] = useState({ rol: '', estado: '', fecha: '', modalidad: '', categoria: '' });
   const [accionando, setAccionando] = useState(null);
+  const [filtrosAbiertos, setFiltrosAbiertos] = useState(false); /* solo móvil */
   /* Publicar y duplicar tardan y cambian algo visible para el público, así
      que merecen decir qué están haciendo en vez de dejar el botón girando
      en una esquina. El resto de acciones son instantáneas. */
@@ -155,6 +156,7 @@ export default function EventsListPage() {
     });
   }, [eventos, q, filtros, usuario?.id, esSoporte]);
 
+  const nFiltros = Object.values(filtros).filter(Boolean).length;
   const hayFiltros = Boolean(q.trim()) || Object.values(filtros).some(Boolean);
   const hayResultados = conteos.total > 0;
 
@@ -279,6 +281,13 @@ export default function EventsListPage() {
           />
         </div>
         <div className="flex items-center gap-2 flex-wrap">
+          {/* En móvil los selects van tras un botón «Filtros (n)»; búsqueda y vista siguen visibles */}
+          <button type="button" onClick={() => setFiltrosAbiertos(a => !a)}
+            aria-expanded={filtrosAbiertos}
+            className="sm:hidden inline-flex items-center gap-2 px-3 h-10 rounded-xl border border-border bg-surface text-sm text-text-2 hover:text-text-1">
+            {t('Filtros')}{nFiltros > 0 ? ` (${nFiltros})` : ''}
+          </button>
+          <div className={`${filtrosAbiertos ? 'flex' : 'hidden'} sm:contents flex-wrap gap-2 w-full order-last sm:order-none sm:w-auto`}>
           <Select value={filtros.rol}       onChange={v => setFiltros(f => ({ ...f, rol: v }))}       opciones={esSoporte ? [{ value: '', label: 'Todos los eventos' }, ...FILTRO_ROL.slice(1)] : FILTRO_ROL} />
           <Select value={filtros.estado}    onChange={v => setFiltros(f => ({ ...f, estado: v }))}    opciones={FILTRO_ESTADOS} />
           <Select value={filtros.fecha}     onChange={v => setFiltros(f => ({ ...f, fecha: v }))}     opciones={FILTRO_FECHAS} />
@@ -287,7 +296,8 @@ export default function EventsListPage() {
             <Select value={filtros.categoria} onChange={v => setFiltros(f => ({ ...f, categoria: v }))}
               opciones={[{ value: '', label: t('Categoría') }, ...categorias.map(c => ({ value: String(c.id), label: c.nombre }))]} />
           )}
-          <div className="flex rounded-xl border border-border bg-surface overflow-hidden">
+          </div>
+          <div className="flex rounded-xl border border-border bg-surface overflow-hidden ml-auto sm:ml-0">
             {[['grid', GridIcon], ['lista', ListIcon], ['calendario', CalIcon]].map(([v, Icon]) => (
               <button
                 key={v}
@@ -368,7 +378,8 @@ function TarjetaEvento({ e, fav, acciones, ocupado }) {
             </div>
           )}
         </div>
-        <div className="p-4">
+        {/* pr-14 en móvil: deja sitio al botón «⋯», que va encima de la esquina */}
+        <div className="p-4 pr-14 sm:pr-4">
           <h3 className="text-[15px] font-semibold text-text-1 truncate">{e.titulo}</h3>
           <p className="text-xs text-text-3 truncate mt-0.5">
             {e.location_nombre || (e.modalidad === 'virtual' ? 'Virtual' : 'Sin ubicación')}

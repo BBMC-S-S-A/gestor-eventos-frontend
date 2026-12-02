@@ -133,9 +133,9 @@ export default function MiTicketPage() {
   const pagoSinTerminar = sinPagar && !volviendoDePagar;
 
   return (
-    <section className="px-5 py-12 max-w-md mx-auto animate-[fadeUp_0.4s_ease_both]">
+    <section className="px-5 py-12 max-w-md mx-auto animate-[fadeUp_0.4s_ease_both] flex flex-col sm:block">
       {confirmando && (
-        <div className="mb-6 rounded-2xl border-2 border-primary/40 bg-primary/10 px-4 py-3.5">
+        <div className="order-[-5] sm:order-none mb-6 rounded-2xl border-2 border-primary/40 bg-primary/10 px-4 py-3.5">
           <p className="text-sm text-text-1 font-semibold">Estamos confirmando tu pago.</p>
           <p className="text-xs text-text-2 mt-1 leading-relaxed">
             Puede tardar unos minutos —con PSE o transferencia, a veces más—. No hace falta
@@ -151,7 +151,7 @@ export default function MiTicketPage() {
       )}
 
       {pagoSinTerminar && (
-        <div className="mb-6 rounded-2xl border-2 border-warning/50 bg-warning/10 px-4 py-3.5">
+        <div className="order-[-5] sm:order-none mb-6 rounded-2xl border-2 border-warning/50 bg-warning/10 px-4 py-3.5">
           <p className="text-sm text-text-1 font-semibold">Tu pago no se completó.</p>
           <p className="text-xs text-text-2 mt-1 leading-relaxed">
             Esta entrada está apartada, no confirmada. Puedes terminar el pago de{' '}
@@ -164,12 +164,13 @@ export default function MiTicketPage() {
 
       {/* Header con cover del evento */}
       {ticket.evento?.cover_url && (
-        <div className="aspect-video rounded-3xl overflow-hidden border border-border mb-6">
+        <div className="order-[-4] sm:order-none aspect-[3/1] sm:aspect-video rounded-3xl overflow-hidden border border-border mb-6">
           <img src={ticket.evento.cover_url} alt={ticket.evento.titulo} className="w-full h-full object-cover" />
         </div>
       )}
 
-      <div className="text-center">
+      {/* En móvil el QR sube justo tras el título (order) para verse sin scroll */}
+      <div className="order-[-3] sm:order-none text-center">
         <p className="text-xs uppercase tracking-widest text-text-3 font-semibold mb-2">Tu entrada</p>
         <h1 className="text-2xl sm:text-3xl font-bold font-display tracking-tight text-text-1 mb-2">{ticket.evento?.titulo}</h1>
         <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border ${estado.cls}`}>
@@ -258,7 +259,7 @@ export default function MiTicketPage() {
       </div>
 
       {/* QR principal */}
-      <div className="mt-8 flex flex-col items-center">
+      <div className="order-[-2] sm:order-none mt-6 sm:mt-8 flex flex-col items-center">
         <div className="bg-white rounded-3xl p-5 inline-block">
           <QRCodeSVG value={qrValue} size={220} level="M" includeMargin={false} />
         </div>
@@ -587,9 +588,9 @@ function FormularioPendiente({ ticket, campos, onListo }) {
 function Row({ label, value }) {
   if (!value) return null;
   return (
-    <div className="rounded-2xl border border-border bg-surface/40 px-4 py-3 flex items-center justify-between gap-3">
+    <div className="rounded-2xl border border-border bg-surface/40 px-4 py-3 flex flex-col items-start gap-0.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
       <span className="text-[10px] uppercase tracking-widest text-text-3 font-semibold">{label}</span>
-      <span className="text-sm text-text-1 text-right truncate">{value}</span>
+      <span className="text-sm text-text-1 text-left sm:text-right break-words min-w-0 max-w-full">{value}</span>
     </div>
   );
 }
