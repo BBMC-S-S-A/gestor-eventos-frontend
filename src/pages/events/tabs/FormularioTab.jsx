@@ -620,8 +620,8 @@ export default function FormularioTab({
                     Se le pide a todas las boletas
                   </p>
                 )}
-                <div className="flex items-start gap-2">
-                  <div className="flex-1 grid sm:grid-cols-2 gap-2">
+                <div className="flex flex-col sm:flex-row sm:items-start gap-2">
+                  <div className="flex-1 min-w-0 grid sm:grid-cols-2 gap-2">
                     <div className="field">
                       <label className="label text-xs">Enunciado de la pregunta</label>
                       <input value={c.etiqueta} onChange={e => actualizar(c._key, { etiqueta: e.target.value })}
@@ -635,7 +635,8 @@ export default function FormularioTab({
                       </select>
                     </div>
                   </div>
-                  <div className="flex items-center gap-1 pt-6">
+                  {/* Móvil: acciones en su propia fila, a la derecha */}
+                  <div className="flex items-center justify-end gap-1 sm:pt-6">
                     <button onClick={() => mover(c._key, -1)} disabled={i === 0} aria-label="Subir"
                       className="w-8 h-8 rounded-lg text-text-3 hover:text-text-1 hover:bg-surface-2 flex items-center justify-center disabled:opacity-30">↑</button>
                     <button onClick={() => mover(c._key, 1)} disabled={i === campos.length - 1} aria-label="Bajar"
@@ -806,7 +807,8 @@ export default function FormularioTab({
           apunta a un taller ya pasó por el formulario grande. */}
       {!ticketTypeId && <PadronPrevio evento={evento} campos={campos} />}
 
-      <div className="flex items-center justify-between gap-3 flex-wrap pt-2">
+      {/* Móvil: barra de guardado fija abajo; en escritorio, estática */}
+      <div className="flex items-center justify-between gap-3 flex-wrap sm:pt-2 sticky bottom-0 z-20 -mx-4 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] bg-bg border-t border-border sm:static sm:mx-0 sm:px-0 sm:pt-0 sm:pb-0 sm:bg-transparent sm:border-t-0">
         <div className="flex items-center gap-3 flex-wrap">
           <button onClick={() => agregar()} disabled={cupo === 0}
             className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full border border-border-2 text-sm

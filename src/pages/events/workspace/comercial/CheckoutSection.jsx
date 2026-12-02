@@ -318,7 +318,7 @@ export default function CheckoutSection({ evento }) {
             bandera puesta; lo que desaparece es el segundo sitio donde
             escribirlo. */}
 
-        <div className="flex justify-end">
+        <div className="flex justify-end sticky bottom-0 z-20 -mx-4 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] bg-bg border-t border-border sm:static sm:mx-0 sm:px-0 sm:pt-0 sm:pb-0 sm:bg-transparent sm:border-t-0">
           <button onClick={guardar} disabled={saving} className="btn-primary">{saving ? 'Guardando…' : 'Guardar proceso de compra'}</button>
         </div>
       </div>

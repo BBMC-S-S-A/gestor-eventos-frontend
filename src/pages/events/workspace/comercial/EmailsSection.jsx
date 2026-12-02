@@ -402,19 +402,19 @@ export default function EmailsSection({ evento, reload }) {
           </div>
         )}
 
-        <div className="flex justify-end gap-2">
+        <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 sticky bottom-0 z-20 -mx-4 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] bg-bg border-t border-border sm:static sm:mx-0 sm:px-0 sm:pt-0 sm:pb-0 sm:bg-transparent sm:border-t-0">
           {/* Sólo si hay algo escrito que deshacer: en una plantilla que nunca
               se tocó, «volver a la de fábrica» no hace nada y ocupa sitio. */}
           {almacenListo && data[tipo] && (
             <button onClick={volverAFabrica} disabled={saving}
-              className="btn-ghost text-danger/80 hover:text-danger mr-auto">
+              className="btn-ghost text-danger/80 hover:text-danger text-sm justify-center sm:mr-auto">
               Volver a la de fábrica
             </button>
           )}
           {meta?.soportado && (
-            <button onClick={enviarPrueba} disabled={enviando || saving} className="btn-secondary">{enviando ? 'Enviando…' : 'Enviarme una prueba'}</button>
+            <button onClick={enviarPrueba} disabled={enviando || saving} className="btn-secondary w-full sm:w-auto justify-center">{enviando ? 'Enviando…' : 'Enviarme una prueba'}</button>
           )}
-          <button onClick={guardar} disabled={saving} className="btn-primary">{saving ? 'Guardando…' : 'Guardar plantillas'}</button>
+          <button onClick={guardar} disabled={saving} className="btn-primary w-full sm:w-auto justify-center">{saving ? 'Guardando…' : 'Guardar plantillas'}</button>
         </div>
       </div>
 

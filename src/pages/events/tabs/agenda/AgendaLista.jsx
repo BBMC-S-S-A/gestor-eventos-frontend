@@ -58,23 +58,23 @@ function SessionRow({ session, zonaHoraria, hayZonas = false, onEdit, onDelete, 
   const hf = session.fin ? horaCorta(session.fin, zonaHoraria) : null;
   const tip = tipoEspacio(session.tipo);
   return (
-    <div className={`flex items-start gap-4 px-5 py-4 ${!isLast ? 'border-b border-border' : ''} hover:bg-surface-2/30 transition-colors group`}
+    <div className={`flex flex-col sm:flex-row sm:items-start gap-2 sm:gap-4 px-4 sm:px-5 py-4 ${!isLast ? 'border-b border-border' : ''} hover:bg-surface-2/30 transition-colors group`}
       style={{ boxShadow: `inset 3px 0 0 ${tip.color}` }}>
-      <div className="text-text-1 font-display font-bold tabular-nums text-base w-20 flex-shrink-0 leading-tight">
+      <div className="text-text-1 font-display font-bold tabular-nums text-base sm:w-20 flex-shrink-0 leading-tight">
         {hi}
-        {hf && <span className="block text-xs text-text-3 font-sans font-normal mt-0.5">— {hf}</span>}
+        {hf && <span className="inline sm:block ml-1 sm:ml-0 text-xs text-text-3 font-sans font-normal mt-0.5">— {hf}</span>}
       </div>
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2 flex-wrap">
-          <span className="text-xs font-medium px-2 py-0.5 rounded-full border inline-flex items-center gap-1" style={tipoEstilo(session.tipo)}>
+          <span className="whitespace-nowrap text-xs font-medium px-2 py-0.5 rounded-full border inline-flex items-center gap-1" style={tipoEstilo(session.tipo)}>
             <Icono nombre={tip.icono} className="w-3.5 h-3.5" />{tip.label}
           </span>
           <h3 className="text-base font-semibold text-text-1">{session.titulo}</h3>
           {session.track && session.track !== 'principal' && (
-            <span className="text-xs uppercase tracking-widest text-primary-light bg-primary/10 border border-primary/20 px-2 py-0.5 rounded-full">{session.track}</span>
+            <span className="whitespace-nowrap text-xs uppercase tracking-widest text-primary-light bg-primary/10 border border-primary/20 px-2 py-0.5 rounded-full">{session.track}</span>
           )}
           {session.torneo_id && (
-            <span className="text-[10px] uppercase tracking-wide text-text-3 border border-border px-2 py-0.5 rounded-full"><Icono nombre="trofeo" className="w-3 h-3 inline-block align-[-2px]" /> con llaves</span>
+            <span className="whitespace-nowrap text-[10px] uppercase tracking-wide text-text-3 border border-border px-2 py-0.5 rounded-full"><Icono nombre="trofeo" className="w-3 h-3 inline-block align-[-2px]" /> con llaves</span>
           )}
           {/* Que pida inscripción cambia lo que ve el público: sin decirlo
               aquí, el organizador tiene que abrir cada sub-evento para saber
@@ -86,7 +86,7 @@ function SessionRow({ session, zonaHoraria, hayZonas = false, onEdit, onDelete, 
             <button type="button"
               onClick={(e) => { e.stopPropagation(); onVerInscritos?.(); }}
               title="Ver quién se apuntó"
-              className="text-[10px] uppercase tracking-wide text-accent border border-accent/40 bg-accent/10 px-2 py-0.5 rounded-full hover:bg-accent/20 transition-colors">
+              className="whitespace-nowrap text-[10px] uppercase tracking-wide text-accent border border-accent/40 bg-accent/10 px-2 py-0.5 rounded-full hover:bg-accent/20 transition-colors">
               Inscripción
               {session.cupo != null && ` · ${session.inscritos || 0}/${session.cupo}`}
               {session.cupo == null && (session.inscritos || 0) > 0 && ` · ${session.inscritos}`}
@@ -123,7 +123,8 @@ function SessionRow({ session, zonaHoraria, hayZonas = false, onEdit, onDelete, 
           )}
         </div>
       </div>
-      <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+      {/* Móvil: sin hover, las acciones van visibles y a la derecha */}
+      <div className="flex items-center gap-1 self-end sm:self-auto flex-shrink-0 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
         <button onClick={onEdit} aria-label="Editar"
           className="w-8 h-8 rounded-lg text-text-3 hover:text-text-1 hover:bg-surface-2 flex items-center justify-center">
           <EditIcon className="w-3.5 h-3.5" />

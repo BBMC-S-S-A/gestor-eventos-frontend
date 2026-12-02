@@ -15,6 +15,8 @@ export default function PromocionesSection({ evento }) {
   const [falloTipos, setFalloTipos] = useState(false);
   const [loading, setLoading] = useState(true);
   const [creando, setCreando] = useState(false);
+  // Móvil: el formulario arranca plegado para ver primero la lista
+  const [abierto, setAbierto] = useState(() => !(typeof window !== 'undefined' && window.matchMedia?.('(max-width: 639px)').matches));
   const [f, setF] = useState(inicial());
 
   function inicial() {
@@ -79,8 +81,12 @@ export default function PromocionesSection({ evento }) {
     <div className="grid xl:grid-cols-[minmax(400px,520px)_1fr] gap-5 items-start">
       {/* Crear */}
       <form onSubmit={crear} className="card">
-        <div className="card-header"><h3 className="text-base font-semibold text-text-1">Nueva promoción</h3></div>
-        <div className="card-body space-y-3.5">
+        <div className="card-header">
+          <h3 className="text-base font-semibold text-text-1">Nueva promoción</h3>
+          <button type="button" onClick={() => setAbierto(v => !v)} aria-expanded={abierto}
+            className="sm:hidden btn-ghost text-sm">{abierto ? 'Ocultar' : 'Crear nueva'}</button>
+        </div>
+        <div className={`card-body space-y-3.5 ${abierto ? '' : 'hidden sm:block'}`}>
           <div>
             <label className="label">Código</label>
             <input className="input font-mono uppercase" value={f.codigo} onChange={e => setF(x => ({ ...x, codigo: e.target.value.toUpperCase() }))} placeholder="PREVENTA25" required />
@@ -89,7 +95,7 @@ export default function PromocionesSection({ evento }) {
             <label className="label">Descripción (opcional)</label>
             <input className="input" value={f.descripcion} onChange={e => setF(x => ({ ...x, descripcion: e.target.value }))} placeholder="Preventa hasta agotar cupos" />
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="min-w-0">
               <label className="label">Tipo</label>
               <select className="input" value={f.tipo} onChange={e => setF(x => ({ ...x, tipo: e.target.value }))}>
@@ -102,7 +108,7 @@ export default function PromocionesSection({ evento }) {
               <input type="number" min={1} max={f.tipo === 'porcentaje' ? 100 : undefined} className="input" value={f.valor} onChange={e => setF(x => ({ ...x, valor: e.target.value }))} required />
             </div>
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="min-w-0">
               <label className="label">Aplica a</label>
               <select className="input" value={f.ticket_id} onChange={e => setF(x => ({ ...x, ticket_id: e.target.value }))}>
@@ -120,7 +126,7 @@ export default function PromocionesSection({ evento }) {
               <input type="number" min={1} className="input" value={f.min_cantidad} onChange={e => setF(x => ({ ...x, min_cantidad: e.target.value }))} title="Ej. 3 = aplica comprando 3 o más" />
             </div>
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="label">Desde (opcional)</label>
               <input type="datetime-local" className="input" value={f.vigente_desde} onChange={e => setF(x => ({ ...x, vigente_desde: e.target.value }))} />
