@@ -81,7 +81,17 @@ export default {
           light  : 'rgb(var(--color-accent-light-text) / <alpha-value>)',
         },
         primary: {
+          DEFAULT: 'rgb(var(--color-primary-text) / <alpha-value>)',
           light  : 'rgb(var(--color-primary-light-text) / <alpha-value>)',
+        },
+        /* Igual con los estados: `text-success`, `text-warning`, `text-danger`
+           y `text-danger-light` leen una tinta que pasa AA sobre los fondos
+           claros; `bg-success`, `border-danger`, etc. no cambian. */
+        success: { DEFAULT: 'rgb(var(--color-success-text) / <alpha-value>)' },
+        warning: { DEFAULT: 'rgb(var(--color-warning-text) / <alpha-value>)' },
+        danger : {
+          DEFAULT: 'rgb(var(--color-danger-text) / <alpha-value>)',
+          light  : 'rgb(var(--color-danger-light-text) / <alpha-value>)',
         },
       },
       fontFamily: {

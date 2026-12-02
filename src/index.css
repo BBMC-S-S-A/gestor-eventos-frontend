@@ -90,6 +90,17 @@
     --color-on-accent          : 21 23 28;   /* #15171C sobre latón: 7,4:1 */
     --color-on-primary         : 255 255 255;/* blanco sobre #7D6316: 5,7:1 */
 
+    /* Estados y marca como TEXTO (UI-04). Los rellenos (`bg-success`,
+       `bg-danger`, `bg-primary`…) siguen con su color; estos sólo los leen
+       las utilidades `text-*` (ver `textColor` en tailwind.config.js). Con los
+       de relleno, «Pagado» o «pendiente» quedaban entre 3,0 y 4,3:1. Medidos
+       en tests/sistemaVisual.test.mjs: ≥ 4,5:1 sobre bg, surface y surface-2. */
+    --color-success-text       : 12 112 70;  /* #0C7046 — 4,61 en surface-2 */
+    --color-warning-text       : 144 81 20;  /* #905114 — 4,68 en surface-2 */
+    --color-danger-text        : 177 51 45;  /* #B1332D — 4,67 en surface-2 */
+    --color-danger-light-text  : 167 62 55;  /* #A73E37 — 4,66 en surface-2 */
+    --color-primary-text       : 119 94 21;  /* #775E15 — 4,64 en surface-2 */
+
     /* ── Estados ──────────────────────────────────────────────────────
        Un único juego para badges, avisos y chips: info, progreso, ok,
        alerta, error y neutro. Cada uno con fondo, borde y texto, y el texto
@@ -101,7 +112,7 @@
     --estado-ok-fondo        : 217 238 223; --estado-ok-borde        : 169 216 188; --estado-ok-texto        : 11 110 69;
     --estado-alerta-fondo    : 246 227 200; --estado-alerta-borde    : 232 196 143; --estado-alerta-texto    : 138 74 11;
     --estado-error-fondo     : 246 218 213; --estado-error-borde     : 232 176 166; --estado-error-texto     : 161 48 31;
-    --estado-neutro-fondo    : 228 223 209; --estado-neutro-borde    : 208 201 182; --estado-neutro-texto    : 85 83 77;
+    --estado-neutro-fondo    : 228 223 209; --estado-neutro-borde    : 130 123 108; --estado-neutro-texto    : 85 83 77;
 
     /* ── Escala ───────────────────────────────────────────────────────
        Tipografía 12/14/16/20/24/32 px; nada informativo por debajo de 12.
@@ -178,12 +189,19 @@
     --color-primary-light-text : 242 214 107;
     --color-on-primary         : 21 23 28;
 
+    /* En la noche los colores de estado ya pasan AA como texto (4,9 a 9,8:1). */
+    --color-success-text       : 57 211 140;
+    --color-warning-text       : 232 154 61;
+    --color-danger-text        : 217 112 94;
+    --color-danger-light-text  : 233 145 129;
+    --color-primary-text       : 224 177 43;
+
     --estado-info-fondo      : 23 35 57;  --estado-info-borde      : 39 64 106; --estado-info-texto      : 147 197 253;
     --estado-progreso-fondo  : 36 27 58;  --estado-progreso-borde  : 62 47 102; --estado-progreso-texto  : 196 181 253;
     --estado-ok-fondo        : 17 41 30;  --estado-ok-borde        : 31 77 55;  --estado-ok-texto        : 110 226 172;
     --estado-alerta-fondo    : 51 36 12;  --estado-alerta-borde    : 90 64 21;  --estado-alerta-texto    : 246 188 75;
     --estado-error-fondo     : 58 26 21;  --estado-error-borde     : 100 48 42; --estado-error-texto     : 240 163 150;
-    --estado-neutro-fondo    : 37 33 24;  --estado-neutro-borde    : 58 52 38;  --estado-neutro-texto    : 173 165 149;
+    --estado-neutro-fondo    : 37 33 24;  --estado-neutro-borde    : 120 110 90; --estado-neutro-texto    : 173 165 149;
 
     --shadow-card       : 0 1px 3px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.06);
     --shadow-card-hover : 0 8px 30px rgba(0,0,0,0.45), 0 0 0 1px rgba(224,177,43,0.22);
@@ -750,6 +768,11 @@ img { -webkit-user-drag: none; user-drag: none; }
   --color-accent-text        : 201 162 39;
   --color-accent-light-text  : 233 212 133;
   --color-primary-light-text : 242 214 107;
+  --color-success-text       : 57 211 140;
+  --color-warning-text       : 232 154 61;
+  --color-danger-text        : 217 112 94;
+  --color-danger-light-text  : 233 145 129;
+  --color-primary-text       : 224 177 43;
 }
 
 /* Blanco sobre latón: 2,42:1 (UI-04). El ítem activo del sidebar del evento y
@@ -772,7 +795,12 @@ html.dark .bg-primary.text-white { color: rgb(var(--color-on-primary)); }
    está. `:where()` deja la especificidad en cero, así que cualquier utilidad
    explícita (`min-h-0`) o la clase `.tactil-libre` lo anulan donde un control
    de verdad no puede crecer. Los interruptores (`role="switch"`) no crecen:
-   su zona táctil es la etiqueta que los envuelve. */
+   su zona táctil es la etiqueta que los envuelve.
+
+   `.tactil-libre` va en los botones posicionados en absoluto DENTRO de un
+   campo (mostrar contraseña, limpiar búsqueda, quitar selección): si
+   crecieran a 44 × 44 tapan el texto del input o se salen de él. Su zona
+   táctil es el propio campo; dales al menos `w-10 h-10` cuando quepa. */
 @media (pointer: coarse) {
   .btn, .btn-sm, .btn-icon, .input, select { min-height: var(--tactil-min); }
   .btn-icon, .boton-icono { min-width: var(--tactil-min); min-height: var(--tactil-min); }
