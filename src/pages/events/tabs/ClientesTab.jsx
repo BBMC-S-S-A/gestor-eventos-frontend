@@ -476,7 +476,7 @@ function ClienteRow({ cliente, currency, onCambiarEstado, onReembolsar, onVerDet
 
   return (
     <div
-      className="flex items-center gap-3 px-5 py-3.5 border-b border-border last:border-0 hover:bg-surface-2/30 transition-colors animate-[fadeUp_0.3s_ease_both] group"
+      className="flex items-center gap-3 px-4 sm:px-5 py-3.5 border-b border-border last:border-0 hover:bg-surface-2/30 transition-colors animate-[fadeUp_0.3s_ease_both] group"
       style={style}
     >
       <button
@@ -492,6 +492,11 @@ function ClienteRow({ cliente, currency, onCambiarEstado, onReembolsar, onVerDet
       <button onClick={onVerDetalle} className="flex-1 min-w-0 text-left">
         <p className="text-sm font-medium text-text-1 truncate hover:text-primary-light transition-colors">{nombre}</p>
         <p className="text-xs text-text-3 truncate">{email}</p>
+        {/* En móvil el estado va bajo el nombre para no comerle el ancho. */}
+        <span className={`sm:hidden inline-block mt-1 text-[10px] uppercase tracking-widest font-semibold px-2 py-0.5 rounded-full border ${
+          sinPagar(cliente) ? 'bg-warning/10 text-warning border-warning/30' : (ESTADO_CLS[cliente.estado] || ESTADO_CLS.emitido)}`}>
+          {sinPagar(cliente) ? 'Sin pagar' : (ESTADO_LABEL[cliente.estado] || cliente.estado)}
+        </span>
       </button>
 
       <div className="hidden md:block text-right">
@@ -508,7 +513,7 @@ function ClienteRow({ cliente, currency, onCambiarEstado, onReembolsar, onVerDet
 
       <div className="hidden sm:block text-right text-[11px] text-text-3 tabular-nums w-20">{fecha}</div>
 
-      <span className={`text-[10px] uppercase tracking-widest font-semibold px-2.5 py-1 rounded-full border ${
+      <span className={`hidden sm:inline-block text-[10px] uppercase tracking-widest font-semibold px-2.5 py-1 rounded-full border ${
         sinPagar(cliente) ? 'bg-warning/10 text-warning border-warning/30' : (ESTADO_CLS[cliente.estado] || ESTADO_CLS.emitido)}`}>
         {sinPagar(cliente) ? 'Sin pagar' : (ESTADO_LABEL[cliente.estado] || cliente.estado)}
       </span>
@@ -517,7 +522,7 @@ function ClienteRow({ cliente, currency, onCambiarEstado, onReembolsar, onVerDet
         onClick={onVerDetalle}
         aria-label="Ver detalle"
         title="Ver información completa"
-        className="w-8 h-8 rounded-lg text-text-3 hover:text-text-1 hover:bg-surface-2 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+        className="hidden sm:flex w-8 h-8 rounded-lg text-text-3 hover:text-text-1 hover:bg-surface-2 items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
       >
         <EyeIcon className="w-4 h-4" />
       </button>

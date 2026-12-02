@@ -58,7 +58,14 @@ export default function CheckinTab({ evento, miRolId = null, miUserId = null, pe
   const puedeEntrar   = mandaTodo || permisos.includes('checkin');
   const puedeEntregar = mandaTodo || permisos.includes('entregar');
 
-  const [mode, setMode]       = useState('manual'); // manual | camara
+  const [mode, setMode]       = useState(() => {
+    /* En el móvil lo normal es escanear con la cámara; se recuerda la elección. */
+    try {
+      const g = localStorage.getItem('gestek-modo-escaneo');
+      if (g === 'manual' || g === 'camara') return g;
+    } catch { /* noop */ }
+    try { return window.matchMedia('(pointer: coarse)').matches ? 'camara' : 'manual'; } catch { return 'manual'; }
+  }); // manual | camara
   /* Se abre en lo único que esta persona puede hacer. */
   const [accion, setAccion]   = useState(puedeEntrar ? 'checkin' : 'entregar'); // checkin | reingreso | subevento | puntos | canjear | entregar
   const [working, setWorking] = useState(false);
@@ -742,8 +749,8 @@ export default function CheckinTab({ evento, miRolId = null, miUserId = null, pe
           ))}
           <div className="flex items-center gap-1 bg-surface-2 border border-border rounded-xl p-1">
             {[['manual', 'Código'], ['camara', 'Cámara']].map(([k, l]) => (
-              <button key={k} onClick={() => setMode(k)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${mode === k ? 'bg-surface-3 text-text-1' : 'text-text-3 hover:text-text-2'}`}>
+              <button key={k} onClick={() => { setMode(k); try { localStorage.setItem('gestek-modo-escaneo', k); } catch { /* noop */ } }}
+                className={`min-h-10 sm:min-h-0 px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${mode === k ? 'bg-surface-3 text-text-1' : 'text-text-3 hover:text-text-2'}`}>
                 {l}
               </button>
             ))}
@@ -960,14 +967,15 @@ function ManualInput({ onSubmit, disabled }) {
       <div className="flex items-center gap-2">
         <input
           autoFocus
+          autoCapitalize="characters" autoCorrect="off" autoComplete="off" spellCheck={false}
           value={codigo}
           onChange={e => setCodigo(e.target.value.toUpperCase())}
           placeholder="ABCD1234"
-          className="input rounded-2xl py-4 text-2xl font-mono tracking-widest tabular-nums text-center flex-1"
+          className="input rounded-2xl py-4 text-lg sm:text-2xl font-mono tracking-normal sm:tracking-widest tabular-nums text-center flex-1 min-w-0"
           maxLength={12}
         />
         <button type="submit" disabled={disabled || codigo.length < 4}
-          className="px-6 py-4 rounded-2xl bg-text-1 text-bg hover:bg-white text-sm font-semibold disabled:opacity-50 transition-all">
+          className="px-4 sm:px-6 py-4 rounded-2xl bg-text-1 text-bg hover:bg-white text-sm font-semibold disabled:opacity-50 transition-all">
           Validar
         </button>
       </div>
