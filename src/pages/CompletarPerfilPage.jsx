@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
-import { supabase } from '../lib/supabase.js';
+import { meApi } from '../api/me.js';
 import { INDICATIVOS } from '../lib/paises.js';
 import { verificar } from '../lib/validarDato.js';
 import logoG from '../assets/logo-g.svg';
@@ -107,18 +107,18 @@ export default function CompletarPerfilPage() {
       });
       if (e1) throw new Error(e1.message);
 
-      const { error: e2 } = await supabase
-        .from('profiles')
-        .update({
-          nombre    : form.nombre,
-          avatar_url: form.avatar_url || null,
-          telefono  : telefonoCompleto,
-          empresa   : form.empresa,
-          ocupacion : form.ocupacion,
-          ciudad    : form.ciudad,
-        })
-        .eq('id', usuario.id);
-      if (e2) throw new Error(e2.message);
+      /* La fila de `profiles` se guarda por el backend (PATCH /me), no con
+         el cliente de Supabase del navegador: con la autenticación propia
+         ese cliente no tiene sesión y, sin Supabase, bloqueaba el alta (FL-03).
+         Si falla, el interceptor de `client` lanza con el mensaje del backend. */
+      await meApi.actualizar({
+        nombre    : form.nombre,
+        avatar_url: form.avatar_url || null,
+        telefono  : telefonoCompleto,
+        empresa   : form.empresa,
+        ocupacion : form.ocupacion,
+        ciudad    : form.ciudad,
+      });
 
       success('Bienvenido a GESTEK.');
       const from = location.state?.from;
