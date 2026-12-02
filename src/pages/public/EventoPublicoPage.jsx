@@ -26,8 +26,9 @@ import WalletCard from '../../components/public/WalletCard.jsx';
 import PaginaHtmlPropia from '../../components/public/PaginaHtmlPropia.jsx';
 import InscripcionSesionModal from './InscripcionSesionModal.jsx';
 import { enlaceBoleta } from '../../lib/enlacesPublicos.js';
-import BoletaConocida, { guardarBoleta } from '../../components/public/BoletaConocida.jsx';
-import { useT } from '../../lib/i18n.js';
+import BoletaConocida, { guardarBoleta, codigoDeBoletaConocida } from '../../components/public/BoletaConocida.jsx';
+import { useT, getLang } from '../../lib/i18n.js';
+import { resolverBoleta, rutaDeDestino } from '../../lib/puentePagina.js';
 import { irAPagar } from '../../lib/embed.js';
 import DescargarEntrada from '../../components/public/DescargarEntrada.jsx';
 import { guardarProgreso, leerProgreso, olvidarProgreso } from '../../lib/registroEnCurso.js';
@@ -200,7 +201,12 @@ export default function EventoPublicoPage() {
   const pages = useMemo(() => {
     if (!evento) return [];
     const pj = evento.page_json;
-    if (pj?.pages?.length) return pj.pages;
+    /* Una página hecha por IA que todavía no se ha publicado nunca
+       (`tiene_html === false`) no sale en el menú: se vería en blanco. */
+    if (pj?.pages?.length) {
+      const visibles = pj.pages.filter(p => !(p?.modo === 'html' && p?.tiene_html === false));
+      if (visibles.length) return visibles;
+    }
     const propios = Array.isArray(pj?.blocks) && pj.blocks.length ? pj.blocks : bloquesSistema();
     return [{ id: 'inicio', nombre: 'Inicio', blocks: propios }];
   }, [evento]);
@@ -253,6 +259,57 @@ export default function EventoPublicoPage() {
   })();
 
   const activePage = pages[pageIdx - 1];
+
+  /* ── Página hecha por IA (HTML aislado): la página pide, aquí se decide ──
+     Las boletas se resuelven contra `datosPagina.boletas` —las PÚBLICAS, las
+     mismas que la página recibe en `GESTEK.evento`—, no contra todos los
+     tipos activos: así una página no puede abrir una boleta oculta, privada o
+     de lista de correos con sólo conocer su id. */
+  const [datosPagina, setDatosPagina] = useState(null);
+  const [avisoRegistrado, setAvisoRegistrado] = useState(null);
+  const esPaginaHtml = activePage?.modo === 'html';
+  useEffect(() => {
+    if (!esPaginaHtml || !slug) return undefined;
+    let vivo = true;
+    eventosApi.paginaDatosPublica(slug)
+      .then(d => { if (vivo) setDatosPagina(d?.evento || null); })
+      .catch(() => { if (vivo) setDatosPagina(null); });
+    return () => { vivo = false; };
+  }, [esPaginaHtml, slug]);
+
+  const contextoPagina = useMemo(() => ({
+    vista_previa: false,
+    tema: typeof document !== 'undefined' && document.documentElement.classList.contains('dark') ? 'oscuro' : 'claro',
+    idioma: getLang() === 'en' ? 'en' : 'es',
+    invitado: Boolean(evento?.invitacion),
+    hash: typeof window !== 'undefined' ? window.location.hash : '',
+  }), [evento?.invitacion]);
+
+  const resolverAccionPagina = useCallback((accion, payload) => {
+    if (!evento) return;
+    if (accion === 'registrar') {
+      const invitada = (evento.ticket_types || []).find(x => idsInvitados(evento).includes(x.id)) || null;
+      const r = resolverBoleta(datosPagina?.boletas, payload.boleta, { invitacion: invitada });
+      const bajar = () => document.getElementById('boletas-de-la-pagina')?.scrollIntoView({ behavior: 'smooth' });
+      if (!r) { bajar(); return; }
+      if (r.bajarA) { document.getElementById(r.bajarA)?.scrollIntoView({ behavior: 'smooth' }); return; }
+      /* El objeto completo del tipo lo tiene el host; el id ya se comprobó
+         contra la lista pública (o es la invitación de quien mira). */
+      const tipo = (evento.ticket_types || []).find(x => x.id === (r.listaEspera || r.boleta).id);
+      if (!tipo) { bajar(); return; }
+      if (r.listaEspera) setWaitlistTipo(tipo);
+      else setReservaTipo(tipo);
+      return;
+    }
+    if (accion === 'inscribir') {
+      navigate(`/explorar/${slug}/agenda#sesion-${encodeURIComponent(payload.sesion)}`);
+      return;
+    }
+    if (accion === 'abrir') {
+      const ruta = rutaDeDestino(slug, payload.destino, codigoDeBoletaConocida(slug));
+      if (ruta) navigate(ruta);
+    }
+  }, [evento, datosPagina, slug, navigate]);
 
   if (loading) return (
     <section className="px-5 sm:px-8 py-12 max-w-5xl mx-auto">
@@ -611,20 +668,13 @@ export default function EventoPublicoPage() {
              abre el formulario de GESTEK, y los destinos son una lista cerrada. */
           <div key={activePage?.id} className="-mx-4 sm:mx-0 rounded-none sm:rounded-3xl overflow-hidden">
             <PaginaHtmlPropia slug={slug} paginaId={activePage.id}
-              onRegistrar={(boleta) => {
-                const tipos = (evento.ticket_types || []).filter(t => t.activo);
-                const t = tipos.find(x => x.id === boleta) || (tipos.length === 1 ? tipos[0] : null);
-                if (t) setReservaTipo(t);
-                else document.getElementById('boletas-de-la-pagina')?.scrollIntoView({ behavior: 'smooth' });
-              }}
-              onAbrir={(destino) => {
-                const rutas = { agenda: 'agenda', mapa: 'mapa', rueda: 'rueda', ranking: 'ranking', legal: 'legal' };
-                if (rutas[destino]) navigate(`/explorar/${slug}/${rutas[destino]}`);
-                else if (destino === 'mi-entrada') navigate('/mis-boletas');
-              }} />
+              contexto={contextoPagina}
+              onAccion={resolverAccionPagina}
+              onDatos={setDatosPagina}
+              avisoRegistrado={avisoRegistrado} />
             {/* Si la página pide registrarse sin decir en qué boleta y hay
                 varias, se baja aquí a elegirla. */}
-            {(evento.ticket_types || []).filter(t => t.activo).length > 1 && (
+            {((datosPagina?.boletas?.length ?? (evento.ticket_types || []).filter(t => t.activo).length) > 1) && (
               <div id="boletas-de-la-pagina" className="px-4 sm:px-0 mt-6">
                 <BloqueBoletasCanvas evento={evento} onReservar={setReservaTipo} onWaitlist={setWaitlistTipo} />
               </div>
@@ -731,7 +781,14 @@ export default function EventoPublicoPage() {
         />
       )}
       {reservaOk && (
-        <ConfirmacionModal ticket={reservaOk} evento={evento} slug={slug} checkout={evento.page_json?.checkout || {}} onClose={() => setReservaOk(null)} />
+        <ConfirmacionModal ticket={reservaOk} evento={evento} slug={slug} checkout={evento.page_json?.checkout || {}}
+          onClose={() => {
+            /* La página hecha por IA se entera de que hubo registro (sólo el
+               id de la boleta, nada personal) y refresca sus datos una vez. */
+            const boleta = reservaOk?.ticket_type_id || reservaOk?.tipo?.id || null;
+            setReservaOk(null);
+            if (activePage?.modo === 'html') setAvisoRegistrado({ boleta, n: Date.now() });
+          }} />
       )}
       {waitlistTipo && (
         <WaitlistModal

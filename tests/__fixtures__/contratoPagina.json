@@ -1,0 +1,7 @@
+{
+  "version": 2,
+  "acciones": ["lista", "altura", "registrar", "inscribir", "abrir", "ir", "datos"],
+  "destinos": ["agenda", "mapa", "mi-entrada", "rueda", "rueda-inscribirse", "ranking", "legal", "torneos", "networking", "conectar"],
+  "eventos_host": ["contexto", "datos", "registrado"],
+  "secciones": ["evento", "boletas", "agenda", "speakers", "expositores", "recompensas", "torneos"]
+}

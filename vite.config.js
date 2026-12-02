@@ -1,10 +1,32 @@
-import { defineConfig } from 'vite';
+import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 
-export default defineConfig({
+/* La página hecha por IA la sirve la API y se pinta en un iframe: la CSP de
+   `index.html` tiene que dejar enmarcar ESA API (y hablar con ella). La de
+   producción va escrita en `index.html`; aquí se añade el origen de
+   `VITE_API_URL` del build (otro dominio, un staging) a `frame-src` y
+   `connect-src` y, en desarrollo, `http://localhost:3000`. */
+function cspDeLaApi(mode, command) {
+  const env = loadEnv(mode, process.cwd(), 'VITE_');
+  const origenes = [];
+  try { if (env.VITE_API_URL) origenes.push(new URL(env.VITE_API_URL).origin); } catch { /* URL mal escrita: no se añade */ }
+  if (command === 'serve') origenes.push('http://localhost:3000');
+  const anadir = (html, directiva) => {
+    const actual = (html.match(new RegExp(`${directiva}[^;]*`)) || [''])[0].split(/\s+/);
+    const nuevos = [...new Set(origenes)].filter(o => !actual.includes(o));
+    return nuevos.length ? html.replace(`${directiva} 'self'`, `${directiva} 'self' ${nuevos.join(' ')}`) : html;
+  };
+  return {
+    name: 'gestek-csp-api',
+    transformIndexHtml: (html) => anadir(anadir(html, 'frame-src'), 'connect-src'),
+  };
+}
+
+export default defineConfig(({ mode, command }) => ({
   plugins: [
     react(),
+    cspDeLaApi(mode, command),
     VitePWA({
       /* injectManifest: usamos nuestro propio archivo de service worker
          (src/sw.js) para poder manejar eventos "push" y "notificationclick"
@@ -75,4 +97,4 @@ export default defineConfig({
     },
     chunkSizeWarningLimit: 700,
   },
-});
+}));
