@@ -1,6 +1,23 @@
-export default function EmptyState({ icon: Icon, title, description, action }) {
+/* Estado vacío.
+
+   Dos tamaños: el grande de siempre (pantalla entera sin datos, con su
+   decoración) y `compacto`, para dentro de una tarjeta o una pestaña, donde
+   el grande ocupaba media pantalla en el móvil para decir «no hay nada». */
+export default function EmptyState({ icon: Icon, title, description, action, compacto = false, className = '' }) {
+  if (compacto) {
+    return (
+      <div className={`flex flex-col items-center text-center px-4 py-8 gap-2 rounded-2xl border border-dashed border-border-2 ${className}`}>
+        <div className="w-11 h-11 rounded-xl bg-surface-2 border border-border flex items-center justify-center text-text-2">
+          {Icon ? <Icon className="w-5 h-5" /> : <DefaultIcon className="w-5 h-5" />}
+        </div>
+        <p className="font-semibold text-text-1">{title}</p>
+        {description && <p className="text-sm text-text-2 max-w-sm">{description}</p>}
+        {action && <div className="mt-2">{action}</div>}
+      </div>
+    );
+  }
   return (
-    <div className="relative flex flex-col items-center justify-center py-24 text-center animate-[fadeUp_0.5s_cubic-bezier(0.16,1,0.3,1)_both] overflow-hidden rounded-3xl border border-border bg-surface/40">
+    <div className={`relative flex flex-col items-center justify-center py-24 text-center animate-[fadeUp_0.5s_cubic-bezier(0.16,1,0.3,1)_both] overflow-hidden rounded-3xl border border-border bg-surface/40 ${className}`}>
       {/* Decorative background */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden">
         <div className="absolute -top-32 left-1/2 -translate-x-1/2 w-96 h-96 rounded-full bg-primary/8 blur-[100px]" />
@@ -29,9 +46,9 @@ export default function EmptyState({ icon: Icon, title, description, action }) {
   );
 }
 
-function DefaultIcon() {
+function DefaultIcon({ className = 'w-11 h-11 text-primary-light' }) {
   return (
-    <svg className="w-11 h-11 text-primary-light" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5} aria-hidden="true">
       <path strokeLinecap="round" strokeLinejoin="round" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" />
     </svg>
   );
