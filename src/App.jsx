@@ -39,6 +39,7 @@ const EmbedPage          = lazy(() => import('./pages/public/EmbedPage.jsx'));
 const ExpositorPage      = lazy(() => import('./pages/public/ExpositorPage.jsx'));
 const EquipoTorneoPage   = lazy(() => import('./pages/public/EquipoTorneoPage.jsx'));
 const FAQPage            = lazy(() => import('./pages/public/FAQPage.jsx'));
+const CotizarPage        = lazy(() => import('./pages/public/CotizarPage.jsx'));
 const PrivacidadPage     = lazy(() => import('./pages/public/PrivacidadPage.jsx'));
 const TerminosPage       = lazy(() => import('./pages/public/TerminosPage.jsx'));
 const RecuperarPage      = lazy(() => import('./pages/RecuperarPage.jsx'));
@@ -161,6 +162,7 @@ export default function App() {
                     inscripción. Mismo patrón que el expositor. */}
                 <Route path="/equipo/:codigo"     element={<EquipoTorneoPage />} />
                   <Route path="/faq"               element={<FAQPage />} />
+                <Route path="/cotizar"           element={<CotizarPage />} />
                 <Route path="/privacidad"        element={<PrivacidadPage />} />
                 <Route path="/terminos"          element={<TerminosPage />} />
               </Route>
