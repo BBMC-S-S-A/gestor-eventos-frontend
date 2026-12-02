@@ -37,9 +37,11 @@ test('sin zona o con una zona inválida cae a America/Bogota', () => {
 
 test('fechas vacías o rotas no dan «Invalid Date»', () => {
   for (const malo of [null, undefined, '', 'no es fecha', NaN]) {
-    assert.equal(f.fmtFecha(malo), '');
-    assert.equal(f.fmtHora(malo), '');
-    assert.equal(f.fmtRango(malo, FIN), '');
+    assert.equal(f.fmtFecha(malo), '—');
+    assert.equal(f.fmtFechaCorta(malo), '—');
+    assert.equal(f.fmtHora(malo), '—');
+    assert.equal(f.fmtFechaHora(malo), '—');
+    assert.equal(f.fmtRango(malo, FIN), '—');
     assert.equal(f.diaEvento(malo), '');
   }
   assert.equal(f.fmtFecha('x', null, 'Por definir'), 'Por definir');
@@ -62,4 +64,12 @@ test('avisoDeZona sólo habla cuando quien mira está en otra zona', () => {
   assert.equal(f.avisoDeZona({}, 'America/Bogota'), '');
   assert.equal(f.avisoDeZona({}, 'UTC'), 'hora de Bogotá');
   assert.equal(f.avisoDeZona({ timezone: 'America/New_York' }, 'UTC'), 'hora de New York');
+});
+
+test('el respaldo de fechas sigue la convención de lib/formato: { respaldo }', () => {
+  assert.equal(f.fmtFecha(null, undefined, { respaldo: 'Por definir' }), 'Por definir');
+  assert.equal(f.fmtRango(null, FIN, undefined, { respaldo: '' }), '');
+  assert.equal(f.fmtFechaEvento(null, undefined, {}, { respaldo: 'x' }), 'x');
+  // Compatibilidad: el texto a secas también vale.
+  assert.equal(f.fmtHora(null, undefined, 'sin hora'), 'sin hora');
 });
