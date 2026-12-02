@@ -106,3 +106,98 @@ test('IconButton exige nombre accesible y SaveBar avisa al salir', () => {
 test('los tonos de estado no se pierden del CSS aunque se compongan en tiempo de ejecución', () => {
   assert.match(tw, /safelist:\s*\[\{ pattern: \/\^estado-\(info\|progreso\|ok\|alerta\|error\|neutro\)\$\/ \}\]/);
 });
+
+/* ── Revisión del PR #149 ──────────────────────────────────────────────── */
+
+const FONDOS = ['--color-bg', '--color-surface', '--color-surface-2'];
+const TEMAS = [['claro', claro], ['oscuro', oscuro]];
+
+test('estados y primary como TEXTO pasan AA (4,5:1) sobre bg, surface y surface-2, en claro y en oscuro', () => {
+  const tintas = ['--color-success-text', '--color-warning-text', '--color-danger-text', '--color-danger-light-text', '--color-primary-text'];
+  for (const [tema, bloque] of TEMAS) {
+    for (const tinta of tintas) {
+      for (const fondo of FONDOS) {
+        const r = ratio(token(bloque, tinta), token(bloque, fondo));
+        assert.ok(r >= 4.5, `${tinta} sobre ${fondo} en ${tema}: ${r.toFixed(2)}`);
+      }
+    }
+  }
+  // Las utilidades text-* leen esas tintas; los rellenos no cambian.
+  for (const [clave, tinta] of [['success', 'success-text'], ['warning', 'warning-text'], ['danger', 'danger-text']]) {
+    assert.match(tw, new RegExp(`${clave}\\s*:\\s*\\{\\s*DEFAULT: 'rgb\\(var\\(--color-${tinta}\\)`), clave);
+  }
+  assert.match(tw, /light\s*:\s*'rgb\(var\(--color-danger-light-text\)/);
+  assert.match(tw, /DEFAULT: 'rgb\(var\(--color-primary-text\)/);
+});
+
+test('dentro del sidebar (noche en los dos temas) los estados usan la tinta de la noche', () => {
+  const sb = css.slice(css.indexOf('.bg-sidebar {'));
+  const sidebarClaro = token(claro, '--color-sidebar');
+  for (const tinta of ['--color-success-text', '--color-warning-text', '--color-danger-text', '--color-danger-light-text', '--color-primary-text']) {
+    const r = ratio(token(sb, tinta), sidebarClaro);
+    assert.ok(r >= 4.5, `${tinta} sobre el sidebar claro: ${r.toFixed(2)}`);
+  }
+});
+
+test('las etiquetas del sidebar (slate-400) pasan AA sobre el sidebar en claro y en oscuro', () => {
+  const slate400 = [148, 163, 184];
+  for (const [tema, bloque] of TEMAS) {
+    for (const fondo of ['--color-sidebar', '--color-sidebar-2']) {
+      const r = ratio(slate400, token(bloque, fondo));
+      assert.ok(r >= 4.5, `slate-400 sobre ${fondo} en ${tema}: ${r.toFixed(2)}`);
+    }
+  }
+  const sidebar = readFileSync('src/components/layout/Sidebar.jsx', 'utf8');
+  assert.doesNotMatch(sidebar.replace(/placeholder:text-slate-500/g, ''), /text-slate-500/);
+  assert.doesNotMatch(readFileSync('src/pages/events/workspace/EventWorkspace.jsx', 'utf8'), /text-slate-500[^"]*">Evento activo/);
+});
+
+test('indicadores no textuales a 3:1: subrayado activo de Tabs y borde del tono neutro', () => {
+  const tabs = readFileSync('src/components/ui/Tabs.jsx', 'utf8');
+  assert.match(tabs, /activa \? 'border-primary /);
+  for (const [tema, bloque] of TEMAS) {
+    for (const fondo of FONDOS) {
+      const subrayado = ratio(token(bloque, '--color-primary'), token(bloque, fondo));
+      assert.ok(subrayado >= 3, `subrayado sobre ${fondo} en ${tema}: ${subrayado.toFixed(2)}`);
+      const borde = ratio(token(bloque, '--estado-neutro-borde'), token(bloque, fondo));
+      assert.ok(borde >= 3, `borde neutro sobre ${fondo} en ${tema}: ${borde.toFixed(2)}`);
+    }
+  }
+});
+
+test('el hover de los botones en latón no baja de AA con la tinta oscura', () => {
+  for (const ruta of ['src/components/widgets/items/GestbotWidget.jsx', 'src/pages/events/workspace/ResumenSection.jsx']) {
+    const src = readFileSync(ruta, 'utf8');
+    assert.doesNotMatch(src, /bg-accent hover:bg-accent-dark/, ruta);
+    assert.match(src, /bg-accent hover:bg-accent-light/, ruta);
+  }
+  for (const [tema, bloque] of TEMAS) {
+    const r = ratio(token(claro, '--color-on-accent'), token(bloque, '--color-accent-light')); // on-accent es el mismo en los dos temas
+    assert.ok(r >= 4.5, `tinta sobre accent-light en ${tema}: ${r.toFixed(2)}`);
+  }
+});
+
+test('Tabs: ids enlazables, badge separado y foco sin mover la página', () => {
+  const tabs = readFileSync('src/components/ui/Tabs.jsx', 'utf8');
+  assert.match(tabs, /export const idPestana = \(idBase, id\)/);
+  assert.match(tabs, /export const idPanel = \(idBase, id\)/);
+  assert.match(tabs, /aria-controls=\{t\.panel \?\? \(idBase \? idPanel\(idBase, t\.id\) : undefined\)\}/);
+  assert.match(tabs, /<span className="sr-only">, <\/span>/);
+  assert.match(tabs, /focus\(\{ preventScroll: true \}\)/);
+});
+
+test('SaveBar deja montada su región viva y ErrorState usa role="status" por defecto', () => {
+  const sb = readFileSync('src/components/ui/SaveBar.jsx', 'utf8');
+  assert.match(sb, /if \(!visible\) return anuncio;/);
+  assert.match(sb, /aria-live="polite">\{visible \? texto : ''\}/);
+  const es = readFileSync('src/components/ui/ErrorState.jsx', 'utf8');
+  assert.match(es, /role = 'status'/);
+  assert.match(es, /role=\{role\}/);
+});
+
+test('los botones absolutos dentro de un campo llevan .tactil-libre', () => {
+  assert.match(css, /`\.tactil-libre` va en los botones posicionados en absoluto DENTRO de un\s+campo/);
+  for (const ruta of ['src/pages/AuthPage.jsx', 'src/pages/ResetPasswordPage.jsx', 'src/components/ui/SelectorBuscable.jsx', 'src/components/permisos/PermisosSelector.jsx']) {
+    assert.match(readFileSync(ruta, 'utf8'), /className="tactil-libre absolute right-/, ruta);
+  }
+});
