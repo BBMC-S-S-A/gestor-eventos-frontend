@@ -497,9 +497,7 @@ function ClienteRow({ cliente, currency, onCambiarEstado, onReembolsar, onVerDet
       <div className="hidden md:block text-right">
         <p className="text-xs font-medium text-text-1">{cliente.tipo?.nombre || '—'}</p>
         <p className="text-[11px] text-text-3 tabular-nums">
-          {cliente.precio_pagado != null
-            ? (Number(cliente.precio_pagado) === 0 ? 'Gratis' : `$${Number(cliente.precio_pagado).toLocaleString('es-CO')} ${currency}`)
-            : 'Pendiente'}
+          {textoPrecio(cliente, currency)}
         </p>
       </div>
 
@@ -698,9 +696,7 @@ function DetalleModal({ cliente, evento = {}, currency, camposFormulario, onClos
             <DetalleRow label="Estado" value={ESTADO_LABEL[cliente.estado] || cliente.estado} />
             <DetalleRow
               label="Precio pagado"
-              value={cliente.precio_pagado != null
-                ? (Number(cliente.precio_pagado) === 0 ? 'Gratis' : `$${Number(cliente.precio_pagado).toLocaleString('es-CO')} ${currency || ''}`)
-                : 'Pendiente'}
+              value={textoPrecio(cliente, currency)}
             />
             <DetalleRow label="Reservado el" value={new Date(cliente.created_at).toLocaleString('es-CO')} />
             {cliente.checked_in_at && (
@@ -977,4 +973,16 @@ function ReembolsoModal({ evento, cliente, onClose, onHecho }) {
     </div>,
     document.body,
   );
+}
+
+/* Lo que se muestra en «Precio». Una boleta importada o emitida desde el
+   panel no tiene `precio_pagado`; si su tipo es gratis decía «Pendiente»,
+   como si se debiera algo (informe de QA, 1 de diciembre). «Pendiente» queda
+   sólo para las de pago sin cobrar, igual que «por cobrar» en el servidor. */
+function textoPrecio(cliente, currency) {
+  const pagado = cliente.precio_pagado;
+  if (pagado != null) {
+    return Number(pagado) === 0 ? 'Gratis' : `$${Number(pagado).toLocaleString('es-CO')} ${currency || ''}`.trim();
+  }
+  return Number(cliente.tipo?.precio) > 0 ? 'Pendiente' : 'Gratis';
 }

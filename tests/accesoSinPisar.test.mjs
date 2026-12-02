@@ -21,3 +21,9 @@ test('la importación descarta correos repetidos en el archivo y ofrece plantill
   assert.match(imp, /fallo = 'Correo repetido en el archivo\.'/);
   assert.match(imp, /Descargar plantilla/);
 });
+
+test('una boleta gratis sin precio pagado dice «Gratis», no «Pendiente»', () => {
+  const c = readFileSync('src/pages/events/tabs/ClientesTab.jsx', 'utf8');
+  assert.match(c, /return Number\(cliente\.tipo\?\.precio\) > 0 \? 'Pendiente' : 'Gratis';/);
+  assert.equal((c.match(/\{textoPrecio\(cliente, currency\)\}/g) || []).length, 2);
+});
