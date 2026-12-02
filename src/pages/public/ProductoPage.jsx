@@ -27,7 +27,7 @@ const SECCIONES = [
         ancla: 'eventos',
         icon: 'calendar',
         items: [
-          'Asistentes ilimitados',
+          'Hasta 100 entradas gratis por evento',
           'Wizard de creación de 4 pasos',
           'Presencial, virtual o híbrido',
           'Categorías, etiquetas, visibilidad pública o privada',
@@ -76,7 +76,7 @@ const SECCIONES = [
         items: [
           'El organizador pega su llave o QR',
           'Cobro directo a la cuenta del organizador',
-          'Sin comisión de plataforma',
+          'El dinero va directo a tu cuenta',
           'Recibos automáticos al asistente',
           'Gestión manual de reembolsos',
         ],
@@ -89,7 +89,7 @@ const SECCIONES = [
           'Multi-usuario con roles granulares',
           'Roles: admin, editor, lector',
           'Asignar permisos por evento',
-          'Auth con Supabase + recuperación por correo',
+          'Acceso con correo y contraseña, con recuperación por correo',
         ],
       },
       {

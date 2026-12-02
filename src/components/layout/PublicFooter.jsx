@@ -31,6 +31,9 @@ export default function PublicFooter() {
             {[
               ['/como-funciona', 'Cómo funciona'],
               ['/producto',      'Producto'      ],
+              ['/casos',         'Casos de éxito'],
+              ['/precios',       'Precios'       ],
+              ['/cotizar',       'Cotiza tu evento'],
               ['/explorar',      'Explorar'      ],
             ].map(([to, label]) => (
               <li key={to}>

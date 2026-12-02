@@ -8,7 +8,7 @@ import { CORREO_CONTACTO } from '../../lib/enlacesPublicos.js';
 
 export default function TerminosPage() {
   return (
-    <LegalLayout titulo="Términos y Condiciones del Servicio" actualizada="19 de julio de 2026">
+    <LegalLayout titulo="Términos y Condiciones del Servicio" actualizada="2 de diciembre de 2026">
       <Seccion n={1} titulo="Aceptación y definiciones">
         <p>
           Estos términos regulan el uso de GESTEK, plataforma de gestión de eventos operada por{' '}
@@ -86,7 +86,18 @@ export default function TerminosPage() {
         </p>
       </Seccion>
 
-      <Seccion n={9} titulo="Disponibilidad y garantías">
+      <Seccion n={9} titulo="Uso de cifras agregadas de los eventos">
+        <p>
+          GESTEK puede usar estadísticas agregadas y anónimas de los eventos realizados en la
+          plataforma (por ejemplo, asistencia, check-ins, cantidad de boletas y funciones
+          utilizadas) con fines informativos y promocionales, como los casos de éxito que se
+          publican en el sitio. Nunca publicamos ni compartimos datos personales de Asistentes ni
+          de Organizadores. Podrán mostrarse el nombre público del evento y su imagen de portada,
+          que ya son información pública de la página del evento.
+        </p>
+      </Seccion>
+
+      <Seccion n={10} titulo="Disponibilidad y garantías">
         <p>
           Prestamos el servicio "tal cual", con esfuerzos razonables de disponibilidad y soporte.
           No garantizamos operación ininterrumpida ni libre de errores; podemos realizar
@@ -95,7 +106,7 @@ export default function TerminosPage() {
         </p>
       </Seccion>
 
-      <Seccion n={10} titulo="Limitación de responsabilidad">
+      <Seccion n={11} titulo="Limitación de responsabilidad">
         <p>
           En la máxima medida permitida por la ley, GESTEK no responde por daños indirectos,
           lucro cesante o pérdida de datos derivados del uso de la plataforma, ni por hechos del
@@ -105,7 +116,7 @@ export default function TerminosPage() {
         </p>
       </Seccion>
 
-      <Seccion n={11} titulo="Terminación">
+      <Seccion n={12} titulo="Terminación">
         <p>
           Puedes eliminar tu cuenta cuando quieras desde Ajustes. Podemos suspender o terminar el
           acceso ante incumplimientos graves de estos términos, con aviso cuando sea razonable.
@@ -114,7 +125,7 @@ export default function TerminosPage() {
         </p>
       </Seccion>
 
-      <Seccion n={12} titulo="Ley aplicable y contacto">
+      <Seccion n={13} titulo="Ley aplicable y contacto">
         <p>
           Estos términos se rigen por las leyes de la República de Colombia. Cualquier controversia
           se someterá a los jueces competentes de Colombia, sin perjuicio de los mecanismos de

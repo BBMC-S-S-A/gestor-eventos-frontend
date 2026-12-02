@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useEffect, useRef, useState } from 'react';
 import CierrePublico from './landing/CierrePublico.jsx';
+import CasosDestacados from './landing/CasosDestacados.jsx';
 import CadenaHelice from './landing/CadenaHelice.jsx';
 import { useI18n } from '../../context/I18nContext.jsx';
 
@@ -22,7 +23,7 @@ const STEPS = [
     n: '01',
     title: 'Crea tu cuenta',
     desc: 'Registro en 2 pasos. Datos básicos + perfil del organizador. Sin tarjeta de crédito, sin demos, sin esperas.',
-    detail: 'Confirmas el email con un enlace de Supabase y entras directo al panel de organizador. Todo lo principal queda activado desde el segundo uno.',
+    detail: 'Confirmas el correo con un enlace y entras directo al panel de organizador. Todo lo principal queda activado desde el segundo uno.',
   },
   {
     n: '02',
@@ -62,53 +63,6 @@ const STEPS = [
   },
 ];
 
-const USE_CASES = [
-  {
-    tag: 'Empresas y corporativos',
-    title: 'Kick-off anual de 500 empleados con transporte y catering',
-    points: [
-      'Lista de inscritos por sede con QR único',
-      'Encuesta previa al evento por email',
-      'Check-in por sede con tablet o móvil del coordinador',
-      'Gamificación entre equipos durante el evento',
-    ],
-    profile: 'Multinacional · 6 sedes · evento híbrido',
-  },
-  {
-    tag: 'Universidades',
-    title: 'Semana de innovación con 20 talleres simultáneos',
-    points: [
-      'Inscripción por taller con cupos limitados',
-      'Check-in por sala con QR escaneado por el profesor',
-      'Asistencia consolidada por estudiante (puntaje académico)',
-      'Certificado descargable post-evento',
-    ],
-    profile: 'Universidad pública · 3.000 estudiantes · 5 días',
-  },
-  {
-    tag: 'Comunidad / Meetups',
-    title: 'Encuentro tech mensual con cobro simbólico de boleta',
-    points: [
-      'Página pública con agenda + speakers',
-      'Cobro por BRE-B directo al organizador',
-      'Recordatorio automático 24h antes',
-      'Ranking de asistentes recurrentes (gamificación)',
-    ],
-    profile: 'Comunidad · 200 asistentes · mensual',
-  },
-  {
-    tag: 'Festivales y conciertos',
-    title: 'Festival de música con boletería propia y control de acceso',
-    points: [
-      'Venta de boletas con QR único por persona',
-      'Control de acceso en varias puertas en simultáneo',
-      'Webhook a tu CRM con cada venta',
-      'White-label completo por evento (sin logo GESTEK)',
-    ],
-    profile: 'Productora · 3.000 asistentes · 2 días',
-  },
-];
-
 const FAQ_FLOW = [
   { q: '¿Cuánto tiempo tarda crear un evento desde cero?', a: 'Entre 5 y 10 minutos con el wizard. Con Gestbot, baja a 1-2 minutos porque te genera la estructura base.' },
   { q: '¿Necesito instalar algo?', a: 'No. Todo corre en el navegador. El escáner de QR funciona desde la cámara del móvil de tu coordinador.' },
@@ -120,7 +74,7 @@ export default function ComoFuncionaPage() {
     <>
       <Hero />
       <Flow />
-      <UseCases />
+      <CasosDestacados className="bg-surface/20 border-y border-border" />
       <Integrations />
       <MiniFAQ />
       <CierrePublico />
@@ -202,83 +156,17 @@ function TarjetaPaso({ paso, index }) {
   );
 }
 
-function UseCases() {
-  const { t } = useI18n();
-  const [ref, visible] = useReveal();
-  return (
-    <section className="px-5 sm:px-8 py-24 bg-surface/20 border-y border-border">
-      <div className="max-w-6xl mx-auto" ref={ref}>
-        <div className={`text-center mb-14 transition-all duration-700 ${visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'}`}>
-          <p className="text-sm uppercase tracking-widest text-primary-light font-semibold mb-4">{t('Casos de uso reales')}</p>
-          <h2 className="text-4xl sm:text-5xl font-bold font-display tracking-tight text-text-1 leading-tight mb-4">
-            {t('Cómo lo usan en producción')}
-          </h2>
-          <p className="text-base sm:text-lg text-text-2 max-w-2xl mx-auto">
-            {t('Cuatro escenarios típicos donde GESTEK reemplaza la combinación habitual de Eventbrite, Mailchimp, Google Forms, Excel y Stripe.')}
-          </p>
-        </div>
-
-        <div className="grid md:grid-cols-2 gap-5">
-          {USE_CASES.map((c, i) => (
-            <div
-              key={c.title}
-              style={{ transitionDelay: `${i * 100}ms` }}
-              className={`p-7 rounded-3xl border border-border bg-bg/60 hover:bg-bg/80 hover:border-border-2 hover:-translate-y-1 transition-all duration-700
-                ${visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'}`}
-            >
-              <span className="inline-block text-xs uppercase tracking-widest text-accent-light font-semibold mb-3 px-3 py-1 rounded-full border border-accent/25 bg-accent/10">
-                {t(c.tag)}
-              </span>
-              <h3 className="text-xl font-semibold text-text-1 leading-snug mb-4">{t(c.title)}</h3>
-              <ul className="space-y-2.5 mb-5">
-                {c.points.map(p => (
-                  <li key={p} className="flex items-start gap-2.5 text-sm text-text-2">
-                    <svg className="w-4 h-4 mt-0.5 text-primary-light flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5}>
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                    </svg>
-                    <span>{t(p)}</span>
-                  </li>
-                ))}
-              </ul>
-              <p className="text-xs text-text-3 pt-4 border-t border-border">{t(c.profile)}</p>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
 function Integrations() {
   const { t } = useI18n();
   return (
-    <section className="px-5 sm:px-8 py-24 max-w-5xl mx-auto text-center">
-      <p className="text-sm uppercase tracking-widest text-primary-light font-semibold mb-4">{t('Conecta con tu stack')}</p>
-      <h2 className="text-4xl sm:text-5xl font-bold font-display tracking-tight text-text-1 leading-tight mb-5">
-        {t('Funciona con lo que ya usas')}
+    <section className="px-5 sm:px-8 py-20 max-w-3xl mx-auto text-center">
+      <p className="text-sm uppercase tracking-widest text-primary-light font-semibold mb-4">{t('Conéctalo con lo tuyo')}</p>
+      <h2 className="text-3xl sm:text-4xl font-bold font-display tracking-tight text-text-1 leading-tight mb-5">
+        {t('API REST y webhooks para conectarlo con tu CRM, tu correo o tus hojas de cálculo')}
       </h2>
-      <p className="text-base sm:text-lg text-text-2 max-w-xl mx-auto mb-12">
-        {t('API REST con autenticación por key y webhooks para todos los eventos. Sin reinventar tu CRM, tu correo o tu ERP.')}
-      </p>
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        {[
-          ['HubSpot', 'CRM'],
-          ['Salesforce', 'CRM'],
-          ['Mailchimp', 'Email'],
-          ['Zapier', 'Automation'],
-          ['n8n', 'Automation'],
-          ['Make', 'Automation'],
-          ['Slack', 'Notifications'],
-          ['Google Sheets', 'Data'],
-        ].map(([name, cat]) => (
-          <div key={name} className="p-5 rounded-2xl border border-border bg-surface/40 hover:bg-surface/70 transition-colors">
-            <p className="text-base font-semibold text-text-1">{name}</p>
-            <p className="text-xs text-text-3 mt-1 uppercase tracking-widest">{cat}</p>
-          </div>
-        ))}
-      </div>
-      <p className="text-xs text-text-3 mt-6">
-        {t('+ cualquier herramienta que reciba webhooks HTTP.')} <Link to="/producto" className="underline hover:text-text-1">{t('Ver docs de API')}</Link>
+      <p className="text-base sm:text-lg text-text-2 max-w-xl mx-auto">
+        {t('Una API de lectura con token y webhooks firmados que avisan al publicar un evento, al pagarse una boleta y en cada check-in. Tu equipo técnico (o el nuestro) lo conecta con las herramientas que ya usas.')}{' '}
+        <Link to="/producto" className="underline hover:text-text-1">{t('Ver más en Producto')}</Link>
       </p>
     </section>
   );

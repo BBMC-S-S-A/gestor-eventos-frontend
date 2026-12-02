@@ -48,3 +48,6 @@ export function enlaceEvento(evento) {
  * que ese buzón existe y que alguien lo lee, porque si rebota, rebota un aviso
  * legal. */
 export const CORREO_CONTACTO = 'juan.medina@hytrex.co';
+
+/* Buzón al que escriben quienes quieren cotizar un evento grande. */
+export const CORREO_COTIZACION = 'gestek02@gmail.com';

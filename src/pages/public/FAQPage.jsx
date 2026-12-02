@@ -19,7 +19,7 @@ const GRUPOS = [
     preguntas: [
       {
         q: '¿Qué incluye GESTEK?',
-        a: 'Todo lo necesario para operar un evento: creación con asistente paso a paso, página pública propia, asistentes ilimitados, boletas con QR, control de ingreso desde el celular, escarapelas, mapa del recinto, agenda, equipo con roles, chat, vacantes y reportes. Son más de treinta funciones y todas están construidas, no anunciadas.',
+        a: 'Todo lo necesario para operar un evento: creación con asistente paso a paso, página pública propia, boletas con QR, control de ingreso desde el celular, escarapelas, mapa del recinto, agenda, equipo con roles, chat, vacantes y reportes. Gratis hasta 100 entradas por evento; para eventos más grandes, cotizamos a la medida.',
       },
       {
         q: '¿Necesito tarjeta de crédito para registrarme?',
@@ -40,7 +40,7 @@ const GRUPOS = [
     preguntas: [
       {
         q: '¿Cuánto cuesta GESTEK?',
-        a: 'El plan gratuito cubre lo esencial para operar tus eventos, sin límite de asistentes. Algunas funciones adicionales dentro del evento se pagan por uso, y hay un plan de marca blanca para quien quiera quitar nuestro logo. Lo que veas marcado como "Próximamente" en Producto todavía no existe: lo decimos en vez de anunciarlo.',
+        a: 'Es gratis para eventos pequeños, de hasta 100 entradas por evento. Para eventos más grandes hacemos una cotización a la medida (mira Precios o escríbenos desde «Cotiza tu evento»). Lo que veas marcado como "Próximamente" en Producto todavía no existe: lo decimos en vez de anunciarlo.',
       },
       {
         q: '¿Cobran comisión por las ventas?',

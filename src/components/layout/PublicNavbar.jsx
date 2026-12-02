@@ -9,8 +9,9 @@ const NAV_LINKS = [
   { to: '/',              label: 'Inicio'        },
   { to: '/como-funciona', label: 'Cómo funciona' },
   { to: '/producto',      label: 'Producto'      },
+  { to: '/casos',         label: 'Casos de éxito' },
+  { to: '/precios',       label: 'Precios'       },
   { to: '/explorar',      label: 'Explorar'      },
-  { to: '/faq',           label: 'FAQ'           },
 ];
 
 export default function PublicNavbar() {
@@ -67,7 +68,7 @@ export default function PublicNavbar() {
                 to={l.to}
                 end={l.to === '/'}
                 className={({ isActive }) =>
-                  `px-4 py-2.5 rounded-full text-base font-medium transition-colors
+                  `px-3 xl:px-4 py-2.5 rounded-full text-sm xl:text-base font-medium transition-colors
                    ${isActive ? 'text-text-1 bg-surface-2' : 'text-text-2 hover:text-text-1 hover:bg-surface-2/60'}`
                 }
               >
@@ -84,9 +85,15 @@ export default function PublicNavbar() {
           </Link>
           <Link
             to="/register"
+            className="hidden xl:inline-flex px-4 py-2.5 text-base font-medium text-text-1 border border-border-2 hover:bg-surface-2 rounded-full transition-colors"
+          >
+            {t('Empieza gratis')}
+          </Link>
+          <Link
+            to="/cotizar"
             className="px-5 py-2.5 text-base font-semibold text-[#15171C] bg-gradient-primary rounded-full transition-all shadow-glow-sm hover:shadow-glow"
           >
-            {t('Registrarse')}
+            {t('Cotiza tu evento')}
           </Link>
         </div>
 
@@ -131,8 +138,11 @@ export default function PublicNavbar() {
             <Link to="/login" className="block w-full text-center py-3 rounded-2xl text-base text-text-2 hover:bg-surface-2 transition-colors">
               {t('Iniciar sesión')}
             </Link>
-            <Link to="/register" className="block w-full text-center py-3 rounded-2xl text-base font-semibold text-[#15171C] bg-gradient-primary transition-colors">
-              {t('Registrarse')}
+            <Link to="/cotizar" className="block w-full text-center py-3 rounded-2xl text-base font-semibold text-[#15171C] bg-gradient-primary transition-colors">
+              {t('Cotiza tu evento')}
+            </Link>
+            <Link to="/register" className="block w-full text-center py-3 rounded-2xl text-base text-text-1 border border-border-2 hover:bg-surface-2 transition-colors">
+              {t('Empieza gratis')}
             </Link>
           </div>
         </div>

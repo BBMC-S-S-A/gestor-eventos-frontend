@@ -14,6 +14,7 @@ import AuthPage from './pages/AuthPage.jsx';
 
 const ComoFuncionaPage   = lazy(() => import('./pages/public/ComoFuncionaPage.jsx'));
 const CasosPage          = lazy(() => import('./pages/public/CasosPage.jsx'));
+const PreciosPage        = lazy(() => import('./pages/public/PreciosPage.jsx'));
 const CasoExitoPage      = lazy(() => import('./pages/public/CasoExitoPage.jsx'));
 const ProductoPage       = lazy(() => import('./pages/public/ProductoPage.jsx'));
 const ExplorarPage       = lazy(() => import('./pages/public/ExplorarPage.jsx'));
@@ -107,6 +108,7 @@ export default function App() {
                 <Route path="/"                  element={<PublicOnlyRoute><LandingHomePage /></PublicOnlyRoute>} />
                 <Route path="/como-funciona"     element={<ComoFuncionaPage />} />
                 <Route path="/producto"          element={<ProductoPage />} />
+                <Route path="/precios"           element={<PreciosPage />} />
                 <Route path="/casos"             element={<CasosPage />} />
                 <Route path="/casos/:slug"       element={<CasoExitoPage />} />
                 <Route path="/explorar"          element={<ExplorarPage />} />
