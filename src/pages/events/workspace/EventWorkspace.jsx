@@ -720,7 +720,11 @@ function Contenido({ seccion, tab, evento, soyOwner, reload, permisos, onAnuncio
   const k = `${seccion.id}/${tab.id}`;
   switch (k) {
     case 'resumen/general'          : return <ResumenSection evento={evento} soyOwner={soyOwner} reload={reload} onEditar={onEditar} onAnuncio={onAnuncio} onEliminar={onEliminar} />;
-    case 'pagina/landing'       : return <PaginaPublicaTab evento={evento} />;
+    case 'pagina/landing'       : return <PaginaPublicaTab evento={evento}
+                                  /* Lo que pone o quita algo del aire (publicar la página IA,
+                                     confirmar lo que pidió el agente, quitar una página
+                                     publicada) pide `publicar_evento` en el servidor. */
+                                  puedePublicar={puedeVer('publicar_evento', soyOwner, permisos)} />;
     case 'pagina/publicacion'   : return <PublicacionSection evento={evento} reload={reload} />;
     case 'pagina/formularios'   : return <FormularioTab evento={evento} />;
     case 'comercial/checkout'   : return <CheckoutSection evento={evento} />;

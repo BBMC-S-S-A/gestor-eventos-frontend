@@ -16,6 +16,7 @@ import { COVER_ASPECTOS, coverLayout } from '../../../components/public/EventChr
 import { tipoEspacio } from '../../../lib/espacio.js';
 import LlamaZona from '../../../components/aforo/LlamaZona.jsx';
 import MarcadorMapa from '../../../components/mapa/MarcadorMapa.jsx';
+import { SANDBOX } from '../../../lib/puentePagina.js';
 
 /* Reordenar arrastrando en la vista previa: sólo cuando el editor lo pide.
  *
@@ -2319,6 +2320,13 @@ function TorneosPreview({ data = {}, evento, isEditor }) {
  * evitar: el sandbox dejaría de aislar y volveríamos al `<script>` con el origen
  * del evento.
  *
+ * Y NADA MÁS que `allow-scripts` (el mismo `SANDBOX` que la página hecha con
+ * IA): sin `allow-popups` ni `allow-forms`. Este bloque también lo puede
+ * escribir un agente por MCP (`guardar_landing`), y con ventanas emergentes un
+ * clic bastaba para abrir una página de phishing o sacar datos a otra web, sin
+ * que la CSP heredada pudiera limitar a dónde iba la ventana nueva. Un
+ * `<form>` no se envía y un enlace con `target="_blank"` o `_top` no abre nada.
+ *
  * ── Y por qué no se sanea el HTML ────────────────────────────────────────
  *
  * Porque sanear invita a creer que el contenido es seguro, y el día que alguien
@@ -2342,6 +2350,12 @@ function CodigoEditor({ data = {}, onChange }) {
           Se pinta dentro de un marco aislado: tu código no puede leer la sesión de nadie ni tocar el
           resto de la página, y el resto de la página tampoco lo toca a él. Los estilos de GESTEK no
           llegan ahí dentro — lo que escribas se ve tal cual.
+        </p>
+        <p className="text-[11px] text-text-3 mt-1.5 leading-relaxed">
+          Sólo corre tu HTML, CSS y JavaScript: los <code>&lt;form&gt;</code> no se envían y no se
+          abren ventanas ni pestañas (<code>target=&quot;_blank&quot;</code>, <code>_top</code>,
+          {' '}<code>window.open</code>). Para registro o pagos usa los bloques de GESTEK; para llevar a
+          otra web, un bloque de botón.
         </p>
       </div>
       <div className="field">
@@ -2377,8 +2391,9 @@ function CodigoPreview({ data = {}, isEditor }) {
       <iframe
         title={data.titulo || 'Código propio'}
         srcDoc={html}
-        /* Sin `allow-same-origin`: es lo único que hace que esto sea seguro. */
-        sandbox="allow-scripts allow-popups allow-forms"
+        /* Sólo `allow-scripts`: sin `allow-same-origin` (lo que hace que esto
+           sea seguro), y sin ventanas ni formularios. Ver arriba. */
+        sandbox={SANDBOX}
         loading="lazy"
         className="w-full rounded-2xl border border-border bg-white"
         style={{ height: `${Math.max(80, Math.min(2000, Number(data.alto) || 320))}px` }}

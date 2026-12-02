@@ -5,6 +5,7 @@ import { useToast } from '../../context/ToastContext.jsx';
 import PaginaHtmlPropia from '../../components/public/PaginaHtmlPropia.jsx';
 import { resolverBoleta, rutaDeDestino, horaDeCaducidad } from '../../lib/puentePagina.js';
 import GLoader from '../../components/ui/GLoader.jsx';
+import { avisarVistaCargada } from '../../lib/publicacionPendiente.js';
 
 /* Vista previa de un BORRADOR de la página hecha por IA: `/vista-previa/:token`.
  *
@@ -29,7 +30,14 @@ export default function VistaPreviaPaginaPage() {
     let vivo = true;
     setInfo(null); setError('');
     eventosApi.borradorDatos(token)
-      .then(d => { if (vivo) setInfo(d); })
+      .then(d => {
+        if (!vivo) return;
+        setInfo(d);
+        /* El servidor aceptó el token: el editor que abrió esta pestaña ya
+           puede habilitar «Publicar» la petición del agente (ver
+           `lib/publicacionPendiente.js`). Si el token no vale, no se avisa. */
+        avisarVistaCargada(token);
+      })
       .catch(e => {
         if (!vivo) return;
         const s = e.response?.status;

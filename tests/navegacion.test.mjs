@@ -323,7 +323,11 @@ test('el bloque de código va aislado, y sin `allow-same-origin`', () => {
      Por eso esto se comprueba: es una línea que alguien puede «arreglar» un día
      para que su widget acceda al padre, y a partir de ahí no protege nada. */
   const src = readFileSync(join(SRC, 'pages/events/editor/blocks.jsx'), 'utf8');
+  /* Hoy el bloque usa la constante `SANDBOX` de `lib/puentePagina.js` (sólo
+     `allow-scripts`, la misma que la página hecha con IA). */
+  const constante = readFileSync(join(SRC, 'lib/puentePagina.js'), 'utf8').match(/export const SANDBOX = '([^']*)'/)?.[1];
   const sandboxes = [...src.matchAll(/sandbox="([^"]*)"/g)].map(m => m[1]);
+  if (/sandbox=\{SANDBOX\}/.test(src) && constante != null) sandboxes.push(constante);
   assert.ok(sandboxes.length > 0, 'el bloque de código dejó de pintarse en un iframe con sandbox');
   for (const s of sandboxes) {
     assert.ok(!/allow-same-origin/.test(s),

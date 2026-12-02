@@ -62,7 +62,7 @@ export const eventosApi = {
      propio agente recibió no basta para publicar lo que ninguna persona vio.
      NOTA: nombres elegidos según la especificación mientras el backend
      (feat/pagina-ia-mcp-v2) publica las rutas; si cambian, cambiar sólo esto.
-       GET  …/html/pendiente            → { pendiente: null | { hash, caracteres?, nota?, via?, pedido_en?, url_vista_previa? } }
+       GET  …/html/pendiente            → { pendiente: null | { hash, caracteres?, nota?, via?, solicitada_en?, url_vista_previa?, expira_en? } }
        POST …/html/pendiente/confirmar  { hash } → ResultadoPublicar (409 si el borrador cambió)
        POST …/html/pendiente/rechazar   → { ok: true } */
   publicacionPendiente: (id, pid) =>

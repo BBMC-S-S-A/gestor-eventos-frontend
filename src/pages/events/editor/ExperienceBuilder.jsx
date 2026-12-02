@@ -23,6 +23,7 @@ import WhiteLabelSection from '../workspace/WhiteLabelSection.jsx';
 import PublicacionSection from '../workspace/PublicacionSection.jsx';
 import ExportIframeModal from './ExportIframeModal.jsx';
 import PaginaPropiaHtml from './PaginaPropiaHtml.jsx';
+import { paginaHtmlPublicada, AVISO_SIN_PERMISO_PUBLICAR } from '../../../lib/permisoPublicar.js';
 import VistaDesarrollador from './VistaDesarrollador.jsx';
 import AjustesDelSitio from './AjustesDelSitio.jsx';
 import EstadoPagina from './EstadoPagina.jsx';
@@ -70,7 +71,7 @@ function canvasDesdeBlocks(blocks, hasCover) {
   return { alto: Math.max(900, y + 60), elementos };
 }
 
-export default function ExperienceBuilder({ evento, onClose, abrirEnDatos = false }) {
+export default function ExperienceBuilder({ evento, onClose, abrirEnDatos = false, puedePublicar = true }) {
   const initialPages = useMemo(() => {
     const pj = evento.page_json;
     if (pj?.pages?.length > 0) return pj.pages;
@@ -186,6 +187,10 @@ export default function ExperienceBuilder({ evento, onClose, abrirEnDatos = fals
   const renombrarPagina = (id, nombre) => setPages(prev => prev.map(p => p.id === id ? { ...p, nombre } : p));
   const borrarPagina = (id) => {
     if (pages.length <= 1) { toastErr('Debe quedar al menos una página.'); return; }
+    if (!puedePublicar && paginaHtmlPublicada(pages.find(p => p.id === id))) {
+      toastErr(AVISO_SIN_PERMISO_PUBLICAR);
+      return;
+    }
     setPages(prev => {
       const rest = prev.filter(p => p.id !== id);
       if (pageId === id) setPageId(rest[0].id);
@@ -372,7 +377,7 @@ export default function ExperienceBuilder({ evento, onClose, abrirEnDatos = fals
                   {p.nombre || 'Página'}
                 </button>
               )}
-              {pages.length > 1 && (
+              {pages.length > 1 && (puedePublicar || !paginaHtmlPublicada(p)) && (
                 <button onClick={() => borrarPagina(p.id)} aria-label="Eliminar página"
                   className="opacity-0 group-hover:opacity-100 p-0.5 text-text-3 hover:text-danger transition-opacity">
                   <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" d="M6 18L18 6M6 6l12 12" /></svg>
@@ -468,7 +473,7 @@ export default function ExperienceBuilder({ evento, onClose, abrirEnDatos = fals
       {/* Página propia en HTML: el camino de «hazla con tu IA». Va antes del
           JSON porque es lo que busca casi todo el que abre este modo. */}
       {verDatos && (
-        <PaginaPropiaHtml key={pageId} evento={eventoVista} pagina={page}
+        <PaginaPropiaHtml key={pageId} evento={eventoVista} pagina={page} puedePublicar={puedePublicar}
           /* El HTML ya NO viaja en la landing: vive en el servidor (borrador y
              publicado, ver `PaginaPropiaHtml`). Aquí sólo queda el metadato
              `{id, nombre, modo:'html', version}`. Cuando el servidor crea la

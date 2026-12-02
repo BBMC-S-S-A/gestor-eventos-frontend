@@ -24,7 +24,7 @@ const DEVICES = [
   { id: 'mobile',  label: 'Mobile',  w: '380px', icon: PhoneIcon },
 ];
 
-export default function PaginaPublicaTab({ evento }) {
+export default function PaginaPublicaTab({ evento, puedePublicar = true }) {
   const [mode, setMode] = useState('preview'); // preview | edit | datos
   const [device, setDevice] = useState('desktop');
   const [reloadKey, setReloadKey] = useState(0);
@@ -42,6 +42,7 @@ export default function PaginaPublicaTab({ evento }) {
     return (
       <ExperienceBuilder
         evento={evento}
+        puedePublicar={puedePublicar}
         abrirEnDatos={mode === 'datos'}
         /* Al volver se recarga el iframe: si no, la página recién guardada se
            sigue viendo como estaba y parece que no se guardó. */

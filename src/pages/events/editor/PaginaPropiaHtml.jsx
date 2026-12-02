@@ -1,10 +1,14 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { eventosApi } from '../../../api/eventos.js';
 import { useToast } from '../../../context/ToastContext.jsx';
 import { confirmDialog } from '../../../components/ui/Confirm.jsx';
 import PaginaHtmlPropia from '../../../components/public/PaginaHtmlPropia.jsx';
 import GuiaConexionMcp from '../../../components/ajustes/GuiaConexionMcp.jsx';
-import { vistaDeLaPendiente, puedeConfirmarPendiente, fechaDePendiente } from '../../../lib/publicacionPendiente.js';
+import {
+  vistaDeLaPendiente, puedeConfirmarPendiente, fechaDePendiente,
+  tokenDeVistaPrevia, sePuedeOirLaCarga, escucharVistasCargadas,
+} from '../../../lib/publicacionPendiente.js';
+import { SIN_PERMISO_PUBLICAR, AVISO_SIN_PERMISO_PUBLICAR, paginaHtmlPublicada } from '../../../lib/permisoPublicar.js';
 
 /* Modo desarrollador: la página del evento hecha por una IA, en HTML.
  *
@@ -36,6 +40,11 @@ import { vistaDeLaPendiente, puedeConfirmarPendiente, fechaDePendiente } from '.
  * pidió publicar una nueva versión»). Lo que publica siempre es una persona
  * que pudo ver la vista previa.
  *
+ * PERMISOS: publicar, confirmar la pendiente y quitar una página publicada
+ * piden `publicar_evento` en el servidor. Sin él (`puedePublicar` en false,
+ * lo decide `EventWorkspace`), esos botones se deshabilitan con la razón;
+ * ver, guardar, descartar el borrador y rechazar la pendiente siguen.
+ *
  * `onPaginaHtml({id, nombre})` avisa al editor cuando el servidor creó la
  * página HTML (`pid = 'nueva'`), para que la landing la conserve al guardar;
  * `onPaginaHtml(null)` la devuelve al editor por secciones. */
@@ -43,7 +52,7 @@ import { vistaDeLaPendiente, puedeConfirmarPendiente, fechaDePendiente } from '.
 const fecha = (v) => (v ? new Date(v).toLocaleString('es-CO', { dateStyle: 'medium', timeStyle: 'short' }) : '');
 const errorDe = (e, porDefecto) => e?.response?.data?.error || e?.message || porDefecto;
 
-export default function PaginaPropiaHtml({ evento, pagina, onPaginaHtml }) {
+export default function PaginaPropiaHtml({ evento, pagina, onPaginaHtml, puedePublicar = true }) {
   const toast = useToast();
   const esHtml = pagina?.modo === 'html';
   const [pestana, setPestana] = useState('codigo');
@@ -56,7 +65,13 @@ export default function PaginaPropiaHtml({ evento, pagina, onPaginaHtml }) {
   const [ocupado, setOcupado] = useState('');
   const [faltantes, setFaltantes] = useState(null);
   const [pendiente, setPendiente] = useState(null); // publicación que pidió el agente
-  const [pendienteVista, setPendienteVista] = useState(null); // hash de la pendiente cuya vista previa se abrió
+  const [pendienteVista, setPendienteVista] = useState(null); // hash de la pendiente cuya vista previa CARGÓ
+  /* La vista previa abierta que aún no ha confirmado que cargó: `{hash, token}`.
+     Va también en una ref para que el aviso de la otra pestaña, que puede
+     llegar antes que el siguiente render, la encuentre. */
+  const [esperandoVista, setEsperandoVistaEstado] = useState(null);
+  const esperandoRef = useRef(null);
+  const setEsperandoVista = (v) => { esperandoRef.current = v; setEsperandoVistaEstado(v); };
   const [errorPendiente, setErrorPendiente] = useState('');
 
   /* Lo que hay en el servidor: publicado y borrador, con su HTML. */
@@ -91,6 +106,18 @@ export default function PaginaPropiaHtml({ evento, pagina, onPaginaHtml }) {
     document.addEventListener('visibilitychange', alVolver);
     return () => document.removeEventListener('visibilitychange', alVolver);
   }, [esHtml, cargar]);
+
+  /* «Publicar» la pendiente se habilita cuando la pestaña de la vista previa
+     dice que el servidor aceptó su token (ver `lib/publicacionPendiente.js`). */
+  useEffect(() => {
+    if (!esHtml) return undefined;
+    return escucharVistasCargadas((token) => {
+      const e = esperandoRef.current;
+      if (!e || e.token !== token) return;
+      setPendienteVista(e.hash);
+      setEsperandoVista(null);
+    });
+  }, [esHtml]);
 
   const sucio = html.trim() !== '' && html !== htmlGuardado;
 
@@ -165,6 +192,7 @@ export default function PaginaPropiaHtml({ evento, pagina, onPaginaHtml }) {
   }
 
   async function publicar() {
+    if (!puedePublicar) { toast.error(SIN_PERMISO_PUBLICAR); return; }
     const h = hash || estado?.borrador?.hash;
     if (!h) { toast.error('No hay borrador que publicar.'); return; }
     if (sucio) { toast.error('Tienes cambios sin guardar: guarda y revisa la vista previa antes de publicar.'); return; }
@@ -187,9 +215,11 @@ export default function PaginaPropiaHtml({ evento, pagina, onPaginaHtml }) {
 
   /* La publicación que pidió el agente: ver, publicar o descartar.
      «Ver vista previa» enseña la PENDIENTE (su `url_vista_previa`, firmada con
-     su hash; si el estado no la trae, se pide `GET …/html/pendiente`). Nunca
-     la del borrador: ver `lib/publicacionPendiente.js`. «Publicar» manda el
-     hash de la pendiente que se vio, y no se habilita hasta haberla visto. */
+     su hash; si el estado no la trae, o ya caducó, se pide `GET …/html/pendiente`).
+     Nunca la del borrador: ver `lib/publicacionPendiente.js`. «Publicar» manda
+     el hash de la pendiente que se vio, y no se habilita hasta que la vista
+     previa CARGÓ (lo avisa su pestaña); si no hay forma de oírla, basta con
+     haber abierto una URL vigente. */
   async function verPendiente() {
     const w = window.open('', '_blank');
     setOcupado('pendiente');
@@ -198,11 +228,14 @@ export default function PaginaPropiaHtml({ evento, pagina, onPaginaHtml }) {
       const r = await vistaDeLaPendiente(pendiente,
         () => eventosApi.publicacionPendiente(evento.id, pagina.id));
       if (r.pendiente !== pendiente) setPendiente(r.pendiente);
-      setPendienteVista(r.hash);
+      setPendienteVista(null);
+      if (sePuedeOirLaCarga(r.url)) setEsperandoVista({ hash: r.hash, token: tokenDeVistaPrevia(r.url) });
+      else { setEsperandoVista(null); setPendienteVista(r.hash); }
       if (w) { w.opener = null; w.location.href = r.url; } else window.open(r.url, '_blank', 'noopener');
     } catch (e) {
       w?.close();
       setPendienteVista(null);
+      setEsperandoVista(null);
       const msg = errorDe(e, 'No se pudo abrir la vista previa de lo que pidió tu agente.');
       setErrorPendiente(msg);
       toast.error(msg);
@@ -212,6 +245,7 @@ export default function PaginaPropiaHtml({ evento, pagina, onPaginaHtml }) {
   const pendienteVisto = puedeConfirmarPendiente(pendiente, pendienteVista);
 
   async function publicarPendiente() {
+    if (!puedePublicar) { toast.error(SIN_PERMISO_PUBLICAR); return; }
     if (!pendienteVisto) {
       toast.error('Abre antes la vista previa de lo que pidió tu agente.');
       return;
@@ -219,7 +253,7 @@ export default function PaginaPropiaHtml({ evento, pagina, onPaginaHtml }) {
     const hashVisto = pendienteVista;
     const ok = await confirmDialog({
       title: 'Publicar lo que pidió tu agente',
-      message: 'Se publica la versión que tu agente dejó lista. Revísala antes en la vista previa. La versión publicada actual queda en el historial.',
+      message: 'Se publica la versión que tu agente dejó lista. El código lo escribió tu agente. Revisa la vista previa; GESTEK limita lo que la página puede hacer, pero no garantiza su comportamiento. La versión publicada actual queda en el historial.',
       confirmLabel: 'Publicar',
     });
     if (!ok) return;
@@ -228,11 +262,13 @@ export default function PaginaPropiaHtml({ evento, pagina, onPaginaHtml }) {
       const r = await eventosApi.confirmarPublicacionPendiente(evento.id, pagina.id, hashVisto);
       setPendiente(null);
       setPendienteVista(null);
+      setEsperandoVista(null);
       toast.success(r?.aviso || (r?.version ? `Publicada (v${r.version}).` : 'Publicada.'));
       cargar();
     } catch (e) {
       if (e?.response?.status === 409) {
         setPendienteVista(null);
+        setEsperandoVista(null);
         toast.error('La petición cambió después de que la vieras; vuelve a revisar la vista previa.');
       }
       else toast.error(errorDe(e, 'No se pudo publicar.'));
@@ -246,6 +282,7 @@ export default function PaginaPropiaHtml({ evento, pagina, onPaginaHtml }) {
       await eventosApi.rechazarPublicacionPendiente(evento.id, pagina.id);
       setPendiente(null);
       setPendienteVista(null);
+      setEsperandoVista(null);
       toast.success('Petición descartada. Lo publicado no cambió y el borrador sigue ahí.');
     } catch (e) { toast.error(errorDe(e, 'No se pudo descartar la petición.')); }
     finally { setOcupado(''); }
@@ -284,6 +321,10 @@ export default function PaginaPropiaHtml({ evento, pagina, onPaginaHtml }) {
   const pedidaEn = fechaDePendiente(pendiente);
   const bor = estado?.borrador;
   const hayBorrador = Boolean(bor) || Boolean(htmlGuardado);
+  /* Volver al editor por secciones quita la página HTML de la landing: si
+     estaba publicada, es quitarla del aire. */
+  const quitarlaEsDespublicar = Boolean(pub) || paginaHtmlPublicada(pagina);
+  const esperandoEsta = Boolean(esperandoVista && pendiente?.hash === esperandoVista.hash);
 
   return (
     <div className="space-y-4" data-modo-desarrollador>
@@ -302,6 +343,12 @@ export default function PaginaPropiaHtml({ evento, pagina, onPaginaHtml }) {
             )}
             {errorPendiente ? (
               <span role="alert" className="block text-xs font-normal text-danger-light">{errorPendiente}</span>
+            ) : !puedePublicar ? (
+              <span className="block text-xs font-normal text-text-3" data-sin-permiso-publicar>
+                {SIN_PERMISO_PUBLICAR} Puedes verla o descartarla.
+              </span>
+            ) : esperandoEsta && !pendienteVisto ? (
+              <span className="block text-xs font-normal text-text-3">Esperando a que cargue la vista previa…</span>
             ) : !pendienteVisto && (
               <span className="block text-xs font-normal text-text-3">Ábrela en la vista previa antes de publicarla.</span>
             )}
@@ -310,8 +357,8 @@ export default function PaginaPropiaHtml({ evento, pagina, onPaginaHtml }) {
             <button type="button" className="btn-secondary btn-sm" disabled={Boolean(ocupado)} onClick={verPendiente}>
               Ver vista previa
             </button>
-            <button type="button" className="btn-marca btn-sm" disabled={Boolean(ocupado) || !pendienteVisto}
-              title={pendienteVisto ? undefined : 'Abre antes la vista previa'} onClick={publicarPendiente}>
+            <button type="button" className="btn-marca btn-sm" disabled={Boolean(ocupado) || !pendienteVisto || !puedePublicar}
+              title={!puedePublicar ? SIN_PERMISO_PUBLICAR : pendienteVisto ? undefined : 'Abre antes la vista previa'} onClick={publicarPendiente}>
               {ocupado === 'pendiente' ? 'Un momento…' : 'Publicar'}
             </button>
             <button type="button" className="btn-ghost btn-sm text-danger-light" disabled={Boolean(ocupado)} onClick={descartarPendiente}>
@@ -405,8 +452,8 @@ export default function PaginaPropiaHtml({ evento, pagina, onPaginaHtml }) {
           <button type="button" className="btn-secondary btn-sm" disabled={(!hayBorrador && !html.trim()) || Boolean(ocupado)} onClick={abrirVistaPrevia}>
             {ocupado === 'vista' ? 'Abriendo…' : 'Abrir vista previa'}
           </button>
-          <button type="button" className="btn-marca btn-sm" disabled={!esHtml || !hayBorrador || sucio || Boolean(ocupado)} onClick={publicar}
-            title={sucio ? 'Guarda el borrador antes de publicar' : undefined}>
+          <button type="button" className="btn-marca btn-sm" disabled={!esHtml || !hayBorrador || sucio || Boolean(ocupado) || !puedePublicar} onClick={publicar}
+            title={!puedePublicar ? SIN_PERMISO_PUBLICAR : sucio ? 'Guarda el borrador antes de publicar' : undefined}>
             {ocupado === 'publicar' ? 'Publicando…' : 'Publicar'}
           </button>
           {esHtml && hayBorrador && (
@@ -415,7 +462,8 @@ export default function PaginaPropiaHtml({ evento, pagina, onPaginaHtml }) {
             </button>
           )}
           {esHtml && (
-            <button type="button" className="btn-ghost btn-sm" disabled={Boolean(ocupado)}
+            <button type="button" className="btn-ghost btn-sm" disabled={Boolean(ocupado) || (quitarlaEsDespublicar && !puedePublicar)}
+              title={quitarlaEsDespublicar && !puedePublicar ? AVISO_SIN_PERMISO_PUBLICAR : undefined}
               onClick={async () => {
                 const ok = await confirmDialog({
                   title: 'Volver al editor por secciones',
@@ -428,6 +476,12 @@ export default function PaginaPropiaHtml({ evento, pagina, onPaginaHtml }) {
             </button>
           )}
         </div>
+        {!puedePublicar && (
+          <p className="text-xs text-warning-light" data-sin-permiso-publicar>
+            {SIN_PERMISO_PUBLICAR} Puedes guardar borradores y revisarlos; publicar o quitar la página publicada lo
+            hace quien tenga ese permiso.
+          </p>
+        )}
         <p className="text-xs text-text-3">
           Guardar crea un <b>borrador</b>: lo publicado no cambia hasta que pulses «Publicar». Se ve aislada del resto
           de GESTEK. El HTML puede enviar a terceros lo que el visitante escriba en él: lo mitigan{' '}

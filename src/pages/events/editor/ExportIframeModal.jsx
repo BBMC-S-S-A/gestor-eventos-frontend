@@ -4,6 +4,7 @@ import { useToast } from '../../../context/ToastContext.jsx';
 import { embedUrl, embedSnippet, embedFrameId, widgetSnippet, EMBED_TEMAS, EMBED_TEMA_PISTA, EMBED_SLUG_AMIGABLE, EMBED_ESPECIALES } from '../../../lib/embed.js';
 import Recomendaciones from '../../../components/Recomendaciones.jsx';
 import { confirmDialog } from '../../../components/ui/Confirm.jsx';
+import { SANDBOX } from '../../../lib/puentePagina.js';
 
 /* Exportar UNA sección de la landing como iframe: la empresa arma su web
    donde quiera y trae de GESTEK solo lo que le sirve (boletas, cómo llegar,
@@ -173,6 +174,12 @@ export default function ExportIframeModal({ evento, bloque, label, onClose }) {
               <iframe
                 key={codigoFinal}
                 srcDoc={paginaDePrueba(codigoFinal)}
+                /* El código se puede tocar a mano: un `srcDoc` sin sandbox
+                   correría con el origen de GESTEK (y la sesión de quien edita).
+                   Tocado, va con el mismo sandbox que el resto del HTML de
+                   usuario; el generado es nuestro y se ve entero (su ventana
+                   de registro necesita el origen real). */
+                sandbox={tocado !== null && tocado !== snippet ? SANDBOX : undefined}
                 title="Vista previa del botón"
                 className="w-full block"
                 style={{ height: '220px', border: 0 }}

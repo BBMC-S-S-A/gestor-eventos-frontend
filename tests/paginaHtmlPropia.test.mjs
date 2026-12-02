@@ -75,7 +75,7 @@ test('la vista previa del aviso es la de la PENDIENTE, nunca la del borrador', (
   assert.match(ver, /vistaDeLaPendiente\(pendiente,\s*\(\) => eventosApi\.publicacionPendiente\(evento\.id, pagina\.id\)\)/);
   /* Se publica el hash que se vio, y no antes de verlo. */
   assert.match(e, /confirmarPublicacionPendiente\(evento\.id, pagina\.id, hashVisto\)/);
-  assert.match(e, /disabled=\{Boolean\(ocupado\) \|\| !pendienteVisto\}/);
+  assert.match(e, /disabled=\{Boolean\(ocupado\) \|\| !pendienteVisto \|\| !puedePublicar\}/);
   /* La fecha viene en `solicitada_en`. */
   assert.match(e, /fechaDePendiente\(pendiente\)/);
 });
@@ -169,4 +169,22 @@ test('la CSP deja enmarcar la página propia desde la API', () => {
   const v = leer('vite.config.js');
   assert.match(v, /transformIndexHtml/);
   assert.match(v, /http:\/\/localhost:3000/);
+});
+
+test('NR1: el bloque «Código propio» va con el mismo sandbox mínimo (sin ventanas ni formularios)', async () => {
+  const { SANDBOX } = await import('../src/lib/puentePagina.js');
+  assert.equal(SANDBOX, 'allow-scripts');
+  const b = leer('src/pages/events/editor/blocks.jsx');
+  const preview = b.slice(b.indexOf('function CodigoPreview'), b.indexOf('function CTAPreview'));
+  assert.match(preview, /srcDoc=\{html\}/);
+  assert.match(preview, /sandbox=\{SANDBOX\}/);
+  assert.match(b, /import \{ SANDBOX \} from '\.\.\/\.\.\/\.\.\/lib\/puentePagina\.js';/);
+  /* Ningún srcDoc de contenido del usuario con más permisos que ése. */
+  for (const f of ['src/pages/events/editor/blocks.jsx', 'src/pages/events/editor/ExportIframeModal.jsx',
+    'src/components/public/PaginaHtmlPropia.jsx']) {
+    const c = sinComentarios(leer(f));
+    assert.doesNotMatch(c, /allow-popups|allow-forms|allow-same-origin|allow-top-navigation/, f);
+  }
+  /* El código del botón tocado a mano también va aislado. */
+  assert.match(leer('src/pages/events/editor/ExportIframeModal.jsx'), /sandbox=\{tocado !== null && tocado !== snippet \? SANDBOX : undefined\}/);
 });
