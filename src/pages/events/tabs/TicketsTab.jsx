@@ -107,6 +107,7 @@ export default function TicketsTab({ evento }) {
               onStartEdit={() => setEditing(t.id)}
               onCancelEdit={() => setEditing(null)}
               onSave={(p) => onEditar(t.id, p)}
+              onAccesoGuardado={reload}
               onDelete={() => onBorrar(t)}
               onToggleActivo={() => toggleActivo(t)}
             />
@@ -119,7 +120,7 @@ export default function TicketsTab({ evento }) {
 
 /* ─────────── Card individual ─────────── */
 
-function TicketCard({ ticket, slug, isEditing, onStartEdit, onCancelEdit, onSave, onDelete, onToggleActivo }) {
+function TicketCard({ ticket, slug, isEditing, onStartEdit, onCancelEdit, onSave, onDelete, onToggleActivo, onAccesoGuardado }) {
   if (isEditing) {
     return (
       <div className="sm:col-span-2">
@@ -129,6 +130,7 @@ function TicketCard({ ticket, slug, isEditing, onStartEdit, onCancelEdit, onSave
           eventoId={ticket.evento_id}
           currency={ticket.currency}
           onSubmit={onSave}
+          onAccesoGuardado={onAccesoGuardado}
           onCancel={onCancelEdit}
         />
       </div>
@@ -324,7 +326,7 @@ function AccesoEnTarjeta({ ticket, slug }) {
  *
  * «Guardar acceso» guarda la elección entera: la lista y si sale o no en la
  * página. */
-function AccesoEntrada({ eventoId, ticketId, slug, ocultaEnPagina, onCambiarVisible }) {
+function AccesoEntrada({ eventoId, ticketId, slug, ocultaEnPagina, onCambiarVisible, onGuardado }) {
   const toast = useToast();
   const [lista, setLista] = useState(null);
   const [restringida, setRestringida] = useState(false);
@@ -368,6 +370,9 @@ function AccesoEntrada({ eventoId, ticketId, slug, ocultaEnPagina, onCambiarVisi
       /* Se relee para traer los enlaces de los correos recién guardados. */
       recibir(await ticketsApi.leerAcceso(eventoId, ticketId));
       toast.success('Acceso a la entrada guardado.');
+      /* La lista se refresca: si no, la tarjeta seguía diciendo lo de antes
+         y al volver a abrir la entrada el formulario partía de ese estado. */
+      onGuardado?.();
     } catch (e) { setFallo(e.response?.data?.error || e.message); }
     finally { setGuardando(false); }
   }
@@ -497,7 +502,7 @@ function EnlacesPersonales({ enlaces, slug }) {
   );
 }
 
-function TicketForm({ initial, slug, eventoId, currency, onSubmit, onCancel }) {
+function TicketForm({ initial, slug, eventoId, currency, onSubmit, onCancel, onAccesoGuardado }) {
   const toast = useToast();
   const [form, setForm] = useState({
     nombre           : initial?.nombre || '',
@@ -652,7 +657,12 @@ function TicketForm({ initial, slug, eventoId, currency, onSubmit, onCancel }) {
       vigencia_unidad      : Number(form.vigencia_cantidad) > 0 ? form.vigencia_unidad : null,
       requiere_autorizacion: form.requiere_autorizacion,
       autoriza             : form.autoriza,
-      visible_publico      : form.visible_publico,
+      /* Al EDITAR, la visibilidad la guarda «Guardar acceso», no este botón.
+         Mandarla aquí pisaba el acceso con lo que tuviera el formulario: tras
+         «Guardar acceso» → «Cancelar» → «Editar», el formulario se abría con
+         «Pública» y «Guardar cambios» la volvía a publicar (informe de QA,
+         1 de diciembre, reproducido 2 de 2). Al crear sí va: no hay otro sitio. */
+      ...(initial?.id ? {} : { visible_publico: form.visible_publico }),
     };
     await onSubmit(payload);
     setSaving(false);
@@ -1020,7 +1030,8 @@ function TicketForm({ initial, slug, eventoId, currency, onSubmit, onCancel }) {
       {initial?.id && (
         <AccesoEntrada key={initial.id} eventoId={eventoId} ticketId={initial.id} slug={slug}
           ocultaEnPagina={!form.visible_publico}
-          onCambiarVisible={(v) => update('visible_publico', v)} />
+          onCambiarVisible={(v) => update('visible_publico', v)}
+          onGuardado={onAccesoGuardado} />
       )}
 
       <div className="flex items-center justify-end gap-2 pt-2">
