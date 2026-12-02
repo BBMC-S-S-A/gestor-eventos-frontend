@@ -37,6 +37,8 @@ import { disenoDeEntrada, paletaEscarapela, varsDeMarca } from '../../lib/paleta
 import { idEnlace, idsInvitados } from '../../lib/invitacion.js';
 import ElegirSitio from '../../components/public/ElegirSitio.jsx';
 import Instrucciones from '../../components/public/Instrucciones.jsx';
+import AvisoYaRegistrado from '../../components/public/AvisoYaRegistrado.jsx';
+import { sinBoletaQueMostrar } from '../../lib/confirmacionReserva.js';
 import { loQueQueda, textoDeLoQueFalta } from '../../lib/loQueFalta.js';
 import Volver from '../../components/ui/Volver.jsx';
 
@@ -1761,7 +1763,25 @@ const trackUtil = (t) => {
   return TRACKS_VACIOS.has(v.toLowerCase()) ? '' : v;
 };
 
-export function ConfirmacionModal({ ticket, evento = {}, slug, checkout = {}, onClose, embebido = false }) {
+export function ConfirmacionModal(props) {
+  /* Quien ya estaba registrado no recibe aquí su código (D-04, backend): la
+     boleta se le reenvía a su correo. Sin código, la tarjeta, el QR, el enlace,
+     la descarga y los sub-eventos serían de mentira; se enseña sólo el mensaje
+     del servidor. Ver `lib/confirmacionReserva.js`. */
+  if (sinBoletaQueMostrar(props.ticket)) {
+    const checkout = props.checkout || {};
+    return (
+      <ModalShell onClose={props.onClose} embebido={props.embebido}
+        ancho={anchoModal(checkout.modal_ancho, 'sm:max-w-md')}
+        alto={altoModal(checkout.modal_alto)}>
+        <AvisoYaRegistrado mensaje={props.ticket?.mensajeServidor} onClose={props.onClose} />
+      </ModalShell>
+    );
+  }
+  return <ConfirmacionConBoleta {...props} />;
+}
+
+function ConfirmacionConBoleta({ ticket, evento = {}, slug, checkout = {}, onClose, embebido = false }) {
   const qrValue = ticket.qr_token || ticket.codigo;
   const [bajando, setBajando] = useState(false);
 

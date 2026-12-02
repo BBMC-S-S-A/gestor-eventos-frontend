@@ -483,7 +483,10 @@ export default function EmbedPage() {
               setReservaOk(null);
               /* Terminado el registro, la ventana del anfitrión se cierra sola:
                  dejarla abierta con la confirmación vacía detrás es raro. */
-              avisarAlAnfitrion('listo', { codigo: reservaOk?.codigo }, fid);
+              /* Sin código cuando quien se registró ya estaba (D-04): la
+                 boleta va a su correo y al anfitrión no se le pasa un
+                 `codigo: undefined`. */
+              avisarAlAnfitrion('listo', reservaOk?.codigo ? { codigo: reservaOk.codigo } : {}, fid);
             }}
           />
         )}
