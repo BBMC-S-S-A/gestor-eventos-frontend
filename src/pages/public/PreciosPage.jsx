@@ -33,7 +33,7 @@ const FAQ = [
   },
   {
     q: '¿Qué pasarelas de pago puedo usar?',
-    a: 'Transferencia Bre-B a tu llave o QR, y Mercado Pago para el cobro en línea. Los tiempos de acreditación son los de tu banco o pasarela.',
+    a: 'Transferencia Bre-B a tu llave o QR, y Mercado Pago o Wompi para el cobro en línea con tarjeta, PSE y otros medios. Los tiempos de acreditación son los de tu banco o pasarela.',
   },
   {
     q: '¿Qué pasa si paso de 100 entradas?',

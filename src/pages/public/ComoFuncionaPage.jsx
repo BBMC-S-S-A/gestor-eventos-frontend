@@ -40,8 +40,8 @@ const STEPS = [
   {
     n: '04',
     title: 'Comparte y vende boletas',
-    desc: 'Tu evento tiene página pública propia (gestek.io/explorar/tu-evento). Botón de compra con BRE-B usando tu llave o QR de organizador.',
-    detail: 'El dinero va directo a tu cuenta. GESTEK no toca el flujo de pago. Recibos automáticos por email al asistente.',
+    desc: 'Tu evento tiene su propia página pública, con su dirección para compartir. Se paga por transferencia Bre-B a tu llave o QR, o en línea con Mercado Pago o Wompi.',
+    detail: 'El dinero llega directo a tu cuenta o a tu pasarela; GESTEK no lo toca ni lo retiene. El asistente recibe su boleta y su comprobante por correo.',
   },
   {
     n: '05',
@@ -58,7 +58,7 @@ const STEPS = [
   {
     n: '07',
     title: 'Mide, mejora, repite',
-    desc: 'Panel con asistencia, ocupación, conversión, ingresos. Exporta a CSV. Conecta tu CRM con la API + webhooks.',
+    desc: 'Panel con asistencia, ocupación, conversión e ingresos. Exporta a Excel o PDF y conecta tu CRM con la API y los webhooks.',
     detail: 'Analytics del evento: ventas, conversión, tráfico y embudo, con reportes avanzados en camino.',
   },
 ];

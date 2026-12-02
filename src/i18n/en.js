@@ -344,10 +344,10 @@ export default {
   'Cada paso valida campos obligatorios y muestra preview de la card pública en tiempo real. Puedes guardar como borrador y volver cuando quieras.':
     'Each step validates required fields and previews the public card live. You can save a draft and come back whenever.',
   'Comparte y vende boletas': 'Share and sell tickets',
-  'Tu evento tiene página pública propia (gestek.io/explorar/tu-evento). Botón de compra con BRE-B usando tu llave o QR de organizador.':
-    'Your event gets its own public page (gestek.io/explorar/your-event), with a BRE-B buy button using your organizer key or QR.',
-  'El dinero va directo a tu cuenta. GESTEK no toca el flujo de pago. Recibos automáticos por email al asistente.':
-    'The money goes straight to your account — GESTEK never touches the payment flow. Attendees get automatic email receipts.',
+  'Tu evento tiene su propia página pública, con su dirección para compartir. Se paga por transferencia Bre-B a tu llave o QR, o en línea con Mercado Pago o Wompi.':
+    'Your event gets its own public page with a link to share. Attendees pay by Bre-B transfer to your key or QR, or online with Mercado Pago or Wompi.',
+  'El dinero llega directo a tu cuenta o a tu pasarela; GESTEK no lo toca ni lo retiene. El asistente recibe su boleta y su comprobante por correo.':
+    'The money goes straight to your account or payment gateway; GESTEK never touches or holds it. Attendees get their ticket and receipt by email.',
   'Gestiona la asistencia con QR': 'Handle attendance with QR',
   'Cada inscrito recibe un QR único. Escanea en la entrada para check-in, escanea de nuevo para check-out. Métricas en tiempo real.':
     'Every registrant gets a unique QR. Scan at the door to check in, scan again to check out. Live metrics.',
@@ -359,8 +359,8 @@ export default {
   'Ranking visible en tiempo real, badges desbloqueables, recordatorios programados a T-7d, T-1d, T-1h. Todo configurable por evento.':
     'A live leaderboard, unlockable badges and reminders scheduled at T-7d, T-1d, T-1h. All configurable per event.',
   'Mide, mejora, repite': 'Measure, improve, repeat',
-  'Panel con asistencia, ocupación, conversión, ingresos. Exporta a CSV. Conecta tu CRM con la API + webhooks.':
-    'A panel with attendance, occupancy, conversion and revenue. Export to CSV. Connect your CRM through the API and webhooks.',
+  'Panel con asistencia, ocupación, conversión e ingresos. Exporta a Excel o PDF y conecta tu CRM con la API y los webhooks.':
+    'Dashboard with attendance, occupancy, conversion and revenue. Export to Excel or PDF and connect your CRM with the API and webhooks.',
   'Analytics del evento: ventas, conversión, tráfico y embudo, con reportes avanzados en camino.':
     'Event analytics: sales, conversion, traffic and funnel, with advanced reports on the way.',
 
