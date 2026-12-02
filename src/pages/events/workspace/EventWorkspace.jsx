@@ -12,6 +12,7 @@ import TopBar from '../../../components/layout/TopBar.jsx';
 import { useI18n } from '../../../context/I18nContext.jsx';
 
 import ResumenSection    from './ResumenSection.jsx';
+import CasoExitoSection, { esSoporteDelEvento } from './CasoExitoSection.jsx';
 import WhiteLabelSection from './WhiteLabelSection.jsx';
 import PublicacionSection from './PublicacionSection.jsx';
 import AnunciosSection from './AnunciosSection.jsx';
@@ -854,6 +855,7 @@ function ConfigGeneral({ evento, reload }) {
       </div>
       <p className="text-xs text-text-3">Al marcarlo como plantilla, este evento aparece al crear uno nuevo para reutilizar su configuración (landing, marca, checkout, SEO y boletas) — sin copiar asistentes ni ventas.</p>
       <RuedaDelEvento evento={evento} reload={reload} />
+      {esSoporteDelEvento(evento) && <CasoExitoSection evento={evento} />}
     </div>
   );
 }

@@ -38,7 +38,11 @@ export const eventosApi = {
   /* El encargo para que una IA haga la página propia del evento (HTML). */
   promptPagina      : (id) => client.get(`/eventos/${id}/pagina/prompt`).then(r => r.data),
   guardarFormulario : (id, campos) => client.put(`/eventos/${id}/formulario`, { campos }).then(r => r.data),
+  /* Casos de éxito: sólo cifras agregadas y anónimas. Guardar es de soporte. */
+  guardarCasoExito  : (id, body) => client.put(`/eventos/${id}/caso-exito`, body).then(r => r.data),
   /* Públicas (sin auth) */
+  casosPublicos     : () => client.get('/eventos/publicos/casos').then(r => r.data),
+  casoPublico       : (slug) => client.get(`/eventos/publicos/casos/${encodeURIComponent(slug)}`).then(r => r.data),
   publicos     : (params = {}) => client.get('/eventos/publicos', { params }).then(r => r.data),
   /* `seccion` es para el embed: el servidor devuelve SÓLO el bloque de esa
      sección en vez de la landing entera. Sin ella, incrustar «Cómo llegar» en
