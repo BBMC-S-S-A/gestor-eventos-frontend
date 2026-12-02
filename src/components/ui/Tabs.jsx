@@ -15,11 +15,26 @@ import { desbordeDe, scrollParaVer } from '../../lib/desborde.js';
    <Tabs etiqueta="Secciones" value={tab} onChange={setTab}
          items={[{ id: 'resumen', label: 'Resumen' }, { id: 'clientes', label: 'Clientes', badge: 12 }]} />
 
-   Si el contenido de cada pestaña se pinta fuera, se le puede enlazar con
-   `idPanel(id)`: <div role="tabpanel" id={idPanel('resumen')} …>. */
-export default function Tabs({ items = [], value, onChange, etiqueta = 'Pestañas', className = '', variante = 'subrayado' }) {
+   Enlace con los paneles (tabpanel): pasa `idBase` y usa los mismos helpers
+   para los ids, así la pestaña apunta a su panel (`aria-controls`) y el panel
+   se nombra con su pestaña (`aria-labelledby`):
+
+   <Tabs idBase="ev" … />
+   <div role="tabpanel" id={idPanel('ev', 'resumen')} aria-labelledby={idPestana('ev', 'resumen')}>…</div>
+
+   Con `idBase`, cada pestaña lleva `aria-controls={idPanel(idBase, id)}`;
+   pinta el panel de la activa con ese id (los demás pueden no existir).
+   Si un item trae `panel` (el id de su panel, cualquiera), ése manda. Sin
+   `idBase` ni `panel` no hay `aria-controls` y los ids son internos.
+
+   `badge` se lee tras una coma («Clientes, 12»), no pegado al nombre. */
+export const idPestana = (idBase, id) => `${idBase}-tab-${id}`;
+export const idPanel = (idBase, id) => `${idBase}-panel-${id}`;
+
+export default function Tabs({ items = [], value, onChange, etiqueta = 'Pestañas', className = '', variante = 'subrayado', idBase }) {
   const fila = useRef(null);
-  const base = useId();
+  const interno = useId();
+  const base = idBase || interno;
   const [desborde, setDesborde] = useState('ninguno');
 
   const medir = useCallback(() => {
@@ -64,13 +79,15 @@ export default function Tabs({ items = [], value, onChange, etiqueta = 'Pestaña
     for (let n = 0; n < items.length && items[k]?.disabled; n++) k = (k + paso + items.length) % items.length;
     if (items[k] && !items[k].disabled) {
       onChange?.(items[k].id);
-      document.getElementById(`${base}-tab-${items[k].id}`)?.focus();
+      // Sin preventScroll el navegador desplazaba también la página en
+      // vertical; el desplazamiento horizontal lo hace el efecto de arriba.
+      document.getElementById(idPestana(base, items[k].id))?.focus({ preventScroll: true });
     }
   };
 
   const estilo = variante === 'pildora'
     ? (activa) => `rounded-full px-3.5 py-1.5 ${activa ? 'bg-surface-3 text-text-1' : 'text-text-2 hover:text-text-1 hover:bg-surface-2'}`
-    : (activa) => `px-3 py-2.5 border-b-2 rounded-t-md ${activa ? 'border-accent text-text-1' : 'border-transparent text-text-2 hover:text-text-1 hover:border-border-2'}`;
+    : (activa) => `px-3 py-2.5 border-b-2 rounded-t-md ${activa ? 'border-primary text-text-1' : 'border-transparent text-text-2 hover:text-text-1 hover:border-border-2'}`;
 
   return (
     <div className={variante === 'subrayado' ? `border-b border-border ${className}` : className}>
@@ -88,11 +105,11 @@ export default function Tabs({ items = [], value, onChange, etiqueta = 'Pestaña
           return (
             <button
               key={t.id}
-              id={`${base}-tab-${t.id}`}
+              id={idPestana(base, t.id)}
               type="button"
               role="tab"
               aria-selected={activa}
-              aria-controls={t.panel}
+              aria-controls={t.panel ?? (idBase ? idPanel(idBase, t.id) : undefined)}
               tabIndex={activa ? 0 : -1}
               disabled={t.disabled}
               onClick={() => onChange?.(t.id)}
@@ -101,7 +118,7 @@ export default function Tabs({ items = [], value, onChange, etiqueta = 'Pestaña
               {t.icon}
               {t.label}
               {t.badge != null && t.badge !== '' && (
-                <span className="min-w-[20px] px-1.5 rounded-full bg-surface-2 border border-border text-xs leading-5 text-text-2 text-center">{t.badge}</span>
+                <><span className="sr-only">, </span><span className="min-w-[20px] px-1.5 rounded-full bg-surface-2 border border-border text-xs leading-5 text-text-2 text-center">{t.badge}</span></>
               )}
             </button>
           );

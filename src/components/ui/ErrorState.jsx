@@ -5,7 +5,11 @@ import { IconoEstado } from './StatusBadge.jsx';
    Antes, una petición caída dejaba la pantalla en blanco, con ceros o con
    el spinner girando para siempre (Analítica, UI-13). Aquí siempre hay un
    texto humano y, si se pasa `onReintentar`, un botón para volver a pedir.
-   `detalle` es para el código de error o el id de soporte, en pequeño. */
+   `detalle` es para el código de error o el id de soporte, en pequeño.
+
+   `role` es `status` por defecto: se anuncia sin interrumpir, y si una vista
+   pinta varios a la vez (uno por tarjeta) no se pisan. Usa `role="alert"`
+   sólo para el error principal de la vista, uno por pantalla. */
 export default function ErrorState({
   titulo = 'No pudimos cargar esta información',
   descripcion = 'Revisa tu conexión e inténtalo de nuevo. Si sigue fallando, escríbenos.',
@@ -14,10 +18,11 @@ export default function ErrorState({
   reintentando = false,
   compacto = false,
   className = '',
+  role = 'status',
 }) {
   return (
     <div
-      role="alert"
+      role={role}
       className={`flex flex-col items-center text-center rounded-2xl border estado-error ${compacto ? 'px-4 py-5 gap-2' : 'px-6 py-10 gap-3'} ${className}`}
     >
       <IconoEstado tono="error" className={compacto ? 'w-6 h-6' : 'w-8 h-8'} />

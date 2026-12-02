@@ -31,17 +31,27 @@ export default function SaveBar({
   className = '',
 }) {
   useAvisoAlSalir(avisarAlSalir && sucio);
-  if (!sucio && !guardando) return null;
+  const visible = sucio || guardando;
+  const texto = guardando ? 'Guardando…' : mensaje;
+  // La región viva se queda montada aunque no haya cambios (vacía): si
+  // naciera junto con el texto, el primer «Tienes cambios sin guardar» no
+  // siempre se anunciaba.
+  const anuncio = (
+    <p className="sr-only" role="status" aria-live="polite">{visible ? texto : ''}</p>
+  );
+  if (!visible) return anuncio;
   return (
+    <>
+    {anuncio}
     <div
       role="region"
       aria-label="Cambios sin guardar"
       className={`fixed inset-x-0 bottom-0 z-40 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pointer-events-none ${className}`}
     >
       <div className="pointer-events-auto mx-auto max-w-3xl card-glass flex flex-wrap items-center gap-3 px-4 py-3 shadow-card-hover">
-        <p className="flex items-center gap-2 text-sm font-medium text-text-1 mr-auto" aria-live="polite">
+        <p className="flex items-center gap-2 text-sm font-medium text-text-1 mr-auto">
           <span className="w-2 h-2 rounded-full bg-warning shrink-0" aria-hidden="true" />
-          {guardando ? 'Guardando…' : mensaje}
+          {texto}
         </p>
         {onDescartar && (
           <button type="button" className="btn-ghost btn-sm" onClick={onDescartar} disabled={guardando}>Descartar</button>
@@ -51,5 +61,6 @@ export default function SaveBar({
         </button>
       </div>
     </div>
+    </>
   );
 }
