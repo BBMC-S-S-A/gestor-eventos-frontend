@@ -3,7 +3,7 @@ import { API } from '../../lib/apiUrl.js';
 import { eventosApi } from '../../api/eventos.js';
 import { confirmDialog } from '../ui/Confirm.jsx';
 import {
-  validarMensaje, limitador, agrupador, hashSeguro, ACCIONES_DE_UI, ALTO_MIN, ALTO_MAX, SANDBOX,
+  validarMensaje, limitador, agrupador, hashSeguro, vigiaAltura, ACCIONES_DE_UI, ALTO_MIN, ALTO_MAX, SANDBOX,
 } from '../../lib/puentePagina.js';
 
 /* La página del evento hecha por una IA (o a mano), en HTML. Host del puente v2.
@@ -33,7 +33,10 @@ import {
  *     del evento. Tras 3 intentos se deja de mostrar.
  *   - Los enlaces a otras webs los abre el HOST (`externo`): pestaña nueva con
  *     `noopener,noreferrer`, tras un gesto y una confirmación ligera. El
- *     sandbox ya no deja que una ventana abierta por la página salga aislada.
+ *     sandbox no lleva `allow-popups`: la página no puede abrir ventanas.
+ *   - Si el alto crece desbocado (`100vh` dentro del iframe), se tolera un
+ *     tramo y una reactivación; al segundo tramo el alto queda topado
+ *     (`vigiaAltura`): un clic ya no la hace crecer otro tramo.
  *
  * Al iframe sólo se le manda `contexto`, `datos` (el objeto público del
  * servidor tal cual) y `registrado` (un id de boleta). Nunca un token, un
@@ -78,6 +81,8 @@ export default function PaginaHtmlPropia({
       ? `${API}/eventos/publicos/pagina-html/borrador/${encodeURIComponent(vistaPrevia.token)}`
       : `${API}/eventos/publicos/slug/${encodeURIComponent(slug || '')}/pagina-html/${encodeURIComponent(paginaId || '')}`);
   const clave = vista ? vista.html : src;
+  /* Un vigía del alto por cada página que se carga. */
+  const vigia = useMemo(() => vigiaAltura(), [clave]); // eslint-disable-line
 
   const enviar = useCallback((msg) => {
     try { ref.current?.contentWindow?.postMessage(msg, '*'); } catch { /* iframe ya no está */ }
@@ -170,7 +175,11 @@ export default function PaginaHtmlPropia({
         enviar({ gestek: 'contexto', contexto: contextoActual() });
         return;
       }
-      if (accion === 'altura') { setAlto(Math.min(Math.max(payload.alto, ALTO_MIN), ALTO_MAX)); return; }
+      if (accion === 'altura') {
+        const a = vigia(Math.min(Math.max(payload.alto, ALTO_MIN), ALTO_MAX));
+        if (a != null) setAlto(a);
+        return;
+      }
       if (accion === 'datos') { solicitarDatos(); return; }
       if (accion === 'ir') {
         if (!permitirIr()) return;
@@ -186,7 +195,7 @@ export default function PaginaHtmlPropia({
     };
     window.addEventListener('message', oir);
     return () => window.removeEventListener('message', oir);
-  }, [vista, enviar, contextoActual, solicitarDatos, hayGesto, permitir, permitirIr, despachar]);
+  }, [vista, vigia, enviar, contextoActual, solicitarDatos, hayGesto, permitir, permitirIr, despachar]);
 
   /* El alto de la ventana va en el contexto (`--gestek-vh`): se reenvía al
      cambiar de tamaño, para que la página no tenga que usar `100vh`, que

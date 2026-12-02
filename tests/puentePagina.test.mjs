@@ -230,3 +230,35 @@ test('horaDeCaducidad: HH:MM, en segundos o en ISO', () => {
   assert.equal(horaDeCaducidad(Math.floor(d.getTime() / 1000)), '09:05');
   assert.equal(horaDeCaducidad('no'), '');
 });
+
+test('vigiaAltura: un tramo desbocado se tolera, una reactivación, y al segundo queda topado', async () => {
+  const { vigiaAltura } = await import('../src/lib/puentePagina.js');
+  const v = vigiaAltura();
+  /* Carga normal y un <details> que abre y cierra. */
+  assert.equal(v(2000), 2000);
+  assert.equal(v(2600), 2600);
+  assert.equal(v(2000), 2000);
+  /* Primer tramo (100vh): 4 saltos de 600 → el puente se congela. */
+  let h = 2000;
+  for (let i = 0; i < 4; i++) { h += 600; assert.equal(v(h), h); }
+  /* Un clic lo reactiva: crece otro tramo y, al completarlo, se topa. */
+  for (let i = 0; i < 3; i++) { h += 600; assert.equal(v(h), h); }
+  const tope = h;
+  assert.equal(v(h + 600), null);
+  /* Más clics: ya no crece otro tramo. */
+  for (let i = 0; i < 10; i++) assert.equal(v(tope + 600 * (i + 1)), null);
+  /* Bajar sí se acepta, y volver a subir hasta el tope también. */
+  assert.equal(v(tope - 1000), tope - 1000);
+  assert.equal(v(tope), tope);
+  assert.equal(v(tope + 1), null);
+});
+
+test('vigiaAltura: muchas subidas pequeñas también cuentan como tramo', async () => {
+  const { vigiaAltura } = await import('../src/lib/puentePagina.js');
+  const v = vigiaAltura();
+  let h = 1000; v(h);
+  let nulos = 0;
+  for (let i = 0; i < 200; i++) { h += 100; if (v(h) === null) nulos++; }
+  assert.ok(nulos > 0);
+  assert.ok(nulos < 200);
+});

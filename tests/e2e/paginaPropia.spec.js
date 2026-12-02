@@ -73,7 +73,7 @@ async function simularApi(page, { html = pagina() } = {}) {
     if (u.pathname.endsWith('/pagina-datos')) return route.fulfill(json({ evento: DATOS }));
     if (u.pathname.includes('/pagina-html/')) {
       return route.fulfill({ status: 200, contentType: 'text/html', body: html,
-        headers: { 'content-security-policy': "sandbox allow-scripts allow-popups; form-action 'none'" } });
+        headers: { 'content-security-policy': "sandbox allow-scripts; form-action 'none'" } });
     }
     return route.fulfill(json({}));
   });

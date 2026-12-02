@@ -16,6 +16,8 @@ export function encargoParaAgente(eventoId) {
   return `Diseña desde cero la página del evento ${eventoId} en GESTEK con total libertad creativa. `
     + 'Sigue: ver_contrato_pagina → ver_datos_pagina → ver_imagenes_evento → diseña pintando desde GESTEK.evento '
     + '→ validar_pagina_html → guardar_pagina_html → dame la url_vista_previa → itera con editar_pagina_html. '
+    + 'La página va aislada: no abre ventanas emergentes y los formularios no se envían, así que usa botones '
+    + '(data-gestek o GESTEK.registrar) y GESTEK.externo para enlaces a otras webs. '
     + 'No publiques sin mi OK; cuando lo dé, usa publicar_pagina_html con el hash: eso deja la publicación '
     + 'pendiente y yo la confirmo en el panel de GESTEK.';
 }
@@ -130,7 +132,7 @@ export default function GuiaConexionMcp({ eventoId = null }) {
           <Copiar texto={encargoParaAgente(eventoId)} cual="encargo" />
           <p className="text-[11px] text-text-3">
             El agente guarda un <b>borrador</b> y te da un enlace de vista previa. Lo publicado no cambia hasta que tú
-            o el agente —con tu OK y el permiso «Publicar»— la publiquen.
+            la publiques: si el agente pide publicarla, la petición aparece en el panel y la confirmas tras ver su vista previa.
           </p>
         </div>
       )}

@@ -24,17 +24,64 @@ export const SECCIONES = ['evento', 'boletas', 'agenda', 'speakers', 'expositore
 export const ACCIONES_DE_UI = ['registrar', 'inscribir', 'abrir', 'externo'];
 
 /* El sandbox del iframe. Igual al de la CSP que manda el backend
-   (`cabecerasPagina`): sin `allow-same-origin`, sin `allow-top-navigation*`,
-   sin `allow-forms` (los formularios los pinta GESTEK) y sin
-   `allow-popups-to-escape-sandbox` (una ventana que abra la página sigue
-   aislada; los enlaces de verdad los abre el host con la acción `externo`). */
-export const SANDBOX = 'allow-scripts allow-popups';
+   (`cabecerasPagina`): sólo `allow-scripts`. Sin `allow-same-origin`, sin
+   `allow-top-navigation*`, sin `allow-forms` (un formulario no se envía: la
+   página usa botones y los formularios de verdad los pinta GESTEK) y sin
+   `allow-popups`: la página no puede abrir ventanas (`window.open`,
+   `target="_blank"`), que servían para sacar datos o imitar un inicio de
+   sesión. Los enlaces a otras webs los abre el host con la acción `externo`. */
+export const SANDBOX = 'allow-scripts';
 
 /* Lo más largo que se acepta en una URL de `externo`. */
 export const URL_MAX = 2048;
 
 export const ALTO_MIN = 200;
 export const ALTO_MAX = 40000;
+
+/* Vigía del alto, del lado del host. Una página con `100vh` (o `h-screen`)
+ * dentro del iframe crece cada vez que el host le da más alto: el puente del
+ * backend lo detecta y se congela, pero cada interacción lo reactiva y la
+ * página crece otro tramo por clic.
+ *
+ * Aquí se cuentan los TRAMOS desbocados: una racha de `saltos` subidas
+ * seguidas de más de `salto` px cada una (o `seguidas` subidas de cualquier
+ * tamaño). El primer tramo se tolera (el puente ya se congeló); se permite UNA
+ * reactivación, y al segundo tramo el alto queda topado para siempre: lo que
+ * suba de ahí se ignora y lo que baje se acepta.
+ *
+ * Los umbrales van un poco por debajo de los del puente (5 saltos de más de
+ * 500 px o 50 subidas, y la que lo dispara ya no se manda), para que el host
+ * cuente el primer tramo justo cuando el puente se congela.
+ *
+ * `vigiaAltura()` → `(alto) => alto a aplicar | null` (null = no cambiar). */
+export function vigiaAltura({ salto = 500, saltos = 4, seguidas = 45, tramosPermitidos = 2 } = {}) {
+  let ultimo = 0;
+  let grandes = 0;
+  let subidas = 0;
+  let tramos = 0;
+  let tope = null;
+  return (alto) => {
+    if (!Number.isFinite(alto)) return null;
+    if (tope != null) {
+      if (alto > tope) return null;
+      ultimo = alto;
+      return alto;
+    }
+    if (ultimo && alto > ultimo) {
+      subidas += 1;
+      grandes = alto - ultimo > salto ? grandes + 1 : 0;
+      if (grandes >= saltos || subidas >= seguidas) {
+        tramos += 1;
+        grandes = 0; subidas = 0;
+        if (tramos >= tramosPermitidos) { tope = ultimo; return null; }
+      }
+    } else if (alto < ultimo) {
+      grandes = 0; subidas = 0;
+    }
+    ultimo = alto;
+    return alto;
+  };
+}
 
 const esId = (v) => typeof v === 'string' && v.length >= 1 && v.length <= 64;
 const esEntero = (v) => typeof v === 'number' && Number.isInteger(v);

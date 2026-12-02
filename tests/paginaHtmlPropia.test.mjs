@@ -54,13 +54,36 @@ test('la página pública la usa y decide qué hacer con lo que pide', () => {
   assert.match(p, /hashSeguro\(window\.location\.hash\)/);
 });
 
-test('sandbox mínimo: scripts y ventanas, sin formularios ni escape', () => {
+test('sandbox mínimo: sólo scripts, sin ventanas, formularios ni escape', () => {
   const c = leer('src/components/public/PaginaHtmlPropia.jsx');
   assert.match(c, /SANDBOX/);
   const l = leer('src/lib/puentePagina.js');
-  assert.match(l, /export const SANDBOX = 'allow-scripts allow-popups';/);
-  assert.doesNotMatch(sinComentarios(l), /allow-forms|allow-popups-to-escape-sandbox/);
-  assert.doesNotMatch(sinComentarios(c), /allow-forms|allow-popups-to-escape-sandbox/);
+  assert.match(l, /export const SANDBOX = 'allow-scripts';/);
+  for (const f of ['src/lib/puentePagina.js', 'src/components/public/PaginaHtmlPropia.jsx',
+    'src/pages/public/VistaPreviaPaginaPage.jsx', 'src/pages/events/editor/PaginaPropiaHtml.jsx']) {
+    assert.doesNotMatch(sinComentarios(leer(f)), /allow-forms|allow-popups/, f);
+  }
+  /* La e2e simula la CSP del backend: el mismo sandbox. */
+  assert.doesNotMatch(leer('tests/e2e/paginaPropia.spec.js'), /allow-popups/);
+});
+
+test('la vista previa del aviso es la de la PENDIENTE, nunca la del borrador', () => {
+  const e = leer('src/pages/events/editor/PaginaPropiaHtml.jsx');
+  const ver = e.slice(e.indexOf('async function verPendiente'), e.indexOf('async function publicarPendiente'));
+  assert.ok(ver.length > 0);
+  assert.doesNotMatch(sinComentarios(ver), /vistaPreviaHtml/);
+  assert.match(ver, /vistaDeLaPendiente\(pendiente,\s*\(\) => eventosApi\.publicacionPendiente\(evento\.id, pagina\.id\)\)/);
+  /* Se publica el hash que se vio, y no antes de verlo. */
+  assert.match(e, /confirmarPublicacionPendiente\(evento\.id, pagina\.id, hashVisto\)/);
+  assert.match(e, /disabled=\{Boolean\(ocupado\) \|\| !pendienteVisto\}/);
+  /* La fecha viene en `solicitada_en`. */
+  assert.match(e, /fechaDePendiente\(pendiente\)/);
+});
+
+test('un alto desbocado no se reactiva más de una vez', () => {
+  const c = sinComentarios(leer('src/components/public/PaginaHtmlPropia.jsx'));
+  assert.match(c, /vigiaAltura\(\)/);
+  assert.match(c, /const a = vigia\(/);
 });
 
 test('el host: datos agrupados, hash filtrado, ir con tope, recarga si navega, externo confirmado', () => {

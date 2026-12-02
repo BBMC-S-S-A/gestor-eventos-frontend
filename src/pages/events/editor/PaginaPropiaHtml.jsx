@@ -4,6 +4,7 @@ import { useToast } from '../../../context/ToastContext.jsx';
 import { confirmDialog } from '../../../components/ui/Confirm.jsx';
 import PaginaHtmlPropia from '../../../components/public/PaginaHtmlPropia.jsx';
 import GuiaConexionMcp from '../../../components/ajustes/GuiaConexionMcp.jsx';
+import { vistaDeLaPendiente, puedeConfirmarPendiente, fechaDePendiente } from '../../../lib/publicacionPendiente.js';
 
 /* Modo desarrollador: la página del evento hecha por una IA, en HTML.
  *
@@ -55,6 +56,8 @@ export default function PaginaPropiaHtml({ evento, pagina, onPaginaHtml }) {
   const [ocupado, setOcupado] = useState('');
   const [faltantes, setFaltantes] = useState(null);
   const [pendiente, setPendiente] = useState(null); // publicación que pidió el agente
+  const [pendienteVista, setPendienteVista] = useState(null); // hash de la pendiente cuya vista previa se abrió
+  const [errorPendiente, setErrorPendiente] = useState('');
 
   /* Lo que hay en el servidor: publicado y borrador, con su HTML. */
   const cargar = useCallback(async () => {
@@ -182,21 +185,38 @@ export default function PaginaPropiaHtml({ evento, pagina, onPaginaHtml }) {
     } finally { setOcupado(''); }
   }
 
-  /* La publicación que pidió el agente: ver, publicar o descartar. */
+  /* La publicación que pidió el agente: ver, publicar o descartar.
+     «Ver vista previa» enseña la PENDIENTE (su `url_vista_previa`, firmada con
+     su hash; si el estado no la trae, se pide `GET …/html/pendiente`). Nunca
+     la del borrador: ver `lib/publicacionPendiente.js`. «Publicar» manda el
+     hash de la pendiente que se vio, y no se habilita hasta haberla visto. */
   async function verPendiente() {
     const w = window.open('', '_blank');
     setOcupado('pendiente');
+    setErrorPendiente('');
     try {
-      const url = pendiente?.url_vista_previa
-        || (await eventosApi.vistaPreviaHtml(evento.id, pagina.id)).url_vista_previa;
-      if (w) { w.opener = null; w.location.href = url; } else window.open(url, '_blank', 'noopener');
+      const r = await vistaDeLaPendiente(pendiente,
+        () => eventosApi.publicacionPendiente(evento.id, pagina.id));
+      if (r.pendiente !== pendiente) setPendiente(r.pendiente);
+      setPendienteVista(r.hash);
+      if (w) { w.opener = null; w.location.href = r.url; } else window.open(r.url, '_blank', 'noopener');
     } catch (e) {
       w?.close();
-      toast.error(errorDe(e, 'No se pudo abrir la vista previa.'));
+      setPendienteVista(null);
+      const msg = errorDe(e, 'No se pudo abrir la vista previa de lo que pidió tu agente.');
+      setErrorPendiente(msg);
+      toast.error(msg);
     } finally { setOcupado(''); }
   }
 
+  const pendienteVisto = puedeConfirmarPendiente(pendiente, pendienteVista);
+
   async function publicarPendiente() {
+    if (!pendienteVisto) {
+      toast.error('Abre antes la vista previa de lo que pidió tu agente.');
+      return;
+    }
+    const hashVisto = pendienteVista;
     const ok = await confirmDialog({
       title: 'Publicar lo que pidió tu agente',
       message: 'Se publica la versión que tu agente dejó lista. Revísala antes en la vista previa. La versión publicada actual queda en el historial.',
@@ -205,12 +225,16 @@ export default function PaginaPropiaHtml({ evento, pagina, onPaginaHtml }) {
     if (!ok) return;
     setOcupado('pendiente');
     try {
-      const r = await eventosApi.confirmarPublicacionPendiente(evento.id, pagina.id, pendiente?.hash);
+      const r = await eventosApi.confirmarPublicacionPendiente(evento.id, pagina.id, hashVisto);
       setPendiente(null);
+      setPendienteVista(null);
       toast.success(r?.aviso || (r?.version ? `Publicada (v${r.version}).` : 'Publicada.'));
       cargar();
     } catch (e) {
-      if (e?.response?.status === 409) toast.error('El borrador cambió después de la petición; vuelve a revisar la vista previa.');
+      if (e?.response?.status === 409) {
+        setPendienteVista(null);
+        toast.error('La petición cambió después de que la vieras; vuelve a revisar la vista previa.');
+      }
       else toast.error(errorDe(e, 'No se pudo publicar.'));
       cargar();
     } finally { setOcupado(''); }
@@ -221,6 +245,7 @@ export default function PaginaPropiaHtml({ evento, pagina, onPaginaHtml }) {
     try {
       await eventosApi.rechazarPublicacionPendiente(evento.id, pagina.id);
       setPendiente(null);
+      setPendienteVista(null);
       toast.success('Petición descartada. Lo publicado no cambió y el borrador sigue ahí.');
     } catch (e) { toast.error(errorDe(e, 'No se pudo descartar la petición.')); }
     finally { setOcupado(''); }
@@ -256,6 +281,7 @@ export default function PaginaPropiaHtml({ evento, pagina, onPaginaHtml }) {
   }
 
   const pub = estado?.publicado;
+  const pedidaEn = fechaDePendiente(pendiente);
   const bor = estado?.borrador;
   const hayBorrador = Boolean(bor) || Boolean(htmlGuardado);
 
@@ -266,20 +292,26 @@ export default function PaginaPropiaHtml({ evento, pagina, onPaginaHtml }) {
           className="rounded-2xl border border-warning/50 bg-warning/10 px-4 py-3 flex items-center gap-x-3 gap-y-2 flex-wrap text-sm">
           <p className="text-text-1 font-semibold flex-1 min-w-[12rem]">
             Tu agente pidió publicar una nueva versión
-            {(pendiente.caracteres != null || pendiente.pedido_en) && (
+            {(pendiente.caracteres != null || pedidaEn) && (
               <span className="block text-xs font-normal text-text-3">
                 {pendiente.caracteres != null ? `${Number(pendiente.caracteres).toLocaleString('es-CO')} caracteres` : ''}
-                {pendiente.caracteres != null && pendiente.pedido_en ? ' · ' : ''}
-                {pendiente.pedido_en ? fecha(pendiente.pedido_en) : ''}
+                {pendiente.caracteres != null && pedidaEn ? ' · ' : ''}
+                {pedidaEn ? fecha(pedidaEn) : ''}
                 {pendiente.nota ? ` · «${pendiente.nota}»` : ''}
               </span>
+            )}
+            {errorPendiente ? (
+              <span role="alert" className="block text-xs font-normal text-danger-light">{errorPendiente}</span>
+            ) : !pendienteVisto && (
+              <span className="block text-xs font-normal text-text-3">Ábrela en la vista previa antes de publicarla.</span>
             )}
           </p>
           <div className="flex gap-2 flex-wrap">
             <button type="button" className="btn-secondary btn-sm" disabled={Boolean(ocupado)} onClick={verPendiente}>
               Ver vista previa
             </button>
-            <button type="button" className="btn-marca btn-sm" disabled={Boolean(ocupado)} onClick={publicarPendiente}>
+            <button type="button" className="btn-marca btn-sm" disabled={Boolean(ocupado) || !pendienteVisto}
+              title={pendienteVisto ? undefined : 'Abre antes la vista previa'} onClick={publicarPendiente}>
               {ocupado === 'pendiente' ? 'Un momento…' : 'Publicar'}
             </button>
             <button type="button" className="btn-ghost btn-sm text-danger-light" disabled={Boolean(ocupado)} onClick={descartarPendiente}>
