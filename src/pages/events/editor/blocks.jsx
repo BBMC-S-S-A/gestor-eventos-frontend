@@ -17,6 +17,7 @@ import { tipoEspacio } from '../../../lib/espacio.js';
 import LlamaZona from '../../../components/aforo/LlamaZona.jsx';
 import MarcadorMapa from '../../../components/mapa/MarcadorMapa.jsx';
 import { SANDBOX } from '../../../lib/puentePagina.js';
+import { enlaceSeguro } from '../../../lib/enlaceSeguro.js';
 
 /* Reordenar arrastrando en la vista previa: sólo cuando el editor lo pide.
  *
@@ -518,7 +519,7 @@ function LinksPreview({ data, evento, isEditor }) {
       </p>
       <div className={`flex flex-wrap gap-2 ${data?.alineacion === 'centro' ? 'justify-center' : ''}`}>
         {links.map((l, i) => (
-          <a key={i} href={l.url} target="_blank" rel="noreferrer noopener"
+          <a key={i} href={enlaceSeguro(l.url) || undefined} target="_blank" rel="noreferrer noopener"
             className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full border border-border bg-surface/40 hover:bg-surface hover:border-border-2 text-sm text-text-1 transition-all">
             <span className="text-xs uppercase tracking-wider text-text-3">{l.tipo}</span>
             <span className="truncate max-w-[200px]">{l.label || l.url.replace(/^https?:\/\//, '')}</span>
@@ -549,7 +550,7 @@ function GaleriaEventoPreview({ data, evento, isEditor }) {
       </p>
       <div className={`grid ${columnas} gap-3`}>
         {urls.map((u, i) => (
-          <a key={i} href={u} target="_blank" rel="noreferrer noopener"
+          <a key={i} href={enlaceSeguro(u) || undefined} target="_blank" rel="noreferrer noopener"
             className="aspect-square rounded-2xl overflow-hidden border border-border hover:border-border-2 transition-all hover:scale-[1.02]">
             <img src={u} alt="" loading="lazy" className="w-full h-full object-cover" />
           </a>
@@ -959,7 +960,7 @@ function GaleriaPreview({ data, reorder, isEditor, imagenesCompletas = false }) 
     ? 'mx-auto grid max-w-4xl grid-cols-1 items-start gap-4 md:grid-cols-2'
     : 'grid grid-cols-2 sm:grid-cols-3 gap-3';
   const cell = (i) => (
-    <a key={i} href={all[i]} target="_blank" rel="noreferrer noopener"
+    <a key={i} href={enlaceSeguro(all[i]) || undefined} target="_blank" rel="noreferrer noopener"
       aria-label={imagenesCompletas ? `Abrir lámina ${visibleIndices.indexOf(i) + 1} de la programación` : undefined}
       className={`block rounded-2xl overflow-hidden border border-border hover:border-border-2 transition-all ${imagenesCompletas ? '' : 'aspect-square hover:scale-[1.02]'}`}>
       <img src={all[i]} alt="" className={imagenesCompletas ? 'block h-auto w-full' : 'w-full h-full object-cover'} loading="lazy" />
@@ -1163,8 +1164,8 @@ function HeroPreview({ data, isEditor }) {
       <div className="relative max-w-2xl">
         <h2 className="text-4xl sm:text-5xl font-bold font-display tracking-tight text-text-1 leading-[1.05] mb-3">{data.titulo}</h2>
         {data.subtitulo && <p className="text-base sm:text-lg text-text-2 leading-relaxed mb-5">{data.subtitulo}</p>}
-        {data.cta_texto && data.cta_url && (
-          <a href={data.cta_url} target="_blank" rel="noreferrer noopener"
+        {data.cta_texto && enlaceSeguro(data.cta_url) && (
+          <a href={enlaceSeguro(data.cta_url)} target="_blank" rel="noreferrer noopener"
             className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-text-1 text-bg hover:bg-white text-sm font-semibold transition-all hover:scale-[1.02]">
             {data.cta_texto} →
           </a>
@@ -1306,8 +1307,8 @@ function SponsorsPreview({ data, isEditor }) {
                 const inner = s.logo
                   ? <img src={s.logo} alt={s.nombre} className={`${g.className} max-w-[160px] object-contain opacity-80 hover:opacity-100 transition-opacity`} />
                   : <span className="text-sm text-text-2">{s.nombre}</span>;
-                return s.url
-                  ? <a key={i} href={s.url} target="_blank" rel="noreferrer noopener">{inner}</a>
+                return enlaceSeguro(s.url)
+                  ? <a key={i} href={enlaceSeguro(s.url)} target="_blank" rel="noreferrer noopener">{inner}</a>
                   : <div key={i}>{inner}</div>;
               })}
             </div>
@@ -1593,7 +1594,7 @@ function RedesPreview({ data, reorder, isEditor }) {
   const chip = (i) => {
     const l = all[i];
     return (
-      <a key={i} href={l.url} target="_blank" rel="noreferrer noopener"
+      <a key={i} href={enlaceSeguro(l.url) || undefined} target="_blank" rel="noreferrer noopener"
         className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full border border-border bg-surface/40 hover:bg-surface hover:border-border-2 text-sm text-text-1 transition-all hover:scale-[1.02]">
         <span className="text-xs uppercase tracking-wider text-text-3">{l.tipo}</span>
         <span className="truncate max-w-[200px]">{l.url.replace(/^https?:\/\//, '').replace(/\/$/, '')}</span>
@@ -1848,7 +1849,7 @@ function MapaEventoPreview({ data, evento, isEditor }) {
                   ))}
                 </div>
               )}
-              {sel.data.sitio_web && <a href={sel.data.sitio_web} target="_blank" rel="noreferrer noopener" className="text-xs text-primary-light hover:underline mt-3 inline-block">Ver sitio →</a>}
+              {enlaceSeguro(sel.data.sitio_web) && <a href={enlaceSeguro(sel.data.sitio_web)} target="_blank" rel="noreferrer noopener" className="text-xs text-primary-light hover:underline mt-3 inline-block">Ver sitio →</a>}
             </>) : sel.kind === 'zona' ? (<>
               <div className="flex items-start gap-3">
                 <LlamaZona nivel={sel.data.nivel} size={44}>
@@ -2062,7 +2063,7 @@ function ExpositoresPreview({ data, evento, isEditor }) {
                   ))}
                 </div>
               )}
-              {x.sitio_web && <a href={x.sitio_web} target="_blank" rel="noreferrer noopener" className="text-[11px] text-primary-light hover:underline mt-2 inline-block">Ver sitio →</a>}
+              {enlaceSeguro(x.sitio_web) && <a href={enlaceSeguro(x.sitio_web)} target="_blank" rel="noreferrer noopener" className="text-[11px] text-primary-light hover:underline mt-2 inline-block">Ver sitio →</a>}
             </div>
           ))}
         </div>
@@ -2414,7 +2415,7 @@ function CTAPreview({ data, isEditor }) {
       : 'bg-text-1 text-bg hover:bg-white shadow-[0_0_30px_rgba(241,245,249,0.2)]';
   return (
     <div className="text-center py-2">
-      <a href={data.url} target="_blank" rel="noreferrer noopener"
+      <a href={enlaceSeguro(data.url) || undefined} target="_blank" rel="noreferrer noopener"
         className={`inline-flex items-center gap-2 px-7 py-3.5 rounded-full text-base font-semibold transition-all hover:scale-[1.02] active:scale-[0.98] ${cls}`}>
         {data.texto} →
       </a>
@@ -2466,8 +2467,8 @@ function RegistrarStandPreview({ data }) {
           ))}
         </ul>
       )}
-      {data.texto_boton && data.url && (
-        <a href={data.url} target="_blank" rel="noreferrer noopener"
+      {data.texto_boton && enlaceSeguro(data.url) && (
+        <a href={enlaceSeguro(data.url)} target="_blank" rel="noreferrer noopener"
           className="inline-flex items-center gap-2 px-7 py-3.5 mt-6 rounded-full text-base font-semibold bg-text-1 text-bg hover:bg-white transition-all hover:scale-[1.02] active:scale-[0.98] shadow-[0_0_30px_rgba(241,245,249,0.2)]">
           {data.texto_boton} →
         </a>

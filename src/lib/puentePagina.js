@@ -161,6 +161,27 @@ export function hashSeguro(h) {
   return typeof h === 'string' && HASH_VALIDO.test(h) ? h : '';
 }
 
+/* Los campos del mensaje `contexto` (y de `GESTEK.contexto`): los mismos que
+   el backend (`CONTEXTO_POR_DEFECTO` y la lista blanca del puente en
+   lib/paginaHtml.js). Sin `vista_previa`, a propósito: la página no debe
+   saber si está en vista previa (se porta igual en los dos sitios). El host
+   sí lo sabe, pero no lo manda. */
+export const CAMPOS_CONTEXTO = ['tema', 'idioma', 'invitado', 'hash', 'alto_vista'];
+const CONTEXTO_BASE = { tema: 'oscuro', idioma: 'es', invitado: false, hash: '', alto_vista: 800 };
+
+/* El contexto que el host manda al iframe: sólo `CAMPOS_CONTEXTO`, con el
+   `hash` filtrado. Cualquier otra clave que venga (p. ej. `vista_previa`) se
+   descarta aquí, antes de salir. */
+export function contextoParaPagina(contexto, altoVista) {
+  const c = {};
+  for (const k of CAMPOS_CONTEXTO) {
+    c[k] = contexto && Object.prototype.hasOwnProperty.call(contexto, k) ? contexto[k] : CONTEXTO_BASE[k];
+  }
+  if (Number.isFinite(altoVista) && altoVista > 0) c.alto_vista = altoVista;
+  c.hash = hashSeguro(c.hash);
+  return c;
+}
+
 /* A dónde lleva cada destino. Rutas que ya existen en `App.jsx`.
  *
  * `mi-entrada` usa el código de la boleta que este navegador ya conoce (el que

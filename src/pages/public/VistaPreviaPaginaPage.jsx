@@ -97,7 +97,7 @@ export default function VistaPreviaPaginaPage() {
         {info.titulo} · {info.pagina?.nombre}
       </p>
       <PaginaHtmlPropia vistaPrevia={{ token }} slug={info.slug} onAccion={onAccion}
-        contexto={{ vista_previa: true }} altoMinimo={800} />
+        altoMinimo={800} />
     </div>
   );
 }

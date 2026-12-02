@@ -3,7 +3,7 @@ import { API } from '../../lib/apiUrl.js';
 import { eventosApi } from '../../api/eventos.js';
 import { confirmDialog } from '../ui/Confirm.jsx';
 import {
-  validarMensaje, limitador, agrupador, hashSeguro, vigiaAltura, ACCIONES_DE_UI, ALTO_MIN, ALTO_MAX, SANDBOX,
+  validarMensaje, limitador, agrupador, contextoParaPagina, vigiaAltura, ACCIONES_DE_UI, ALTO_MIN, ALTO_MAX, SANDBOX,
 } from '../../lib/puentePagina.js';
 
 /* La página del evento hecha por una IA (o a mano), en HTML. Host del puente v2.
@@ -64,7 +64,7 @@ const MAX_RECARGAS = 3;
 export default function PaginaHtmlPropia({
   src: srcDado, slug, paginaId, contexto = null,
   onAccion, onRegistrar, onAbrir, onDatos,
-  vista = null, modoVista = false, vistaPrevia = null,
+  vista = null, vistaPrevia = null,
   avisoRegistrado = null, altoMinimo = 600,
 }) {
   const ref = useRef(null);
@@ -72,7 +72,6 @@ export default function PaginaHtmlPropia({
   const [bloqueada, setBloqueada] = useState(false);
   const permitir = useMemo(() => limitador(5, 10000), []);
   const permitirIr = useMemo(() => limitador(5, 10000), []);
-  const enVista = Boolean(vista) || modoVista;
   const focoEn = useRef(-Infinity);
 
   const src = srcDado || (vista
@@ -89,16 +88,10 @@ export default function PaginaHtmlPropia({
   }, []);
 
   const contextoActual = useCallback(() => {
-    const c = {
-      vista_previa: Boolean(vistaPrevia) || enVista,
-      tema: 'oscuro', idioma: 'es', invitado: false, hash: '',
-      ...(contexto || {}),
-      alto_vista: typeof window !== 'undefined' ? window.innerHeight : 800,
-    };
-    /* Mismo filtro que el servidor: nunca un token que viniera en el `#`. */
-    c.hash = hashSeguro(c.hash);
-    return c;
-  }, [contexto, vistaPrevia, enVista]);
+    /* Sólo los campos del contrato, sin `vista_previa` (el host sabe si es
+       vista previa, la página no) y con el `#` filtrado como en el servidor. */
+    return contextoParaPagina(contexto, typeof window !== 'undefined' ? window.innerHeight : 800);
+  }, [contexto]);
 
   /* Datos frescos para la página: agrupados y espaciados (ver `agrupador`). */
   const onDatosRef = useRef(onDatos);

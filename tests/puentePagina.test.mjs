@@ -10,11 +10,13 @@
  * Correr: node --test tests/puentePagina.test.mjs */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import {
   VERSION_PUENTE, ACCIONES, DESTINOS, EVENTOS_HOST, SECCIONES,
   validarMensaje, rutaDeDestino, resolverBoleta, limitador, horaDeCaducidad,
   urlExterna, hashSeguro, agrupador, ACCIONES_DE_UI,
+  SANDBOX, CAMPOS_CONTEXTO, contextoParaPagina,
 } from '../src/lib/puentePagina.js';
 
 const CONTRATO = JSON.parse(readFileSync(new URL('./__fixtures__/contratoPagina.json', import.meta.url), 'utf8'));
@@ -25,6 +27,44 @@ test('instantánea: las listas son las del contrato del backend', () => {
   assert.deepEqual(DESTINOS, CONTRATO.destinos);
   assert.deepEqual(EVENTOS_HOST, CONTRATO.eventos_host);
   assert.deepEqual(SECCIONES, CONTRATO.secciones);
+});
+
+test('instantánea: el sandbox y los campos de contexto son los del backend', () => {
+  assert.equal(SANDBOX, CONTRATO.sandbox);
+  assert.deepEqual(CAMPOS_CONTEXTO, CONTRATO.campos_contexto);
+  assert.ok(!CONTRATO.campos_contexto.includes('vista_previa'), 'la página no sabe si es vista previa');
+});
+
+/* Si el backend está al lado (y en una rama con el puente v2), se compara el
+   fixture con sus constantes de verdad. Si no, se omite. */
+const RUTA_BACK = new URL('../../gestor-eventos-backend/lib/paginaHtml.js', import.meta.url);
+let BACK = null;
+try { if (existsSync(RUTA_BACK)) BACK = createRequire(import.meta.url)(RUTA_BACK.pathname); } catch { BACK = null; }
+const conBackend = BACK?.SANDBOX && BACK?.CONTEXTO_POR_DEFECTO;
+test('fixture contra el backend: sandbox y campos del contexto', { skip: conBackend ? false : 'sin el backend con el puente v2 al lado' }, () => {
+  assert.equal(CONTRATO.sandbox, BACK.SANDBOX);
+  assert.deepEqual(CONTRATO.campos_contexto, Object.keys(BACK.CONTEXTO_POR_DEFECTO));
+});
+
+test('contextoParaPagina: el host manda exactamente los campos del contrato', () => {
+  const c = contextoParaPagina({ vista_previa: true, tema: 'claro', hash: '#agenda', token: 'x' }, 900);
+  assert.deepEqual(Object.keys(c).sort(), [...CONTRATO.campos_contexto].sort());
+  assert.equal(c.tema, 'claro');
+  assert.equal(c.hash, '#agenda');
+  assert.equal(c.alto_vista, 900);
+  assert.equal('vista_previa' in c, false);
+  const vacio = contextoParaPagina(null);
+  assert.deepEqual(Object.keys(vacio).sort(), [...CONTRATO.campos_contexto].sort());
+  assert.deepEqual(vacio, { tema: 'oscuro', idioma: 'es', invitado: false, hash: '', alto_vista: 800 });
+  assert.equal(contextoParaPagina({ hash: '#access_token=abc.def' }).hash, '', 'el # se filtra');
+});
+
+test('los hosts no mandan `vista_previa` en el contexto', () => {
+  for (const f of ['../src/components/public/PaginaHtmlPropia.jsx', '../src/pages/public/VistaPreviaPaginaPage.jsx',
+    '../src/pages/public/EventoPublicoPage.jsx']) {
+    const codigo = readFileSync(new URL(f, import.meta.url), 'utf8');
+    assert.doesNotMatch(codigo, /\bvista_previa\s*:/, f);
+  }
 });
 
 test('validarMensaje: sólo mensajes del puente con una acción conocida', () => {

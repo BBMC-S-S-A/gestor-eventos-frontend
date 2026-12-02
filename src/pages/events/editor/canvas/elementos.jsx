@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { BLOCKS } from '../blocks.jsx';
+import { enlaceSeguro, enlaceExterno } from '../../../../lib/enlaceSeguro.js';
 
 /* ──────────────────────────────────────────────────────────────────
    Lienzo libre · catálogo de elementos (Rework Event Experience)
@@ -174,8 +175,11 @@ function renderInner(el, p, evento, publico, onReservar, activarAnim, animKey) {
           {p.texto || 'Botón'}
         </span>
       );
-      return publico && p.link
-        ? <a href={p.link} target={p.link.startsWith('http') ? '_blank' : undefined} rel="noreferrer" className="block w-full h-full">{inner}</a>
+      /* El `link` se guarda sin validar (puede venir del agente): sólo
+         http(s), mailto, tel, #ancla o ruta relativa; lo demás, sin enlace. */
+      const href = publico ? enlaceSeguro(p.link) : null;
+      return href
+        ? <a href={href} target={enlaceExterno(href) ? '_blank' : undefined} rel="noreferrer noopener" className="block w-full h-full">{inner}</a>
         : inner;
     }
     case 'countdown':

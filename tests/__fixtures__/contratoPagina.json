@@ -3,5 +3,7 @@
   "acciones": ["lista", "altura", "registrar", "inscribir", "abrir", "ir", "datos", "externo"],
   "destinos": ["agenda", "mapa", "mi-entrada", "rueda", "rueda-inscribirse", "ranking", "legal", "torneos", "networking", "conectar"],
   "eventos_host": ["contexto", "datos", "registrado"],
-  "secciones": ["evento", "boletas", "agenda", "speakers", "expositores", "recompensas", "torneos"]
+  "secciones": ["evento", "boletas", "agenda", "speakers", "expositores", "recompensas", "torneos"],
+  "sandbox": "allow-scripts",
+  "campos_contexto": ["tema", "idioma", "invitado", "hash", "alto_vista"]
 }

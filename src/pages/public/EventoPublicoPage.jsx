@@ -278,7 +278,6 @@ export default function EventoPublicoPage() {
   }, [esPaginaHtml, slug]);
 
   const contextoPagina = useMemo(() => ({
-    vista_previa: false,
     tema: typeof document !== 'undefined' && document.documentElement.classList.contains('dark') ? 'oscuro' : 'claro',
     idioma: getLang() === 'en' ? 'en' : 'es',
     invitado: Boolean(evento?.invitacion),

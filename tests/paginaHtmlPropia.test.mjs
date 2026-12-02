@@ -91,7 +91,10 @@ test('el host: datos agrupados, hash filtrado, ir con tope, recarga si navega, e
   assert.match(c, /agrupador\(/);
   assert.match(c, /intervaloMs: 5000/);
   assert.match(c, /if \(accion === 'datos'\) \{ solicitarDatos\(\); return; \}/);
-  assert.match(c, /c\.hash = hashSeguro\(c\.hash\)/);
+  /* El contexto sale por `contextoParaPagina` (sólo los campos del contrato,
+     sin `vista_previa`, y con el `#` filtrado: ver tests/puentePagina). */
+  assert.match(c, /contextoParaPagina\(contexto,/);
+  assert.match(leer('src/lib/puentePagina.js'), /c\.hash = hashSeguro\(c\.hash\)/);
   assert.match(c, /if \(!permitirIr\(\)\) return;/);
   /* Una segunda carga que no pidió el host vuelve a `src`. */
   assert.match(c, /onLoad=\{alCargar\}/);

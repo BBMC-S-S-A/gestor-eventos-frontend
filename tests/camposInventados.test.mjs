@@ -49,6 +49,7 @@ const PROPIOS = {
      Los escribe el backend en paralelo con la misma especificación. */
   url_vista_previa: 'contrato v2 de la página HTML: ResultadoGuardar / vista-previa',
   publicado_en: 'contrato v2 de la página HTML: EstadoPagina.publicado',
+  alto_vista: 'contrato v2 de la página HTML: campo de GESTEK.contexto (CONTEXTO_POR_DEFECTO del backend)',
   pedido_en: 'nombre provisional de la fecha de la publicación pendiente; respaldo de solicitada_en',
   solicitada_en: 'contrato v2 de la página HTML: fecha de la publicación pendiente (GET …/html/pendiente y EstadoPagina.pendiente)',
   cierre_texto: 'texto de cierre de la página, en page_json',
