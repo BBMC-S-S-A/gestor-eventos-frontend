@@ -3,8 +3,7 @@
 #
 # Este archivo no se usa desde aquí: el workflow `publicar.yml` lo copia a la
 # raíz de la rama `deploy` en cada build. Vive en `main` para que se pueda
-# revisar y cambiar como cualquier otro archivo del proyecto — una rama que se
-# reescribe entera en cada publicación no es sitio para editar nada.
+# revisar y cambiar como cualquier otro archivo del proyecto.
 #
 # ── Qué cambia respecto al de antes ───────────────────────────────────────
 #
