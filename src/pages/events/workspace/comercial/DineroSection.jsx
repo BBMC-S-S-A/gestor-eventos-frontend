@@ -75,7 +75,7 @@ export default function DineroSection({ evento }) {
       <div className="card">
         <div className="card-header"><h3 className="text-base font-semibold text-text-1">Por tipo de boleta</h3></div>
         <div className="card-body p-0">
-          <div className="overflow-x-auto">
+          <div className="hidden sm:block overflow-x-auto">
             <table className="w-full text-sm">
               <thead className="text-[11px] uppercase tracking-widest text-text-3">
                 <tr className="border-b border-border">
@@ -97,6 +97,25 @@ export default function DineroSection({ evento }) {
               </tbody>
             </table>
           </div>
+          {/* Móvil: tarjeta por tipo con las tres cifras */}
+          <ul className="sm:hidden divide-y divide-border">
+            {porTipo.map(t => (
+              <li key={t.nombre} className="px-4 py-3">
+                <p className="text-sm text-text-1 font-semibold">{t.nombre}</p>
+                <dl className="mt-1.5 space-y-1 text-sm">
+                  {[['Cobrado', t.cobrado, true], ['Por cobrar', t.pendiente], ['Devuelto', t.devuelto]].map(([k, d, fuerte]) => (
+                    <div key={k} className="flex items-baseline justify-between gap-3">
+                      <dt className="text-text-3 text-xs">{k}</dt>
+                      <dd className={`tabular-nums ${!d.dinero && !d.boletas ? 'text-text-3' : fuerte ? 'text-text-1 font-semibold' : 'text-text-2'}`}>
+                        {money(d.dinero)}
+                        <span className="text-[11px] text-text-3 ml-1.5">({d.boletas})</span>
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
 
@@ -129,16 +148,24 @@ export default function DineroSection({ evento }) {
             </p>
             <ul className="divide-y divide-border">
               {transacciones.slice(0, 25).map(t => (
-                <li key={t.id} className="flex items-center gap-3 py-2">
-                  <span className="text-sm text-text-1 flex-1 min-w-0 truncate">
-                    {t.proveedor || 'Pasarela'} · {t.estado}
-                  </span>
-                  <span className="text-sm tabular-nums text-text-2 flex-shrink-0">
-                    {money(t.monto)} {t.moneda || ''}
-                  </span>
-                  <span className="text-[11px] text-text-3 flex-shrink-0 tabular-nums">
-                    {t.created_at ? new Date(t.created_at).toLocaleDateString('es-CO', { day: '2-digit', month: 'short' }) : ''}
-                  </span>
+                <li key={t.id} className="py-2">
+                  <div className="flex items-center gap-3">
+                    <span className="text-sm text-text-1 flex-1 min-w-0 truncate">
+                      {t.proveedor || 'Pasarela'}
+                    </span>
+                    <span className="text-sm tabular-nums text-text-2 flex-shrink-0">
+                      {money(t.monto)} {t.moneda || ''}
+                    </span>
+                  </div>
+                  {/* Estado en su propia línea y con color: antes se cortaba tras el proveedor */}
+                  <div className="flex items-center justify-between gap-3 mt-1">
+                    <span className={`inline-block rounded-full border px-2 py-0.5 text-[11px] font-medium capitalize ${claseEstado(t.estado)}`}>
+                      {t.estado || 'sin estado'}
+                    </span>
+                    <span className="text-[11px] text-text-3 flex-shrink-0 tabular-nums">
+                      {t.created_at ? new Date(t.created_at).toLocaleDateString('es-CO', { day: '2-digit', month: 'short' }) : ''}
+                    </span>
+                  </div>
                 </li>
               ))}
             </ul>
@@ -147,6 +174,14 @@ export default function DineroSection({ evento }) {
       )}
     </div>
   );
+}
+
+function claseEstado(estado) {
+  const e = String(estado || '').toLowerCase();
+  if (/approv|aprob|paid|pagad|success|exito/.test(e)) return 'border-success/30 bg-success/10 text-success';
+  if (/reject|rechaz|fail|fall|declin|cancel|error|void/.test(e)) return 'border-danger/30 bg-danger/10 text-danger';
+  if (/pend|process|progress/.test(e)) return 'border-warning/30 bg-warning/10 text-warning';
+  return 'border-border bg-surface/60 text-text-2';
 }
 
 function Cifra({ titulo, dato, pista, destacado }) {
