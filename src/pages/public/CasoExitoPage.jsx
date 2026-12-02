@@ -29,7 +29,7 @@ export default function CasoExitoPage() {
     let vivo = true;
     setEstado('cargando');
     eventosApi.casoPublico(slug)
-      .then(r => { if (vivo) { setD(r); setEstado('ok'); } })
+      .then(r => { if (vivo) { setD(r); setEstado(r?.evento ? 'ok' : 'no'); } })
       .catch(e => { if (vivo) setEstado(e.response?.status === 404 ? 'no' : 'error'); });
     return () => { vivo = false; };
   }, [slug]);
