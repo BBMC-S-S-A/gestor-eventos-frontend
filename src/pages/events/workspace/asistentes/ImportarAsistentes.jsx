@@ -113,6 +113,9 @@ export default function ImportarAsistentes({ evento, onClose, onDone }) {
 
   const preparadas = useMemo(() => {
     if (!hoja || !mapa.nombre) return [];
+    /* Un correo repetido en el archivo se queda sólo la primera vez. Antes se
+       avisaba y se creaban las dos boletas (informe de QA, 1 de diciembre). */
+    const vistos = new Set();
     return hoja.filas.map(f => {
       const nombre = (f[mapa.nombre] || '').trim();
       const email  = mapa.email ? (f[mapa.email] || '').trim() : '';
@@ -136,6 +139,11 @@ export default function ImportarAsistentes({ evento, onClose, onDone }) {
         }
       }
 
+      if (!fallo && email) {
+        const k = email.toLowerCase();
+        if (vistos.has(k)) fallo = 'Correo repetido en el archivo.';
+        else vistos.add(k);
+      }
       return { __fila: f.__fila, nombre, email, respuestas, fallo };
     });
   }, [hoja, mapa, campos]);
@@ -155,6 +163,16 @@ export default function ImportarAsistentes({ evento, onClose, onDone }) {
     }
     return rep;
   }, [validas]);
+
+  const descargarPlantilla = () => {
+    const celda = (v) => `"${String(v).replace(/"/g, '""')}"`;
+    const cols = ['Nombre completo', 'Correo electrónico', ...campos.map(c => c.etiqueta).filter(Boolean)];
+    const csv = '\uFEFF' + cols.map(celda).join(',') + '\n';
+    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    const a = document.createElement('a');
+    a.href = url; a.download = `plantilla-asistentes-${evento.slug || 'evento'}.csv`;
+    a.click(); URL.revokeObjectURL(url);
+  };
 
   const importar = async () => {
     if (!tipoId) { toastErr('Elige el tipo de boleta.'); return; }
@@ -276,7 +294,14 @@ export default function ImportarAsistentes({ evento, onClose, onDone }) {
 
           {/* 2 · archivo */}
           <div className="field">
-            <label className="label text-xs">Archivo</label>
+            <div className="flex items-center justify-between gap-2">
+              <label className="label text-xs">Archivo</label>
+              {/* Una plantilla con las columnas que entiende el importador: el
+                  nombre (obligatorio), el correo y las preguntas del formulario. */}
+              <button type="button" className="text-xs text-accent hover:underline mb-2" onClick={descargarPlantilla}>
+                Descargar plantilla
+              </button>
+            </div>
             <input type="file" accept={FORMATOS_ACEPTADOS} onChange={e => tomarArchivo(e.target.files?.[0])}
               className="block w-full text-sm text-text-2 file:mr-3 file:py-2.5 file:px-4 file:rounded-xl file:border-0
                          file:text-sm file:font-medium file:bg-primary/10 file:text-primary-light
