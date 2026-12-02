@@ -2,6 +2,7 @@ import { useEffect, useState, useMemo, useRef, useCallback } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { eventosApi } from '../../api/eventos.js';
 import { bloqueDe } from '../events/editor/blocks.jsx';
+import { valorPropio } from '../../lib/tipoPropio.js';
 import BloqueSeguro from '../../components/public/BloqueSeguro.jsx';
 import { BrandingProvider } from '../../components/public/Branding.jsx';
 import { useTheme } from '../../context/ThemeContext.jsx';
@@ -326,7 +327,7 @@ export default function EmbedPage() {
     /* eslint-disable-next-line */
   }, [boletaParam, evento]);
 
-  const Especial = ESPECIALES[seccion] || null;
+  const Especial = valorPropio(ESPECIALES, seccion) || null;
 
   const bloque = useMemo(() => {
     if (!evento) return null;
@@ -339,7 +340,7 @@ export default function EmbedPage() {
     const porId = todos.find(b => b.id === seccion);
     if (porId) return porId;
 
-    const tipo = EMBED_ALIAS[seccion] || seccion;
+    const tipo = valorPropio(EMBED_ALIAS, seccion) || seccion;
     const porTipo = todos.find(b => b.type === tipo && !b.data?.oculto);
     if (porTipo) return porTipo;
 

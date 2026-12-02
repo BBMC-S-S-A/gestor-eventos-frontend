@@ -99,3 +99,16 @@ test('render: tipos del prototipo se omiten y un bloque que lanza se omite', asy
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('valorPropio: tablas consultadas con un trozo de la URL', async () => {
+  const { valorPropio } = await import('../src/lib/tipoPropio.js');
+  const ESPECIALES = { agenda: () => null };
+  const ALIAS = { boletas: 'boleteria' };
+  for (const k of ['constructor', '__proto__', 'toString', 'hasOwnProperty', 'valueOf']) {
+    assert.equal(valorPropio(ESPECIALES, k), undefined, k);
+    assert.equal(valorPropio(ALIAS, k), undefined, k);
+  }
+  assert.equal(typeof valorPropio(ESPECIALES, 'agenda'), 'function');
+  assert.equal(valorPropio(ALIAS, 'boletas'), 'boleteria');
+  assert.equal(valorPropio(ALIAS, undefined), undefined);
+});

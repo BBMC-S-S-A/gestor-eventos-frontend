@@ -2446,7 +2446,7 @@ function RegistrarStandEditor({ data, onChange }) {
         <input value={data.texto_boton || ''} onChange={e => onChange({ ...data, texto_boton: e.target.value })}
           placeholder="Texto del botón" className="input rounded-xl py-2 text-sm" />
         <input value={data.url || ''} onChange={e => onChange({ ...data, url: e.target.value })}
-          placeholder="URL (boletas o contacto)" className="input rounded-xl py-2 text-sm" />
+          placeholder="#boletas, https://… o wa.me/…" className="input rounded-xl py-2 text-sm" />
       </div>
       <p className="text-[11px] text-text-3">Apunta el botón a tu sección de Boletas (donde esté la boleta de Stand) o a un formulario de contacto. Al comprarla, la empresa recibe su ficha para llenar, que aparece en el mapa y el directorio.</p>
     </div>

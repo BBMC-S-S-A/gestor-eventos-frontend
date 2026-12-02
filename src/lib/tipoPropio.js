@@ -20,3 +20,11 @@ export function propioConComponente(catalogo, clave, campo) {
   /* Componente de función, de clase, o envuelto (memo/lazy/forwardRef son objetos con $$typeof). */
   return (typeof C === 'function' || (C && typeof C === 'object' && C.$$typeof)) ? v : null;
 }
+
+/* Como `propio`, pero devuelve el valor sea del tipo que sea (un componente,
+ * un texto…). Para tablas como ESPECIALES o EMBED_ALIAS, que se consultan con
+ * un trozo de la URL: `/embed/x/constructor` no debe dar `Object`. */
+export function valorPropio(tabla, clave) {
+  if (typeof clave !== 'string' || !tabla || typeof tabla !== 'object') return undefined;
+  return Object.prototype.hasOwnProperty.call(tabla, clave) ? tabla[clave] : undefined;
+}
