@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
-import { BLOCKS } from '../blocks.jsx';
+import { BLOCKS, bloqueDe } from '../blocks.jsx';
+import { propio } from '../../../../lib/tipoPropio.js';
 import { enlaceSeguro, enlaceExterno } from '../../../../lib/enlaceSeguro.js';
 
 /* ──────────────────────────────────────────────────────────────────
@@ -135,6 +136,9 @@ export const BLOQUES_INCRUSTABLES = Object.keys(BLOCKS)
   .filter(k => !['portada', 'titulo'].includes(k))
   .map(k => ({ value: k, label: BLOCKS[k].label }));
 
+/* El elemento del catálogo de tipo `tipo`, o null si no es propio de ELEMENTOS. */
+export function elementoDe(tipo) { return propio(ELEMENTOS, tipo); }
+
 /* ── Render de un elemento (compartido editor ↔ público) ── */
 export function ElementoRender({ el, evento, publico = false, onReservar, animar = false, animKey = 0 }) {
   const p = el.props || {};
@@ -210,7 +214,8 @@ function renderInner(el, p, evento, publico, onReservar, activarAnim, animKey) {
         : <div className="w-full h-full flex items-center justify-center text-xs text-text-3 border-2 border-dashed border-border-2 rounded-2xl">Pega un link de YouTube/Vimeo</div>;
     }
     case 'bloque': {
-      const B = BLOCKS[p.bloque];
+      /* Sólo un tipo propio de BLOCKS con Preview; `constructor`, `toString`… no. */
+      const B = bloqueDe(p.bloque);
       if (!B) return <div className="w-full h-full flex items-center justify-center text-xs text-text-3 border-2 border-dashed border-border-2 rounded-2xl">Elige la sección a la derecha</div>;
       const Pv = B.Preview;
       return (

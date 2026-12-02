@@ -12,6 +12,7 @@ import ImagePicker from '../../../components/ui/ImagePicker.jsx';
 import WalletCard from '../../../components/public/WalletCard.jsx';
 import { paletaEscarapela, varsDeMarca, disenoDeEntrada } from '../../../lib/paletaEscarapela.js';
 import { idsInvitados } from '../../../lib/invitacion.js';
+import { propio, propioConComponente } from '../../../lib/tipoPropio.js';
 import { COVER_ASPECTOS, coverLayout } from '../../../components/public/EventChrome.jsx';
 import { tipoEspacio } from '../../../lib/espacio.js';
 import LlamaZona from '../../../components/aforo/LlamaZona.jsx';
@@ -2706,6 +2707,13 @@ export const BLOCKS = {
     Editor: SeparadorEditor, Preview: SeparadorPreview,
   },
 };
+
+/* El bloque del tipo `tipo` sólo si es propio de BLOCKS y tiene `Preview`;
+   si no, null. Nunca indexar BLOCKS con un tipo que viene de datos (ver
+   lib/tipoPropio.js). */
+export function bloqueDe(tipo) { return propioConComponente(BLOCKS, tipo, 'Preview'); }
+/* Para lo que no se pinta (etiqueta, defaults, Editor): basta con que sea propio. */
+export function infoBloque(tipo) { return propio(BLOCKS, tipo); }
 
 export const BLOCK_TYPES_SISTEMA = Object.keys(BLOCKS).filter(k => BLOCKS[k].category === 'sistema');
 export const BLOCK_TYPES_CUSTOM  = Object.keys(BLOCKS).filter(k => BLOCKS[k].category === 'custom');

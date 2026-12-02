@@ -6,7 +6,8 @@ import { eventosApi } from '../../api/eventos.js';
 import { pagosApi }   from '../../api/pagos.js';
 import { promocionesApi } from '../../api/promociones.js';
 import { waitlistApi } from '../../api/waitlist.js';
-import { BLOCKS, BLOCK_TYPES_SISTEMA } from '../events/editor/blocks.jsx';
+import { BLOCK_TYPES_SISTEMA, bloqueDe } from '../events/editor/blocks.jsx';
+import BloqueSeguro from '../../components/public/BloqueSeguro.jsx';
 import { BrandingProvider, BrandHeader, PoweredBy, RedesCompactas } from '../../components/public/Branding.jsx';
 import { blocksVisibles, redesDelEvento, resolveBranding, coverLayout, navbarConfig, seccionesDe, NAVBAR_ALINEACION } from '../../components/public/EventChrome.jsx';
 import { claseEnlaceSeccion, estiloEnlaceSeccion } from '../../lib/enlaceSeccion.js';
@@ -704,15 +705,19 @@ export default function EventoPublicoPage() {
             if (block.type === 'lienzo') {
               return (
                 <div key={block.id} className="animate-[fadeUp_0.4s_ease_both] -mx-4 sm:mx-0">
-                  <CanvasPublico
-                    canvas={block.data?.canvas}
-                    evento={evento}
-                    boletasRender={<BloqueBoletasCanvas evento={evento} onReservar={setReservaTipo} onWaitlist={setWaitlistTipo} />}
-                  />
+                  <BloqueSeguro nombre="lienzo">
+                    <CanvasPublico
+                      canvas={block.data?.canvas}
+                      evento={evento}
+                      boletasRender={<BloqueBoletasCanvas evento={evento} onReservar={setReservaTipo} onWaitlist={setWaitlistTipo} />}
+                    />
+                  </BloqueSeguro>
                 </div>
               );
             }
-            const B = BLOCKS[block.type];
+            /* Sólo tipos propios de BLOCKS con Preview: un `constructor` o
+               `toString` guardado se omite en vez de tumbar la página. */
+            const B = bloqueDe(block.type);
             if (!B) return null;
             const Preview = B.Preview;
             const animCls = { aparecer: 'gk-anim-fade', subir: 'gk-anim-up', bajar: 'gk-anim-down', zoom: 'gk-anim-zoom', izq: 'gk-anim-left', der: 'gk-anim-right', rebote: 'gk-anim-bounce', girar: 'gk-anim-rotate', voltear: 'gk-anim-flip', desenfoque: 'gk-anim-blur' }[block.data?._anim] || 'animate-[fadeUp_0.4s_ease_both]';
@@ -721,7 +726,9 @@ export default function EventoPublicoPage() {
             return (
               <div key={block.id} id={block.type === 'tickets' ? 'boletas-de-la-pagina' : undefined}
                 className={`gk-bloque ${animCls} ${ancho}`} style={animStyle}>
-                <Preview data={block.data || {}} evento={evento} onReservar={setReservaTipo} onWaitlist={setWaitlistTipo} />
+                <BloqueSeguro nombre={block.type}>
+                  <Preview data={block.data || {}} evento={evento} onReservar={setReservaTipo} onWaitlist={setWaitlistTipo} />
+                </BloqueSeguro>
               </div>
             );
           })}
@@ -2275,7 +2282,7 @@ function SalidaAWebPropia({ evento }) {
 
 /* Boletas funcionales incrustadas en el lienzo libre */
 export function BloqueBoletasCanvas({ evento, onReservar, onWaitlist }) {
-  const B = BLOCKS['tickets'];
+  const B = bloqueDe('tickets');
   if (!B) return null;
   const Preview = B.Preview;
   return <Preview data={{}} evento={evento} onReservar={onReservar} onWaitlist={onWaitlist} />;

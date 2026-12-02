@@ -177,7 +177,8 @@ test('la vista de datos edita el mismo contrato que valida el servidor', () => {
      página por MCP y que el servidor pueda decir que no. */
   const src = readFileSync(join(SRC, 'pages/events/editor/VistaDesarrollador.jsx'), 'utf8');
   const codigo = sinComentarios(src);
-  assert.match(codigo, /BLOCKS\[/, 'la vista de datos ya no comprueba el tipo contra el catálogo');
+  /* bloqueDe(): el catálogo, pero sólo con claves propias (no `constructor`…). */
+  assert.match(codigo, /bloqueDe\(/, 'la vista de datos ya no comprueba el tipo contra el catálogo');
   assert.ok(!/dangerouslySetInnerHTML/.test(codigo), 'la vista de datos pinta HTML crudo');
   /* El alcance: la página entera o un bloque suelto. Es lo que se pidió. */
   assert.match(codigo, /Toda la página/, 'ya no se puede mirar la página entera');

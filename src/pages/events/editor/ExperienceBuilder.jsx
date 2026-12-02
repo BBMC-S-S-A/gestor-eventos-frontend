@@ -12,7 +12,7 @@ import { agendaApi } from '../../../api/agenda.js';
 import { recompensasApi } from '../../../api/loyalty.js';
 import { useToast } from '../../../context/ToastContext.jsx';
 import Spinner from '../../../components/ui/Spinner.jsx';
-import { BLOCKS, BLOCK_TYPES_SISTEMA, BLOCK_TYPES_CUSTOM } from './blocks.jsx';
+import { BLOCK_TYPES_SISTEMA, BLOCK_TYPES_CUSTOM, bloqueDe, infoBloque } from './blocks.jsx';
 import { TEMPLATES, instanciarTemplate } from './templates.jsx';
 import CanvasEditor from './canvas/CanvasEditor.jsx';
 import CanvasPublico from './canvas/CanvasPublico.jsx';
@@ -227,7 +227,7 @@ export default function ExperienceBuilder({ evento, onClose, abrirEnDatos = fals
   const updateBlockData = (id, data) => setBlocks(bs => bs.map(b => b.id === id ? { ...b, data } : b));
 
   const addBlock = (type) => {
-    const defaults = type === 'lienzo' ? { canvas: { alto: 620, elementos: [] } } : structuredClone(BLOCKS[type]?.defaults || {});
+    const defaults = type === 'lienzo' ? { canvas: { alto: 620, elementos: [] } } : structuredClone(infoBloque(type)?.defaults || {});
     const nuevo = { id: uid(), type, data: defaults };
     setBlocks(bs => [...bs, nuevo]);
     setSelId(nuevo.id);
@@ -307,8 +307,8 @@ export default function ExperienceBuilder({ evento, onClose, abrirEnDatos = fals
   };
 
   const tiposDisponibles = ['lienzo', ...BLOCK_TYPES_SISTEMA, ...BLOCK_TYPES_CUSTOM];
-  const labelDe = (type) => type === 'lienzo' ? 'Lienzo libre' : (BLOCKS[type]?.label || type);
-  const IconDe  = (type) => type === 'lienzo' ? IcLienzo : (BLOCKS[type]?.icon || IcLienzo);
+  const labelDe = (type) => type === 'lienzo' ? 'Lienzo libre' : (infoBloque(type)?.label || type);
+  const IconDe  = (type) => type === 'lienzo' ? IcLienzo : (infoBloque(type)?.icon || IcLienzo);
 
   return (
     <div className="space-y-3">
@@ -590,7 +590,7 @@ export default function ExperienceBuilder({ evento, onClose, abrirEnDatos = fals
                   <div className="absolute bottom-12 left-2 right-2 z-30 card-glass rounded-xl p-1.5 max-h-72 overflow-y-auto no-scrollbar space-y-0.5">
                     {tiposDisponibles.map(t => {
                       const Icon = IconDe(t);
-                      const yaExiste = BLOCKS[t]?.category === 'sistema' && page?.blocks?.some(x => x?.type === t);
+                      const yaExiste = infoBloque(t)?.category === 'sistema' && page?.blocks?.some(x => x?.type === t);
                       return (
                         <button key={t} disabled={yaExiste} onClick={() => addBlock(t)}
                           className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] text-text-1 hover:bg-surface-2 disabled:opacity-35 transition-colors text-left">
@@ -666,7 +666,7 @@ export default function ExperienceBuilder({ evento, onClose, abrirEnDatos = fals
                     </div>
                   );
                 }
-                if (b.type !== 'lienzo' && !BLOCKS[b.type]) return null;
+                if (b.type !== 'lienzo' && !bloqueDe(b.type)) return null;
                 return (
                   <SeccionSortable key={b.id} b={b} activo={activo} evento={eventoVista}
                     label={labelDe(b.type)}
@@ -712,7 +712,7 @@ export default function ExperienceBuilder({ evento, onClose, abrirEnDatos = fals
             </header>
             <div className="flex-1 min-h-0 p-4 space-y-4 overflow-y-auto">
               {(() => {
-                const Ed = BLOCKS[sel.type]?.Editor;
+                const Ed = infoBloque(sel.type)?.Editor;
                 return Ed ? (
                   <Ed data={sel.data || {}} evento={eventoVista} onChange={(d) => updateBlockData(sel.id, d)} />
                 ) : null;
@@ -896,7 +896,7 @@ export function claseAncho(v) {
 function SeccionSortable({ b, activo, evento, label, onSelect, barra, onDataChange }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: b.id });
   const esLienzo = b.type === 'lienzo';
-  const B = BLOCKS[b.type];
+  const B = bloqueDe(b.type);
   /* Cuando la sección está seleccionada, sus sub-elementos (speakers, FAQ,
      galería, redes) se pueden arrastrar directamente en la vista previa. */
   const reorder = activo && onDataChange ? { onChange: onDataChange } : undefined;

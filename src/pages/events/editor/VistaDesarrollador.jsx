@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { BLOCKS, BLOCK_TYPES_SISTEMA, BLOCK_TYPES_CUSTOM } from './blocks.jsx';
+import { BLOCK_TYPES_SISTEMA, BLOCK_TYPES_CUSTOM, bloqueDe, infoBloque } from './blocks.jsx';
 import { confirmDialog } from '../../../components/ui/Confirm.jsx';
 
 /* La página vista como datos, y sacada de aquí en el trozo que haga falta.
@@ -111,7 +111,7 @@ export default function VistaDesarrollador({
         setFallo('Un bloque tiene que ser un objeto.'); return;
       }
       if (!leido.type) { setFallo('Al bloque le falta el `type`.'); return; }
-      if (!BLOCKS[leido.type]) { setFallo(`«${leido.type}» no es un tipo de bloque conocido.`); return; }
+      if (leido.type !== 'lienzo' && !bloqueDe(leido.type)) { setFallo(`«${leido.type}» no es un tipo de bloque conocido.`); return; }
       /* El id se conserva aunque venga otro: un embed ya pegado en otra web
          apunta a este bloque por su id, y cambiarlo lo deja en blanco sin que
          nadie se entere hasta que alguien visita esa otra web. */
@@ -119,7 +119,7 @@ export default function VistaDesarrollador({
     } else {
       const lista = Array.isArray(leido?.blocks) ? leido.blocks : null;
       if (!lista) { setFallo('La página tiene que traer una lista `blocks`.'); return; }
-      const malo = lista.find(b => !b?.type || !BLOCKS[b.type]);
+      const malo = lista.find(b => !b?.type || (b.type !== 'lienzo' && !bloqueDe(b.type)));
       if (malo) { setFallo(`«${malo?.type || '(sin type)'}» no es un tipo de bloque conocido.`); return; }
       onAplicar(pagina.id, () => lista.map(b => ({ ...b, id: b.id || uid() })));
     }
@@ -173,7 +173,7 @@ export default function VistaDesarrollador({
             </optgroup>
             <optgroup label="Bloques de esta página">
               {bloques.map(b => (
-                <option key={b.id} value={b.id}>{BLOCKS[b.type]?.label || b.type}</option>
+                <option key={b.id} value={b.id}>{infoBloque(b.type)?.label || (b.type === 'lienzo' ? 'Lienzo libre' : b.type)}</option>
               ))}
             </optgroup>
           </select>
