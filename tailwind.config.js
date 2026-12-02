@@ -1,6 +1,10 @@
 /** @type {import('tailwindcss').Config} */
 export default {
   content: ['./index.html', './src/**/*.{js,jsx}'],
+  /* Los tonos de estado se componen en tiempo de ejecución (`estado-${tono}`
+     en StatusBadge y ErrorState): el escáner de clases no los ve y los
+     borraría del CSS. */
+  safelist: [{ pattern: /^estado-(info|progreso|ok|alerta|error|neutro)$/ }],
   theme: {
     extend: {
       colors: {
@@ -53,9 +57,32 @@ export default {
           DEFAULT: 'rgb(var(--color-topbar) / <alpha-value>)',
           line   : 'rgb(var(--color-topbar-line) / var(--topbar-line-alpha))',
         },
+        /* Tinta sobre relleno: lo que va encima de `bg-accent` y `bg-primary`. */
+        'on-accent' : 'rgb(var(--color-on-accent) / <alpha-value>)',
+        'on-primary': 'rgb(var(--color-on-primary) / <alpha-value>)',
+        'accent-text': 'rgb(var(--color-accent-text) / <alpha-value>)',
+        /* Estados (UI-16): `text-estado-ok`, `bg-estado-ok-fondo`, `border-estado-ok-borde`… */
+        ...Object.fromEntries(['info', 'progreso', 'ok', 'alerta', 'error', 'neutro'].flatMap(e => [
+          [`estado-${e}`, `rgb(var(--estado-${e}-texto) / <alpha-value>)`],
+          [`estado-${e}-fondo`, `rgb(var(--estado-${e}-fondo) / <alpha-value>)`],
+          [`estado-${e}-borde`, `rgb(var(--estado-${e}-borde) / <alpha-value>)`],
+        ])),
         'text-1'   : 'rgb(var(--color-text-1) / <alpha-value>)',
         'text-2'   : 'rgb(var(--color-text-2) / <alpha-value>)',
         'text-3'   : 'rgb(var(--color-text-3) / <alpha-value>)',
+      },
+      /* El dorado como TEXTO no es el mismo que como relleno (UI-04): sobre
+         papel el latón da 2,18:1. Sólo cambian las utilidades `text-*`;
+         `bg-accent`, `border-accent`, etc. siguen leyendo el color de marca.
+         En oscuro los tokens valen lo mismo que antes. */
+      textColor: {
+        accent : {
+          DEFAULT: 'rgb(var(--color-accent-text) / <alpha-value>)',
+          light  : 'rgb(var(--color-accent-light-text) / <alpha-value>)',
+        },
+        primary: {
+          light  : 'rgb(var(--color-primary-light-text) / <alpha-value>)',
+        },
       },
       fontFamily: {
         sans: ['Inter', 'system-ui', 'sans-serif'],
