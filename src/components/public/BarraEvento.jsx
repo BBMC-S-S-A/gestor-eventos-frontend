@@ -74,14 +74,7 @@ export default function BarraEvento({ actual, evento: eventoProp = null }) {
   return (
     <header className="mb-6 space-y-3">
       <Link to={`/explorar/${slug}`} className="flex items-center gap-3 min-w-0 group w-fit">
-        {logoUrl
-          ? <img src={logoUrl} alt="" className="w-10 h-10 rounded-full object-cover flex-shrink-0" />
-          : (
-            <div className="w-10 h-10 rounded-full flex items-center justify-center text-white font-bold text-sm flex-shrink-0"
-                 style={{ background: 'linear-gradient(135deg, var(--brand-primary, #C9A227), var(--brand-accent, #E0B12B))' }}>
-              {(nombreOrg || 'E').charAt(0).toUpperCase()}
-            </div>
-          )}
+        {logoUrl && <img src={logoUrl} alt="" className="w-10 h-10 rounded-full object-cover flex-shrink-0" />}
         <div className="min-w-0">
           <p className="text-base font-bold font-display text-text-1 tracking-tight truncate group-hover:underline">
             {evento.titulo}

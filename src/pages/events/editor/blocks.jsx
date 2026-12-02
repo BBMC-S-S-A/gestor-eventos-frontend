@@ -348,7 +348,7 @@ function InfoPreview({ data = {}, evento, isEditor }) {
     ['fecha',     'Fecha',     evento.fecha_inicio ? fecha : null],
     ['lugar',     'Lugar',     evento.location_nombre],
     ['modalidad', 'Modalidad', modalidad],
-    ['organiza',  'Organiza',  evento.organizador?.empresa || evento.organizador?.nombre],
+    ['organiza',  'Organiza',  evento.page_json?.branding?.plataforma],  /* marca del evento, no la cuenta dueña */
     ['aforo',     'Cupos',     evento.aforo_total ? `${libres} de ${evento.aforo_total}` : null],
     /* La edad mínima estaba SÓLO en el paso de pago, como una casilla que
        confirmar. O sea que alguien miraba el evento, decidía ir, rellenaba

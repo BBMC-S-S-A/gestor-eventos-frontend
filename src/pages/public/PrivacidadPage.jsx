@@ -78,7 +78,7 @@ export default function PrivacidadPage() {
         <p>Usamos proveedores de infraestructura que procesan datos por cuenta nuestra, bajo sus propias medidas de seguridad:</p>
         <Lista items={[
           'Supabase (base de datos, autenticación y almacenamiento de archivos — servidores en la nube, EE. UU./UE).',
-          'Vercel (alojamiento del sitio web) y Render (alojamiento del servidor de la aplicación).',
+          'cPanel (alojamiento del sitio web y del servidor de la aplicación).',
           'Mercado Pago (procesamiento de pagos, cuando el organizador lo habilita).',
           'Anthropic (procesamiento de las conversaciones con el asistente Gestbot).',
           'Google (inicio de sesión con Google, si lo eliges).',

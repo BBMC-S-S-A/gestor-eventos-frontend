@@ -143,5 +143,3 @@ scripts/               utilidades (auditoría de i18n…)
 - **Fusionar no es desplegar** en la API: se publica a mano en cPanel.
 - **`QR_JWT_SECRET` en la API debe ser el mismo en todos los entornos**; si
   cambia, las boletas ya emitidas dejan de validar en el escáner.
-- Los archivos de configuración de Vercel que queden en el repositorio son
-  históricos.

@@ -30,7 +30,7 @@ picos — la apertura de registros y el recordatorio masivo.
 
 | Repo | Dónde vive | Producción |
 |---|---|---|
-| `gestor-eventos-frontend` | React + Vite | Vercel → https://gestekeventost.dpdns.org |
+| `gestor-eventos-frontend` | React + Vite | cPanel → https://gestekeventost.dpdns.org |
 | `gestor-eventos-backend` | Express | cPanel → https://api.gestekeventost.dpdns.org |
 
 La base es **Supabase** (`yopontbwgdybfsniqawz`, **plan free**), Postgres 17.

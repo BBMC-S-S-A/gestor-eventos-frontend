@@ -20,7 +20,7 @@ lo que toque backend o base de datos se avisa antes.
 > | Migraciones 0060–0068 | ✅ aplicadas |
 > | Migración 0069 (constancia legal) | ⏸️ escrita, **sin aplicar** |
 > | Backend (Render) | ✅ auto-deploy desde `main` |
-> | Frontend (Vercel) | ✅ auto-deploy desde `main` |
+> | Frontend (cPanel) | ✅ deploy desde la rama `deploy` |
 >
 > **Los dos repos despliegan solos al hacer push a `main`.** No hay que lanzar
 > nada a mano.

@@ -7,8 +7,8 @@ import { pagosApi }   from '../../api/pagos.js';
 import { promocionesApi } from '../../api/promociones.js';
 import { waitlistApi } from '../../api/waitlist.js';
 import { BLOCKS, BLOCK_TYPES_SISTEMA } from '../events/editor/blocks.jsx';
-import { BrandingProvider, BrandHeader, PoweredBy } from '../../components/public/Branding.jsx';
-import { blocksVisibles, coverLayout, navbarConfig, seccionesDe, NAVBAR_ALINEACION } from '../../components/public/EventChrome.jsx';
+import { BrandingProvider, BrandHeader, PoweredBy, RedesCompactas } from '../../components/public/Branding.jsx';
+import { blocksVisibles, redesDelEvento, resolveBranding, coverLayout, navbarConfig, seccionesDe, NAVBAR_ALINEACION } from '../../components/public/EventChrome.jsx';
 import { claseEnlaceSeccion, estiloEnlaceSeccion } from '../../lib/enlaceSeccion.js';
 import CanvasPublico from '../events/editor/canvas/CanvasPublico.jsx';
 import Turnstile, { turnstileActivo } from '../../components/public/Turnstile.jsx';
@@ -294,16 +294,12 @@ export default function EventoPublicoPage() {
   const pillAlign = NAVBAR_ALINEACION[nav.alineacion] || 'justify-center';
   /* White Label del evento (page_json.branding) pisa el branding del
      organizador SOLO en esta página — corazón de iFrame. */
-  const brandingEvento = evento.page_json?.branding || {};
-  const organizador = {
-    ...(evento.organizador || {}),
-    branding: { ...((evento.organizador || {}).branding || {}), ...brandingEvento },
-    ...(brandingEvento.logo_url ? { empresa_logo_url: brandingEvento.logo_url } : {}),
-  };
-  const logoUrl = organizador?.empresa_logo_url;
-  const nombreOrg = organizador?.branding?.plataforma || organizador?.empresa || organizador?.nombre;
+  /* Identidad del EVENTO (logo + título + sus redes), no la de la cuenta
+     que lo administra. `organizador` queda sólo para el tema de marca. */
+  const { organizador, logoUrl, identidad } = resolveBranding(evento);
+  const redes = redesDelEvento(pages);
 
-  /* La identidad del organizador y sus páginas, para meterlas DENTRO de la
+  /* El logo del evento y sus páginas, para meterlas DENTRO de la
      barra de salidas.
    *
    * Antes esto era una segunda barra fija flotando por debajo de la primera,
@@ -315,14 +311,7 @@ export default function EventoPublicoPage() {
   const grupoPaginas = (
     <div className="flex items-center gap-1 min-w-0">
       <div className="flex-shrink-0 pr-1.5">
-        {logoUrl
-          ? <img src={logoUrl} alt="" className="w-8 h-8 rounded-full object-cover" />
-          : (
-            <div className="w-8 h-8 rounded-full flex items-center justify-center text-white font-bold text-xs"
-                 style={{ background: `linear-gradient(135deg, var(--brand-primary), var(--brand-accent))` }}>
-              {(nombreOrg || 'O').charAt(0).toUpperCase()}
-            </div>
-          )}
+        {logoUrl && <img src={logoUrl} alt="" className="w-8 h-8 rounded-full object-cover" />}
       </div>
       {pages.length > 1 && (
         <div className="flex items-center gap-1 overflow-x-auto no-scrollbar">
@@ -555,18 +544,17 @@ export default function EventoPublicoPage() {
               );
             })()}
 
-            {nombreOrg && (
-              <p className="text-xs text-text-3 text-center mt-3">
-                Presentado por <span className="text-text-2 font-medium">{nombreOrg}</span>
-              </p>
-            )}
+            {redes.length > 0 && <div className="mt-3"><RedesCompactas redes={redes} /></div>}
           </div>
         ) : (
           <>
             {/* Fallback sin portada: logo grande centrado + pestañas como antes */}
-            <div className="mb-8">
-              <BrandHeader organizador={organizador} size="lg" />
-            </div>
+            {(logoUrl || redes.length > 0) && (
+              <div className="mb-8 space-y-3">
+                {logoUrl && <BrandHeader organizador={identidad} size="lg" />}
+                <RedesCompactas redes={redes} />
+              </div>
+            )}
           </>
         )}
 

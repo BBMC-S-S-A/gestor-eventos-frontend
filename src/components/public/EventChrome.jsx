@@ -13,19 +13,41 @@
    el White Label del evento (page_json.branding) pisa el del organizador. */
 export function resolveBranding(evento) {
   const brandingEvento = evento?.page_json?.branding || {};
+  /* `organizador` sólo sirve para el tema (colores, fuente, pie): la identidad
+     que se muestra es la del EVENTO, nunca la de la cuenta que lo administra
+     (suele ser de una agencia). Logo: sólo el del evento; sin logo, nada. */
   const organizador = {
-    ...(evento?.organizador || {}),
     branding: { ...((evento?.organizador || {}).branding || {}), ...brandingEvento },
-    ...(brandingEvento.logo_url ? { empresa_logo_url: brandingEvento.logo_url } : {}),
   };
-  const logoUrl = organizador?.empresa_logo_url;
-  const nombreOrg =
-    organizador?.branding?.plataforma ||
-    organizador?.empresa ||
-    organizador?.nombre ||
-    evento?.titulo ||
-    'Evento';
-  return { organizador, logoUrl, nombreOrg };
+  const logoUrl = brandingEvento.logo_url || null;
+  const nombreOrg = brandingEvento.plataforma || evento?.titulo || 'Evento';
+  /* Lo que pinta BrandHeader: logo y título del evento y SUS redes. */
+  const identidad = {
+    empresa: nombreOrg,
+    empresa_logo_url: logoUrl,
+    branding: {
+      plataforma: nombreOrg,
+      tagline: brandingEvento.tagline,
+      web: brandingEvento.web,
+      instagram: brandingEvento.instagram,
+      whatsapp: brandingEvento.whatsapp,
+    },
+  };
+  return { organizador, logoUrl, nombreOrg, identidad };
+}
+
+/* Redes del evento: las del bloque `redes` de la landing, en todas sus páginas. */
+export function redesDelEvento(pages) {
+  const out = [];
+  for (const pg of pages || []) {
+    for (const b of pg?.blocks || []) {
+      if (b?.type !== 'redes' || b.data?.oculto) continue;
+      for (const it of b.data?.items || []) {
+        if (it?.url?.trim()) out.push({ tipo: it.tipo || 'web', url: it.url.trim() });
+      }
+    }
+  }
+  return out;
 }
 
 /* Tamaño/forma de la imagen de portada — configurable desde el bloque "Portada".
@@ -111,19 +133,12 @@ export function blocksVisibles(page, hasCover) {
    onNav(index) recibe el índice 0-based; si no se pasa, los botones no navegan
    (útil como representación fiel dentro del editor). */
 export function EventNavbar({ evento, pages, activeIdx = 0, onNav }) {
-  const { logoUrl, nombreOrg } = resolveBranding(evento);
+  const { logoUrl } = resolveBranding(evento);
   const mostrarTabs = pages.length > 1;
   return (
     <div className="flex items-center gap-1 bg-surface/80 backdrop-blur-md border border-border-2 rounded-full px-1.5 py-1.5 shadow-lg overflow-x-auto no-scrollbar">
       <div className="flex-shrink-0 pl-1 pr-1.5">
-        {logoUrl
-          ? <img src={logoUrl} alt="" className="w-8 h-8 rounded-full object-cover" />
-          : (
-            <div className="w-8 h-8 rounded-full flex items-center justify-center text-white font-bold text-xs"
-                 style={{ background: 'linear-gradient(135deg, var(--brand-primary, #C9A227), var(--brand-accent, #E0B12B))' }}>
-              {(nombreOrg || 'O').charAt(0).toUpperCase()}
-            </div>
-          )}
+        {logoUrl && <img src={logoUrl} alt="" className="w-8 h-8 rounded-full object-cover" />}
       </div>
       {mostrarTabs && pages.map((p, i) => (
         <button
