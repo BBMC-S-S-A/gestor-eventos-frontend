@@ -7,7 +7,7 @@ import { supabase } from '../../lib/supabase.js';
 import { pagosApi } from '../../api/pagos.js';
 
 /* Conexión de la cuenta de Mercado Pago del organizador.
-   Reutilizable: se usa en Ajustes → Pagos y en cada evento → Comercial → Pagos.
+   Reutilizable: se usa en Ajustes → Pagos y en cada evento → Entradas y dinero → Pagos.
    La cuenta MP es a nivel de organización (vive en profiles del owner), así que
    conectarla aquí habilita el checkout online en TODOS los eventos del organizador.
    El access token nunca se expone: se guarda del lado servidor. */

@@ -150,7 +150,7 @@ export default function InvitacionesSection({ evento }) {
               {creando ? <><Spinner size="sm" /> Creando…</> : 'Crear invitación'}
             </button>
             <p className="text-xs text-text-3 leading-relaxed">
-              Se emite una cortesía (gratis) con QR. El invitado aparece en Clientes y Check-in, y su carnet imprimible sale en <strong className="text-text-2">Asistentes → Credenciales</strong>.
+              Se emite una cortesía (gratis) con QR. El invitado aparece en Clientes y Check-in, y su carnet imprimible sale en <strong className="text-text-2">Asistentes → Acreditación</strong>.
             </p>
           </div>
         </form>

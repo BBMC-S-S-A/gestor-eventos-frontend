@@ -42,7 +42,7 @@ export default function AutomatizacionesSection({ evento }) {
           <h2 className="text-2xl font-bold font-display text-text-1 tracking-tight">Automatizaciones</h2>
           <p className="text-sm text-text-2 mt-1">Reglas simples «cuando pasa X, haz Y». Se ejecutan solas durante el evento.</p>
         </div>
-        <button onClick={guardar} disabled={saving} className="btn-primary">{saving ? <><Spinner size="sm" /> Guardando…</> : 'Guardar'}</button>
+        <button onClick={guardar} disabled={saving} className={reglas.length === 0 ? 'hidden' : 'btn-primary'}>{saving ? <><Spinner size="sm" /> Guardando…</> : 'Guardar'}</button>
       </div>
 
       {reglas.length === 0 ? (

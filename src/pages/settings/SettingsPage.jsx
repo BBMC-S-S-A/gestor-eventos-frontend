@@ -915,7 +915,7 @@ export function PagosTab() {
         <div className="card-header">
           <h3 className="text-sm font-semibold text-text-1">Cómo funciona</h3>
         </div>
-        <ul className="card-body text-sm text-text-2 space-y-2 leading-relaxed list-disc pl-5">
+        <ul className="card-body text-sm text-text-2 space-y-2 leading-relaxed list-disc list-inside">
           <li>Cada comprador paga directo a TU cuenta de Mercado Pago. GESTEK no toca el dinero.</li>
           <li>Cuando MP confirma el pago, recibimos un webhook y marcamos la boleta como <strong>pagada</strong> automáticamente.</li>
           <li>El comprador queda redirigido a su página <code className="font-mono">/mi-ticket/&lt;código&gt;</code> con el QR listo para el check-in.</li>
@@ -1391,7 +1391,7 @@ export function NotificacionesTab() {
         <div className="card-header">
           <h3 className="text-sm font-semibold text-text-1">Cómo funciona</h3>
         </div>
-        <ul className="card-body text-sm text-text-2 space-y-2 leading-relaxed list-disc pl-5">
+        <ul className="card-body text-sm text-text-2 space-y-2 leading-relaxed list-disc list-inside">
           <li>Cada dispositivo (laptop, móvil, tablet) se suscribe por separado. Activalas en cada uno donde uses GESTEK.</li>
           <li>Si cerrás el navegador o reiniciás el dispositivo, las notificaciones siguen llegando.</li>
                   </ul>

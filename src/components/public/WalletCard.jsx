@@ -61,7 +61,7 @@ export default function WalletCard({ design = WALLET_DEFECTO, evento = {}, ticke
       <div className="flex items-end justify-between gap-4">
         <div className="min-w-0">
           <p className="text-[10px] uppercase tracking-widest" style={{ color: sub }}>Titular</p>
-          <p className="text-base font-semibold truncate">{nombre}</p>
+          <p className="text-base font-semibold line-clamp-2 break-words">{nombre}</p>
           <div className="flex items-center gap-2 mt-2 flex-wrap">
             {d.mostrar_tipo && <span className="text-[10px] font-semibold uppercase tracking-wider px-2 py-1 rounded-md" style={{ background: chip }}>{tipo}</span>}
             {d.mostrar_puntos && (

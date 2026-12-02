@@ -35,7 +35,7 @@ export default function IntegracionesSection() {
     <div className="max-w-2xl space-y-4">
       <div>
         <h2 className="text-2xl font-bold font-display text-text-1 tracking-tight">Integraciones</h2>
-        <p className="text-sm text-text-2 mt-1">Conecta servicios externos a tu cuenta. Mercado Pago y Wompi se conectan en <b>Comercial → Pagos</b>.</p>
+        <p className="text-sm text-text-2 mt-1">Conecta servicios externos a tu cuenta. Mercado Pago y Wompi se conectan en <b>Entradas y dinero → Pagos</b>.</p>
       </div>
 
       <div className="card">

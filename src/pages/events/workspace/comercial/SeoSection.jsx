@@ -72,7 +72,7 @@ export default function SeoSection({ evento }) {
           <div className="card-header">
             <div>
               <h3 className="text-base font-semibold text-text-1">Seguimiento y píxeles</h3>
-              <p className="text-xs text-text-3 mt-0.5">IDs de analítica web (distinto del dashboard de ventas en Comercial → Analytics).</p>
+              <p className="text-xs text-text-3 mt-0.5">IDs de analítica web (distinto del dashboard de ventas en Resumen → Analytics).</p>
             </div>
           </div>
           <div className="card-body grid sm:grid-cols-2 gap-4">
