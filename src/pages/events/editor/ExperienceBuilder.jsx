@@ -469,9 +469,23 @@ export default function ExperienceBuilder({ evento, onClose, abrirEnDatos = fals
           JSON porque es lo que busca casi todo el que abre este modo. */}
       {verDatos && (
         <PaginaPropiaHtml key={pageId} evento={eventoVista} pagina={page}
-          onAplicarHtml={(html) => setPages(prev => prev.map(p => (p.id === pageId
-            ? (html ? { ...p, modo: 'html', html } : { ...p, modo: undefined, html: undefined })
-            : p)))} />
+          /* El HTML ya NO viaja en la landing: vive en el servidor (borrador y
+             publicado, ver `PaginaPropiaHtml`). Aquí sólo queda el metadato
+             `{id, nombre, modo:'html', version}`. Cuando el servidor crea la
+             página (`'nueva'`), su id sustituye al de esta página, para que
+             guardar la landing la conserve en vez de borrarla. */
+          onPaginaHtml={(pag) => {
+            if (pag) {
+              setPages(prev => prev.map(p => (p.id === pageId
+                ? { ...p, id: pag.id, nombre: pag.nombre || p.nombre, modo: 'html', version: p.version || 0, html: undefined }
+                : p)));
+              setPageId(pag.id);
+            } else {
+              setPages(prev => prev.map(p => (p.id === pageId
+                ? { ...p, modo: undefined, html: undefined, version: undefined }
+                : p)));
+            }
+          }} />
       )}
 
       {verDatos && (

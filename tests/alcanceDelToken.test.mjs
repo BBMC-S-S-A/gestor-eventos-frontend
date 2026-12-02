@@ -75,5 +75,8 @@ test('la advertencia dice lo que ahora es cierto', () => {
      puede hacer se elige. Una advertencia que describe otro comportamiento es
      peor que ninguna. */
   assert.doesNotMatch(PANTALLA, /vale por tu cuenta entera/);
-  assert.match(PANTALLA, /si no eliges\s*\n?\s*nada, puede todo/);
+  /* Y ya no dice «si no eliges nada, puede todo»: no es cierto —sin marcar
+     nada, el token sólo lee— y era justo la frase que empujaba a no elegir. */
+  assert.doesNotMatch(PANTALLA, /si no eliges\s*\n?\s*nada, puede todo/);
+  assert.match(PANTALLA, /Ver información va siempre\. Si no marcas nada más, el token sólo\s*\n?\s*podrá leer/);
 });

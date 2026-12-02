@@ -76,12 +76,16 @@ test('el plan B es local, no producción', () => {
 
 test('la pantalla del conector no ofrece una dirección que no sirve', () => {
   const src = fs.readFileSync(
-    path.join(raiz, 'src', 'pages', 'ajustes', 'ConectarClaude.jsx'), 'utf8');
+    path.join(raiz, 'src', 'components', 'ajustes', 'GuiaConexionMcp.jsx'), 'utf8');
+  /* La dirección la enseña la guía compartida (Ajustes y modo desarrollador);
+     Ajustes la usa, no tiene una copia propia. */
+  assert.match(fs.readFileSync(path.join(raiz, 'src', 'pages', 'ajustes', 'ConectarClaude.jsx'), 'utf8'),
+    /<GuiaConexionMcp \/>/);
 
   /* Sin la variable: se dice, y no se deja copiar. */
   assert.match(src, /!API_DECLARADA \?/,
     'sin VITE_API_URL vuelve a ofrecerse una URL incompleta');
-  assert.match(src, /disabled=\{!API_DECLARADA\}/,
+  assert.match(src, /deshabilitado=\{!API_DECLARADA\}/,
     'el botón de copiar sigue activo sobre una dirección que no sirve');
 
   /* Con localhost: también se dice. Parece una dirección buena, y el conector
