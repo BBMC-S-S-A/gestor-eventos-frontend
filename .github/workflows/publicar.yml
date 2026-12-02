@@ -25,12 +25,8 @@
 # sitio saldría igual. Lo que protege `main` tiene que proteger también lo que
 # se publica.
 #
-# ── Por qué se fuerza la rama en vez de acumular commits ──────────────────
-#
-# La rama `deploy` no es historia, es un estado: lo que tiene que haber en el
-# servidor ahora mismo. Guardar cada build haría crecer el repositorio con
-# bundles que nadie va a mirar nunca — y el historial de verdad, el que dice
-# por qué cambió cada cosa, está en `main`.
+# cPanel actualiza `deploy` por avance rápido. Cada build reemplaza los
+# archivos de esa rama y conserva el commit publicado como padre.
 
 name: Publicar
 
@@ -48,6 +44,8 @@ jobs:
     # Sin esto, un `main` en rojo se publicaría igual.
     if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
+    concurrency:
+      group: publicar-deploy
     permissions:
       # Para poder empujar la rama `deploy`. Es el único permiso que necesita.
       contents: write
@@ -96,16 +94,17 @@ jobs:
 
       - name: Empujar la rama deploy
         run: |
-          cd publicar
-          git init -q -b deploy
+          git fetch --no-tags origin refs/heads/deploy
+          git worktree add --detach salida-deploy FETCH_HEAD
+          cd salida-deploy
+          git rm -qr --ignore-unmatch -- .
+          cp -R ../publicar/. .
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          git commit -q -m "Sitio construido desde ${SHA::7}"
-          git push -f "https://x-access-token:${TOKEN}@github.com/${REPO}.git" deploy
+          git commit -q --allow-empty -m "Sitio construido desde ${SHA::7}"
+          git push origin HEAD:refs/heads/deploy
         env:
-          TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          REPO: ${{ github.repository }}
           SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
 
       - name: Qué quedó publicado
