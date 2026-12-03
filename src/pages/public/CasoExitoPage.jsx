@@ -12,9 +12,12 @@ const RED_ETIQUETA = {
 };
 
 function Tile({ valor, etiqueta, acento }) {
+  /* «Más de 5.000»: el «Más de» va chico arriba y la cifra grande, sin partirse. */
+  const m = /^(más de|cerca de)\s+(.+)$/i.exec(String(valor));
   return (
     <div className="card p-4 sm:p-6">
-      <p className="text-3xl sm:text-5xl font-extrabold leading-none tracking-tight" style={{ color: acento }}>{valor}</p>
+      {m && <p className="text-xs sm:text-sm font-semibold uppercase tracking-wider text-text-3 mb-1">{m[1]}</p>}
+      <p className="text-3xl sm:text-5xl font-extrabold leading-none tracking-tight" style={{ color: acento }}>{m ? m[2] : valor}</p>
       <p className="text-xs sm:text-sm text-text-2 mt-2">{etiqueta}</p>
     </div>
   );
@@ -56,10 +59,14 @@ export default function CasoExitoPage() {
   const fechas = ev.fecha_fin && fmtFecha(ev.fecha_fin) !== fmtFecha(ev.fecha_inicio)
     ? `${fmtFecha(ev.fecha_inicio)} al ${fmtFecha(ev.fecha_fin)}` : fmtFecha(ev.fecha_inicio);
 
+  /* Cifras que escribió soporte (ya redondeadas, «Más de X») van primero:
+     no salen de las boletas de la plataforma sino de la fuente pública. */
+  const curadas = (caso.cifras || []).map(x => ({ valor: x.valor, etiqueta: x.etiqueta }));
   const tiles = [
-    m.asistentes != null && { valor: fmtNum(m.asistentes), etiqueta: 'asistentes que ingresaron' },
-    m.boletas_emitidas != null && { valor: fmtNum(m.boletas_emitidas), etiqueta: 'boletas registradas' },
-    m.tasa_asistencia != null && { valor: `${fmtNum(m.tasa_asistencia)}%`, etiqueta: 'tasa de asistencia' },
+    ...curadas,
+    m.asistentes > 0 && { valor: fmtNum(m.asistentes), etiqueta: 'asistentes que ingresaron' },
+    m.boletas_emitidas > 0 && { valor: fmtNum(m.boletas_emitidas), etiqueta: 'boletas registradas' },
+    m.tasa_asistencia > 0 && { valor: `${fmtNum(m.tasa_asistencia)}%`, etiqueta: 'tasa de asistencia' },
     m.ingreso_total != null && { valor: `$${fmtNum(m.ingreso_total)}`, etiqueta: 'recaudado en boletería (COP)' },
     m.actividades > 0 && { valor: fmtNum(m.actividades), etiqueta: 'actividades en agenda' },
     m.speakers > 0 && { valor: fmtNum(m.speakers), etiqueta: 'speakers' },
@@ -102,6 +109,35 @@ export default function CasoExitoPage() {
             )}
           </section>
         )}
+
+        {caso.necesidad && (
+          <section className="mt-10">
+            <h2 className="text-xl sm:text-2xl font-bold text-text-1 mb-3">La necesidad</h2>
+            <p className="text-text-2 leading-relaxed">{caso.necesidad}</p>
+          </section>
+        )}
+
+        {(caso.ayuda || []).length > 0 && (
+          <section className="mt-10">
+            <h2 className="text-xl sm:text-2xl font-bold text-text-1 mb-3">Cómo ayudó GESTEK</h2>
+            <ul className="grid sm:grid-cols-2 gap-2">
+              {caso.ayuda.map(x => (
+                <li key={x} className="card p-3 text-sm text-text-1 flex gap-2"><span style={{ color: primario }}>&#10003;</span>{x}</li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {(caso.secciones || []).map(sec => (
+          <section key={sec.titulo} className="mt-10">
+            <h2 className="text-xl sm:text-2xl font-bold text-text-1 mb-3">{sec.titulo}</h2>
+            <ul className="grid sm:grid-cols-2 gap-2">
+              {sec.items.map(x => (
+                <li key={x} className="card p-3 text-sm text-text-1">{x}</li>
+              ))}
+            </ul>
+          </section>
+        ))}
 
         {(caso.destacar || []).length > 0 && (
           <section className="mt-10">

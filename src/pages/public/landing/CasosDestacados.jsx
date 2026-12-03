@@ -4,8 +4,8 @@ import { eventosApi } from '../../../api/eventos.js';
 import { fmtNum } from '../../../lib/casoExito.js';
 import { useI18n } from '../../../context/I18nContext.jsx';
 
-/* «Eventos que ya confiaron en GESTEK»: los casos de éxito que soporte marcó
-   como destacados (máx. 4, por orden). Si no hay ninguno o la petición falla,
+/* «Eventos que ya confiaron en GESTEK»: los primeros casos de éxito, en el
+   orden de la lista única que también pinta /casos y las piezas del inicio. Si no hay ninguno o la petición falla,
    no se pinta nada: un hueco o un error aquí no le sirve a nadie. */
 export default function CasosDestacados({ className = '' }) {
   const { t } = useI18n();
@@ -13,7 +13,7 @@ export default function CasosDestacados({ className = '' }) {
 
   useEffect(() => {
     let vivo = true;
-    eventosApi.casosPublicos({ destacados: 1 })
+    eventosApi.casosPublicos()
       .then(d => { if (vivo) setCasos(Array.isArray(d?.casos) ? d.casos.slice(0, 4) : []); })
       .catch(() => { if (vivo) setCasos([]); });
     return () => { vivo = false; };
