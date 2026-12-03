@@ -177,7 +177,8 @@ test('la vista de datos edita el mismo contrato que valida el servidor', () => {
      página por MCP y que el servidor pueda decir que no. */
   const src = readFileSync(join(SRC, 'pages/events/editor/VistaDesarrollador.jsx'), 'utf8');
   const codigo = sinComentarios(src);
-  assert.match(codigo, /BLOCKS\[/, 'la vista de datos ya no comprueba el tipo contra el catálogo');
+  /* bloqueDe(): el catálogo, pero sólo con claves propias (no `constructor`…). */
+  assert.match(codigo, /bloqueDe\(/, 'la vista de datos ya no comprueba el tipo contra el catálogo');
   assert.ok(!/dangerouslySetInnerHTML/.test(codigo), 'la vista de datos pinta HTML crudo');
   /* El alcance: la página entera o un bloque suelto. Es lo que se pidió. */
   assert.match(codigo, /Toda la página/, 'ya no se puede mirar la página entera');
@@ -323,7 +324,11 @@ test('el bloque de código va aislado, y sin `allow-same-origin`', () => {
      Por eso esto se comprueba: es una línea que alguien puede «arreglar» un día
      para que su widget acceda al padre, y a partir de ahí no protege nada. */
   const src = readFileSync(join(SRC, 'pages/events/editor/blocks.jsx'), 'utf8');
+  /* Hoy el bloque usa la constante `SANDBOX` de `lib/puentePagina.js` (sólo
+     `allow-scripts`, la misma que la página hecha con IA). */
+  const constante = readFileSync(join(SRC, 'lib/puentePagina.js'), 'utf8').match(/export const SANDBOX = '([^']*)'/)?.[1];
   const sandboxes = [...src.matchAll(/sandbox="([^"]*)"/g)].map(m => m[1]);
+  if (/sandbox=\{SANDBOX\}/.test(src) && constante != null) sandboxes.push(constante);
   assert.ok(sandboxes.length > 0, 'el bloque de código dejó de pintarse en un iframe con sandbox');
   for (const s of sandboxes) {
     assert.ok(!/allow-same-origin/.test(s),

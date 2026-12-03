@@ -12,7 +12,7 @@ import { agendaApi } from '../../../api/agenda.js';
 import { recompensasApi } from '../../../api/loyalty.js';
 import { useToast } from '../../../context/ToastContext.jsx';
 import Spinner from '../../../components/ui/Spinner.jsx';
-import { BLOCKS, BLOCK_TYPES_SISTEMA, BLOCK_TYPES_CUSTOM } from './blocks.jsx';
+import { BLOCK_TYPES_SISTEMA, BLOCK_TYPES_CUSTOM, bloqueDe, infoBloque } from './blocks.jsx';
 import { TEMPLATES, instanciarTemplate } from './templates.jsx';
 import CanvasEditor from './canvas/CanvasEditor.jsx';
 import CanvasPublico from './canvas/CanvasPublico.jsx';
@@ -23,6 +23,7 @@ import WhiteLabelSection from '../workspace/WhiteLabelSection.jsx';
 import PublicacionSection from '../workspace/PublicacionSection.jsx';
 import ExportIframeModal from './ExportIframeModal.jsx';
 import PaginaPropiaHtml from './PaginaPropiaHtml.jsx';
+import { paginaHtmlPublicada, AVISO_SIN_PERMISO_PUBLICAR } from '../../../lib/permisoPublicar.js';
 import VistaDesarrollador from './VistaDesarrollador.jsx';
 import AjustesDelSitio from './AjustesDelSitio.jsx';
 import EstadoPagina from './EstadoPagina.jsx';
@@ -70,7 +71,7 @@ function canvasDesdeBlocks(blocks, hasCover) {
   return { alto: Math.max(900, y + 60), elementos };
 }
 
-export default function ExperienceBuilder({ evento, onClose, abrirEnDatos = false }) {
+export default function ExperienceBuilder({ evento, onClose, abrirEnDatos = false, puedePublicar = true }) {
   const initialPages = useMemo(() => {
     const pj = evento.page_json;
     if (pj?.pages?.length > 0) return pj.pages;
@@ -186,6 +187,10 @@ export default function ExperienceBuilder({ evento, onClose, abrirEnDatos = fals
   const renombrarPagina = (id, nombre) => setPages(prev => prev.map(p => p.id === id ? { ...p, nombre } : p));
   const borrarPagina = (id) => {
     if (pages.length <= 1) { toastErr('Debe quedar al menos una página.'); return; }
+    if (!puedePublicar && paginaHtmlPublicada(pages.find(p => p.id === id))) {
+      toastErr(AVISO_SIN_PERMISO_PUBLICAR);
+      return;
+    }
     setPages(prev => {
       const rest = prev.filter(p => p.id !== id);
       if (pageId === id) setPageId(rest[0].id);
@@ -222,7 +227,7 @@ export default function ExperienceBuilder({ evento, onClose, abrirEnDatos = fals
   const updateBlockData = (id, data) => setBlocks(bs => bs.map(b => b.id === id ? { ...b, data } : b));
 
   const addBlock = (type) => {
-    const defaults = type === 'lienzo' ? { canvas: { alto: 620, elementos: [] } } : structuredClone(BLOCKS[type]?.defaults || {});
+    const defaults = type === 'lienzo' ? { canvas: { alto: 620, elementos: [] } } : structuredClone(infoBloque(type)?.defaults || {});
     const nuevo = { id: uid(), type, data: defaults };
     setBlocks(bs => [...bs, nuevo]);
     setSelId(nuevo.id);
@@ -302,8 +307,8 @@ export default function ExperienceBuilder({ evento, onClose, abrirEnDatos = fals
   };
 
   const tiposDisponibles = ['lienzo', ...BLOCK_TYPES_SISTEMA, ...BLOCK_TYPES_CUSTOM];
-  const labelDe = (type) => type === 'lienzo' ? 'Lienzo libre' : (BLOCKS[type]?.label || type);
-  const IconDe  = (type) => type === 'lienzo' ? IcLienzo : (BLOCKS[type]?.icon || IcLienzo);
+  const labelDe = (type) => type === 'lienzo' ? 'Lienzo libre' : (infoBloque(type)?.label || type);
+  const IconDe  = (type) => type === 'lienzo' ? IcLienzo : (infoBloque(type)?.icon || IcLienzo);
 
   return (
     <div className="space-y-3">
@@ -372,7 +377,7 @@ export default function ExperienceBuilder({ evento, onClose, abrirEnDatos = fals
                   {p.nombre || 'Página'}
                 </button>
               )}
-              {pages.length > 1 && (
+              {pages.length > 1 && (puedePublicar || !paginaHtmlPublicada(p)) && (
                 <button onClick={() => borrarPagina(p.id)} aria-label="Eliminar página"
                   className="opacity-0 group-hover:opacity-100 p-0.5 text-text-3 hover:text-danger transition-opacity">
                   <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" d="M6 18L18 6M6 6l12 12" /></svg>
@@ -468,10 +473,24 @@ export default function ExperienceBuilder({ evento, onClose, abrirEnDatos = fals
       {/* Página propia en HTML: el camino de «hazla con tu IA». Va antes del
           JSON porque es lo que busca casi todo el que abre este modo. */}
       {verDatos && (
-        <PaginaPropiaHtml key={pageId} evento={eventoVista} pagina={page}
-          onAplicarHtml={(html) => setPages(prev => prev.map(p => (p.id === pageId
-            ? (html ? { ...p, modo: 'html', html } : { ...p, modo: undefined, html: undefined })
-            : p)))} />
+        <PaginaPropiaHtml key={pageId} evento={eventoVista} pagina={page} puedePublicar={puedePublicar}
+          /* El HTML ya NO viaja en la landing: vive en el servidor (borrador y
+             publicado, ver `PaginaPropiaHtml`). Aquí sólo queda el metadato
+             `{id, nombre, modo:'html', version}`. Cuando el servidor crea la
+             página (`'nueva'`), su id sustituye al de esta página, para que
+             guardar la landing la conserve en vez de borrarla. */
+          onPaginaHtml={(pag) => {
+            if (pag) {
+              setPages(prev => prev.map(p => (p.id === pageId
+                ? { ...p, id: pag.id, nombre: pag.nombre || p.nombre, modo: 'html', version: p.version || 0, html: undefined }
+                : p)));
+              setPageId(pag.id);
+            } else {
+              setPages(prev => prev.map(p => (p.id === pageId
+                ? { ...p, modo: undefined, html: undefined, version: undefined }
+                : p)));
+            }
+          }} />
       )}
 
       {verDatos && (
@@ -571,7 +590,7 @@ export default function ExperienceBuilder({ evento, onClose, abrirEnDatos = fals
                   <div className="absolute bottom-12 left-2 right-2 z-30 card-glass rounded-xl p-1.5 max-h-72 overflow-y-auto no-scrollbar space-y-0.5">
                     {tiposDisponibles.map(t => {
                       const Icon = IconDe(t);
-                      const yaExiste = BLOCKS[t]?.category === 'sistema' && page?.blocks?.some(x => x?.type === t);
+                      const yaExiste = infoBloque(t)?.category === 'sistema' && page?.blocks?.some(x => x?.type === t);
                       return (
                         <button key={t} disabled={yaExiste} onClick={() => addBlock(t)}
                           className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] text-text-1 hover:bg-surface-2 disabled:opacity-35 transition-colors text-left">
@@ -647,7 +666,7 @@ export default function ExperienceBuilder({ evento, onClose, abrirEnDatos = fals
                     </div>
                   );
                 }
-                if (b.type !== 'lienzo' && !BLOCKS[b.type]) return null;
+                if (b.type !== 'lienzo' && !bloqueDe(b.type)) return null;
                 return (
                   <SeccionSortable key={b.id} b={b} activo={activo} evento={eventoVista}
                     label={labelDe(b.type)}
@@ -693,7 +712,7 @@ export default function ExperienceBuilder({ evento, onClose, abrirEnDatos = fals
             </header>
             <div className="flex-1 min-h-0 p-4 space-y-4 overflow-y-auto">
               {(() => {
-                const Ed = BLOCKS[sel.type]?.Editor;
+                const Ed = infoBloque(sel.type)?.Editor;
                 return Ed ? (
                   <Ed data={sel.data || {}} evento={eventoVista} onChange={(d) => updateBlockData(sel.id, d)} />
                 ) : null;
@@ -877,7 +896,7 @@ export function claseAncho(v) {
 function SeccionSortable({ b, activo, evento, label, onSelect, barra, onDataChange }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: b.id });
   const esLienzo = b.type === 'lienzo';
-  const B = BLOCKS[b.type];
+  const B = bloqueDe(b.type);
   /* Cuando la sección está seleccionada, sus sub-elementos (speakers, FAQ,
      galería, redes) se pueden arrastrar directamente en la vista previa. */
   const reorder = activo && onDataChange ? { onChange: onDataChange } : undefined;

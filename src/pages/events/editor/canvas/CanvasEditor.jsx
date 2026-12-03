@@ -1,6 +1,7 @@
 import { useState, useRef, useCallback } from 'react';
-import { ELEMENTOS, ElementoRender, ANCHO_DISENO, FUENTES_CANVAS, ANIMACIONES, BLOQUES_INCRUSTABLES, FIGURAS } from './elementos.jsx';
+import { ELEMENTOS, elementoDe, ElementoRender, ANCHO_DISENO, FUENTES_CANVAS, ANIMACIONES, BLOQUES_INCRUSTABLES, FIGURAS } from './elementos.jsx';
 import ImagePicker from '../../../../components/ui/ImagePicker.jsx';
+import { infoBloque } from '../blocks.jsx';
 
 /* ──────────────────────────────────────────────────────────────────
    Lienzo libre v2 — el lienzo ES la vista previa (Rework)
@@ -28,10 +29,18 @@ export default function CanvasEditor({ canvas, onChange, evento }) {
   const updateEl = (id, patch) =>
     setElementos(els => els.map(e => e.id === id ? { ...e, ...patch, props: { ...e.props, ...(patch.props || {}) } } : e));
 
+  /* Al cambiar la sección de un elemento «bloque», su `data` pasa a ser la del
+     nuevo tipo (sus defaults), no la mezcla con la del tipo anterior: los
+     campos de un hero no tienen nada que hacer dentro de un FAQ. */
+  const cambiarBloque = (id, tipo) =>
+    updateEl(id, { props: { bloque: tipo, data: structuredClone(infoBloque(tipo)?.defaults || {}) } });
+
   const snap = useCallback((v) => grid ? Math.round(v / GRID) * GRID : Math.round(v), [grid]);
 
   const agregar = (type) => {
-    const def = ELEMENTOS[type].defaults;
+    const info = elementoDe(type);
+    if (!info) return;
+    const def = info.defaults;
     const el = { id: uid(), type, x: snap(120), y: snap(80 + (elementos.length % 5) * 60), w: def.w, h: def.h, z: elementos.length + 1, props: structuredClone(def.props) };
     setElementos([...elementos, el]);
     setSelId(el.id);
@@ -174,7 +183,7 @@ export default function CanvasEditor({ canvas, onChange, evento }) {
       {sel && (
         <aside className="flex-shrink-0 w-[300px] xl:w-[340px] rounded-2xl border border-border bg-surface/80 backdrop-blur overflow-hidden sticky top-[76px] z-20">
           <header className="flex items-center justify-between px-4 py-3 border-b border-border">
-            <h3 className="text-[13px] font-semibold text-text-1">{ELEMENTOS[sel.type].label}</h3>
+            <h3 className="text-[13px] font-semibold text-text-1">{elementoDe(sel.type)?.label || sel.type}</h3>
             <button onClick={() => setSelId(null)} aria-label="Cerrar" className="text-text-3 hover:text-text-1 text-xs">✕</button>
           </header>
           <div className="p-4 space-y-3.5 max-h-[64vh] overflow-y-auto no-scrollbar">
@@ -276,7 +285,7 @@ export default function CanvasEditor({ canvas, onChange, evento }) {
             )}
             {sel.type === 'bloque' && (
               <Campo label="Sección a mostrar">
-                <select className="input" value={sel.props.bloque || 'agenda'} onChange={e => updateEl(sel.id, { props: { bloque: e.target.value } })}>
+                <select className="input" value={sel.props.bloque || 'agenda'} onChange={e => cambiarBloque(sel.id, e.target.value)}>
                   {BLOQUES_INCRUSTABLES.map(b => <option key={b.value} value={b.value}>{b.label}</option>)}
                 </select>
               </Campo>

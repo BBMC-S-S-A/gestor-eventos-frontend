@@ -37,6 +37,40 @@ export const eventosApi = {
   guardarMapeoPadron: (id, mapeo) => client.put(`/eventos/${id}/padron/mapeo`, { mapeo }).then(r => r.data),
   /* El encargo para que una IA haga la página propia del evento (HTML). */
   promptPagina      : (id) => client.get(`/eventos/${id}/pagina/prompt`).then(r => r.data),
+  /* Página hecha por IA (HTML), del lado del editor. El HTML vive aparte de
+     `paginas` (tabla `paginas_html`) con un BORRADOR y un PUBLICADO: guardar
+     no publica, y publicar exige el `hash` del borrador que se revisó.
+     `pid` es el id de la página o `'nueva'`. */
+  datosPagina       : (id) => client.get(`/eventos/${id}/pagina/datos`).then(r => r.data),
+  paginaHtml        : (id, pid, incluir = 'nada') =>
+    client.get(`/eventos/${id}/paginas/${encodeURIComponent(pid)}/html`, { params: { incluir } }).then(r => r.data),
+  guardarBorradorHtml: (id, pid, body) =>
+    client.put(`/eventos/${id}/paginas/${encodeURIComponent(pid)}/html/borrador`, body).then(r => r.data),
+  descartarBorradorHtml: (id, pid) =>
+    client.delete(`/eventos/${id}/paginas/${encodeURIComponent(pid)}/html/borrador`).then(r => r.data),
+  publicarPaginaHtml: (id, pid, hash, nota) =>
+    client.post(`/eventos/${id}/paginas/${encodeURIComponent(pid)}/html/publicar`, { hash, ...(nota ? { nota } : {}) }).then(r => r.data),
+  versionesPaginaHtml: (id, pid) =>
+    client.get(`/eventos/${id}/paginas/${encodeURIComponent(pid)}/html/versiones`).then(r => r.data),
+  restaurarVersionHtml: (id, pid, v) =>
+    client.post(`/eventos/${id}/paginas/${encodeURIComponent(pid)}/html/versiones/${v}/restaurar`).then(r => r.data),
+  vistaPreviaHtml   : (id, pid) =>
+    client.post(`/eventos/${id}/paginas/${encodeURIComponent(pid)}/html/vista-previa`).then(r => r.data),
+  validarPaginaHtml : (id, html) => client.post(`/eventos/${id}/pagina/validar`, { html }).then(r => r.data),
+  /* Publicar desde un agente (MCP) NO publica: deja una PUBLICACIÓN PENDIENTE
+     que el dueño confirma o rechaza aquí, en el panel. Así un hash que el
+     propio agente recibió no basta para publicar lo que ninguna persona vio.
+     NOTA: nombres elegidos según la especificación mientras el backend
+     (feat/pagina-ia-mcp-v2) publica las rutas; si cambian, cambiar sólo esto.
+       GET  …/html/pendiente            → { pendiente: null | { hash, caracteres?, nota?, via?, solicitada_en?, url_vista_previa?, expira_en? } }
+       POST …/html/pendiente/confirmar  { hash } → ResultadoPublicar (409 si el borrador cambió)
+       POST …/html/pendiente/rechazar   → { ok: true } */
+  publicacionPendiente: (id, pid) =>
+    client.get(`/eventos/${id}/paginas/${encodeURIComponent(pid)}/html/pendiente`).then(r => r.data),
+  confirmarPublicacionPendiente: (id, pid, hash) =>
+    client.post(`/eventos/${id}/paginas/${encodeURIComponent(pid)}/html/pendiente/confirmar`, { hash }).then(r => r.data),
+  rechazarPublicacionPendiente: (id, pid) =>
+    client.post(`/eventos/${id}/paginas/${encodeURIComponent(pid)}/html/pendiente/rechazar`).then(r => r.data),
   guardarFormulario : (id, campos) => client.put(`/eventos/${id}/formulario`, { campos }).then(r => r.data),
   /* Casos de éxito: sólo cifras agregadas y anónimas. Guardar es de soporte. */
   guardarCasoExito  : (id, body) => client.put(`/eventos/${id}/caso-exito`, body).then(r => r.data),
@@ -65,6 +99,15 @@ export const eventosApi = {
   invitaciones : (slug, inv)   => client.get(`/eventos/publicos/slug/${slug}/invitaciones`, { params: { inv } }).then(r => r.data),
   /* Términos y privacidad PROPIOS del evento (migración 0059). El formulario
      de inscripción los enlaza siempre. */
+  /* Lo mismo que lleva `GESTEK.evento`: sólo datos públicos, para refrescar
+     la página hecha por IA sin volver a cargarla. */
+  paginaDatosPublica: (slug, secciones) =>
+    client.get(`/eventos/publicos/slug/${encodeURIComponent(slug)}/pagina-datos`, {
+      params: secciones ? { secciones } : undefined,
+    }).then(r => r.data),
+  /* La vista previa firmada de un borrador (30 min, atada a su hash). */
+  borradorDatos: (token) =>
+    client.get(`/eventos/publicos/pagina-html/borrador/${encodeURIComponent(token)}/datos`).then(r => r.data),
   legalPublico : (slug)        => client.get(`/eventos/publicos/slug/${slug}/legal`).then(r => r.data),
   legal        : (id)          => client.get(`/eventos/${id}/legal`).then(r => r.data),
   guardarLegal : (id, body)    => client.put(`/eventos/${id}/legal`, body).then(r => r.data),

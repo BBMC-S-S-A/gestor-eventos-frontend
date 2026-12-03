@@ -12,10 +12,13 @@ import ImagePicker from '../../../components/ui/ImagePicker.jsx';
 import WalletCard from '../../../components/public/WalletCard.jsx';
 import { paletaEscarapela, varsDeMarca, disenoDeEntrada } from '../../../lib/paletaEscarapela.js';
 import { idsInvitados } from '../../../lib/invitacion.js';
+import { propio, propioConComponente } from '../../../lib/tipoPropio.js';
 import { COVER_ASPECTOS, coverLayout } from '../../../components/public/EventChrome.jsx';
 import { tipoEspacio } from '../../../lib/espacio.js';
 import LlamaZona from '../../../components/aforo/LlamaZona.jsx';
 import MarcadorMapa from '../../../components/mapa/MarcadorMapa.jsx';
+import { SANDBOX } from '../../../lib/puentePagina.js';
+import { enlaceSeguro } from '../../../lib/enlaceSeguro.js';
 
 /* Reordenar arrastrando en la vista previa: sólo cuando el editor lo pide.
  *
@@ -517,7 +520,7 @@ function LinksPreview({ data, evento, isEditor }) {
       </p>
       <div className={`flex flex-wrap gap-2 ${data?.alineacion === 'centro' ? 'justify-center' : ''}`}>
         {links.map((l, i) => (
-          <a key={i} href={l.url} target="_blank" rel="noreferrer noopener"
+          <a key={i} href={enlaceSeguro(l.url) || undefined} target="_blank" rel="noreferrer noopener"
             className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full border border-border bg-surface/40 hover:bg-surface hover:border-border-2 text-sm text-text-1 transition-all">
             <span className="text-xs uppercase tracking-wider text-text-3">{l.tipo}</span>
             <span className="truncate max-w-[200px]">{l.label || l.url.replace(/^https?:\/\//, '')}</span>
@@ -548,7 +551,7 @@ function GaleriaEventoPreview({ data, evento, isEditor }) {
       </p>
       <div className={`grid ${columnas} gap-3`}>
         {urls.map((u, i) => (
-          <a key={i} href={u} target="_blank" rel="noreferrer noopener"
+          <a key={i} href={enlaceSeguro(u) || undefined} target="_blank" rel="noreferrer noopener"
             className="aspect-square rounded-2xl overflow-hidden border border-border hover:border-border-2 transition-all hover:scale-[1.02]">
             <img src={u} alt="" loading="lazy" className="w-full h-full object-cover" />
           </a>
@@ -958,7 +961,7 @@ function GaleriaPreview({ data, reorder, isEditor, imagenesCompletas = false }) 
     ? 'mx-auto grid max-w-4xl grid-cols-1 items-start gap-4 md:grid-cols-2'
     : 'grid grid-cols-2 sm:grid-cols-3 gap-3';
   const cell = (i) => (
-    <a key={i} href={all[i]} target="_blank" rel="noreferrer noopener"
+    <a key={i} href={enlaceSeguro(all[i]) || undefined} target="_blank" rel="noreferrer noopener"
       aria-label={imagenesCompletas ? `Abrir lámina ${visibleIndices.indexOf(i) + 1} de la programación` : undefined}
       className={`block rounded-2xl overflow-hidden border border-border hover:border-border-2 transition-all ${imagenesCompletas ? '' : 'aspect-square hover:scale-[1.02]'}`}>
       <img src={all[i]} alt="" className={imagenesCompletas ? 'block h-auto w-full' : 'w-full h-full object-cover'} loading="lazy" />
@@ -1162,8 +1165,8 @@ function HeroPreview({ data, isEditor }) {
       <div className="relative max-w-2xl">
         <h2 className="text-4xl sm:text-5xl font-bold font-display tracking-tight text-text-1 leading-[1.05] mb-3">{data.titulo}</h2>
         {data.subtitulo && <p className="text-base sm:text-lg text-text-2 leading-relaxed mb-5">{data.subtitulo}</p>}
-        {data.cta_texto && data.cta_url && (
-          <a href={data.cta_url} target="_blank" rel="noreferrer noopener"
+        {data.cta_texto && enlaceSeguro(data.cta_url) && (
+          <a href={enlaceSeguro(data.cta_url)} target="_blank" rel="noreferrer noopener"
             className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-text-1 text-bg hover:bg-white text-sm font-semibold transition-all hover:scale-[1.02]">
             {data.cta_texto} →
           </a>
@@ -1305,8 +1308,8 @@ function SponsorsPreview({ data, isEditor }) {
                 const inner = s.logo
                   ? <img src={s.logo} alt={s.nombre} className={`${g.className} max-w-[160px] object-contain opacity-80 hover:opacity-100 transition-opacity`} />
                   : <span className="text-sm text-text-2">{s.nombre}</span>;
-                return s.url
-                  ? <a key={i} href={s.url} target="_blank" rel="noreferrer noopener">{inner}</a>
+                return enlaceSeguro(s.url)
+                  ? <a key={i} href={enlaceSeguro(s.url)} target="_blank" rel="noreferrer noopener">{inner}</a>
                   : <div key={i}>{inner}</div>;
               })}
             </div>
@@ -1592,7 +1595,7 @@ function RedesPreview({ data, reorder, isEditor }) {
   const chip = (i) => {
     const l = all[i];
     return (
-      <a key={i} href={l.url} target="_blank" rel="noreferrer noopener"
+      <a key={i} href={enlaceSeguro(l.url) || undefined} target="_blank" rel="noreferrer noopener"
         className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full border border-border bg-surface/40 hover:bg-surface hover:border-border-2 text-sm text-text-1 transition-all hover:scale-[1.02]">
         <span className="text-xs uppercase tracking-wider text-text-3">{l.tipo}</span>
         <span className="truncate max-w-[200px]">{l.url.replace(/^https?:\/\//, '').replace(/\/$/, '')}</span>
@@ -1847,7 +1850,7 @@ function MapaEventoPreview({ data, evento, isEditor }) {
                   ))}
                 </div>
               )}
-              {sel.data.sitio_web && <a href={sel.data.sitio_web} target="_blank" rel="noreferrer noopener" className="text-xs text-primary-light hover:underline mt-3 inline-block">Ver sitio →</a>}
+              {enlaceSeguro(sel.data.sitio_web) && <a href={enlaceSeguro(sel.data.sitio_web)} target="_blank" rel="noreferrer noopener" className="text-xs text-primary-light hover:underline mt-3 inline-block">Ver sitio →</a>}
             </>) : sel.kind === 'zona' ? (<>
               <div className="flex items-start gap-3">
                 <LlamaZona nivel={sel.data.nivel} size={44}>
@@ -2061,7 +2064,7 @@ function ExpositoresPreview({ data, evento, isEditor }) {
                   ))}
                 </div>
               )}
-              {x.sitio_web && <a href={x.sitio_web} target="_blank" rel="noreferrer noopener" className="text-[11px] text-primary-light hover:underline mt-2 inline-block">Ver sitio →</a>}
+              {enlaceSeguro(x.sitio_web) && <a href={enlaceSeguro(x.sitio_web)} target="_blank" rel="noreferrer noopener" className="text-[11px] text-primary-light hover:underline mt-2 inline-block">Ver sitio →</a>}
             </div>
           ))}
         </div>
@@ -2319,6 +2322,13 @@ function TorneosPreview({ data = {}, evento, isEditor }) {
  * evitar: el sandbox dejaría de aislar y volveríamos al `<script>` con el origen
  * del evento.
  *
+ * Y NADA MÁS que `allow-scripts` (el mismo `SANDBOX` que la página hecha con
+ * IA): sin `allow-popups` ni `allow-forms`. Este bloque también lo puede
+ * escribir un agente por MCP (`guardar_landing`), y con ventanas emergentes un
+ * clic bastaba para abrir una página de phishing o sacar datos a otra web, sin
+ * que la CSP heredada pudiera limitar a dónde iba la ventana nueva. Un
+ * `<form>` no se envía y un enlace con `target="_blank"` o `_top` no abre nada.
+ *
  * ── Y por qué no se sanea el HTML ────────────────────────────────────────
  *
  * Porque sanear invita a creer que el contenido es seguro, y el día que alguien
@@ -2342,6 +2352,12 @@ function CodigoEditor({ data = {}, onChange }) {
           Se pinta dentro de un marco aislado: tu código no puede leer la sesión de nadie ni tocar el
           resto de la página, y el resto de la página tampoco lo toca a él. Los estilos de GESTEK no
           llegan ahí dentro — lo que escribas se ve tal cual.
+        </p>
+        <p className="text-[11px] text-text-3 mt-1.5 leading-relaxed">
+          Sólo corre tu HTML, CSS y JavaScript: los <code>&lt;form&gt;</code> no se envían y no se
+          abren ventanas ni pestañas (<code>target=&quot;_blank&quot;</code>, <code>_top</code>,
+          {' '}<code>window.open</code>). Para registro o pagos usa los bloques de GESTEK; para llevar a
+          otra web, un bloque de botón.
         </p>
       </div>
       <div className="field">
@@ -2377,8 +2393,9 @@ function CodigoPreview({ data = {}, isEditor }) {
       <iframe
         title={data.titulo || 'Código propio'}
         srcDoc={html}
-        /* Sin `allow-same-origin`: es lo único que hace que esto sea seguro. */
-        sandbox="allow-scripts allow-popups allow-forms"
+        /* Sólo `allow-scripts`: sin `allow-same-origin` (lo que hace que esto
+           sea seguro), y sin ventanas ni formularios. Ver arriba. */
+        sandbox={SANDBOX}
         loading="lazy"
         className="w-full rounded-2xl border border-border bg-white"
         style={{ height: `${Math.max(80, Math.min(2000, Number(data.alto) || 320))}px` }}
@@ -2399,7 +2416,7 @@ function CTAPreview({ data, isEditor }) {
       : 'bg-text-1 text-bg hover:bg-white shadow-[0_0_30px_rgba(241,245,249,0.2)]';
   return (
     <div className="text-center py-2">
-      <a href={data.url} target="_blank" rel="noreferrer noopener"
+      <a href={enlaceSeguro(data.url) || undefined} target="_blank" rel="noreferrer noopener"
         className={`inline-flex items-center gap-2 px-7 py-3.5 rounded-full text-base font-semibold transition-all hover:scale-[1.02] active:scale-[0.98] ${cls}`}>
         {data.texto} →
       </a>
@@ -2429,7 +2446,7 @@ function RegistrarStandEditor({ data, onChange }) {
         <input value={data.texto_boton || ''} onChange={e => onChange({ ...data, texto_boton: e.target.value })}
           placeholder="Texto del botón" className="input rounded-xl py-2 text-sm" />
         <input value={data.url || ''} onChange={e => onChange({ ...data, url: e.target.value })}
-          placeholder="URL (boletas o contacto)" className="input rounded-xl py-2 text-sm" />
+          placeholder="#boletas, https://… o wa.me/…" className="input rounded-xl py-2 text-sm" />
       </div>
       <p className="text-[11px] text-text-3">Apunta el botón a tu sección de Boletas (donde esté la boleta de Stand) o a un formulario de contacto. Al comprarla, la empresa recibe su ficha para llenar, que aparece en el mapa y el directorio.</p>
     </div>
@@ -2451,8 +2468,8 @@ function RegistrarStandPreview({ data }) {
           ))}
         </ul>
       )}
-      {data.texto_boton && data.url && (
-        <a href={data.url} target="_blank" rel="noreferrer noopener"
+      {data.texto_boton && enlaceSeguro(data.url) && (
+        <a href={enlaceSeguro(data.url)} target="_blank" rel="noreferrer noopener"
           className="inline-flex items-center gap-2 px-7 py-3.5 mt-6 rounded-full text-base font-semibold bg-text-1 text-bg hover:bg-white transition-all hover:scale-[1.02] active:scale-[0.98] shadow-[0_0_30px_rgba(241,245,249,0.2)]">
           {data.texto_boton} →
         </a>
@@ -2690,6 +2707,13 @@ export const BLOCKS = {
     Editor: SeparadorEditor, Preview: SeparadorPreview,
   },
 };
+
+/* El bloque del tipo `tipo` sólo si es propio de BLOCKS y tiene `Preview`;
+   si no, null. Nunca indexar BLOCKS con un tipo que viene de datos (ver
+   lib/tipoPropio.js). */
+export function bloqueDe(tipo) { return propioConComponente(BLOCKS, tipo, 'Preview'); }
+/* Para lo que no se pinta (etiqueta, defaults, Editor): basta con que sea propio. */
+export function infoBloque(tipo) { return propio(BLOCKS, tipo); }
 
 export const BLOCK_TYPES_SISTEMA = Object.keys(BLOCKS).filter(k => BLOCKS[k].category === 'sistema');
 export const BLOCK_TYPES_CUSTOM  = Object.keys(BLOCKS).filter(k => BLOCKS[k].category === 'custom');

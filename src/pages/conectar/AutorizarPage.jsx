@@ -17,18 +17,21 @@ import Spinner from '../../components/ui/Spinner.jsx';
    puede salir a la calle (publicar, cobrar, escribir a los asistentes) de lo
    que sólo mira. */
 
-const PUEDE = [
-  { icono: '✎', qué: 'Crear y editar tus eventos', detalle: 'Títulos, fechas, lugar, agenda, ponentes y patrocinadores.' },
-  { icono: '⊞', qué: 'Crear boletas y códigos de descuento', detalle: 'Tipos de boleta, precios y cortesías.' },
-  { icono: '☰', qué: 'Ver tus asistentes y tus métricas', detalle: 'Listados, ingresos y cómo va cada evento.' },
-  { icono: '⚑', qué: 'Gestionar tu equipo y sus tareas', detalle: 'Invitar colaboradores, roles y asignaciones.' },
+/* Qué puede hacer la conexión. Es la misma lista de grupos que el servidor
+   (`lib/alcanceMcp.js`); `leer` va siempre. Por defecto: leer y diseñar la
+   página del evento — lo que hace falta para que un agente la haga, sin
+   poder publicarla, cobrar ni montar boletas. Lo que sale a la calle se marca
+   a propósito, no por defecto. */
+export const ALCANCES_OAUTH = [
+  { id: 'leer', fijo: true, label: 'Ver información', detalle: 'Tus eventos, boletas, agenda y métricas. Siempre incluido.' },
+  { id: 'pagina', porDefecto: true, label: 'Diseñar la página del evento', detalle: 'Crear y editar el BORRADOR de la página hecha por IA. No la publica.' },
+  { id: 'montar', label: 'Crear y editar', detalle: 'Eventos, boletas, agenda, ponentes, equipo y tareas. Incluye diseñar la página.' },
+  { id: 'publicar', ojo: true, label: 'Publicar', detalle: 'Abrir el evento al público o cerrarlo, y publicar la página hecha por IA.' },
+  { id: 'dinero', ojo: true, label: 'Dinero y boletas emitidas', detalle: 'Emitir, anular o marcar boletas como pagadas, cupones y reembolsos.' },
 ];
-
-const OJO = [
-  'Publicar un evento, que lo hace visible al público.',
-  'Emitir o anular boletas.',
-  'Mandar recordatorios a tus asistentes.',
-];
+export const ALCANCES_POR_DEFECTO = ALCANCES_OAUTH.filter(a => a.fijo || a.porDefecto).map(a => a.id);
+/* `scope` que se manda a `/oauth/aprobar`: siempre `mcp` y lo marcado. */
+export const scopeDe = (marcadas) => ['mcp', ...ALCANCES_OAUTH.map(a => a.id).filter(id => marcadas.includes(id))].join(' ');
 
 export default function AutorizarPage() {
   const [params] = useSearchParams();
@@ -38,6 +41,7 @@ export default function AutorizarPage() {
 
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState('');
+  const [marcadas, setMarcadas] = useState(ALCANCES_POR_DEFECTO);
 
   /* Los parámetros los puso el servidor al redirigir; se devuelven tal cual. */
   const datos = useMemo(() => ({
@@ -72,7 +76,7 @@ export default function AutorizarPage() {
   const aprobar = async () => {
     setEnviando(true); setError('');
     try {
-      const r = await client.post('/oauth/aprobar', datos).then(res => res.data);
+      const r = await client.post('/oauth/aprobar', { ...datos, scope: scopeDe(marcadas) }).then(res => res.data);
       if (!r.redirect) throw new Error('El servidor no devolvió a dónde volver.');
       /* Se sale del panel hacia el cliente con el código. */
       window.location.href = r.redirect;
@@ -128,8 +132,8 @@ export default function AutorizarPage() {
         </h1>
 
         <p className="text-sm text-text-2 leading-relaxed mb-5">
-          Si lo autorizas, podrá hacer en tu nombre lo mismo que harías tú desde el panel — sin
-          entrar al panel.
+          Si lo autorizas, podrá hacer en tu nombre lo que marques abajo, sin entrar al panel. Lo que
+          no marques, no lo podrá hacer.
         </p>
 
         {/* Con qué cuenta: es la pregunta que más veces se responde mal, porque
@@ -144,27 +148,24 @@ export default function AutorizarPage() {
         </div>
 
         <p className="text-[11px] uppercase tracking-widest text-text-3 font-semibold mb-2">Qué va a poder hacer</p>
-        <ul className="space-y-2.5 mb-5">
-          {PUEDE.map(p => (
-            <li key={p.qué} className="flex gap-3">
-              <span className="text-primary-light text-sm leading-6 w-4 shrink-0" aria-hidden="true">{p.icono}</span>
-              <span className="min-w-0">
-                <span className="block text-sm text-text-1">{p.qué}</span>
-                <span className="block text-[11px] text-text-3 leading-relaxed">{p.detalle}</span>
-              </span>
-            </li>
-          ))}
-        </ul>
-
-        {/* Lo que sale a la calle, aparte y en tono de aviso: es lo que uno
-            querría haber leído si algo se publica sin querer. */}
-        <div className="rounded-2xl border border-warning/30 bg-warning/5 px-4 py-3 mb-5">
-          <p className="text-[11px] uppercase tracking-widest text-warning-light font-semibold mb-1.5">
-            Incluye acciones que se ven fuera
-          </p>
-          <ul className="space-y-1">
-            {OJO.map(o => <li key={o} className="text-[11px] text-text-2 leading-relaxed">· {o}</li>)}
-          </ul>
+        <div className="space-y-2 mb-5" data-alcances>
+          {ALCANCES_OAUTH.map(a => {
+            const puesto = a.fijo || marcadas.includes(a.id);
+            return (
+              <label key={a.id}
+                className={`flex items-start gap-2.5 rounded-xl border px-3 py-2 text-xs leading-relaxed
+                  ${puesto ? (a.ojo ? 'border-warning/50 bg-warning/5' : 'border-accent/50 bg-accent/5') : 'border-border'}
+                  ${a.fijo ? 'cursor-default opacity-80' : 'cursor-pointer hover:bg-surface-2'}`}>
+                <input type="checkbox" checked={puesto} disabled={a.fijo} name={`alcance-${a.id}`}
+                  onChange={() => !a.fijo && setMarcadas(m => (m.includes(a.id) ? m.filter(x => x !== a.id) : [...m, a.id]))}
+                  className="mt-0.5 accent-[#8B5CF6]" />
+                <span>
+                  <span className="block text-sm text-text-1">{a.label}{a.ojo ? ' · se ve fuera' : ''}</span>
+                  <span className="block text-[11px] text-text-3">{a.detalle}</span>
+                </span>
+              </label>
+            );
+          })}
         </div>
 
         {error && (

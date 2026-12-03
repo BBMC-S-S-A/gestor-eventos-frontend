@@ -36,6 +36,10 @@ const SUELTAS = {
      pendiente y que el destacado se activará «cuando el pago se confirme
      (webhook de pagos)». Ponerle un botón hoy cobraría por algo que no pasa. */
   'vacantesApi.destacar': 'STUB declarado en el servidor: registra un cobro pendiente y no hay pasarela que lo confirme.',
+  /* Versiones de la página hecha por IA: el servidor y el agente (MCP) ya las
+     manejan; la interfaz de versiones en el editor es de la fase 2. */
+  'eventosApi.versionesPaginaHtml': 'fase 2: interfaz de versiones de la página HTML (el backend y MCP ya la soportan).',
+  'eventosApi.restaurarVersionHtml': 'fase 2: interfaz de versiones de la página HTML (el backend y MCP ya la soportan).',
 };
 
 /* `destacar` es un STUB declarado: su propio comentario en `routes/vacantes.js`

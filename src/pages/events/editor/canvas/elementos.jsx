@@ -1,5 +1,7 @@
 import { useState, useEffect } from 'react';
-import { BLOCKS } from '../blocks.jsx';
+import { BLOCKS, bloqueDe } from '../blocks.jsx';
+import { propio } from '../../../../lib/tipoPropio.js';
+import { enlaceSeguro, enlaceExterno } from '../../../../lib/enlaceSeguro.js';
 
 /* ──────────────────────────────────────────────────────────────────
    Lienzo libre · catálogo de elementos (Rework Event Experience)
@@ -134,6 +136,9 @@ export const BLOQUES_INCRUSTABLES = Object.keys(BLOCKS)
   .filter(k => !['portada', 'titulo'].includes(k))
   .map(k => ({ value: k, label: BLOCKS[k].label }));
 
+/* El elemento del catálogo de tipo `tipo`, o null si no es propio de ELEMENTOS. */
+export function elementoDe(tipo) { return propio(ELEMENTOS, tipo); }
+
 /* ── Render de un elemento (compartido editor ↔ público) ── */
 export function ElementoRender({ el, evento, publico = false, onReservar, animar = false, animKey = 0 }) {
   const p = el.props || {};
@@ -174,8 +179,11 @@ function renderInner(el, p, evento, publico, onReservar, activarAnim, animKey) {
           {p.texto || 'Botón'}
         </span>
       );
-      return publico && p.link
-        ? <a href={p.link} target={p.link.startsWith('http') ? '_blank' : undefined} rel="noreferrer" className="block w-full h-full">{inner}</a>
+      /* El `link` se guarda sin validar (puede venir del agente): sólo
+         http(s), mailto, tel, #ancla o ruta relativa; lo demás, sin enlace. */
+      const href = publico ? enlaceSeguro(p.link) : null;
+      return href
+        ? <a href={href} target={enlaceExterno(href) ? '_blank' : undefined} rel="noreferrer noopener" className="block w-full h-full">{inner}</a>
         : inner;
     }
     case 'countdown':
@@ -206,7 +214,8 @@ function renderInner(el, p, evento, publico, onReservar, activarAnim, animKey) {
         : <div className="w-full h-full flex items-center justify-center text-xs text-text-3 border-2 border-dashed border-border-2 rounded-2xl">Pega un link de YouTube/Vimeo</div>;
     }
     case 'bloque': {
-      const B = BLOCKS[p.bloque];
+      /* Sólo un tipo propio de BLOCKS con Preview; `constructor`, `toString`… no. */
+      const B = bloqueDe(p.bloque);
       if (!B) return <div className="w-full h-full flex items-center justify-center text-xs text-text-3 border-2 border-dashed border-border-2 rounded-2xl">Elige la sección a la derecha</div>;
       const Pv = B.Preview;
       return (

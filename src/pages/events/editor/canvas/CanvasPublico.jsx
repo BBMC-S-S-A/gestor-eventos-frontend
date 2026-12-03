@@ -1,4 +1,5 @@
 import { ELEMENTOS, ElementoRender, ANCHO_DISENO } from './elementos.jsx';
+import BloqueSeguro from '../../../../components/public/BloqueSeguro.jsx';
 
 /* Render público del lienzo libre: escala proporcionalmente al ancho
    del viewport manteniendo las posiciones del diseño. */
@@ -23,13 +24,16 @@ export default function CanvasPublico({ canvas, evento, boletasRender }) {
             height: `${el.h / alto * 100}%`,
           }}
         >
-          <ElementoRender
-            el={el}
-            evento={evento}
-            publico
-            animar
-            onReservar={el.type === 'boletas' ? boletasRender : undefined}
-          />
+          {/* Un elemento que lance al pintarse se omite; el resto del lienzo sigue. */}
+          <BloqueSeguro nombre={`lienzo/${el.type}`}>
+            <ElementoRender
+              el={el}
+              evento={evento}
+              publico
+              animar
+              onReservar={el.type === 'boletas' ? boletasRender : undefined}
+            />
+          </BloqueSeguro>
         </div>
       ))}
     </div>
