@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { eventosApi } from '../../api/eventos.js';
-import { fmtNum, fmtFecha } from '../../lib/casoExito.js';
+import { valorDeCifra, fmtFecha } from '../../lib/casoExito.js';
 
 /* Casos de éxito — vitrina de eventos ya realizados en GESTEK.
    Sólo cifras agregadas y anónimas; nada personal ni del organizador. */
@@ -54,7 +54,7 @@ export default function CasosPage() {
                 <div className="grid grid-cols-3 gap-2 mt-auto">
                   {(c.cifras || []).slice(0, 3).map(x => (
                     <div key={x.etiqueta}>
-                      <p className="text-lg sm:text-xl font-bold text-primary leading-none">{x.formato === 'porcentaje' ? `${fmtNum(x.valor)}%` : fmtNum(x.valor)}</p>
+                      <p className="text-lg sm:text-xl font-bold text-primary leading-none">{valorDeCifra(x)}</p>
                       <p className="text-[11px] text-text-3 mt-1 leading-tight">{x.etiqueta}</p>
                     </div>
                   ))}

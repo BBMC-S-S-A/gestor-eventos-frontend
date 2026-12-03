@@ -2,6 +2,12 @@
 
 export const fmtNum = (n) => new Intl.NumberFormat('es-CO').format(Number(n) || 0);
 
+/* Una cifra de tarjeta: las curadas por soporte llegan como texto («Más de
+   5.000») y se muestran tal cual; las de boletas llegan como número. */
+export const valorDeCifra = (x) => (typeof x?.valor === 'string'
+  ? x.valor
+  : (x?.formato === 'porcentaje' ? `${fmtNum(x?.valor)}%` : fmtNum(x?.valor)));
+
 export function fmtFecha(iso) {
   if (!iso) return '';
   const d = new Date(iso);
