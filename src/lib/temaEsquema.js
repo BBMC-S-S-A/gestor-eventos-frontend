@@ -160,14 +160,6 @@ export default {
       "mostrar_en_boletas": true,
       "posicion": "izquierda",
       "tamano": "normal"
-    },
-    "agenda": {
-      "estilo": "lista",
-      "mostrar_hora_fin": true,
-      "mostrar_ponentes": true,
-      "mostrar_lugar": true,
-      "agrupar_por_dia": true,
-      "color_acento": null
     }
   },
   "reglas": {
@@ -801,36 +793,6 @@ export default {
         "normal",
         "grande"
       ]
-    },
-    "agenda.estilo": {
-      "t": "enum",
-      "def": "lista",
-      "v": [
-        "lista",
-        "tarjetas",
-        "linea_tiempo",
-        "compacta"
-      ]
-    },
-    "agenda.mostrar_hora_fin": {
-      "t": "bool",
-      "def": true
-    },
-    "agenda.mostrar_ponentes": {
-      "t": "bool",
-      "def": true
-    },
-    "agenda.mostrar_lugar": {
-      "t": "bool",
-      "def": true
-    },
-    "agenda.agrupar_por_dia": {
-      "t": "bool",
-      "def": true
-    },
-    "agenda.color_acento": {
-      "t": "color",
-      "def": null
     }
   },
   "iconos": [

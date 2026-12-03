@@ -1,6 +1,5 @@
 import { useEffect, useState, useMemo, useRef, useCallback } from 'react';
 import { useAvisoAlSalir } from '../../components/ui/cierreSeguro.js';
-import Icono from '../../components/ui/Iconos.jsx';
 import { useParams, Link, useSearchParams, useNavigate } from 'react-router-dom';
 import { eventosApi } from '../../api/eventos.js';
 import { pagosApi }   from '../../api/pagos.js';
