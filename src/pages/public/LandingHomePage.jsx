@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { VideoDemo } from './landing/Secciones.jsx';
 import CasosDestacados from './landing/CasosDestacados.jsx';
 import FranjaConfianza from './landing/FranjaConfianza.jsx';
+import VideoBot from './landing/VideoBot.jsx';
 import { Laptop, Telefono } from './landing/MarcoDispositivo.jsx';
 import FigurasFondo from './landing/FigurasFondo.jsx';
 import { useI18n } from '../../context/I18nContext.jsx';
@@ -37,6 +38,7 @@ export default function LandingHomePage() {
       <Hero />
       <FranjaConfianza />
       <Problema />
+      <VideoBot />
       <CasosDestacados className="!py-14 sm:!py-20" />
       <ComoFunciona />
       <Producto />
