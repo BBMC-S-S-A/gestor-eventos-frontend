@@ -35,6 +35,14 @@ export const eventosApi = {
   /* Qué columna del archivo llena cada pregunta. Por id de pregunta, no por
      su enunciado: renombrar una pregunta no debe romper el prellenado. */
   guardarMapeoPadron: (id, mapeo) => client.put(`/eventos/${id}/padron/mapeo`, { mapeo }).then(r => r.data),
+  /* El TEMA de la página pública (diseño en JSON): borrador, pendiente, publicar. */
+  temaVer           : (id) => client.get(`/eventos/${id}/tema`).then(r => r.data),
+  temaValidar       : (id, tema) => client.post(`/eventos/${id}/tema/validar`, { tema }).then(r => r.data),
+  temaGuardar       : (id, body) => client.put(`/eventos/${id}/tema/borrador`, body).then(r => r.data),
+  temaDescartar     : (id) => client.delete(`/eventos/${id}/tema/borrador`).then(r => r.data),
+  temaPublicar      : (id, hash) => client.post(`/eventos/${id}/tema/publicar`, { hash }).then(r => r.data),
+  temaConfirmar     : (id, hash) => client.post(`/eventos/${id}/tema/pendiente/confirmar`, { hash }).then(r => r.data),
+  temaRechazar      : (id) => client.post(`/eventos/${id}/tema/pendiente/rechazar`).then(r => r.data),
   /* El encargo para que una IA haga la página propia del evento (HTML). */
   promptPagina      : (id) => client.get(`/eventos/${id}/pagina/prompt`).then(r => r.data),
   /* Página hecha por IA (HTML), del lado del editor. El HTML vive aparte de

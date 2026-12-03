@@ -19,6 +19,8 @@ import LlamaZona from '../../../components/aforo/LlamaZona.jsx';
 import MarcadorMapa from '../../../components/mapa/MarcadorMapa.jsx';
 import { SANDBOX } from '../../../lib/puentePagina.js';
 import { enlaceSeguro } from '../../../lib/enlaceSeguro.js';
+import { useTema } from '../../../components/public/TemaContext.jsx';
+import { TEMA_DEFECTO, ESTILO_TARJETA, ESTILO_CONTENEDOR, radioDe, claseBotonBoleta, estiloBotonBoleta } from '../../../lib/temaPagina.js';
 
 /* Reordenar arrastrando en la vista previa: sólo cuando el editor lo pide.
  *
@@ -564,8 +566,17 @@ function GaleriaEventoPreview({ data, evento, isEditor }) {
 /* Ancho de la boleta digital según «Tamaño de la boleta» del bloque. */
 const ANCHO_TARJETA = { pequena: '14rem', normal: '20rem', grande: '26rem' };
 
+/* El valor que manda entre el tema y el bloque: lo que el tema CAMBIÓ gana
+   —es el diseño que se pidió para toda la página—; si el tema sigue en su
+   defecto, vale lo que el editor visual puso en el bloque. */
+const delTema = (valorTema, defecto, delBloque) => (valorTema !== defecto ? valorTema : (delBloque ?? valorTema));
+
 /* TICKETS */
 function TicketsPreview({ data, evento, onReservar, onWaitlist, isEditor }) {
+  /* Fuera de la página pública (editor, pruebas) no hay tema: aspecto de siempre. */
+  const tema = useTema();
+  const B = tema?.boletas;
+  const DEF = TEMA_DEFECTO.boletas;
   /* La privada del enlace personal va sólo en el aviso de arriba. */
   const invitadas = idsInvitados(evento);
   const privadaInvitada = invitadas.length > 0;
@@ -620,7 +631,7 @@ function TicketsPreview({ data, evento, onReservar, onWaitlist, isEditor }) {
       </div>
     );
   }
-  const dosColumnas = data?.columnas === 2;
+  const dosColumnas = B && B.columnas !== 'auto' ? B.columnas === '2' : data?.columnas === 2;
 
   /* Un evento tiene DOS puertas, y hasta ahora aquí sólo se miraba una.
    *
@@ -653,11 +664,16 @@ function TicketsPreview({ data, evento, onReservar, onWaitlist, isEditor }) {
           index.css): en el editor el bloque vive en una columna estrecha
           dentro de una pantalla ancha, y los `sm:` decidían por la pantalla
           —la tarjeta se ponía al lado de los datos y los aplastaba—. */}
-      <div className="boletas-cq rounded-3xl border border-border-2 bg-surface/60 p-5 space-y-3"
-        style={{ '--ancho-tarjeta': ANCHO_TARJETA[data?.tamano_tarjeta] || ANCHO_TARJETA.normal }}>
-      <p className="text-xs uppercase tracking-widest text-text-3 font-semibold">
-        {data?.encabezado || 'Boletas disponibles'}
-      </p>
+      <div className={`boletas-cq p-5 space-y-3 ${B ? ESTILO_CONTENEDOR[B.estilo] || ESTILO_CONTENEDOR.predeterminada : 'rounded-3xl border border-border-2 bg-surface/60'}`}
+        style={{
+          '--ancho-tarjeta': ANCHO_TARJETA[tema && tema.escarapelas.tamano !== 'normal' ? tema.escarapelas.tamano : data?.tamano_tarjeta] || ANCHO_TARJETA.normal,
+          ...(B ? { borderRadius: radioDe(B.radio) } : {}),
+        }}>
+      {(!B || B.mostrar_encabezado) && (
+        <p className="text-xs uppercase tracking-widest text-text-3 font-semibold">
+          {B ? delTema(B.encabezado, DEF.encabezado, data?.encabezado) : (data?.encabezado || 'Boletas disponibles')}
+        </p>
+      )}
       {/* Agrupadas cuando hay de qué: la entrada al evento arriba, las
           actividades debajo y con su aviso. Si todas son entradas —el caso
           normal— se pinta la lista de siempre, sin encabezados.
@@ -699,6 +715,9 @@ function TicketsPreview({ data, evento, onReservar, onWaitlist, isEditor }) {
  * agrupa hay dos sitios que la pintan, y dos copias de una tarjeta es cómo
  * acaban teniendo distinto el precio tachado o el botón de agotado. */
 function TarjetaBoleta({ t, evento, aforoLleno, data, onReservar, onWaitlist }) {
+  const tema = useTema();
+  const B = tema?.boletas;
+  const E = tema?.escarapelas;
   const hasEarly = t.early_bird_precio != null && t.early_bird_hasta && new Date(t.early_bird_hasta) > new Date();
   const precio = hasEarly ? Number(t.early_bird_precio) : Number(t.precio);
   const isFree = precio === 0;
@@ -713,6 +732,7 @@ function TarjetaBoleta({ t, evento, aforoLleno, data, onReservar, onWaitlist }) 
      Una fecha límite que no se ve no es una fecha límite. */
   const dia = (f) => fmtFecha(f, { day: 'numeric', month: 'short' }, evento);
   const tieneDiseno = data?.tamano_tarjeta !== 'sin'
+    && !(E && (!E.mostrar_en_boletas || E.tamano === 'sin'))
     && Boolean(evento.page_json?.wallet || evento.page_json?.credenciales);
   const quedan = t.cupo != null ? Math.max(0, t.cupo - (t.vendidos || 0)) : null;
   const avisos = [];
@@ -726,8 +746,8 @@ function TarjetaBoleta({ t, evento, aforoLleno, data, onReservar, onWaitlist }) 
     /* En pantallas anchas la tarjeta va a la izquierda con un ancho tope y
        los datos a la derecha: a todo el ancho medía medio metro de alto y
        empujaba el botón fuera de la pantalla. */
-    <div className={`tarjeta-boleta min-w-0 rounded-2xl border border-border bg-surface/50 p-4 ${tieneDiseno ? 'con-diseno' : ''}`}
-      style={varsDeMarca(paleta)}>
+    <div className={`tarjeta-boleta min-w-0 p-4 ${B ? ESTILO_TARJETA[B.estilo] || ESTILO_TARJETA.predeterminada : 'border border-border bg-surface/50'} ${B ? '' : 'rounded-2xl'} ${tieneDiseno ? `con-diseno${E?.posicion === 'arriba' ? ' diseno-arriba' : ''}` : ''}`}
+      style={{ ...varsDeMarca(paleta), ...(B ? { borderRadius: radioDe(B.radio === 'xl' ? 'lg' : B.radio) } : {}) }}>
       {tieneDiseno && (
         <div className="tarjeta-boleta-diseno">
           <WalletCard
@@ -756,7 +776,7 @@ function TarjetaBoleta({ t, evento, aforoLleno, data, onReservar, onWaitlist }) 
       </div>
       <div className="flex flex-wrap items-end justify-between gap-3 mt-2">
         <div>
-          {isFree
+          {B && !B.mostrar_precio ? null : isFree
             ? <p className="text-xl font-bold font-display text-text-1">Gratis</p>
             : (
               <div>
@@ -777,7 +797,9 @@ function TarjetaBoleta({ t, evento, aforoLleno, data, onReservar, onWaitlist }) 
           <button
             disabled={agotado || ventaCerr}
             onClick={onReservar ? () => onReservar(t) : undefined}
-            className={`whitespace-nowrap px-4 py-2 rounded-full text-xs font-semibold transition-all disabled:bg-surface-3 disabled:text-text-3 disabled:cursor-not-allowed ${paleta ? 'btn-marca' : 'bg-text-1 text-bg hover:bg-white'}`}
+            className={B ? claseBotonBoleta(B.boton, paleta)
+              : `whitespace-nowrap px-4 py-2 rounded-full text-xs font-semibold transition-all disabled:bg-surface-3 disabled:text-text-3 disabled:cursor-not-allowed ${paleta ? 'btn-marca' : 'bg-text-1 text-bg hover:bg-white'}`}
+            style={B && !(agotado || ventaCerr) ? estiloBotonBoleta(B.boton) : undefined}
           >
             {/* Agotado y Cerrado son ESTADO, no etiqueta: el texto
                 personalizado no debe taparlos.
@@ -790,7 +812,9 @@ function TarjetaBoleta({ t, evento, aforoLleno, data, onReservar, onWaitlist }) 
                 puede cambiar por bloque en «Texto del botón». */}
             {agotado ? 'Agotado'
               : ventaCerr ? 'Cerrado'
-              : (data?.texto_boton || (isFree ? 'Regístrate' : 'Comprar'))}
+              : B
+                ? delTema(isFree ? B.boton.texto_gratis : B.boton.texto, isFree ? TEMA_DEFECTO.boletas.boton.texto_gratis : TEMA_DEFECTO.boletas.boton.texto, data?.texto_boton)
+                : (data?.texto_boton || (isFree ? 'Regístrate' : 'Comprar'))}
           </button>
         )}
       </div>

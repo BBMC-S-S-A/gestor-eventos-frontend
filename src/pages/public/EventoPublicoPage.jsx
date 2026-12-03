@@ -1,6 +1,5 @@
 import { useEffect, useState, useMemo, useRef, useCallback } from 'react';
 import { useAvisoAlSalir } from '../../components/ui/cierreSeguro.js';
-import Icono from '../../components/ui/Iconos.jsx';
 import { useParams, Link, useSearchParams, useNavigate } from 'react-router-dom';
 import { eventosApi } from '../../api/eventos.js';
 import { pagosApi }   from '../../api/pagos.js';
@@ -9,8 +8,10 @@ import { waitlistApi } from '../../api/waitlist.js';
 import { BLOCK_TYPES_SISTEMA, bloqueDe } from '../events/editor/blocks.jsx';
 import BloqueSeguro from '../../components/public/BloqueSeguro.jsx';
 import { BrandingProvider, BrandHeader, PoweredBy, RedesCompactas } from '../../components/public/Branding.jsx';
-import { blocksVisibles, redesDelEvento, resolveBranding, coverLayout, navbarConfig, seccionesDe, NAVBAR_ALINEACION } from '../../components/public/EventChrome.jsx';
-import { claseEnlaceSeccion, estiloEnlaceSeccion } from '../../lib/enlaceSeccion.js';
+import { blocksVisibles, redesDelEvento, resolveBranding, coverLayout } from '../../components/public/EventChrome.jsx';
+import BarraSalidas from '../../components/public/BarraSalidas.jsx';
+import { TemaContext, CajaAnimada } from '../../components/public/TemaContext.jsx';
+import { temaDe, estiloFondo, animacionDe, CLASE_ANIM_PROPIA, ALINEA_TEXTO } from '../../lib/temaPagina.js';
 import CanvasPublico from '../events/editor/canvas/CanvasPublico.jsx';
 import Turnstile, { turnstileActivo } from '../../components/public/Turnstile.jsx';
 import CampoFormulario, { fallosDe, ocupaFila } from '../../components/ui/CampoFormulario.jsx';
@@ -97,6 +98,11 @@ export default function EventoPublicoPage() {
   const [evento,  setEvento]  = useState(null);
   const [loading, setLoading] = useState(true);
   const [error,   setError]   = useState('');
+  /* El tema que se está probando: el BORRADOR (`?vista_tema=borrador`, sólo el
+     dueño, con su sesión) o lo que le manda el panel en vivo
+     (`?vista_tema=editor`, por postMessage, sólo del mismo origen). Sin
+     ninguno de los dos, la página usa el tema publicado. */
+  const [temaPrueba, setTemaPrueba] = useState(null);
   const [reservaTipo, setReservaTipo] = useState(null);
   const [reservaOk,   setReservaOk]   = useState(null);
   const [waitlistTipo, setWaitlistTipo] = useState(null);
@@ -174,6 +180,28 @@ export default function EventoPublicoPage() {
       .catch(e => setError(e.message))
       .finally(() => setLoading(false));
   }, [slug, invToken, entradaToken]);
+
+  const modoVistaTema = params.get('vista_tema');
+  useEffect(() => {
+    if (modoVistaTema !== 'borrador' || !evento?.id || !token) return undefined;
+    let vivo = true;
+    eventosApi.temaVer(evento.id)
+      .then(r => { if (vivo) setTemaPrueba(r.borrador?.tema ?? r.publicado ?? null); })
+      /* Sin permiso o sin borrador, la vista previa muestra el tema publicado: es lo correcto. */
+      .catch(() => {});
+    return () => { vivo = false; };
+  }, [modoVistaTema, evento?.id, token]);
+  useEffect(() => {
+    if (modoVistaTema !== 'editor') return undefined;
+    const alRecibir = (e) => {
+      if (e.origin !== window.location.origin || e.source !== window.parent) return;
+      if (e.data?.tipo === 'gestek-tema') setTemaPrueba(e.data.tema && typeof e.data.tema === 'object' ? e.data.tema : {});
+    };
+    window.addEventListener('message', alRecibir);
+    window.parent?.postMessage({ tipo: 'gestek-tema-listo' }, window.location.origin);
+    return () => window.removeEventListener('message', alRecibir);
+  }, [modoVistaTema]);
+  const tema = useMemo(() => temaDe(evento, temaPrueba ?? undefined), [evento, temaPrueba]);
 
   /* Con el enlace de una entrada, el formulario se abre solo, una vez: quien
      llega por ese enlace viene a inscribirse en ESA entrada. Si lo cierra,
@@ -356,7 +384,7 @@ export default function EventoPublicoPage() {
   const barraCompra = (!kiosco && !evento.cancelado && tiposActivos.length > 0 && !hayModal)
     ? {
         desde: Math.min(...tiposActivos.map(x => Number(x.precio) || 0)),
-        etiqueta: tiposActivos.every(x => !(Number(x.precio) > 0)) ? 'Regístrate' : 'Comprar',
+        etiqueta: tiposActivos.every(x => !(Number(x.precio) > 0)) ? tema.boletas.boton.texto_gratis : tema.boletas.boton.texto,
       }
     : null;
   const irAComprar = () => {
@@ -365,8 +393,6 @@ export default function EventoPublicoPage() {
   };
 
   const hasCover = Boolean(evento.cover_url);
-  const nav = navbarConfig(evento.page_json);
-  const pillAlign = NAVBAR_ALINEACION[nav.alineacion] || 'justify-center';
   /* White Label del evento (page_json.branding) pisa el branding del
      organizador SOLO en esta página — corazón de iFrame. */
   /* Identidad del EVENTO (logo + título + sus redes), no la de la cuenta
@@ -374,40 +400,9 @@ export default function EventoPublicoPage() {
   const { organizador, logoUrl, identidad } = resolveBranding(evento);
   const redes = redesDelEvento(pages);
 
-  /* El logo del evento y sus páginas, para meterlas DENTRO de la
-     barra de salidas.
-   *
-   * Antes esto era una segunda barra fija flotando por debajo de la primera,
-   * con su propio `sticky` y un desplazamiento medido con ResizeObserver para
-   * no solaparse. Dos barras de navegación en la misma pantalla, y el
-   * visitante no tenía por qué saber que las páginas del evento estaban en una
-   * y las secciones en la otra: es la misma pregunta —«a dónde puedo ir»—
-   * partida en dos filas. Ahora es un grupo más de la única barra. */
-  const grupoPaginas = (
-    <div className="flex items-center gap-1 min-w-0">
-      <div className="flex-shrink-0 pr-1.5">
-        {logoUrl && <img src={logoUrl} alt="" className="w-8 h-8 rounded-full object-cover" />}
-      </div>
-      {pages.length > 1 && (
-        <div className="flex items-center gap-1 overflow-x-auto no-scrollbar">
-          {pages.map((p, i) => (
-            <button
-              key={p.id}
-              onClick={() => setParams(prev => { const x = new URLSearchParams(prev); x.set('p', String(i + 1)); return x; })}
-              className={`flex-shrink-0 h-8 px-3.5 rounded-full text-sm font-medium whitespace-nowrap transition-all
-                ${pageIdx === i + 1 ? 'btn-marca' : 'text-text-2 hover:text-text-1 hover:bg-surface-2'}`}
-              aria-current={pageIdx === i + 1 ? 'page' : undefined}
-            >
-              {p.nombre}
-            </button>
-          ))}
-        </div>
-      )}
-    </div>
-  );
-
   return (
-    <BrandingProvider organizador={organizador}>
+    <TemaContext.Provider value={tema}>
+    <BrandingProvider organizador={organizador} fondo={estiloFondo(tema.fondo)}>
     {/* En kiosco, `pantalla-kiosco` esconde lo que lleva fuera del evento: el
         pie de GESTEK y las redes del organizador. No es marca blanca, es que
         una pantalla del recinto no puede acabar en Instagram y quedarse ahí
@@ -471,113 +466,17 @@ export default function EventoPublicoPage() {
         </div>
       )}
 
-      {/* Barra secundaria: volver + Rueda de Negocios/Torneo/Agenda (si aplican)
-          + compartir (oculta "Explorar eventos" en modo standalone).
-
-          Va FIJA. Estas son las salidas del evento —rueda de negocios, espacio,
-          ranking, mapa— y quedaban arriba del todo: quien bajaba a mirar la
-          agenda o las boletas tenía que volver hasta el principio para llegar
-          a ellas, y en un móvil eso son varias pasadas de dedo.
-
-          `top-0` con el fondo de la página detrás, y no `top-4` como la píldora
-          de páginas, porque son dos barras distintas y si las dos flotaran a la
-          misma altura se solaparían. Ésta se pega arriba y la otra queda por
-          debajo, que además es el orden en que se leen. */}
-      {/* La barra se FUNDE con la página en vez de posarse encima.
-          Tenía un borde inferior duro y un fondo propio: se leía como una pieza
-          de GESTEK apoyada sobre la web del organizador, que en una plataforma
-          de marca blanca es justo lo que no puede pasar. Ahora el fondo se
-          desvanece hacia abajo y el borde es una línea de la marca al 20 %: la
-          barra sigue separándose de lo que pasa por debajo al hacer scroll, sin
-          parecer otra cosa pegada. */}
-      <div className="sticky top-0 z-30 -mx-5 sm:-mx-8 px-5 sm:px-8 py-3 mb-6
-                      bg-gradient-to-b from-bg via-bg/90 to-bg/0 backdrop-blur-md
-                      flex items-center justify-between gap-2 sm:gap-4 flex-nowrap sm:flex-wrap"
-           style={{ borderBottom: '1px solid color-mix(in srgb, var(--brand-primary, #C9A227) 20%, transparent)' }}>
-        {(isStandalone || !nav.mostrar_explorar) ? <span /> : (
-          /* La vuelta respeta la sesión. Con cuenta iniciada iba a `/explorar`,
-             que vive fuera del panel, así que quien estaba trabajando en su
-             evento y entraba a verlo publicado se encontraba, al volver, fuera
-             de GESTEK entero: sin barra lateral y en la vitrina pública. Ahora
-             vuelve a `/app/explorar`, que es la misma vitrina PERO dentro del
-             panel. Sin sesión, a la pública de siempre. */
-          <Link to={conSesion ? '/app/explorar' : '/explorar'}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-border
-                       text-sm text-text-2 hover:text-text-1 hover:bg-surface-2 transition-colors flex-shrink-0">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M15 19l-7-7 7-7" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-            Explorar eventos
-          </Link>
-        )}
-
-        {/* Las páginas del evento, que antes eran una segunda barra. */}
-        {grupoPaginas}
-
-        {/* Con sesión, la puerta de vuelta a GESTEK.
-            Esta pantalla es marca blanca a propósito —oculta la cabecera y el
-            pie de la plataforma para que el visitante vea la web del
-            organizador, no la nuestra— y eso está bien para el público. Para
-            quien tiene cuenta era un callejón: entraba a ver su evento
-            publicado y se quedaba sin ninguna forma de volver a su panel salvo
-            el botón de atrás del navegador. Un enlace discreto, no una barra
-            entera: el protagonista sigue siendo el evento. */}
-        {conSesion && !isStandalone && (
-          <Link to="/inicio"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-accent/30
-                       bg-accent/10 text-xs text-accent hover:bg-accent/20 transition-colors flex-shrink-0"
-            title="Volver a tu panel de GESTEK">
-            <Icono nombre="panel" className="w-3.5 h-3.5" />
-            Mi panel
-          </Link>
-        )}
-
-        {/* En el móvil, UNA fila que se desliza; envolviendo, no.
-            Medido en un iPhone: siete secciones envolvían en cinco filas y la
-            barra medía 260 px — un tercio de la pantalla— y como está pegada
-            arriba, se los comía todo el rato, no sólo al principio. El nombre
-            del evento aparecía al 76 % de la pantalla: había que desplazarse
-            para ver a qué evento se había entrado.
-            De `sm` para arriba sigue envolviendo, que ahí sí caben y una fila
-            deslizable en un ratón es peor que una lista completa. */}
-        <div className="flex items-center gap-2 flex-nowrap overflow-x-auto no-scrollbar
-                        -mx-5 px-5 sm:mx-0 sm:px-0 sm:flex-wrap sm:overflow-visible">
-          {nav.enlaces.map((l, i) => (
-            <a key={i} href={l.url || '#'} target={l.url?.startsWith('http') ? '_blank' : undefined} rel="noreferrer noopener"
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-border text-sm text-text-2 hover:text-text-1 hover:bg-surface-2 transition-colors flex-shrink-0 whitespace-nowrap">
-              {l.label}
-            </a>
-          ))}
-          {/* Las secciones del evento salen de la MISMA lista que usan sus
-              páginas (`seccionesDe`), con la misma forma y el mismo color.
-              Aquí había cinco enlaces escritos a mano y pintados de cinco
-              colores —dorado, ámbar, verde y dos grises— sin que el color
-              significara nada, y con etiquetas que no coincidían con las de la
-              barra de las sub-páginas: «Ver Torneo» aquí, «Torneo» allí. Dos
-              listas del mismo conjunto siempre acaban diciendo cosas
-              distintas.
-
-              «Inicio» se salta: en la portada, es donde ya estamos. */}
-          {/* El MISMO enlace que pinta el marco de las sub-páginas
-              (`claseEnlaceSeccion`). Estaban escritos a mano en los dos sitios
-              y ya habían derivado: allí la sección actual se marcaba y aquí no,
-              así que moverse entre secciones se veía como cambiar de sitio —que
-              es la queja de origen—. Aquí la actual es «Inicio», y por eso se
-              salta de la lista: se está en ella. */}
-          {seccionesDe(evento, nav).filter(x => x.id !== 'inicio').map(x => (
-            <Link key={x.id} to={`/explorar/${slug}/${x.ruta}`}
-              className={claseEnlaceSeccion(false)} style={estiloEnlaceSeccion(false)}>
-              <Icono nombre={x.icono} className="w-4 h-4" />{x.label}
-            </Link>
-          ))}
-          {nav.mostrar_compartir && <ShareButton />}
-        </div>
-      </div>
+      {/* La barra de salidas: sale entera del tema (qué botones, con qué
+          texto e icono, en qué orden, fija o no, con qué fondo). Ver
+          components/public/BarraSalidas.jsx. */}
+      <BarraSalidas tema={tema} evento={evento} slug={slug} conSesion={conSesion} standalone={isStandalone}
+        pages={pages} pageIdx={pageIdx} logoUrl={logoUrl}
+        onPagina={(n) => setParams(prev => { const x = new URLSearchParams(prev); x.set('p', String(n)); return x; })} />
 
       {/* Quien ya tiene boleta: reconocerlo y darle sus dos salidas (ver la
           boleta, apuntarse a actividades) en vez de sólo el botón de
           registrarse otra vez. */}
-      <BoletaConocida slug={slug} />
+      <BoletaConocida slug={slug} tema={tema.aviso_entrada} />
 
       {/* Contenedor único que envuelve TODO el contenido restante (imagen + bloques + footer):
           la píldora es sticky dentro de este contenedor, así que se mantiene visible mientras
@@ -626,7 +525,7 @@ export default function EventoPublicoPage() {
             {/* Fallback sin portada: logo grande centrado + pestañas como antes */}
             {(logoUrl || redes.length > 0) && (
               <div className="mb-8 space-y-3">
-                {logoUrl && <BrandHeader organizador={identidad} size="lg" />}
+                {logoUrl && tema.logo.visible_en_encabezado && <BrandHeader organizador={identidad} size="lg" logoTema={tema.logo} />}
                 <RedesCompactas redes={redes} />
               </div>
             )}
@@ -692,7 +591,7 @@ export default function EventoPublicoPage() {
             )}
           </div>
         ) : activePage?.modo === 'lienzo' && activePage?.canvas?.elementos?.length > 0 ? (
-          <div key={activePage?.id} className="animate-[fadeUp_0.4s_ease_both]">
+          <div key={activePage?.id} className={animacionDe(tema, 0).clase || undefined} style={animacionDe(tema, 0).estilo}>
             <CanvasPublico
               canvas={activePage.canvas}
               evento={evento}
@@ -703,10 +602,13 @@ export default function EventoPublicoPage() {
           </div>
         ) : (
         <div className="space-y-8" key={activePage?.id}>
-          {blocksVisibles(activePage, hasCover).map(block => {
+          {blocksVisibles(activePage, hasCover).map((block, idx) => {
+            /* La animación de entrada sale del tema; un bloque con `_anim`
+               propio (editor visual) la conserva. */
+            const animTema = animacionDe(tema, idx);
             if (block.type === 'lienzo') {
               return (
-                <div key={block.id} className="animate-[fadeUp_0.4s_ease_both] -mx-4 sm:mx-0">
+                <CajaAnimada key={block.id} revelar={animTema.revelar} className={`${animTema.clase} -mx-4 sm:mx-0`} style={animTema.estilo}>
                   <BloqueSeguro nombre="lienzo">
                     <CanvasPublico
                       canvas={block.data?.canvas}
@@ -714,7 +616,7 @@ export default function EventoPublicoPage() {
                       boletasRender={<BloqueBoletasCanvas evento={evento} onReservar={setReservaTipo} onWaitlist={setWaitlistTipo} />}
                     />
                   </BloqueSeguro>
-                </div>
+                </CajaAnimada>
               );
             }
             /* Sólo tipos propios de BLOCKS con Preview: un `constructor` o
@@ -722,16 +624,17 @@ export default function EventoPublicoPage() {
             const B = bloqueDe(block.type);
             if (!B) return null;
             const Preview = B.Preview;
-            const animCls = { aparecer: 'gk-anim-fade', subir: 'gk-anim-up', bajar: 'gk-anim-down', zoom: 'gk-anim-zoom', izq: 'gk-anim-left', der: 'gk-anim-right', rebote: 'gk-anim-bounce', girar: 'gk-anim-rotate', voltear: 'gk-anim-flip', desenfoque: 'gk-anim-blur' }[block.data?._anim] || 'animate-[fadeUp_0.4s_ease_both]';
-            const animStyle = block.data?._anim ? { animationDuration: `${block.data?._animDur || 0.8}s`, animationDelay: `${block.data?._animDelay || 0}s` } : undefined;
+            const propia = CLASE_ANIM_PROPIA[block.data?._anim];
+            const animCls = propia || animTema.clase;
+            const animStyle = propia ? { animationDuration: `${block.data?._animDur || 0.8}s`, animationDelay: `${block.data?._animDelay || 0}s` } : animTema.estilo;
             const ancho = block.data?._ancho === 'full' ? '' : block.data?._ancho === 'angosto' ? 'max-w-xl mx-auto' : 'max-w-4xl mx-auto';
             return (
-              <div key={block.id} id={block.type === 'tickets' ? 'boletas-de-la-pagina' : undefined}
+              <CajaAnimada key={block.id} revelar={!propia && animTema.revelar} id={block.type === 'tickets' ? 'boletas-de-la-pagina' : undefined}
                 className={`gk-bloque ${animCls} ${ancho}`} style={animStyle}>
                 <BloqueSeguro nombre={block.type}>
                   <Preview data={block.data || {}} evento={evento} onReservar={setReservaTipo} onWaitlist={setWaitlistTipo} />
                 </BloqueSeguro>
-              </div>
+              </CajaAnimada>
             );
           })}
         </div>
@@ -741,15 +644,18 @@ export default function EventoPublicoPage() {
             El enlace va `inline-block` con aire: siendo `inline`, su caja medía
             sólo la altura del texto —15 px— y quedaba por debajo de cualquier
             recomendación de zona de toque. */}
-        <div className="mt-12 text-center">
-          {!isStandalone && (
-            <Link to={conSesion ? '/app/explorar' : '/explorar'}
-              className="inline-block py-2.5 sm:py-0 text-xs text-text-3 hover:text-text-1 transition-colors">
-              Volver a explorar
-            </Link>
-          )}
-          <PoweredBy organizador={organizador} />
-        </div>
+        {tema.pie.visible && (
+          <div data-tema-pie className={`mt-12 ${ALINEA_TEXTO[tema.pie.alineacion] || 'text-center'}`}>
+            {!isStandalone && tema.pie.mostrar_volver && (
+              <Link to={conSesion ? '/app/explorar' : '/explorar'}
+                className="inline-block py-2.5 sm:py-0 text-xs text-text-3 hover:text-text-1 transition-colors">
+                {tema.pie.texto_volver}
+              </Link>
+            )}
+            {tema.pie.texto && <p className="text-xs text-text-2 mt-4">{tema.pie.texto}</p>}
+            <PoweredBy organizador={organizador} sinFirma={!tema.pie.mostrar_firma} alinea={ALINEA_TEXTO[tema.pie.alineacion] || 'text-center'} />
+          </div>
+        )}
       </div>
 
       {/* Barra de compra fija, solo móvil: la acción principal queda al alcance
@@ -816,29 +722,7 @@ export default function EventoPublicoPage() {
       )}
     </section>
     </BrandingProvider>
-  );
-}
-
-/* ─────────── Botón compartir (genera link standalone, sin la app GESTEK) ─────────── */
-function ShareButton() {
-  const [copied, setCopied] = useState(false);
-  const copy = () => {
-    const url = new URL(window.location.href);
-    url.searchParams.set('standalone', '1');
-    navigator.clipboard.writeText(url.toString());
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
-  return (
-    <button onClick={copy}
-      aria-label="Compartir"
-      className="inline-flex items-center gap-2 px-3 sm:px-4 py-2 rounded-full border border-border text-sm text-text-2 hover:text-text-1 hover:bg-surface-2 transition-colors flex-shrink-0">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-        <path d="M4 12v8a2 2 0 002 2h12a2 2 0 002-2v-8M16 6l-4-4-4 4M12 2v13" strokeLinecap="round" strokeLinejoin="round"/>
-      </svg>
-      {/* Solo icono en móvil; el texto vuelve desde sm */}
-      <span className={copied ? '' : 'hidden sm:inline'}>{copied ? '¡Copiado!' : 'Compartir'}</span>
-    </button>
+    </TemaContext.Provider>
   );
 }
 

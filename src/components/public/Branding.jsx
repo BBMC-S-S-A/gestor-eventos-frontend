@@ -4,6 +4,7 @@
 
 import { t } from '../../lib/i18n.js';
 import { botonDeMarca } from '../../lib/esquemaAnfitrion.js';
+import { FORMA_LOGO } from '../../lib/temaPagina.js';
 import { enlaceWeb, enlaceInstagram, imagenSegura } from '../../lib/enlaceSeguro.js';
 
 const FONTS = {
@@ -31,7 +32,7 @@ function injectCss() {
   document.head.appendChild(el);
 }
 
-export function BrandingProvider({ organizador, children }) {
+export function BrandingProvider({ organizador, fondo, children }) {
   injectCss();
   const b = organizador?.branding || {};
   const primary = b.primary || '#3B82F6';
@@ -55,6 +56,8 @@ export function BrandingProvider({ organizador, children }) {
         '--brand-boton-texto': boton.texto,
         ...(radius ? { '--brand-radius': radius } : {}),
         background: bg,
+        /* El fondo del TEMA (degradado, imagen, patrón…) pisa el de la marca. */
+        ...(fondo || {}),
         ...(font ? { fontFamily: font } : {}),
       }}
     >
@@ -91,7 +94,7 @@ function SocialLinks({ b }) {
   );
 }
 
-export function BrandHeader({ organizador, size = 'sm' }) {
+export function BrandHeader({ organizador, size = 'sm', logoTema }) {
   if (!organizador) return null;
   const b = organizador.branding || {};
   const logo       = imagenSegura(organizador.empresa_logo_url);
@@ -103,9 +106,10 @@ export function BrandHeader({ organizador, size = 'sm' }) {
   if (size === 'lg') {
     return (
       <div className="flex flex-col items-center text-center gap-3">
-        {logo
-          ? <img src={logo} alt={plataforma || ''}
-                 className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl object-cover shadow-lg shadow-black/20" />
+        {logo || logoTema?.imagen_url
+          ? <img src={logoTema?.imagen_url || logo} alt={plataforma || ''}
+                 className={logoTema ? `${FORMA_LOGO[logoTema.forma_encabezado] || 'rounded-2xl object-cover'} shadow-lg shadow-black/20` : 'w-20 h-20 sm:w-24 sm:h-24 rounded-2xl object-cover shadow-lg shadow-black/20'}
+                 style={logoTema ? { width: logoTema.tamano_encabezado, height: logoTema.tamano_encabezado } : undefined} />
           : (
             <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl flex items-center justify-center text-white font-bold text-3xl shadow-lg shadow-black/20"
                  style={{ background: `linear-gradient(135deg, var(--brand-primary), var(--brand-accent))` }}>
@@ -166,17 +170,17 @@ export function RedesCompactas({ redes }) {
   );
 }
 
-export function PoweredBy({ organizador }) {
+export function PoweredBy({ organizador, sinFirma = false, alinea = 'text-center' }) {
   const b = organizador?.branding || {};
   /* Rework: sin planes. El White Label del evento decide si se muestra
      la marca GESTEK en el footer. */
-  if (b.ocultar_marca) {
+  if (b.ocultar_marca || sinFirma) {
     return b.footer
-      ? <p className="text-xs text-text-3 mt-6 text-center">{b.footer}</p>
+      ? <p className={`text-xs text-text-3 mt-6 ${alinea}`}>{b.footer}</p>
       : null;
   }
   return (
-    <p className="text-xs text-text-3 mt-6 text-center">
+    <p className={`text-xs text-text-3 mt-6 ${alinea}`}>
       {b.footer ? <span className="block mb-1">{b.footer}</span> : null}
       {/* Con aire alrededor: dentro de un párrafo, la caja del enlace medía
           15 px de alto. Es el pie —no es lo que más se pulsa— pero cuesta un

@@ -30,7 +30,7 @@ const { claseEnlaceSeccion, estiloEnlaceSeccion } = await import('../src/lib/enl
 
 test('el enlace de sección se pinta en UN sitio', () => {
   /* Si vuelven las clases a mano, los dos sitios vuelven a derivar. */
-  for (const [archivo, donde] of [[MARCO, 'el marco de las sub-páginas'], [PORTADA, 'la barra de la portada']]) {
+  for (const [archivo, donde] of [[MARCO, 'el marco de las sub-páginas'], ['src/components/public/BarraSalidas.jsx', 'la barra de la portada']]) {
     assert.match(leer(archivo), /claseEnlaceSeccion\(/, `${donde} dejó de usar el enlace compartido`);
   }
 });
@@ -50,12 +50,13 @@ test('la sección actual se marca, y con el color del evento', () => {
 });
 
 test('la barra se funde con la página', () => {
-  const src = leer(PORTADA);
+  /* El estilo de la barra sale del tema (src/lib/temaPagina.js): su defecto es esto. */
+  const src = leer('src/lib/temaPagina.js');
   assert.doesNotMatch(src, /bg-bg\/85 backdrop-blur-md border-b border-border\/60/,
     'volvió el fondo propio con borde duro: la barra se ve posada encima');
   assert.match(src, /bg-gradient-to-b from-bg via-bg\/90 to-bg\/0/,
     'el fondo dejó de desvanecerse hacia la página');
-  assert.match(src, /borderBottom: '1px solid color-mix\(in srgb, var\(--brand-primary/,
+  assert.match(src, /borderBottom: `1px solid \$\{borde\}`|color-mix\(in srgb, var\(--brand-primary/,
     'la línea de separación dejó de ser del color del evento');
 });
 

@@ -138,7 +138,8 @@ test('la navegación del evento no envuelve en el móvil', () => {
   /* Siete secciones envolvían en cinco filas: la barra medía 260 px —un tercio
      de la pantalla— y está pegada arriba, así que se los comía todo el rato. El
      nombre del evento aparecía al 76 % de la pantalla. */
-  const src = readFileSync('src/pages/public/EventoPublicoPage.jsx', 'utf8');
+  /* La barra vive en BarraSalidas (sale del tema), no en la página. */
+  const src = readFileSync('src/components/public/BarraSalidas.jsx', 'utf8');
   assert.match(src, /flex-nowrap overflow-x-auto no-scrollbar/,
     'la barra de secciones vuelve a envolver en el móvil');
   assert.match(src, /sm:flex-wrap sm:overflow-visible/,

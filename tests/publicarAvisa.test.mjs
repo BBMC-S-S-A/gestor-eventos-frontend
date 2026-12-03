@@ -43,7 +43,7 @@ test('un evento cancelado sigue sin ofrecer inscripción', () => {
      devuelve null, porque el aviso de cancelación está arriba de la página. */
   const src = leer('src/pages/events/editor/blocks.jsx');
   const i = src.indexOf('function TicketsPreview');
-  const cuerpo = src.slice(i, i + 1200);
+  const cuerpo = src.slice(i, i + 2400);
   assert.match(cuerpo, /if \(evento\.cancelado && !isEditor\) return null;[\s\S]*?if \(tickets\.length === 0\)/,
     'el corte por evento cancelado dejó de ir primero');
 });
