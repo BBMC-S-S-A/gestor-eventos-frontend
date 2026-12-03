@@ -19,9 +19,11 @@ test('#27 mi-ticket: QR sube tras el título en móvil y Row no trunca', () => {
 });
 
 test('#28 landing: barra superior en una fila y Compartir solo icono', () => {
-  assert.match(evento, /flex-nowrap sm:flex-wrap"/);
-  assert.match(evento, /aria-label="Compartir"/);
-  assert.match(evento, /hidden sm:inline/);
+  /* La barra y su botón Compartir viven en BarraSalidas (texto e icono del tema). */
+  const barra = leer('src/components/public/BarraSalidas.jsx');
+  assert.match(barra, /flex-nowrap sm:flex-wrap/);
+  assert.match(barra, /aria-label=\{cfg\.texto\}/);
+  assert.match(barra, /hidden sm:inline/);
 });
 
 test('#28 landing: barra de compra fija solo móvil con condiciones de ocultado', () => {

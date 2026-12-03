@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { eventosApi } from '../../api/eventos.js';
 import Icono from '../ui/Iconos.jsx';
-import { resolveBranding, navbarConfig, seccionesDe } from './EventChrome.jsx';
+import { resolveBranding, seccionesDe } from './EventChrome.jsx';
+import { temaDe, TEMA_DEFECTO, FORMA_LOGO, FORMA_BOTON, estiloBoton } from '../../lib/temaPagina.js';
 import { claseEnlaceSeccion, estiloEnlaceSeccion } from '../../lib/enlaceSeccion.js';
 
 /* GESTEK — El marco del evento: lo que hace que sus páginas se sientan una sola.
@@ -67,14 +68,26 @@ export default function BarraEvento({ actual, evento: eventoProp = null }) {
 
   if (enEmbed || !evento) return null;
 
+  /* El marco de las sub-páginas obedece al MISMO tema que la barra de la
+     portada: si el organizador ocultó la barra, la renombró o le cambió los
+     iconos, la agenda, el torneo y el mapa no pueden seguir con la de GESTEK. */
+  const tema = temaDe(evento);
+  const nav = tema.navbar;
+  if (!nav.visible) return null;
   const { logoUrl, nombreOrg } = resolveBranding(evento);
-  const secciones = seccionesDe(evento, navbarConfig(evento.page_json));
+  const logoSrc = tema.logo.imagen_url || logoUrl;
+  const modos = { secciones: Object.fromEntries(Object.keys(TEMA_DEFECTO.navbar.secciones).filter(k => nav.secciones[k]?.modo).map(k => [k, nav.secciones[k].modo])) };
+  const secciones = nav.secciones.visible ? seccionesDe(evento, modos) : [];
   const aqui = ALIAS[actual] || actual;
+  const forma = FORMA_BOTON[nav.forma_botones] || FORMA_BOTON.pildora;
 
   return (
     <header className="mb-6 space-y-3">
       <Link to={`/explorar/${slug}`} className="flex items-center gap-3 min-w-0 group w-fit">
-        {logoUrl && <img src={logoUrl} alt="" className="w-10 h-10 rounded-full object-cover flex-shrink-0" />}
+        {logoSrc && tema.logo.visible_en_barra && (
+          <img src={logoSrc} alt="" className={`${FORMA_LOGO[tema.logo.forma_barra] || FORMA_LOGO.circulo} flex-shrink-0`}
+            style={{ width: Math.max(tema.logo.tamano_barra, 40), height: Math.max(tema.logo.tamano_barra, 40) }} />
+        )}
         <div className="min-w-0">
           <p className="text-base font-bold font-display text-text-1 tracking-tight truncate group-hover:underline">
             {evento.titulo}
@@ -89,12 +102,16 @@ export default function BarraEvento({ actual, evento: eventoProp = null }) {
         <nav aria-label="Secciones del evento" className="flex items-center gap-2 flex-wrap">
           {secciones.map(s => {
             const esta = s.id === aqui;
+            const cfg = nav.secciones[s.id] || {};
+            const texto = cfg.texto && cfg.texto !== TEMA_DEFECTO.navbar.secciones[s.id]?.texto ? cfg.texto : s.label;
+            const icono = !cfg.icono || cfg.icono === 'por_defecto' ? s.icono : cfg.icono;
             return (
               <Link key={s.id}
                 to={`/explorar/${slug}${s.ruta ? `/${s.ruta}` : ''}`}
                 aria-current={esta ? 'page' : undefined}
-                className={claseEnlaceSeccion(esta)} style={estiloEnlaceSeccion(esta)}>
-                <Icono nombre={s.icono} className="w-4 h-4" />{s.label}
+                className={claseEnlaceSeccion(esta).replace('rounded-full', forma)}
+                style={{ ...estiloEnlaceSeccion(esta), ...estiloBoton(nav, esta) }}>
+                {icono !== 'ninguno' && <Icono nombre={icono} className="w-4 h-4" />}{texto}
               </Link>
             );
           })}

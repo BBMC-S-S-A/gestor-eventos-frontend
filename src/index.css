@@ -647,6 +647,20 @@ img { -webkit-user-drag: none; user-drag: none; }
   .boletas-2col .tarjeta-boleta.con-diseno .tarjeta-boleta-diseno { margin-bottom: 1rem; }
 }
 
+/* Escarapela ENCIMA de los datos aunque el bloque sea ancho (tema `escarapelas.posicion`). */
+@container boletas (min-width: 34rem) {
+  .tarjeta-boleta.con-diseno.diseno-arriba { display: block; }
+  .tarjeta-boleta.con-diseno.diseno-arriba .tarjeta-boleta-diseno { margin-bottom: 1rem; }
+}
+
+/* Animaciones de entrada del TEMA de la página (src/lib/temaPagina.js).
+   `gk-revelar`: la animación espera a que la sección entre en pantalla.
+   `gk-respeta-movimiento`: se apaga si la persona pidió menos movimiento. */
+.gk-revelar:not(.gk-visible) { animation: none !important; opacity: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .gk-respeta-movimiento { animation: none !important; opacity: 1 !important; transform: none !important; }
+}
+
 /* Damero de la vista previa «sin fondo» (Exportar como iframe): deja ver que
    lo exportado es transparente. */
 .fondo-damero {

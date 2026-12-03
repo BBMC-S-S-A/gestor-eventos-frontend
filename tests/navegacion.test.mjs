@@ -224,7 +224,8 @@ test('las secciones del evento se declaran una sola vez', () => {
   assert.match(chrome, /export const SECCIONES_PUBLICAS/, 'ya no hay una lista única de secciones');
 
   const landing = sinComentarios(readFileSync(join(SRC, 'pages/public/EventoPublicoPage.jsx'), 'utf8'));
-  assert.match(landing, /seccionesDe\(evento, nav\)/, 'la portada volvió a escribir su propia lista');
+  assert.match(readFileSync(join(SRC, 'components/public/BarraSalidas.jsx'), 'utf8'), /seccionesDe\(evento, navLegado\)/, 'la portada volvió a escribir su propia lista');
+  assert.match(landing, /<BarraSalidas /, 'la portada dejó de usar la barra del tema');
   /* Los colores sueltos eran el síntoma visible: si vuelven, es que alguien
      escribió otra vez los enlaces a mano. */
   assert.ok(!/Ver Torneo/.test(landing), 'la portada volvió a tener su propia etiqueta para el torneo');

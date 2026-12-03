@@ -15,7 +15,7 @@ test('el editor no enseña entradas privadas ni «solo por enlace»', () => {
 });
 
 test('la tarjeta de boleta decide por el ancho del bloque, no de la pantalla', () => {
-  assert.match(bloques, /className="boletas-cq /);
+  assert.match(bloques, /className=\{`boletas-cq /);
   assert.doesNotMatch(bloques, /sm:grid sm:grid-cols-\[minmax\(0,20rem\)_1fr\]/);
   assert.match(css, /\.boletas-cq \{ container: boletas \/ inline-size; \}/);
   assert.match(css, /@container boletas \(min-width: 34rem\)/);

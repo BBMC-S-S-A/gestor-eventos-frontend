@@ -25,6 +25,7 @@ import ExportIframeModal from './ExportIframeModal.jsx';
 import PaginaPropiaHtml from './PaginaPropiaHtml.jsx';
 import { paginaHtmlPublicada, AVISO_SIN_PERMISO_PUBLICAR } from '../../../lib/permisoPublicar.js';
 import VistaDesarrollador from './VistaDesarrollador.jsx';
+import TemaDesarrollador from './TemaDesarrollador.jsx';
 import AjustesDelSitio from './AjustesDelSitio.jsx';
 import EstadoPagina from './EstadoPagina.jsx';
 import Volver from '../../../components/ui/Volver.jsx';
@@ -511,6 +512,12 @@ export default function ExperienceBuilder({ evento, onClose, abrirEnDatos = fals
           onAplicarMarca={setBranding}
           onAplicarNavbar={setNavbar}
         />
+      )}
+
+      {/* El tema de la página pública: el diseño que no son datos, como JSON
+          validado por el servidor, con vista previa en vivo y borrador. */}
+      {verDatos && evento?.id && (
+        <TemaDesarrollador evento={evento} puedePublicar={puedePublicar} />
       )}
 
       {/* ── Editor unificado ── */}
