@@ -62,3 +62,17 @@ test('la página del caso muestra necesidad, ayuda, cifras curadas y secciones; 
   assert.match(caso, /m\.asistentes > 0/);
   assert.doesNotMatch(caso, /m\.asistentes != null/);
 });
+
+test('el editor de soporte carga y guarda necesidad, ayuda, cifras y secciones', async () => {
+  assert.match(editor, /textoACifras\(f\.cifras\)/);
+  assert.match(editor, /textoASecciones\(f\.secciones\)/);
+  assert.match(editor, /placeholder="La necesidad/);
+  const l = await import('../src/lib/casoExito.js');
+  const cifras = [{ valor: 'Más de 5.000', etiqueta: 'asistentes' }];
+  assert.deepEqual(l.textoACifras(l.cifrasATexto(cifras)), cifras);
+  assert.deepEqual(l.textoACifras('sin barra\n | x\nMás de 3 | y'), [{ valor: 'Más de 3', etiqueta: 'y' }]);
+  const sec = [{ titulo: 'Torneos', items: ['a', 'b'] }, { titulo: 'Charlas', items: ['c'] }];
+  assert.deepEqual(l.textoASecciones(l.seccionesATexto(sec)), sec);
+  assert.deepEqual(l.textoASecciones('suelta\n## Vacía\n## Otra\nx'), [{ titulo: 'Otra', items: ['x'] }]);
+  assert.deepEqual(l.textoALista(l.listaATexto(['uno', 'dos'])), ['uno', 'dos']);
+});

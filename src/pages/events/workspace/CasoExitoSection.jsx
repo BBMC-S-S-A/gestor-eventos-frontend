@@ -2,6 +2,9 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { eventosApi } from '../../../api/eventos.js';
 import { useToast } from '../../../context/ToastContext.jsx';
+import {
+  listaATexto, textoALista, cifrasATexto, textoACifras, seccionesATexto, textoASecciones,
+} from '../../../lib/casoExito.js';
 
 /* Editor del caso de éxito. Sólo para cuentas de soporte de GESTEK: el
    servidor lo exige igual (PUT /eventos/:id/caso-exito). Se guarda en
@@ -19,6 +22,10 @@ export default function CasoExitoSection({ evento }) {
     testimonio: base.testimonio || '',
     testimonio_autor: base.testimonio_autor || '',
     mostrar_ingresos: base.mostrar_ingresos === true,
+    necesidad: base.necesidad || '',
+    ayuda: listaATexto(base.ayuda),
+    cifras: cifrasATexto(base.cifras),
+    secciones: seccionesATexto(base.secciones),
     orden: Number.isFinite(Number(base.orden)) ? Number(base.orden) : 0,
   });
   const [guardando, setGuardando] = useState(false);
@@ -27,7 +34,10 @@ export default function CasoExitoSection({ evento }) {
   const guardar = async () => {
     setGuardando(true);
     try {
-      await eventosApi.guardarCasoExito(evento.id, { ...base, ...f });
+      await eventosApi.guardarCasoExito(evento.id, {
+        ...base, ...f,
+        ayuda: textoALista(f.ayuda), cifras: textoACifras(f.cifras), secciones: textoASecciones(f.secciones),
+      });
       success('Caso de éxito guardado.');
     } catch (e) { toastErr(e.response?.data?.error || e.message); }
     finally { setGuardando(false); }
@@ -56,6 +66,12 @@ export default function CasoExitoSection({ evento }) {
         <textarea className="input" rows={3} maxLength={600} placeholder="Resumen" value={f.resumen} onChange={e => set('resumen', e.target.value)} />
         <textarea className="input" rows={3} maxLength={600} placeholder="Testimonio" value={f.testimonio} onChange={e => set('testimonio', e.target.value)} />
         <input className="input" maxLength={120} placeholder="Autor del testimonio" value={f.testimonio_autor} onChange={e => set('testimonio_autor', e.target.value)} />
+
+        <p className="text-xs text-text-3 pt-2">Relato del caso (opcional). Las cifras se escriben redondeadas, «Más de X», nunca exactas.</p>
+        <textarea className="input" rows={3} maxLength={2000} placeholder="La necesidad: qué hacía falta antes de GESTEK" value={f.necesidad} onChange={e => set('necesidad', e.target.value)} />
+        <textarea className="input" rows={4} placeholder="Cómo ayudó GESTEK (una línea por punto, máx. 8)" value={f.ayuda} onChange={e => set('ayuda', e.target.value)} />
+        <textarea className="input font-mono text-xs" rows={4} placeholder="Cifras, una por línea: valor | etiqueta (ej. Más de 5.000 | asistentes)" value={f.cifras} onChange={e => set('cifras', e.target.value)} />
+        <textarea className="input font-mono text-xs" rows={6} placeholder="Secciones: «## Título» y debajo un elemento por línea (ej. ## Torneos, luego Torneo Gamer)" value={f.secciones} onChange={e => set('secciones', e.target.value)} />
       </div>
       <div className="card-body border-t border-border flex flex-wrap gap-2">
         <button onClick={guardar} disabled={guardando} className="btn-primary btn-sm">{guardando ? 'Guardando…' : 'Guardar caso'}</button>
