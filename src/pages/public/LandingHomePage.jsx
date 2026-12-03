@@ -1,7 +1,7 @@
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { useEffect, useRef, useState } from 'react';
 import { VideoDemo } from './landing/Secciones.jsx';
-import CasosDestacados from './landing/CasosDestacados.jsx';
+import CadenaCasos from './landing/CadenaCasos.jsx';
 import FranjaConfianza from './landing/FranjaConfianza.jsx';
 import VideoBot from './landing/VideoBot.jsx';
 import { Laptop, Telefono } from './landing/MarcoDispositivo.jsx';
@@ -32,14 +32,29 @@ const Flecha = () => (
        strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
 );
 
+/* «Volver a la cadena» desde un caso llega como /#casos: baja a ese apartado.
+   Se reintenta una vez más después de un rato porque el apartado carga
+   diferido y las secciones de arriba pueden cambiar de alto al cargarse. */
+function useIrAlAncla() {
+  const { hash } = useLocation();
+  useEffect(() => {
+    if (!hash) return undefined;
+    const ir = () => document.getElementById(hash.slice(1))?.scrollIntoView({ block: 'start' });
+    const a = requestAnimationFrame(ir);
+    const b = setTimeout(ir, 700);
+    return () => { cancelAnimationFrame(a); clearTimeout(b); };
+  }, [hash]);
+}
+
 export default function LandingHomePage() {
+  useIrAlAncla();
   return (
     <>
       <Hero />
       <FranjaConfianza />
       <Problema />
       <VideoBot />
-      <CasosDestacados className="!py-14 sm:!py-20" />
+      <CadenaCasos />
       <ComoFunciona />
       <Producto />
       <VideoDemo />

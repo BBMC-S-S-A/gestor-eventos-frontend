@@ -11,7 +11,7 @@ const leer = (rel) => fs.readFileSync(path.join(RAIZ, rel), 'utf8');
 const home = leer('src/pages/public/LandingHomePage.jsx');
 
 test('las secciones van en el orden pedido', () => {
-  const orden = ['<Hero', '<FranjaConfianza', '<Problema', '<CasosDestacados', '<ComoFunciona', '<Producto', '<VideoDemo', '<Precio', '<Preguntas'];
+  const orden = ['<Hero', '<FranjaConfianza', '<Problema', '<CadenaCasos', '<ComoFunciona', '<Producto', '<VideoDemo', '<Precio', '<Preguntas'];
   const pos = orden.map((m) => home.indexOf(m + ' '));
   pos.forEach((p, i) => assert.ok(p >= 0, `falta ${orden[i]}`));
   assert.deepEqual([...pos].sort((a, b) => a - b), pos);

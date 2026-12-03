@@ -33,18 +33,17 @@ test('el caso no muestra datos del organizador ni personales', () => {
   }
 });
 
-test('el caso trae estadísticas formateadas es-CO, funciones, galería, testimonio y CTA', () => {
+test('el caso trae cifras es-CO, galería, testimonio y CTA a cotizar', () => {
   assert.match(leer('src/lib/casoExito.js'), /Intl\.NumberFormat\('es-CO'\)/);
-  assert.match(caso, /Funciones de GESTEK que usó/);
   assert.match(caso, /ev\.gallery/);
   assert.match(caso, /caso\.testimonio/);
   assert.match(caso, /¿Quieres un evento así\?/);
-  assert.match(caso, /to="\/register"/);
-  assert.match(caso, /colorSeguro\(br\.primary/);
+  assert.match(caso, /to="\/cotizar"/);
+  assert.match(caso, /paletaDelCaso\(d\?\.evento\?\.branding\)/);
 });
 
-test('el ingreso sólo se pinta si el servidor lo mandó', () => {
-  assert.match(caso, /m\.ingreso_total != null &&/);
+test('la landing del caso NO pinta métricas de boletas ni ingresos (sólo lo curado)', () => {
+  assert.doesNotMatch(caso.replace(/\/\*[\s\S]*?\*\//g, ''), /metricas|ingreso_total|asistentes|boletas_emitidas|tasa_asistencia/);
 });
 
 test('el editor es sólo para soporte y guarda por la API', () => {
@@ -57,10 +56,8 @@ test('el editor es sólo para soporte y guarda por la API', () => {
 test('la página del caso muestra necesidad, ayuda, cifras curadas y secciones; sin ceros falsos', () => {
   assert.match(caso, /caso\.necesidad/);
   assert.match(caso, /caso\.ayuda/);
-  assert.match(caso, /caso\.cifras/);
+  assert.match(caso, /cifrasCuradas\(caso\)/);
   assert.match(caso, /caso\.secciones/);
-  assert.match(caso, /m\.asistentes > 0/);
-  assert.doesNotMatch(caso, /m\.asistentes != null/);
 });
 
 test('el editor de soporte carga y guarda necesidad, ayuda, cifras y secciones', async () => {
