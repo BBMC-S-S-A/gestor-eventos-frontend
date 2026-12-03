@@ -53,3 +53,12 @@ test('el editor es sólo para soporte y guarda por la API', () => {
   assert.match(editor, /Ver caso de éxito/);
   assert.match(workspace, /esSoporteDelEvento\(evento\) && <CasoExitoSection/);
 });
+
+test('la página del caso muestra necesidad, ayuda, cifras curadas y secciones; sin ceros falsos', () => {
+  assert.match(caso, /caso\.necesidad/);
+  assert.match(caso, /caso\.ayuda/);
+  assert.match(caso, /caso\.cifras/);
+  assert.match(caso, /caso\.secciones/);
+  assert.match(caso, /m\.asistentes > 0/);
+  assert.doesNotMatch(caso, /m\.asistentes != null/);
+});
