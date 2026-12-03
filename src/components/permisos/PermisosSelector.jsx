@@ -105,7 +105,7 @@ export default function PermisosSelector({ value = [], catalogo, onChange }) {
           <button
             type="button"
             onClick={() => setBusca('')}
-            className="absolute right-2 top-1/2 -translate-y-1/2 text-[11px] text-text-3 hover:text-text-1 px-2 py-1">
+            className="tactil-libre absolute right-2 top-1/2 -translate-y-1/2 text-[11px] text-text-3 hover:text-text-1 px-2 py-1">
             limpiar
           </button>
         )}

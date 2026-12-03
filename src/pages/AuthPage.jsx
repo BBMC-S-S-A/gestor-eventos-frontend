@@ -349,7 +349,7 @@ function LoginForm() {
             <button
               type="button" onClick={() => setShowPwd(v => !v)}
               aria-label={showPwd ? 'Ocultar' : 'Mostrar'}
-              className="absolute right-2 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center rounded-lg text-text-3 hover:text-text-1 hover:bg-surface-2"
+              className="tactil-libre absolute right-2 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center rounded-lg text-text-3 hover:text-text-1 hover:bg-surface-2"
             >
               {showPwd
                 ? <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.8"><path d="M3 3l18 18M10.58 10.58A2 2 0 0012 14a2 2 0 001.42-3.42M9.88 4.24A10.07 10.07 0 0112 4c5 0 9 4 10 8a13.43 13.43 0 01-2.6 3.94M6.6 6.6A13.43 13.43 0 002 12c1 4 5 8 10 8 1.59 0 3.07-.39 4.36-1.06"/></svg>
@@ -837,7 +837,7 @@ function RegisterForm() {
                 <button
                   type="button" onClick={() => setShowPwd(v => !v)}
                   aria-label={showPwd ? 'Ocultar contraseña' : 'Mostrar contraseña'}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center rounded-lg text-text-3 hover:text-text-1 hover:bg-surface-2"
+                  className="tactil-libre absolute right-2 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center rounded-lg text-text-3 hover:text-text-1 hover:bg-surface-2"
                 >
                   {showPwd
                     ? <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.8"><path d="M3 3l18 18M10.58 10.58A2 2 0 0012 14a2 2 0 001.42-3.42M9.88 4.24A10.07 10.07 0 0112 4c5 0 9 4 10 8a13.43 13.43 0 01-2.6 3.94M6.6 6.6A13.43 13.43 0 002 12c1 4 5 8 10 8 1.59 0 3.07-.39 4.36-1.06"/></svg>

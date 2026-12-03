@@ -60,6 +60,9 @@ const NotificacionesPage = lazy(() => import('./pages/settings/NotificacionesPag
 const RecompensasPage    = lazy(() => import('./pages/settings/RecompensasPage.jsx'));
 const MiEspacioPage      = lazy(() => import('./pages/espacio/MiEspacioPage.jsx'));
 const MisBoletasPage     = lazy(() => import('./pages/settings/MisBoletasPage.jsx'));
+// Muestra interna del sistema visual (L1-A). Sólo en `npm run dev`: en el
+// build `import.meta.env.DEV` es false y Vite elimina la ruta y el archivo.
+const MuestraUiPage      = import.meta.env.DEV ? lazy(() => import('./pages/dev/MuestraUiPage.jsx')) : null;
 
 function AuthLoader() {
   return (
@@ -209,6 +212,7 @@ export default function App() {
                 <Route path="/configuracion"      element={<Navigate to="/ajustes" replace />} />
               </Route>
 
+              {MuestraUiPage && <Route path="/dev/ui" element={<MuestraUiPage />} />}
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </Suspense>

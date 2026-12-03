@@ -110,7 +110,7 @@ export default function GestbotWidget() {
 
       <Link
         to="/gestbot"
-        className="block text-center text-sm font-medium text-white bg-accent hover:bg-accent-dark
+        className="block text-center text-sm font-medium text-white bg-accent hover:bg-accent-light
                    transition-colors py-2.5 mx-4 mb-4 rounded-xl flex-shrink-0"
       >
         Hablar con Gestbot
