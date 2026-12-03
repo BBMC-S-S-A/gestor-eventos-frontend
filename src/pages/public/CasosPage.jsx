@@ -25,7 +25,7 @@ export default function CasosPage() {
         <p className="text-xs font-semibold uppercase tracking-widest text-primary mb-2">Casos de éxito</p>
         <h1 className="text-3xl sm:text-5xl font-bold text-text-1 leading-tight">Eventos reales, resultados reales</h1>
         <p className="mt-3 text-text-2 text-base sm:text-lg">
-          Mira qué tipo de eventos se han operado en GESTEK y cómo les fue. Todas las cifras son agregadas y anónimas.
+          Aquí presentamos los eventos que se llevaron de manera masiva y fueron recibidos con muy buen feedback.
         </p>
       </header>
 
