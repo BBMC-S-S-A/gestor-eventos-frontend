@@ -6,7 +6,8 @@ import { eventosApi } from '../../api/eventos.js';
 import { pagosApi }   from '../../api/pagos.js';
 import { promocionesApi } from '../../api/promociones.js';
 import { waitlistApi } from '../../api/waitlist.js';
-import { BLOCKS, BLOCK_TYPES_SISTEMA } from '../events/editor/blocks.jsx';
+import { BLOCK_TYPES_SISTEMA, bloqueDe } from '../events/editor/blocks.jsx';
+import BloqueSeguro from '../../components/public/BloqueSeguro.jsx';
 import { BrandingProvider, BrandHeader, PoweredBy, RedesCompactas } from '../../components/public/Branding.jsx';
 import { blocksVisibles, redesDelEvento, resolveBranding, coverLayout, navbarConfig, seccionesDe, NAVBAR_ALINEACION } from '../../components/public/EventChrome.jsx';
 import { claseEnlaceSeccion, estiloEnlaceSeccion } from '../../lib/enlaceSeccion.js';
@@ -26,8 +27,9 @@ import WalletCard from '../../components/public/WalletCard.jsx';
 import PaginaHtmlPropia from '../../components/public/PaginaHtmlPropia.jsx';
 import InscripcionSesionModal from './InscripcionSesionModal.jsx';
 import { enlaceBoleta } from '../../lib/enlacesPublicos.js';
-import BoletaConocida, { guardarBoleta } from '../../components/public/BoletaConocida.jsx';
-import { useT } from '../../lib/i18n.js';
+import BoletaConocida, { guardarBoleta, codigoDeBoletaConocida } from '../../components/public/BoletaConocida.jsx';
+import { useT, getLang } from '../../lib/i18n.js';
+import { resolverBoleta, rutaDeDestino, hashSeguro } from '../../lib/puentePagina.js';
 import { irAPagar } from '../../lib/embed.js';
 import DescargarEntrada from '../../components/public/DescargarEntrada.jsx';
 import { guardarProgreso, leerProgreso, olvidarProgreso } from '../../lib/registroEnCurso.js';
@@ -200,7 +202,12 @@ export default function EventoPublicoPage() {
   const pages = useMemo(() => {
     if (!evento) return [];
     const pj = evento.page_json;
-    if (pj?.pages?.length) return pj.pages;
+    /* Una página hecha por IA que todavía no se ha publicado nunca
+       (`tiene_html === false`) no sale en el menú: se vería en blanco. */
+    if (pj?.pages?.length) {
+      const visibles = pj.pages.filter(p => !(p?.modo === 'html' && p?.tiene_html === false));
+      if (visibles.length) return visibles;
+    }
     const propios = Array.isArray(pj?.blocks) && pj.blocks.length ? pj.blocks : bloquesSistema();
     return [{ id: 'inicio', nombre: 'Inicio', blocks: propios }];
   }, [evento]);
@@ -253,6 +260,58 @@ export default function EventoPublicoPage() {
   })();
 
   const activePage = pages[pageIdx - 1];
+
+  /* ── Página hecha por IA (HTML aislado): la página pide, aquí se decide ──
+     Las boletas se resuelven contra `datosPagina.boletas` —las PÚBLICAS, las
+     mismas que la página recibe en `GESTEK.evento`—, no contra todos los
+     tipos activos: así una página no puede abrir una boleta oculta, privada o
+     de lista de correos con sólo conocer su id. */
+  const [datosPagina, setDatosPagina] = useState(null);
+  const [avisoRegistrado, setAvisoRegistrado] = useState(null);
+  const esPaginaHtml = activePage?.modo === 'html';
+  useEffect(() => {
+    if (!esPaginaHtml || !slug) return undefined;
+    let vivo = true;
+    eventosApi.paginaDatosPublica(slug)
+      .then(d => { if (vivo) setDatosPagina(d?.evento || null); })
+      .catch(() => { if (vivo) setDatosPagina(null); });
+    return () => { vivo = false; };
+  }, [esPaginaHtml, slug]);
+
+  const contextoPagina = useMemo(() => ({
+    tema: typeof document !== 'undefined' && document.documentElement.classList.contains('dark') ? 'oscuro' : 'claro',
+    idioma: getLang() === 'en' ? 'en' : 'es',
+    invitado: Boolean(evento?.invitacion),
+    hash: typeof window !== 'undefined' ? hashSeguro(window.location.hash) : '',
+  }), [evento?.invitacion]);
+
+  const resolverAccionPagina = useCallback((accion, payload) => {
+    if (!evento) return;
+    if (accion === 'registrar') {
+      /* `payload.cantidad` (1..10) llega validada, pero no se usa: ReservaModal
+         reserva de una en una (no tiene prop de cantidad). */
+      const invitada = (evento.ticket_types || []).find(x => idsInvitados(evento).includes(x.id)) || null;
+      const r = resolverBoleta(datosPagina?.boletas, payload.boleta, { invitacion: invitada });
+      const bajar = () => document.getElementById('boletas-de-la-pagina')?.scrollIntoView({ behavior: 'smooth' });
+      if (!r) { bajar(); return; }
+      if (r.bajarA) { document.getElementById(r.bajarA)?.scrollIntoView({ behavior: 'smooth' }); return; }
+      /* El objeto completo del tipo lo tiene el host; el id ya se comprobó
+         contra la lista pública (o es la invitación de quien mira). */
+      const tipo = (evento.ticket_types || []).find(x => x.id === (r.listaEspera || r.boleta).id);
+      if (!tipo) { bajar(); return; }
+      if (r.listaEspera) setWaitlistTipo(tipo);
+      else setReservaTipo(tipo);
+      return;
+    }
+    if (accion === 'inscribir') {
+      navigate(`/explorar/${slug}/agenda#sesion-${encodeURIComponent(payload.sesion)}`);
+      return;
+    }
+    if (accion === 'abrir') {
+      const ruta = rutaDeDestino(slug, payload.destino, codigoDeBoletaConocida(slug), { conSesion });
+      if (ruta) navigate(ruta);
+    }
+  }, [evento, datosPagina, slug, navigate, conSesion]);
 
   if (loading) return (
     <section className="px-5 sm:px-8 py-12 max-w-5xl mx-auto">
@@ -609,22 +668,22 @@ export default function EventoPublicoPage() {
         {activePage?.modo === 'html' && activePage?.tiene_html ? (
           /* La página hecha con IA, aislada. Pide; aquí se decide: registrarse
              abre el formulario de GESTEK, y los destinos son una lista cerrada. */
-          <div key={activePage?.id} className="-mx-4 sm:mx-0 rounded-none sm:rounded-3xl overflow-hidden">
-            <PaginaHtmlPropia slug={slug} paginaId={activePage.id}
-              onRegistrar={(boleta) => {
-                const tipos = (evento.ticket_types || []).filter(t => t.activo);
-                const t = tipos.find(x => x.id === boleta) || (tipos.length === 1 ? tipos[0] : null);
-                if (t) setReservaTipo(t);
-                else document.getElementById('boletas-de-la-pagina')?.scrollIntoView({ behavior: 'smooth' });
-              }}
-              onAbrir={(destino) => {
-                const rutas = { agenda: 'agenda', mapa: 'mapa', rueda: 'rueda', ranking: 'ranking', legal: 'legal' };
-                if (rutas[destino]) navigate(`/explorar/${slug}/${rutas[destino]}`);
-                else if (destino === 'mi-entrada') navigate('/mis-boletas');
-              }} />
+          <div key={activePage?.id}>
+            <div className="-mx-4 sm:mx-0 rounded-none sm:rounded-3xl overflow-hidden">
+              <PaginaHtmlPropia slug={slug} paginaId={activePage.id}
+                contexto={contextoPagina}
+                onAccion={resolverAccionPagina}
+                onDatos={setDatosPagina}
+                avisoRegistrado={avisoRegistrado} />
+            </div>
+            {/* Fuera del iframe, donde la página no lo puede tapar: lo de
+                arriba lo escribió el organizador (o su IA), no GESTEK. */}
+            <p data-aviso-organizador className="mt-1.5 px-4 sm:px-1 text-[11px] text-text-3 text-right">
+              Contenido creado por el organizador
+            </p>
             {/* Si la página pide registrarse sin decir en qué boleta y hay
                 varias, se baja aquí a elegirla. */}
-            {(evento.ticket_types || []).filter(t => t.activo).length > 1 && (
+            {((datosPagina?.boletas?.length ?? (evento.ticket_types || []).filter(t => t.activo).length) > 1) && (
               <div id="boletas-de-la-pagina" className="px-4 sm:px-0 mt-6">
                 <BloqueBoletasCanvas evento={evento} onReservar={setReservaTipo} onWaitlist={setWaitlistTipo} />
               </div>
@@ -646,15 +705,19 @@ export default function EventoPublicoPage() {
             if (block.type === 'lienzo') {
               return (
                 <div key={block.id} className="animate-[fadeUp_0.4s_ease_both] -mx-4 sm:mx-0">
-                  <CanvasPublico
-                    canvas={block.data?.canvas}
-                    evento={evento}
-                    boletasRender={<BloqueBoletasCanvas evento={evento} onReservar={setReservaTipo} onWaitlist={setWaitlistTipo} />}
-                  />
+                  <BloqueSeguro nombre="lienzo">
+                    <CanvasPublico
+                      canvas={block.data?.canvas}
+                      evento={evento}
+                      boletasRender={<BloqueBoletasCanvas evento={evento} onReservar={setReservaTipo} onWaitlist={setWaitlistTipo} />}
+                    />
+                  </BloqueSeguro>
                 </div>
               );
             }
-            const B = BLOCKS[block.type];
+            /* Sólo tipos propios de BLOCKS con Preview: un `constructor` o
+               `toString` guardado se omite en vez de tumbar la página. */
+            const B = bloqueDe(block.type);
             if (!B) return null;
             const Preview = B.Preview;
             const animCls = { aparecer: 'gk-anim-fade', subir: 'gk-anim-up', bajar: 'gk-anim-down', zoom: 'gk-anim-zoom', izq: 'gk-anim-left', der: 'gk-anim-right', rebote: 'gk-anim-bounce', girar: 'gk-anim-rotate', voltear: 'gk-anim-flip', desenfoque: 'gk-anim-blur' }[block.data?._anim] || 'animate-[fadeUp_0.4s_ease_both]';
@@ -663,7 +726,9 @@ export default function EventoPublicoPage() {
             return (
               <div key={block.id} id={block.type === 'tickets' ? 'boletas-de-la-pagina' : undefined}
                 className={`gk-bloque ${animCls} ${ancho}`} style={animStyle}>
-                <Preview data={block.data || {}} evento={evento} onReservar={setReservaTipo} onWaitlist={setWaitlistTipo} />
+                <BloqueSeguro nombre={block.type}>
+                  <Preview data={block.data || {}} evento={evento} onReservar={setReservaTipo} onWaitlist={setWaitlistTipo} />
+                </BloqueSeguro>
               </div>
             );
           })}
@@ -731,7 +796,14 @@ export default function EventoPublicoPage() {
         />
       )}
       {reservaOk && (
-        <ConfirmacionModal ticket={reservaOk} evento={evento} slug={slug} checkout={evento.page_json?.checkout || {}} onClose={() => setReservaOk(null)} />
+        <ConfirmacionModal ticket={reservaOk} evento={evento} slug={slug} checkout={evento.page_json?.checkout || {}}
+          onClose={() => {
+            /* La página hecha por IA se entera de que hubo registro (sólo el
+               id de la boleta, nada personal) y refresca sus datos una vez. */
+            const boleta = reservaOk?.ticket_type_id || reservaOk?.tipo?.id || null;
+            setReservaOk(null);
+            if (activePage?.modo === 'html') setAvisoRegistrado({ boleta, n: Date.now() });
+          }} />
       )}
       {waitlistTipo && (
         <WaitlistModal
@@ -2210,7 +2282,7 @@ function SalidaAWebPropia({ evento }) {
 
 /* Boletas funcionales incrustadas en el lienzo libre */
 export function BloqueBoletasCanvas({ evento, onReservar, onWaitlist }) {
-  const B = BLOCKS['tickets'];
+  const B = bloqueDe('tickets');
   if (!B) return null;
   const Preview = B.Preview;
   return <Preview data={{}} evento={evento} onReservar={onReservar} onWaitlist={onWaitlist} />;

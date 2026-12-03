@@ -45,6 +45,13 @@ const PROPIOS = {
   tamano_tarjeta: 'ajuste del bloque de boletas, dentro de page_json: tamaño de la boleta digital',
   vincular_paleta: 'ajuste de la escarapela (page_json.wallet.variantes): ¿la página toma sus colores?',
   sin_caja: 'ajuste de presentación del bloque de información',
+  /* Contrato v2 de la página hecha por IA (ResultadoGuardar y EstadoPagina).
+     Los escribe el backend en paralelo con la misma especificación. */
+  url_vista_previa: 'contrato v2 de la página HTML: ResultadoGuardar / vista-previa',
+  publicado_en: 'contrato v2 de la página HTML: EstadoPagina.publicado',
+  alto_vista: 'contrato v2 de la página HTML: campo de GESTEK.contexto (CONTEXTO_POR_DEFECTO del backend)',
+  pedido_en: 'nombre provisional de la fecha de la publicación pendiente; respaldo de solicitada_en',
+  solicitada_en: 'contrato v2 de la página HTML: fecha de la publicación pendiente (GET …/html/pendiente y EstadoPagina.pendiente)',
   cierre_texto: 'texto de cierre de la página, en page_json',
   cierre_titulo: 'texto de cierre de la página, en page_json',
   favicon_url: 'marca blanca del evento, en page_json',

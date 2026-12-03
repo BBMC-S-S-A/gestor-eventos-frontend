@@ -4,7 +4,7 @@
 
 import { t } from '../../lib/i18n.js';
 import { botonDeMarca } from '../../lib/esquemaAnfitrion.js';
-import { enlaceSeguro, enlaceInstagram, imagenSegura } from '../../lib/enlaceSeguro.js';
+import { enlaceWeb, enlaceInstagram, imagenSegura } from '../../lib/enlaceSeguro.js';
 
 const FONTS = {
   sans   : "'Inter', system-ui, sans-serif",
@@ -67,7 +67,7 @@ export function BrandingProvider({ organizador, children }) {
    pasan por el saneador aunque el backend ya los valide al guardar. Un valor
    que no sea http(s) no se pinta. */
 function SocialLinks({ b }) {
-  const web = enlaceSeguro(b.web);
+  const web = enlaceWeb(b.web);
   const instagram = enlaceInstagram(b.instagram);
   const whatsapp = String(b.whatsapp || '').replace(/[^0-9]/g, '');
   const items = [
@@ -151,7 +151,7 @@ export function BrandHeader({ organizador, size = 'sm' }) {
 /* Redes del evento (bloque `redes` de la landing), en chips pequeños. */
 export function RedesCompactas({ redes }) {
   const seguras = (redes || [])
-    .map(r => ({ ...r, url: enlaceSeguro(r?.url) }))
+    .map(r => ({ ...r, url: enlaceWeb(r?.url) }))
     .filter(r => r.url);
   if (!seguras.length) return null;
   return (

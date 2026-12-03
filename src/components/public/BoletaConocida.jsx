@@ -25,6 +25,9 @@ export function olvidarBoleta(slug) {
 function leerBoleta(slug) {
   try { return localStorage.getItem(clave(slug)) || ''; } catch { return ''; }
 }
+/* El código que este navegador ya conoce para ese evento. Lo usa la página
+   hecha por IA para «mi entrada» — en el host: el código nunca va al iframe. */
+export const codigoDeBoletaConocida = leerBoleta;
 
 export default function BoletaConocida({ slug }) {
   const [boleta, setBoleta] = useState(null);   // { codigo, nombre } si está confirmada

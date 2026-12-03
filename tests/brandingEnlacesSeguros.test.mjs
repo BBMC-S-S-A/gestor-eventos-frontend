@@ -11,7 +11,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { enlaceSeguro, imagenSegura, enlaceInstagram } from '../src/lib/enlaceSeguro.js';
+import { enlaceWeb, imagenSegura, enlaceInstagram } from '../src/lib/enlaceSeguro.js';
 
 const PELIGROSOS = [
   'javascript:alert(1)',
@@ -26,12 +26,12 @@ const PELIGROSOS = [
   '/ruta/relativa',
 ];
 
-test('enlaceSeguro sólo deja pasar http(s)', () => {
-  for (const v of PELIGROSOS) assert.equal(enlaceSeguro(v), null, JSON.stringify(v));
-  for (const v of [null, undefined, 42, {}, ['https://a.co'], '']) assert.equal(enlaceSeguro(v), null);
-  assert.equal(enlaceSeguro('https://mi-empresa.co'), 'https://mi-empresa.co/');
-  assert.equal(enlaceSeguro(' http://a.co/x?y=1 '), 'http://a.co/x?y=1');
-  assert.equal(enlaceSeguro('mi-empresa.co/eventos'), 'https://mi-empresa.co/eventos');
+test('enlaceWeb sólo deja pasar http(s)', () => {
+  for (const v of PELIGROSOS) assert.equal(enlaceWeb(v), null, JSON.stringify(v));
+  for (const v of [null, undefined, 42, {}, ['https://a.co'], '']) assert.equal(enlaceWeb(v), null);
+  assert.equal(enlaceWeb('https://mi-empresa.co'), 'https://mi-empresa.co/');
+  assert.equal(enlaceWeb(' http://a.co/x?y=1 '), 'http://a.co/x?y=1');
+  assert.equal(enlaceWeb('mi-empresa.co/eventos'), 'https://mi-empresa.co/eventos');
 });
 
 test('imagenSegura admite http(s), imágenes base64 y rutas del propio sitio', () => {
@@ -56,10 +56,10 @@ test('enlaceInstagram convierte @usuario y usuario en la URL del perfil', () => 
 test('Branding.jsx pasa todos los href y el src del logo por el saneador', () => {
   const src = readFileSync(new URL('../src/components/public/Branding.jsx', import.meta.url), 'utf8');
   assert.match(src, /from '\.\.\/\.\.\/lib\/enlaceSeguro\.js'/);
-  assert.match(src, /enlaceSeguro\(b\.web\)/);
+  assert.match(src, /enlaceWeb\(b\.web\)/);
   assert.match(src, /enlaceInstagram\(b\.instagram\)/);
   assert.match(src, /imagenSegura\(organizador\.empresa_logo_url\)/);
-  assert.match(src, /enlaceSeguro\(r\?\.url\)/);
+  assert.match(src, /enlaceWeb\(r\?\.url\)/);
   /* Ningún href toma el valor crudo de la marca. */
   assert.doesNotMatch(src, /href:\s*b\.(web|instagram)/);
   assert.match(src, /seguras\.map\(/);

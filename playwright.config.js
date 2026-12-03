@@ -25,5 +25,9 @@ export default defineConfig({
   },
   projects: [
     { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
+    /* WebKit: la activación de usuario del iframe (las acciones de la página
+       hecha por IA sólo valen con un clic de verdad) se comporta distinto que
+       en Chromium. Ver tests/e2e/paginaPropia.spec.js. */
+    { name: 'webkit', use: { ...devices['Desktop Safari'] } },
   ],
 });

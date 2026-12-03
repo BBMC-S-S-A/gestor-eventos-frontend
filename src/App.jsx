@@ -36,6 +36,7 @@ const AcreditarPage      = lazy(() => import('./pages/public/AcreditarPage.jsx')
 const VerificarBoletaPage = lazy(() => import('./pages/public/VerificarBoletaPage.jsx'));
 const AutorizarPage = lazy(() => import('./pages/conectar/AutorizarPage.jsx'));
 const EmbedPage          = lazy(() => import('./pages/public/EmbedPage.jsx'));
+const VistaPreviaPaginaPage = lazy(() => import('./pages/public/VistaPreviaPaginaPage.jsx'));
 const ExpositorPage      = lazy(() => import('./pages/public/ExpositorPage.jsx'));
 const EquipoTorneoPage   = lazy(() => import('./pages/public/EquipoTorneoPage.jsx'));
 const FAQPage            = lazy(() => import('./pages/public/FAQPage.jsx'));
@@ -170,6 +171,10 @@ export default function App() {
               {/* iFrame: una sección suelta para incrustar en otra web.
                   Fuera de PublicLayout a propósito — sin navbar ni footer. */}
               <Route path="/embed/:slug/:seccion" element={<EmbedPage />} />
+              {/* Vista previa firmada del BORRADOR de la página hecha por IA
+                  (30 min, atada al hash). Fuera de PublicLayout: es la página
+                  sola con su insignia de «sin publicar». */}
+              <Route path="/vista-previa/:token" element={<VistaPreviaPaginaPage />} />
 
               <Route path="/login"    element={<PublicOnlyRoute><AuthPage /></PublicOnlyRoute>} />
               <Route path="/register" element={<PublicOnlyRoute><AuthPage /></PublicOnlyRoute>} />

@@ -3,7 +3,8 @@ import { conexionesApi } from '../../api/conexiones.js';
 import { integracionesApi } from '../../api/integraciones.js';
 import { useToast } from '../../context/ToastContext.jsx';
 import Spinner from '../../components/ui/Spinner.jsx';
-import { API, API_DECLARADA, URL_MCP } from '../../lib/apiUrl.js';
+import { URL_MCP } from '../../lib/apiUrl.js';
+import GuiaConexionMcp from '../../components/ajustes/GuiaConexionMcp.jsx';
 
 /* Conectar Claude — dos cosas distintas, y conviene no confundirlas.
 
@@ -44,6 +45,9 @@ export default function ConectarClaude() {
   const [marcados, setMarcados] = useState(['leer']);
   const [creando, setCreando] = useState(false);
   const [copiado, setCopiado] = useState('');
+  /* Los tokens `gtk_live_` que ya existen. Antes se creaban y no había dónde
+     verlos ni revocarlos: «trátalo como una contraseña» sin botón de cambiarla. */
+  const [tokens, setTokens] = useState([]);
 
   const cargar = () => {
     conexionesApi.verIA().then(setEstado)
@@ -96,19 +100,37 @@ export default function ConectarClaude() {
   /* El catálogo de permisos, junto al resto del estado de la pantalla. Si no
      llega, el token se crea con todo: es lo que hacía antes, y no poder elegir
      no puede impedir conectar. */
-  useEffect(() => {
-    integracionesApi.listTokens()
-      .then(d => setAlcances(d.alcances || []))
-      .catch(() => {});
-  }, []);
+  const cargarTokens = () => integracionesApi.listTokens()
+    .then(d => { setAlcances(d.alcances || []); setTokens((d.tokens || []).filter(t => !t.revoked)); })
+    .catch(() => {});
+  useEffect(() => { cargarTokens(); }, []); // eslint-disable-line
 
   const crearToken = async () => {
     setCreando(true);
     try {
       const r = await integracionesApi.crearToken('Claude (MCP)', marcados);
-      setTokenNuevo(r.token || r.raw || null);
+      /* El servidor devuelve `{ token: { id, nombre, …, valor } }`: el valor
+         va dentro. Se guardaba el objeto entero y React no puede pintar un
+         objeto — la pantalla se caía justo al crear el token. */
+      const valor = typeof r.token === 'string' ? r.token : (r.token?.valor || r.raw || null);
+      setTokenNuevo(valor);
+      cargarTokens();
     } catch (e) { toastErr(e.response?.data?.error || e.message); }
     finally { setCreando(false); }
+  };
+
+  const revocarToken = async (id) => {
+    try { await integracionesApi.revocarToken(id); success('Token revocado.'); cargarTokens(); }
+    catch (e) { toastErr(e.response?.data?.error || e.message); }
+  };
+
+  const nombreAlcance = (id) => alcances.find(a => a.id === id)?.label || id;
+  /* Qué puede una conexión OAuth. Las de antes del 2 de diciembre de 2026 sólo
+     traen `mcp`: ésas lo pueden todo y conviene reconectarlas para acotarlas. */
+  const textoScope = (scope) => {
+    const partes = String(scope || '').split(/\s+/).filter(x => x && x !== 'mcp');
+    if (!partes.length) return 'Todo (conexión antigua): reconéctala para acotarla';
+    return partes.map(nombreAlcance).join(' · ');
   };
 
   if (!estado) return <div className="card p-5"><Spinner size="sm" /></div>;
@@ -202,56 +224,13 @@ export default function ConectarClaude() {
           </p>
         </div>
 
-        {/* El camino normal: una URL y aprobar. */}
-        <div className="rounded-2xl border border-primary/30 bg-primary/5 px-4 py-4 space-y-3">
-          <div className="flex items-baseline gap-2">
-            <span className="text-[11px] uppercase tracking-widest text-primary-light font-semibold">
-              Pega esta dirección en Claude
-            </span>
-          </div>
-
-          <div className="flex gap-2 items-center flex-wrap">
-            <code className="flex-1 min-w-0 text-xs text-text-1 break-all bg-bg/60 rounded-lg px-3 py-2">
-              {URL_MCP}
-            </code>
-            <button onClick={() => copiar(URL_MCP, 'url')} disabled={!API_DECLARADA} className="btn-secondary btn-sm shrink-0 disabled:opacity-40">
-              {copiado === 'url' ? '✓ Copiada' : 'Copiar'}
-            </button>
-          </div>
-
-          {/* Una dirección que no sirve, dicha.
-           *
-           * Sin `VITE_API_URL` esta pantalla enseñaba «/mcp»: una URL sin host,
-           * que se copia igual y no conecta con nada. Y si el build es de
-           * desarrollo, enseña `localhost`, que es peor todavía — parece una
-           * dirección buena y el conector de Claude no puede alcanzarla nunca,
-           * porque corre en otra máquina.
-           *
-           * Las dos se dicen aquí en vez de dejar que alguien las pegue y se
-           * pelee con «no se pudo conectar» sin saber por qué. */}
-          {!API_DECLARADA ? (
-            <p className="text-[11px] text-danger leading-relaxed">
-              Esta copia del panel se construyó sin <code>VITE_API_URL</code>, así que esa
-              dirección está incompleta y no sirve para el conector. Hay que volver a
-              construir el panel con la variable puesta.
-            </p>
-          ) : /^https?:\/\/(localhost|127\.0\.0\.1)/.test(API) && (
-            <p className="text-[11px] text-warning leading-relaxed">
-              Es una dirección local: sirve para probar desde este equipo, pero el conector de
-              Claude corre fuera y no puede alcanzarla. Para conectar de verdad hace falta la
-              dirección pública de la API.
-            </p>
-          )}
-
-          <ol className="space-y-1.5 text-xs text-text-2">
-            <li><strong className="text-text-1">1.</strong> En Claude, añade un conector personalizado con esa dirección.</li>
-            <li><strong className="text-text-1">2.</strong> Claude te traerá aquí para pedirte permiso.</li>
-            <li><strong className="text-text-1">3.</strong> Apruebas, y ya está.</li>
-          </ol>
-
-          <p className="text-[11px] text-text-3 leading-relaxed">
-            No hay token que copiar ni contraseña que compartir: Claude recibe un permiso que puedes
-            cortar desde aquí cuando quieras.
+        {/* El camino normal: una URL y aprobar. La guía es la misma que la
+            del modo desarrollador de la página del evento. */}
+        <div className="rounded-2xl border border-primary/30 bg-primary/5 px-4 py-4">
+          <GuiaConexionMcp />
+          <p className="text-[11px] text-text-3 leading-relaxed mt-3">
+            Con claude.ai no hay token que copiar ni contraseña que compartir: Claude recibe un permiso que
+            puedes cortar desde aquí cuando quieras.
           </p>
         </div>
 
@@ -264,8 +243,9 @@ export default function ConectarClaude() {
             <div className="rounded-2xl border border-border divide-y divide-border overflow-hidden">
               {conexiones.map(cx => (
                 <div key={cx.id} className="px-3 py-2.5 flex items-center gap-3 flex-wrap">
-                  <span className="text-sm text-text-1 flex-1 min-w-0 truncate">
-                    {cx.oauth_clients?.nombre || cx.client_id}
+                  <span className="flex-1 min-w-0">
+                    <span className="block text-sm text-text-1 truncate">{cx.oauth_clients?.nombre || cx.client_id}</span>
+                    <span className="block text-[11px] text-text-3">{textoScope(cx.scope)}</span>
                   </span>
                   <span className="text-[11px] text-text-3">
                     {cx.ultimo_uso_at
@@ -350,9 +330,33 @@ export default function ConectarClaude() {
 
               <p className="text-[11px] text-text-3 leading-relaxed">
                 Un token no caduca: quien lo tenga entra a tu cuenta hasta que lo revoques. Trátalo
-                como una contraseña. Lo que puede hacer con ella lo decides arriba — y si no eliges
-                nada, puede todo.
+                como una contraseña. Ver información va siempre. Si no marcas nada más, el token sólo
+                podrá leer.
               </p>
+
+              {tokens.length > 0 && (
+                <div className="space-y-1.5" data-tokens>
+                  <p className="text-[11px] uppercase tracking-widest text-text-3 font-semibold">Tus tokens</p>
+                  <div className="rounded-xl border border-border divide-y divide-border overflow-hidden">
+                    {tokens.map(t => (
+                      <div key={t.id} className="px-3 py-2 flex items-center gap-3 flex-wrap">
+                        <span className="flex-1 min-w-0">
+                          <span className="block text-xs text-text-1 truncate">
+                            {t.nombre} <span className="font-mono text-text-3">{t.prefix ? `${t.prefix}…` : ''}</span>
+                          </span>
+                          <span className="block text-[11px] text-text-3">
+                            {t.scopes?.length ? t.scopes.map(nombreAlcance).join(' · ') : 'Todo (token antiguo)'}
+                            {' · '}
+                            {t.last_used_at ? `usado ${new Date(t.last_used_at).toLocaleDateString('es-CO')}` : 'sin usar todavía'}
+                          </span>
+                        </span>
+                        <button type="button" onClick={() => revocarToken(t.id)}
+                          className="text-[11px] text-danger-light hover:underline shrink-0">Revocar</button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           )}
         </div>
