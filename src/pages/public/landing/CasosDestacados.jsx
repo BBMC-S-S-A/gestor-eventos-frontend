@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { eventosApi } from '../../../api/eventos.js';
-import { fmtNum } from '../../../lib/casoExito.js';
+import { valorDeCifra } from '../../../lib/casoExito.js';
 import { useI18n } from '../../../context/I18nContext.jsx';
 
 /* «Eventos que ya confiaron en GESTEK»: los primeros casos de éxito, en el
@@ -51,7 +51,7 @@ export default function CasosDestacados({ className = '' }) {
                 <div className="grid grid-cols-2 gap-2 mt-auto">
                   {(c.cifras || []).slice(0, 2).map(x => (
                     <div key={x.etiqueta}>
-                      <p className="text-xl font-bold text-primary leading-none">{x.formato === 'porcentaje' ? `${fmtNum(x.valor)}%` : fmtNum(x.valor)}</p>
+                      <p className="text-xl font-bold text-primary leading-none">{valorDeCifra(x)}</p>
                       <p className="text-[11px] text-text-3 mt-1 leading-tight">{x.etiqueta}</p>
                     </div>
                   ))}

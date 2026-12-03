@@ -44,7 +44,7 @@ test('el video no se pinta mientras no haya URL', () => {
 test('el inicio no presume cifras que no se pueden demostrar', () => {
   const s = leer('src/pages/public/LandingHomePage.jsx');
   assert.doesNotMatch(s, /funciones construidas/);
-  assert.match(s, /<CasosDestacados/);
+  assert.match(s, /<CadenaCasos/);
 });
 
 test('la barra y el pie traen los enlaces nuevos', () => {
