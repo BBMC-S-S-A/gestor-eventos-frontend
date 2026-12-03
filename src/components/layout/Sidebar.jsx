@@ -113,7 +113,7 @@ export default function Sidebar({ mobile = false, onClose }) {
 
       {/* ── Navegación principal ── */}
       <nav className="flex-1 overflow-y-auto no-scrollbar px-3 py-3 space-y-1">
-        <p className="px-3 pb-1.5 text-[10px] font-semibold uppercase tracking-widest text-slate-500">
+        <p className="px-3 pb-1.5 text-[10px] font-semibold uppercase tracking-widest text-slate-400">
           {t('Principal')}
         </p>
         {NAV_ITEMS.map(({ to, icon: Icon, label }) => (
@@ -138,7 +138,7 @@ export default function Sidebar({ mobile = false, onClose }) {
         {(
           <div className="pt-5">
             <div className="flex items-center justify-between px-3 pb-1.5">
-              <p className="text-[10px] font-semibold uppercase tracking-widest text-slate-500">{t('Accesos directos')}</p>
+              <p className="text-[10px] font-semibold uppercase tracking-widest text-slate-400">{t('Accesos directos')}</p>
               <div className="relative">
                 <button ref={plusRef} onClick={() => picker ? cerrarPicker() : abrirPicker()} title={t('Agregar acceso directo')}
                   className="w-5 h-5 rounded-md text-slate-400 hover:text-white hover:bg-sidebar-2 flex items-center justify-center transition-colors leading-none">+</button>
@@ -170,7 +170,7 @@ export default function Sidebar({ mobile = false, onClose }) {
                       <div className="max-h-80 overflow-y-auto no-scrollbar py-1.5">
                         {modo === 'general' && (
                           gruposGeneral.length === 0
-                            ? <p className="px-3 py-2 text-xs text-slate-500">{disponibles.length === 0 ? t('Ya agregaste todas las funciones generales.') : t('Sin resultados.')}</p>
+                            ? <p className="px-3 py-2 text-xs text-slate-400">{disponibles.length === 0 ? t('Ya agregaste todas las funciones generales.') : t('Sin resultados.')}</p>
                             : gruposGeneral.map(g => (
                               <GrupoPicker key={g.cat} titulo={g.cat}>
                                 {g.items.map(d => (
@@ -182,9 +182,9 @@ export default function Sidebar({ mobile = false, onClose }) {
 
                         {modo === 'evento' && !eventoSel && (
                           eventos === null
-                            ? <p className="px-3 py-2 text-xs text-slate-500">{t('Cargando eventos…')}</p>
+                            ? <p className="px-3 py-2 text-xs text-slate-400">{t('Cargando eventos…')}</p>
                             : eventos.length === 0
-                              ? <p className="px-3 py-2 text-xs text-slate-500">{t('Aún no tienes eventos.')}</p>
+                              ? <p className="px-3 py-2 text-xs text-slate-400">{t('Aún no tienes eventos.')}</p>
                               : eventos.map(ev => (
                                 <button key={ev.id} onClick={() => setEventoSel(ev)}
                                   className="w-full text-left px-3 py-2 text-sm text-slate-300 hover:text-white hover:bg-sidebar-3 transition-colors truncate">
@@ -198,7 +198,7 @@ export default function Sidebar({ mobile = false, onClose }) {
                             {eventoSel.titulo}
                           </Volver>
                           {gruposEvento.length === 0
-                            ? <p className="px-3 py-2 text-xs text-slate-500">Sin resultados.</p>
+                            ? <p className="px-3 py-2 text-xs text-slate-400">Sin resultados.</p>
                             : gruposEvento.map(g => (
                               <GrupoPicker key={g.cat} titulo={g.cat}>
                                 {g.items.map(s => (
@@ -215,7 +215,7 @@ export default function Sidebar({ mobile = false, onClose }) {
               </div>
             </div>
             {accesos.length === 0 ? (
-              <p className="px-3 text-[11px] text-slate-500 leading-snug">Fija aquí lo que más usas (Chats, Explorar, Gestbot…) con el +.</p>
+              <p className="px-3 text-[11px] text-slate-400 leading-snug">Fija aquí lo que más usas (Chats, Explorar, Gestbot…) con el +.</p>
             ) : accesos.map(({ to, label }) => (
               <div key={to} className="group/acc flex items-center">
                 <NavLink to={to} onClick={mobile ? onClose : undefined}
@@ -226,7 +226,7 @@ export default function Sidebar({ mobile = false, onClose }) {
                   <span className="truncate">{label}</span>
                 </NavLink>
                 <button onClick={() => quitar(to)} title="Quitar"
-                  className="opacity-0 group-hover/acc:opacity-100 w-6 h-6 mr-1 rounded-md text-slate-500 hover:text-danger flex items-center justify-center flex-shrink-0 transition-opacity">×</button>
+                  className="opacity-0 group-hover/acc:opacity-100 w-6 h-6 mr-1 rounded-md text-slate-400 hover:text-danger flex items-center justify-center flex-shrink-0 transition-opacity">×</button>
               </div>
             ))}
           </div>
@@ -241,7 +241,7 @@ export default function Sidebar({ mobile = false, onClose }) {
 function GrupoPicker({ titulo, children }) {
   return (
     <div className="pb-1">
-      <p className="px-3 pt-2 pb-1 text-[9px] font-semibold uppercase tracking-widest text-slate-500">{titulo}</p>
+      <p className="px-3 pt-2 pb-1 text-[9px] font-semibold uppercase tracking-widest text-slate-400">{titulo}</p>
       {children}
     </div>
   );

@@ -137,7 +137,7 @@ export default function SelectorBuscable({
 
       {value && !abierto && (
         <button type="button" onClick={() => onChange('')}
-          className="absolute right-3 top-1/2 -translate-y-1/2 text-text-3 hover:text-text-1 text-sm"
+          className="tactil-libre absolute right-3 top-1/2 -translate-y-1/2 text-text-3 hover:text-text-1 text-sm"
           aria-label="Quitar la selección">×</button>
       )}
 

@@ -31,9 +31,10 @@
     --color-border-rgb  : 33 30 24;
     --color-text-1      : 21 23 28;     /* #15171C */
     --color-text-2      : 85 83 77;     /* #55534D */
-    --color-text-3      : 128 123 112;  /* #807B70 — sobre el fondo nuevo el
-                                           anterior se quedaba en 2.97:1 y las
-                                           etiquetas pequeñas se perdían */
+    /* #65615A. Era #807B70: 3,41:1 sobre `bg` y 3,16:1 sobre `surface-2`, y
+       con él van casi todas las etiquetas pequeñas. Ahora pasa AA (4,5:1) en
+       los tres fondos: 4,98 en bg, 5,5 en surface y 4,62 en surface-2. */
+    --color-text-3      : 101 97 90;
 
     /* ── Sidebar · la noche identitaria ─────────────────────────────
        Era EXACTAMENTE la misma en los dos modos (#12100B). En la noche eso
@@ -77,6 +78,49 @@
     --color-danger          : 190 55 48;
     --color-danger-light    : 214 79 70;
 
+    /* ── Texto sobre color y texto dorado ─────────────────────────────
+       El latón (#C9A227) es un relleno, no una tinta: como texto sobre papel
+       daba 2,18:1, y el blanco encima de él 2,42:1. Tailwind lee estos tokens
+       sólo para `text-accent`, `text-accent-light` y `text-primary-light`
+       (ver `textColor` en tailwind.config.js), así que `bg-accent` sigue
+       igual y los 200 textos dorados pasan AA sin tocar ninguna pantalla. */
+    --color-accent-text        : 113 89 18;  /* #715912 — 5,0:1 en surface-2 */
+    --color-accent-light-text  : 113 89 18;
+    --color-primary-light-text : 113 89 18;
+    --color-on-accent          : 21 23 28;   /* #15171C sobre latón: 7,4:1 */
+    --color-on-primary         : 255 255 255;/* blanco sobre #7D6316: 5,7:1 */
+
+    /* Estados y marca como TEXTO (UI-04). Los rellenos (`bg-success`,
+       `bg-danger`, `bg-primary`…) siguen con su color; estos sólo los leen
+       las utilidades `text-*` (ver `textColor` en tailwind.config.js). Con los
+       de relleno, «Pagado» o «pendiente» quedaban entre 3,0 y 4,3:1. Medidos
+       en tests/sistemaVisual.test.mjs: ≥ 4,5:1 sobre bg, surface y surface-2. */
+    --color-success-text       : 12 112 70;  /* #0C7046 — 4,61 en surface-2 */
+    --color-warning-text       : 144 81 20;  /* #905114 — 4,68 en surface-2 */
+    --color-danger-text        : 177 51 45;  /* #B1332D — 4,67 en surface-2 */
+    --color-danger-light-text  : 167 62 55;  /* #A73E37 — 4,66 en surface-2 */
+    --color-primary-text       : 119 94 21;  /* #775E15 — 4,64 en surface-2 */
+
+    /* ── Estados ──────────────────────────────────────────────────────
+       Un único juego para badges, avisos y chips: info, progreso, ok,
+       alerta, error y neutro. Cada uno con fondo, borde y texto, y el texto
+       pasa AA sobre SU fondo (medido: 5,2 a 5,8:1 en claro, 6,5 a 9,7:1 en
+       oscuro). Sólidos y no con opacidad: un rojo al 15 % y un naranja al
+       15 % se confundían en el móvil (UI-16). */
+    --estado-info-fondo      : 220 230 247; --estado-info-borde      : 180 198 238; --estado-info-texto      : 29 78 216;
+    --estado-progreso-fondo  : 233 224 248; --estado-progreso-borde  : 207 189 241; --estado-progreso-texto  : 109 40 217;
+    --estado-ok-fondo        : 217 238 223; --estado-ok-borde        : 169 216 188; --estado-ok-texto        : 11 110 69;
+    --estado-alerta-fondo    : 246 227 200; --estado-alerta-borde    : 232 196 143; --estado-alerta-texto    : 138 74 11;
+    --estado-error-fondo     : 246 218 213; --estado-error-borde     : 232 176 166; --estado-error-texto     : 161 48 31;
+    --estado-neutro-fondo    : 228 223 209; --estado-neutro-borde    : 130 123 108; --estado-neutro-texto    : 85 83 77;
+
+    /* ── Escala ───────────────────────────────────────────────────────
+       Tipografía 12/14/16/20/24/32 px; nada informativo por debajo de 12.
+       Radios: control 12 px, tarjeta 16 px, píldora. Toque mínimo 44 px. */
+    --tactil-min   : 44px;
+    --radio-control: 0.75rem;
+    --radio-tarjeta: 1rem;
+
     /* ── Sombras · en día la luz viene de arriba y es suave; el negro
        puro sobre papel cálido se ve sucio, así que va tintado. ── */
     --shadow-card       : 0 1px 2px rgba(43,35,18,0.06), 0 0 0 1px rgba(43,35,18,0.05);
@@ -100,7 +144,9 @@
     --color-border-rgb  : 255 244 214; /* el filo también tira a cálido */
     --color-text-1      : 245 240 230; /* #F5F0E6 */
     --color-text-2      : 173 165 149; /* #ADA595 */
-    --color-text-3      : 125 118 104; /* #7D7668 */
+    /* #928B7B. El #7D7668 de antes daba 3,93:1 sobre surface y 3,56:1
+       sobre surface-2. Sigue por debajo de text-2 para no perder jerarquía. */
+    --color-text-3      : 146 139 123;
 
     /* En la noche el sidebar SÍ es el fondo de la casa: vuelve a ser el mismo
        #12100B del `bg`, que es lo que le daba continuidad. */
@@ -134,6 +180,28 @@
     --color-warning-light   : 246 188 75;
     --color-danger          : 217 112 94;
     --color-danger-light    : 233 145 129;
+
+    /* En la noche el latón sí es tinta: los textos dorados vuelven a su valor
+       de siempre. Lo que va ENCIMA del latón (#E0B12B) no puede ser blanco
+       (2,0:1), así que también es tinta oscura. */
+    --color-accent-text        : 201 162 39;
+    --color-accent-light-text  : 233 212 133;
+    --color-primary-light-text : 242 214 107;
+    --color-on-primary         : 21 23 28;
+
+    /* En la noche los colores de estado ya pasan AA como texto (4,9 a 9,8:1). */
+    --color-success-text       : 57 211 140;
+    --color-warning-text       : 232 154 61;
+    --color-danger-text        : 217 112 94;
+    --color-danger-light-text  : 233 145 129;
+    --color-primary-text       : 224 177 43;
+
+    --estado-info-fondo      : 23 35 57;  --estado-info-borde      : 39 64 106; --estado-info-texto      : 147 197 253;
+    --estado-progreso-fondo  : 36 27 58;  --estado-progreso-borde  : 62 47 102; --estado-progreso-texto  : 196 181 253;
+    --estado-ok-fondo        : 17 41 30;  --estado-ok-borde        : 31 77 55;  --estado-ok-texto        : 110 226 172;
+    --estado-alerta-fondo    : 51 36 12;  --estado-alerta-borde    : 90 64 21;  --estado-alerta-texto    : 246 188 75;
+    --estado-error-fondo     : 58 26 21;  --estado-error-borde     : 100 48 42; --estado-error-texto     : 240 163 150;
+    --estado-neutro-fondo    : 37 33 24;  --estado-neutro-borde    : 120 110 90; --estado-neutro-texto    : 173 165 149;
 
     --shadow-card       : 0 1px 3px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.06);
     --shadow-card-hover : 0 8px 30px rgba(0,0,0,0.45), 0 0 0 1px rgba(224,177,43,0.22);
@@ -246,7 +314,7 @@
      pierden la sombra, que es lo que hace que parezca que se aprieta algo y no
      que se encoge un dibujo. */
   .btn-primary {
-    @apply btn bg-primary text-white hover:bg-primary-dark shadow-glow-sm hover:shadow-glow
+    @apply btn bg-primary text-on-primary hover:bg-primary-dark shadow-glow-sm hover:shadow-glow
            focus-visible:ring-primary active:scale-[0.97] active:shadow-glow-sm active:translate-y-px;
   }
   .btn-secondary {
@@ -261,7 +329,7 @@
            focus-visible:ring-danger active:scale-[0.97] active:translate-y-px;
   }
   .btn-gradient {
-    @apply btn bg-gradient-primary text-white shadow-glow hover:shadow-glow
+    @apply btn bg-gradient-primary text-on-accent shadow-glow hover:shadow-glow
            focus-visible:ring-primary active:scale-[0.97] active:translate-y-px;
   }
   /* ── El botón que lleva la marca del evento ────────────────────────
@@ -334,6 +402,11 @@
   .btn-sm  { @apply text-sm px-3.5 py-2 rounded-lg; }
   .btn-lg  { @apply text-base px-6 py-3 rounded-2xl; }
   .btn-icon { @apply btn p-2 rounded-xl; }
+  /* <IconButton>: 40 px con ratón; 44 px con el dedo (ver `pointer: coarse` al final). */
+  .boton-icono {
+    @apply inline-flex items-center justify-center shrink-0 rounded-xl transition-colors
+           focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 disabled:opacity-40 disabled:pointer-events-none;
+  }
 
   /* ── Cards ───────────────────────────────────── */
   .card {
@@ -394,12 +467,23 @@
 
   /* ── Badges ──────────────────────────────────── */
   .badge { @apply inline-flex items-center gap-1 px-3 py-1 rounded-full text-sm font-medium whitespace-nowrap flex-shrink-0; }
-  .badge-blue   { @apply badge bg-primary/15 text-primary-light border border-primary/20; }
-  .badge-purple { @apply badge bg-accent/15 text-accent-light border border-accent/20; }
-  .badge-green  { @apply badge bg-success/15 text-success-light border border-success/20; }
-  .badge-yellow { @apply badge bg-warning/15 text-warning border border-warning/20; }
-  .badge-red    { @apply badge bg-danger/15 text-danger-light border border-danger/20; }
-  .badge-gray   { @apply badge bg-surface-3 text-text-2 border border-border; }
+  /* Cada color es un ESTADO (UI-16). `badge-blue` y `badge-purple` eran
+     dorados —primary y accent—, así que «Configuración», «En curso» y los
+     badges de marca se veían iguales. Los nombres viejos se quedan como
+     alias para no tocar los cientos de usos; lo nuevo usa `.estado-*` o
+     <StatusBadge>, que además lleva icono. */
+  .estado-info     { background: rgb(var(--estado-info-fondo));     border-color: rgb(var(--estado-info-borde));     color: rgb(var(--estado-info-texto)); }
+  .estado-progreso { background: rgb(var(--estado-progreso-fondo)); border-color: rgb(var(--estado-progreso-borde)); color: rgb(var(--estado-progreso-texto)); }
+  .estado-ok       { background: rgb(var(--estado-ok-fondo));       border-color: rgb(var(--estado-ok-borde));       color: rgb(var(--estado-ok-texto)); }
+  .estado-alerta   { background: rgb(var(--estado-alerta-fondo));   border-color: rgb(var(--estado-alerta-borde));   color: rgb(var(--estado-alerta-texto)); }
+  .estado-error    { background: rgb(var(--estado-error-fondo));    border-color: rgb(var(--estado-error-borde));    color: rgb(var(--estado-error-texto)); }
+  .estado-neutro   { background: rgb(var(--estado-neutro-fondo));   border-color: rgb(var(--estado-neutro-borde));   color: rgb(var(--estado-neutro-texto)); }
+  .badge-blue   { @apply badge border estado-info; }
+  .badge-purple { @apply badge border estado-progreso; }
+  .badge-green  { @apply badge border estado-ok; }
+  .badge-yellow { @apply badge border estado-alerta; }
+  .badge-red    { @apply badge border estado-error; }
+  .badge-gray   { @apply badge border estado-neutro; }
   .badge-dot::before { content:''; @apply inline-block w-1.5 h-1.5 rounded-full bg-current mr-1; }
 
   /* ── Sidebar navigation ───────────────────────── */
@@ -423,7 +507,8 @@
   /* ── Skeleton loader ─────────────────────────── */
   .skeleton {
     @apply rounded-xl bg-surface-2 relative overflow-hidden;
-    background-image: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.04) 50%, transparent 100%);
+    /* En claro el brillo al 4 % no se veía: el esqueleto parecía un hueco. */
+    background-image: linear-gradient(90deg, transparent 0%, rgb(var(--color-border-rgb) / 0.06) 50%, transparent 100%);
     background-size: 200% 100%;
     animation: shimmer 1.5s linear infinite;
   }
@@ -435,6 +520,20 @@
 
   /* ── Glow ring ───────────────────────────────── */
   .glow-ring { box-shadow: 0 0 0 1px rgba(224,177,43,0.32), 0 0 20px rgba(224,177,43,0.16); }
+
+  /* ── Etiqueta pequeña ─────────────────────────────
+     Lo único que puede bajar de 12 px: 11 px en mayúsculas espaciadas y con
+     text-2, nunca text-3. Para todo lo demás, `text-xs` (12 px) o más. */
+  .etiqueta { @apply text-[11px] font-semibold uppercase tracking-wider text-text-2; }
+
+  /* ── Pestañas con desborde (<Tabs>) ───────────────
+     La máscara sólo aparece en el lado por el que queda contenido: el
+     componente pone `data-desborde="inicio|fin|ambos"`. Sin ella, la última
+     pestaña cortada parecía el final de la lista. */
+  .tabs-scroll { @apply flex gap-1 overflow-x-auto no-scrollbar; scroll-padding-inline: 2rem; }
+  .tabs-scroll[data-desborde='fin']    { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent); }
+  .tabs-scroll[data-desborde='inicio'] { -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 2.5rem), transparent); mask-image: linear-gradient(to left, #000 calc(100% - 2.5rem), transparent); }
+  .tabs-scroll[data-desborde='ambos']  { -webkit-mask-image: linear-gradient(to right, transparent, #000 2.5rem, #000 calc(100% - 2.5rem), transparent); mask-image: linear-gradient(to right, transparent, #000 2.5rem, #000 calc(100% - 2.5rem), transparent); }
 }
 
 @layer utilities {
@@ -670,4 +769,64 @@ img { -webkit-user-drag: none; user-drag: none; }
     linear-gradient(45deg, transparent 75%, #e7e5e4 75%), linear-gradient(-45deg, transparent 75%, #e7e5e4 75%);
   background-size: 16px 16px;
   background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+}
+
+/* ══ Sistema visual base (L1-A) ═══════════════════════════════════════════
+   Ajustes globales que mejoran todas las pantallas sin tocarlas. Van fuera de
+   las capas de Tailwind a propósito: así ganan a las utilidades por orden. */
+
+/* El sidebar es noche en los dos temas. Dentro de él la tinta dorada es la de
+   la noche, aunque la página esté en claro: con la de día (#715912) sobre
+   #241F16 no se leería. */
+.bg-sidebar {
+  --color-accent-text        : 201 162 39;
+  --color-accent-light-text  : 233 212 133;
+  --color-primary-light-text : 242 214 107;
+  --color-success-text       : 57 211 140;
+  --color-warning-text       : 232 154 61;
+  --color-danger-text        : 217 112 94;
+  --color-danger-light-text  : 233 145 129;
+  --color-primary-text       : 224 177 43;
+}
+
+/* Blanco sobre latón: 2,42:1 (UI-04). El ítem activo del sidebar del evento y
+   otros diez sitios usan `bg-accent text-white`; se corrige aquí para todos,
+   con la misma tinta oscura que ya usaba el sidebar general. */
+.bg-accent.text-white,
+.bg-gradient-primary.text-white { color: rgb(var(--color-on-accent)); }
+/* En la noche el `primary` es el latón brillante (#E0B12B): blanco encima da
+   2,0:1. De día sigue blanco (5,7:1 sobre #7D6316). */
+html.dark .bg-primary.text-white { color: rgb(var(--color-on-primary)); }
+
+/* Nada informativo por debajo de 11 px. Había 205 textos a 9 y 10 px
+   («EVENTO ACTIVO», «ADMINISTRANDO»). Se suben aquí de una vez; el paso a
+   12 px se hace pantalla por pantalla en sus lotes, porque ahí sí cambia
+   la maquetación. */
+.text-\[9px\], .text-\[10px\] { font-size: 11px; }
+
+/* ── Objetivos táctiles de 44 px (UI-10) ─────────────────────────────────
+   Sólo con dedo (`pointer: coarse`): con ratón la densidad se queda como
+   está. `:where()` deja la especificidad en cero, así que cualquier utilidad
+   explícita (`min-h-0`) o la clase `.tactil-libre` lo anulan donde un control
+   de verdad no puede crecer. Los interruptores (`role="switch"`) no crecen:
+   su zona táctil es la etiqueta que los envuelve.
+
+   `.tactil-libre` va en los botones posicionados en absoluto DENTRO de un
+   campo (mostrar contraseña, limpiar búsqueda, quitar selección): si
+   crecieran a 44 × 44 tapan el texto del input o se salen de él. Su zona
+   táctil es el propio campo; dales al menos `w-10 h-10` cuando quepa. */
+@media (pointer: coarse) {
+  .btn, .btn-sm, .btn-icon, .input, select { min-height: var(--tactil-min); }
+  .btn-icon, .boton-icono { min-width: var(--tactil-min); min-height: var(--tactil-min); }
+  :where(button, [role='button'], [role='tab'], summary):not([role='switch'], .tactil-libre) {
+    min-height: var(--tactil-min);
+  }
+  /* También de ancho: los botones de sólo icono o de avatar (`w-9`, `w-10`)
+     se quedaban en 36-40 px. Un botón con texto ya mide más de 44. */
+  :where(button, [role='button']):not([role='switch'], .tactil-libre) {
+    min-width: var(--tactil-min);
+  }
+  :where(input:not([type='checkbox'], [type='radio'], [type='range'], [type='color'], [type='hidden'], [type='file'])):not(.tactil-libre) {
+    min-height: var(--tactil-min);
+  }
 }

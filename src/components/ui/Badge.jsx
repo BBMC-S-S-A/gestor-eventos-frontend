@@ -1,37 +1,36 @@
-const ESTADO_MAP = {
-  borrador  : { cls: 'badge-yellow', label: 'Borrador'   },
-  publicado : { cls: 'badge-green',  label: 'Publicado'  },
-  cancelado : { cls: 'badge-red',    label: 'Cancelado'  },
-  finalizado: { cls: 'badge-gray',   label: 'Finalizado' },
-  cerrado   : { cls: 'badge-gray',   label: 'Cerrado'    },
-  configuracion: { cls: 'badge-blue', label: 'Configuración' },
-  en_curso  : { cls: 'badge-purple', label: 'En curso'   },
-  archivado : { cls: 'badge-gray',   label: 'Archivado'  },
-};
+import StatusBadge, { ESTADOS_EVENTO } from './StatusBadge.jsx';
+
+/* Los badges de siempre, ahora sobre los tonos semánticos (UI-16).
+
+   El estado del evento lleva icono y texto, para no depender del color.
+   Modalidad y rol no son estados: van en neutro. Antes «Físico» era dorado,
+   «Virtual» dorado más claro e «Híbrido» verde, colores que no querían decir
+   nada y que se confundían con «Configuración» y «En curso». */
 
 const MODALIDAD_MAP = {
-  fisico  : { cls: 'badge-blue',   label: 'Físico'   },
-  virtual : { cls: 'badge-purple', label: 'Virtual'  },
-  hibrido : { cls: 'badge-green',  label: 'Híbrido'  },
+  fisico    : 'Físico',
+  presencial: 'Presencial',
+  virtual   : 'Virtual',
+  hibrido   : 'Híbrido',
 };
 
 const ROL_MAP = {
-  admin_global: { cls: 'badge-purple', label: 'Admin Global' },
-  organizador : { cls: 'badge-blue',   label: 'Organizador'  },
-  asistente   : { cls: 'badge-gray',   label: 'Asistente'    },
+  admin_global: { tono: 'progreso', label: 'Admin Global' },
+  organizador : { tono: 'neutro',   label: 'Organizador'  },
+  asistente   : { tono: 'neutro',   label: 'Asistente'    },
 };
 
 export function EstadoBadge({ estado }) {
-  const m = ESTADO_MAP[estado] || { cls: 'badge-gray', label: estado };
-  return <span className={`${m.cls} badge-dot`}>{m.label}</span>;
+  const m = ESTADOS_EVENTO[estado] || { tono: 'neutro', texto: estado };
+  return <StatusBadge tono={m.tono}>{m.texto}</StatusBadge>;
 }
 
 export function ModalidadBadge({ modalidad }) {
-  const m = MODALIDAD_MAP[modalidad] || { cls: 'badge-gray', label: modalidad };
-  return <span className={m.cls}>{m.label}</span>;
+  if (!modalidad) return null;
+  return <StatusBadge tono="neutro" icono={false}>{MODALIDAD_MAP[modalidad] || modalidad}</StatusBadge>;
 }
 
 export function RolBadge({ rol }) {
-  const m = ROL_MAP[rol] || { cls: 'badge-gray', label: rol };
-  return <span className={m.cls}>{m.label}</span>;
+  const m = ROL_MAP[rol] || { tono: 'neutro', label: rol };
+  return <StatusBadge tono={m.tono} icono={false}>{m.label}</StatusBadge>;
 }

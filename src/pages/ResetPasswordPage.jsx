@@ -143,7 +143,7 @@ export default function ResetPasswordPage() {
                     />
                     <button
                       type="button" onClick={() => setShow(v => !v)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-text-3 hover:text-text-1"
+                      className="tactil-libre absolute right-3 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-text-3 hover:text-text-1"
                       aria-label={show ? 'Ocultar' : 'Mostrar'}
                     >
                       {show

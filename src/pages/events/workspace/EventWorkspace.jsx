@@ -531,7 +531,7 @@ export default function EventWorkspace() {
 
       {/* Contexto del evento */}
       <div className="mx-3 mb-2 rounded-2xl bg-sidebar-2 border border-white/5 p-3.5">
-        <p className="text-[9px] font-semibold uppercase tracking-widest text-slate-500 mb-1.5">Evento activo</p>
+        <p className="text-[9px] font-semibold uppercase tracking-widest text-slate-400 mb-1.5">Evento activo</p>
         <p className="text-sm font-semibold text-white leading-snug line-clamp-2">{evento.titulo}</p>
         <div className="flex flex-col items-start gap-1.5 mt-2.5">
           <EstadoBadge estado={evento.estado} />

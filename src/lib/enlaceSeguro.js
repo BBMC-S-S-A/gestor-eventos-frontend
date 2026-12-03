@@ -50,3 +50,43 @@ export function enlaceSeguro(valor) {
 export function enlaceExterno(href) {
   return typeof href === 'string' && /^https?:/i.test(href);
 }
+
+/* ── Marca de la cuenta y redes (páginas públicas) ─────────────────────────
+ * Para enlaces que SIEMPRE apuntan a otra web (sitio de la empresa, redes):
+ * sólo http(s). Un dominio escrito sin esquema (`miweb.co/x`) se completa con
+ * `https://`; con `enlaceSeguro` quedaría como ruta relativa rota dentro de la
+ * propia página. El backend ya valida estas claves al guardar (PATCH /me); esto
+ * es la segunda barrera para datos antiguos o que entraron por otro camino. */
+export function enlaceWeb(url) {
+  if (typeof url !== 'string') return null;
+  let u = url.trim();
+  if (!u || u.length > 2000) return null;
+  if (/^[a-z0-9-]+(\.[a-z0-9-]+)+(?:[/?#]|$)/i.test(u)) u = `https://${u}`;
+  try {
+    const parsed = new URL(u);
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:' ? parsed.href : null;
+  } catch {
+    return null;
+  }
+}
+
+/* Para `<img src>`: http(s), una imagen base64 incrustada o una ruta del
+   propio sitio (`/archivos/...`, sin esquema, así que no ejecuta nada). */
+export function imagenSegura(url) {
+  if (typeof url !== 'string') return null;
+  const u = url.trim();
+  if (/^data:image\/(png|jpe?g|webp|gif|avif);base64,/i.test(u)) return u;
+  if (/^\/(?![/\\])[^\s]*$/.test(u)) return u;
+  return enlaceWeb(u);
+}
+
+/* Instagram: el backend guarda `https://instagram.com/usuario`, pero hay
+   marcas antiguas con `@usuario` o `usuario`. Esas se convierten en la URL
+   del perfil; cualquier otra cosa pasa por `enlaceWeb`. */
+export function enlaceInstagram(valor) {
+  if (typeof valor !== 'string') return null;
+  const v = valor.trim();
+  const usuario = v.replace(/^@/, '');
+  if (/^[a-z0-9._]{1,30}$/i.test(usuario)) return `https://instagram.com/${usuario}`;
+  return enlaceWeb(v);
+}
