@@ -70,19 +70,28 @@ test('/precios existe, con los dos planes y el correo', () => {
   assert.doesNotMatch(p, /\$\s?\d|COP\s?\d/);
 });
 
-test('la franja del inicio pide sólo los destacados y calla si falla', () => {
+test('la franja del inicio pide la lista única de casos y calla si falla', () => {
   const s = leer('src/pages/public/landing/CasosDestacados.jsx');
-  assert.match(s, /casosPublicos\(\{ destacados: 1 \}\)/);
+  assert.match(s, /casosPublicos\(\)/);
+  assert.doesNotMatch(s, /destacados/);
   assert.match(s, /if \(!casos\.length\) return null/);
   assert.match(s, /\.catch\(/);
   assert.match(leer('src/api/eventos.js'), /casosPublicos\s*: \(params = \{\}\)/);
 });
 
-test('el editor de soporte permite destacar y ordenar', () => {
+test('el editor de soporte publica y ordena; ya no hay un «destacado» aparte', () => {
   const s = leer('src/pages/events/workspace/CasoExitoSection.jsx');
-  assert.match(s, /Destacar en el inicio/);
-  assert.match(s, /destacado/);
+  assert.match(s, /Publicado/);
   assert.match(s, /Orden/);
+  assert.doesNotMatch(s, /destacado/);
+});
+
+test('piezas del inicio, franja y /casos salen de la MISMA lista (casosPublicos)', () => {
+  const figuras = leer('src/pages/public/landing/FigurasFondo.jsx');
+  assert.match(figuras, /eventosApi\.casosPublicos\(\)/);
+  assert.doesNotMatch(figuras, /eventosApi\.publicos\(/);
+  assert.match(figuras, /to=\{`\/casos\/\$\{ev\.slug\}`\}/);
+  assert.match(leer('src/pages/public/CasosPage.jsx'), /casosPublicos\(/);
 });
 
 test('los términos incluyen la cláusula de cifras agregadas', () => {

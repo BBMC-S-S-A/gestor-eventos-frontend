@@ -5,11 +5,13 @@
    una cuadrícula: es un puñado de piezas sueltas. Una fila ordenada se lee
    como carrusel de catálogo; esto se lee como fondo.
 
-   Se llenan con las PORTADAS DE LOS EVENTOS ACTIVOS de toda la plataforma, y
-   van ROTANDO: cada pocos segundos algunas piezas cambian de evento. Así, por
-   muchos eventos que haya publicados, todos acaban pasando por la portada en
-   vez de quedarse los diez primeros para siempre. Es el escaparate de GESTEK,
-   y tiene que repartir.
+   Se llenan con las portadas de los CASOS DE ÉXITO: los eventos ya realizados
+   que el equipo de GESTEK publicó. Es la MISMA lista que la página /casos
+   (una sola fuente: la marca `publicado` que sólo soporte cambia). Los eventos
+   activos no entran aquí: esos viven en Explorar.
+
+   Si hay más casos que piezas, van ROTANDO: cada pocos segundos algunas piezas
+   cambian de caso, y todos acaban pasando por la portada.
 
    Cuatro cosas mandan sobre lo bonito:
 
@@ -89,11 +91,11 @@ export default function FigurasFondo() {
   }, []);
 
   useEffect(() => {
-    /* Se piden bastantes más de los que caben para que la rotación tenga de
-       dónde tirar. Si solo hay tres eventos publicados, se ven tres y ya. */
-    eventosApi.publicos({ limit: 60 })
-      .then((d) => setEventos((d.eventos || []).filter(e => e.cover_url || e.gallery?.[0])))
-      .catch(() => { /* sin eventos, todas las piezas se quedan apagadas */ });
+    /* La lista de casos de éxito, entera y en su orden. Con pocos casos se ven
+       pocos y ya; sin casos (o si falla), todas las piezas quedan apagadas. */
+    eventosApi.casosPublicos()
+      .then((d) => setEventos((Array.isArray(d?.casos) ? d.casos : []).filter(e => e.cover_url)))
+      .catch(() => { /* sin casos, todas las piezas se quedan apagadas */ });
   }, []);
 
   /* La rotación solo tiene sentido si hay más eventos que piezas. Con menos,
@@ -137,7 +139,7 @@ export default function FigurasFondo() {
 }
 
 function Pieza({ figura: f, evento: ev }) {
-  const imagen = ev?.cover_url || ev?.gallery?.[0];
+  const imagen = ev?.cover_url;
   /* Pulsable solo si tiene evento Y no cae sobre la columna del texto. */
   const pulsable = !!(imagen && ev?.slug && !f.alFondo);
 
@@ -169,7 +171,7 @@ function Pieza({ figura: f, evento: ev }) {
       aria-hidden={!pulsable}
     >
       {pulsable ? (
-        <Link to={`/explorar/${ev.slug}`} className="block w-full h-full" title={ev.titulo}>
+        <Link to={`/casos/${ev.slug}`} className="block w-full h-full" title={ev.titulo}>
           {cuerpo}
           {/* El nombre solo al señalar. En reposo sería ruido encima del
               titular; al señalar es lo que dice a dónde lleva el clic. */}
