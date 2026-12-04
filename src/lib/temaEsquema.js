@@ -73,6 +73,19 @@ export default {
       },
       "enlaces": []
     },
+    "tipografia": {
+      "titulos": "marca",
+      "texto": "marca",
+      "peso_titulos": "negrita",
+      "escala": 1,
+      "mayusculas_titulos": false
+    },
+    "disposicion": {
+      "ancho": "normal",
+      "espaciado": "normal",
+      "orden_bloques": [],
+      "ocultar_bloques": []
+    },
     "aviso_entrada": {
       "visible": true,
       "texto": "¿Ya te registraste?",
@@ -80,8 +93,10 @@ export default {
       "estilo": "texto",
       "alineacion": "izquierda",
       "formulario": {
-        "titulo": "Escribe el código de tu entrada",
-        "ayuda": "Está en el correo de confirmación y en tu entrada.",
+        "titulo": "Busca tu entrada",
+        "ayuda": "Escribe el correo con el que te registraste y el código de tu entrada (está en el correo de confirmación).",
+        "etiqueta_correo": "Correo",
+        "etiqueta_codigo": "Código",
         "boton": "Buscar"
       },
       "conocida": {
@@ -135,8 +150,24 @@ export default {
     "boletas": {
       "encabezado": "Boletas disponibles",
       "mostrar_encabezado": true,
+      "contenedor": false,
       "estilo": "predeterminada",
       "radio": "xl",
+      "tarjeta": {
+        "disposicion": "auto",
+        "alineacion": "izquierda",
+        "mostrar_descripcion": true,
+        "mostrar_avisos": true,
+        "etiqueta_gratis": "Gratis",
+        "etiqueta_agotado": "Agotado",
+        "colores": {
+          "fondo": null,
+          "texto": null,
+          "borde": null,
+          "acento": null
+        }
+      },
+      "disenos": [],
       "columnas": "auto",
       "mostrar_precio": true,
       "boton": {
@@ -155,6 +186,42 @@ export default {
       "texto": null,
       "mostrar_firma": true,
       "alineacion": "centro"
+    },
+    "marca_agua": {
+      "estilo": "sello",
+      "alineacion": "centro",
+      "tono": "auto"
+    },
+    "compra": {
+      "ancho": "normal",
+      "radio": "xl",
+      "estilo": "predeterminado",
+      "titulo": null,
+      "texto_boton": null,
+      "texto_codigo": "¿Tienes un código?",
+      "boton_estilo": "predeterminado",
+      "boton_forma": "pildora",
+      "colores": {
+        "fondo": null,
+        "texto": null,
+        "acento": null,
+        "borde": null
+      }
+    },
+    "espacio": {
+      "encabezado": null,
+      "vista": "lista",
+      "estilo": "predeterminada",
+      "radio": "xl",
+      "mostrar_cupos": true,
+      "mostrar_ponentes": true,
+      "agrupar_por_dia": true,
+      "colores": {
+        "fondo": null,
+        "texto": null,
+        "acento": null,
+        "borde": null
+      }
     },
     "escarapelas": {
       "mostrar_en_boletas": true,
@@ -410,6 +477,146 @@ export default {
       "t": "bool",
       "def": false
     },
+    "tipografia.titulos": {
+      "t": "enum",
+      "def": "marca",
+      "v": [
+        "marca",
+        "sistema",
+        "serif",
+        "elegante",
+        "mono",
+        "redondeada",
+        "condensada",
+        "manuscrita"
+      ]
+    },
+    "tipografia.texto": {
+      "t": "enum",
+      "def": "marca",
+      "v": [
+        "marca",
+        "sistema",
+        "serif",
+        "elegante",
+        "mono",
+        "redondeada",
+        "condensada",
+        "manuscrita"
+      ]
+    },
+    "tipografia.peso_titulos": {
+      "t": "enum",
+      "def": "negrita",
+      "v": [
+        "normal",
+        "medio",
+        "negrita",
+        "extranegrita"
+      ]
+    },
+    "tipografia.escala": {
+      "t": "num",
+      "def": 1,
+      "min": 0.85,
+      "max": 1.3,
+      "unidad": "×"
+    },
+    "tipografia.mayusculas_titulos": {
+      "t": "bool",
+      "def": false
+    },
+    "disposicion.ancho": {
+      "t": "enum",
+      "def": "normal",
+      "v": [
+        "angosto",
+        "normal",
+        "ancho",
+        "completo"
+      ]
+    },
+    "disposicion.espaciado": {
+      "t": "enum",
+      "def": "normal",
+      "v": [
+        "compacto",
+        "normal",
+        "amplio"
+      ]
+    },
+    "disposicion.orden_bloques": {
+      "t": "orden",
+      "v": [
+        "portada",
+        "galeria_evento",
+        "titulo",
+        "descripcion",
+        "info",
+        "direccion",
+        "links",
+        "tickets",
+        "hero",
+        "texto",
+        "speakers",
+        "sponsors",
+        "mapa",
+        "countdown",
+        "galeria",
+        "programacion_imagenes",
+        "video",
+        "redes",
+        "faq",
+        "recompensas",
+        "expositores",
+        "registrar_stand",
+        "agenda",
+        "torneos",
+        "codigo",
+        "mapa_evento",
+        "cta",
+        "cita",
+        "separador",
+        "lienzo"
+      ],
+      "def": []
+    },
+    "disposicion.ocultar_bloques": {
+      "t": "orden",
+      "v": [
+        "portada",
+        "galeria_evento",
+        "titulo",
+        "descripcion",
+        "info",
+        "direccion",
+        "links",
+        "tickets",
+        "hero",
+        "texto",
+        "speakers",
+        "sponsors",
+        "mapa",
+        "countdown",
+        "galeria",
+        "programacion_imagenes",
+        "video",
+        "redes",
+        "faq",
+        "recompensas",
+        "expositores",
+        "registrar_stand",
+        "agenda",
+        "torneos",
+        "codigo",
+        "mapa_evento",
+        "cta",
+        "cita",
+        "separador",
+        "lienzo"
+      ],
+      "def": []
+    },
     "aviso_entrada.visible": {
       "t": "bool",
       "def": true
@@ -444,13 +651,23 @@ export default {
     },
     "aviso_entrada.formulario.titulo": {
       "t": "str",
-      "def": "Escribe el código de tu entrada",
+      "def": "Busca tu entrada",
       "max": 80
     },
     "aviso_entrada.formulario.ayuda": {
       "t": "str",
-      "def": "Está en el correo de confirmación y en tu entrada.",
-      "max": 140
+      "def": "Escribe el correo con el que te registraste y el código de tu entrada (está en el correo de confirmación).",
+      "max": 180
+    },
+    "aviso_entrada.formulario.etiqueta_correo": {
+      "t": "str",
+      "def": "Correo",
+      "max": 30
+    },
+    "aviso_entrada.formulario.etiqueta_codigo": {
+      "t": "str",
+      "def": "Código",
+      "max": 30
     },
     "aviso_entrada.formulario.boton": {
       "t": "str",
@@ -669,6 +886,10 @@ export default {
       "t": "bool",
       "def": true
     },
+    "boletas.contenedor": {
+      "t": "bool",
+      "def": false
+    },
     "boletas.estilo": {
       "t": "enum",
       "def": "predeterminada",
@@ -690,6 +911,139 @@ export default {
         "lg",
         "xl"
       ]
+    },
+    "boletas.tarjeta.disposicion": {
+      "t": "enum",
+      "def": "auto",
+      "v": [
+        "auto",
+        "horizontal",
+        "vertical"
+      ]
+    },
+    "boletas.tarjeta.alineacion": {
+      "t": "enum",
+      "def": "izquierda",
+      "v": [
+        "izquierda",
+        "centro",
+        "derecha"
+      ]
+    },
+    "boletas.tarjeta.mostrar_descripcion": {
+      "t": "bool",
+      "def": true
+    },
+    "boletas.tarjeta.mostrar_avisos": {
+      "t": "bool",
+      "def": true
+    },
+    "boletas.tarjeta.etiqueta_gratis": {
+      "t": "str",
+      "def": "Gratis",
+      "max": 24
+    },
+    "boletas.tarjeta.etiqueta_agotado": {
+      "t": "str",
+      "def": "Agotado",
+      "max": 24
+    },
+    "boletas.tarjeta.colores.fondo": {
+      "t": "color",
+      "def": null
+    },
+    "boletas.tarjeta.colores.texto": {
+      "t": "color",
+      "def": null
+    },
+    "boletas.tarjeta.colores.borde": {
+      "t": "color",
+      "def": null
+    },
+    "boletas.tarjeta.colores.acento": {
+      "t": "color",
+      "def": null
+    },
+    "boletas.disenos": {
+      "t": "list",
+      "max": 6
+    },
+    "boletas.disenos[].nombre": {
+      "t": "str",
+      "def": "",
+      "max": 40
+    },
+    "boletas.disenos[].tipos": {
+      "t": "ids",
+      "max": 30,
+      "def": []
+    },
+    "boletas.disenos[].etiqueta": {
+      "t": "str",
+      "def": "",
+      "max": 32
+    },
+    "boletas.disenos[].estilo": {
+      "t": "enum",
+      "def": "heredar",
+      "v": [
+        "heredar",
+        "predeterminada",
+        "plana",
+        "borde",
+        "elevada",
+        "cristal"
+      ]
+    },
+    "boletas.disenos[].radio": {
+      "t": "enum",
+      "def": "heredar",
+      "v": [
+        "heredar",
+        "ninguno",
+        "sm",
+        "md",
+        "lg",
+        "xl"
+      ]
+    },
+    "boletas.disenos[].disposicion": {
+      "t": "enum",
+      "def": "heredar",
+      "v": [
+        "heredar",
+        "auto",
+        "horizontal",
+        "vertical"
+      ]
+    },
+    "boletas.disenos[].imagen_fondo": {
+      "t": "url",
+      "def": null
+    },
+    "boletas.disenos[].colores.fondo": {
+      "t": "color",
+      "def": null
+    },
+    "boletas.disenos[].colores.texto": {
+      "t": "color",
+      "def": null
+    },
+    "boletas.disenos[].colores.borde": {
+      "t": "color",
+      "def": null
+    },
+    "boletas.disenos[].colores.acento": {
+      "t": "color",
+      "def": null
+    },
+    "boletas.disenos[].colores.boton": {
+      "t": "color",
+      "def": null
+    },
+    "boletas.disenos[].colores.boton_texto": {
+      "t": "color",
+      "def": null
     },
     "boletas.columnas": {
       "t": "enum",
@@ -771,6 +1125,177 @@ export default {
         "centro",
         "derecha"
       ]
+    },
+    "marca_agua.estilo": {
+      "t": "enum",
+      "def": "sello",
+      "v": [
+        "sello",
+        "barra",
+        "minimo"
+      ]
+    },
+    "marca_agua.alineacion": {
+      "t": "enum",
+      "def": "centro",
+      "v": [
+        "izquierda",
+        "centro",
+        "derecha"
+      ]
+    },
+    "marca_agua.tono": {
+      "t": "enum",
+      "def": "auto",
+      "v": [
+        "auto",
+        "claro",
+        "oscuro"
+      ]
+    },
+    "compra.ancho": {
+      "t": "enum",
+      "def": "normal",
+      "v": [
+        "angosto",
+        "normal",
+        "ancho"
+      ]
+    },
+    "compra.radio": {
+      "t": "enum",
+      "def": "xl",
+      "v": [
+        "ninguno",
+        "sm",
+        "md",
+        "lg",
+        "xl"
+      ]
+    },
+    "compra.estilo": {
+      "t": "enum",
+      "def": "predeterminado",
+      "v": [
+        "predeterminado",
+        "plano",
+        "cristal",
+        "elevado"
+      ]
+    },
+    "compra.titulo": {
+      "t": "str",
+      "def": null,
+      "max": 80
+    },
+    "compra.texto_boton": {
+      "t": "str",
+      "def": null,
+      "max": 30
+    },
+    "compra.texto_codigo": {
+      "t": "str",
+      "def": "¿Tienes un código?",
+      "max": 40
+    },
+    "compra.boton_estilo": {
+      "t": "enum",
+      "def": "predeterminado",
+      "v": [
+        "predeterminado",
+        "marca",
+        "contorno",
+        "suave"
+      ]
+    },
+    "compra.boton_forma": {
+      "t": "enum",
+      "def": "pildora",
+      "v": [
+        "pildora",
+        "redondeado",
+        "cuadrado"
+      ]
+    },
+    "compra.colores.fondo": {
+      "t": "color",
+      "def": null
+    },
+    "compra.colores.texto": {
+      "t": "color",
+      "def": null
+    },
+    "compra.colores.acento": {
+      "t": "color",
+      "def": null
+    },
+    "compra.colores.borde": {
+      "t": "color",
+      "def": null
+    },
+    "espacio.encabezado": {
+      "t": "str",
+      "def": null,
+      "max": 80
+    },
+    "espacio.vista": {
+      "t": "enum",
+      "def": "lista",
+      "v": [
+        "lista",
+        "tarjetas",
+        "compacta"
+      ]
+    },
+    "espacio.estilo": {
+      "t": "enum",
+      "def": "predeterminada",
+      "v": [
+        "predeterminada",
+        "plana",
+        "borde",
+        "elevada",
+        "cristal"
+      ]
+    },
+    "espacio.radio": {
+      "t": "enum",
+      "def": "xl",
+      "v": [
+        "ninguno",
+        "sm",
+        "md",
+        "lg",
+        "xl"
+      ]
+    },
+    "espacio.mostrar_cupos": {
+      "t": "bool",
+      "def": true
+    },
+    "espacio.mostrar_ponentes": {
+      "t": "bool",
+      "def": true
+    },
+    "espacio.agrupar_por_dia": {
+      "t": "bool",
+      "def": true
+    },
+    "espacio.colores.fondo": {
+      "t": "color",
+      "def": null
+    },
+    "espacio.colores.texto": {
+      "t": "color",
+      "def": null
+    },
+    "espacio.colores.acento": {
+      "t": "color",
+      "def": null
+    },
+    "espacio.colores.borde": {
+      "t": "color",
+      "def": null
     },
     "escarapelas.mostrar_en_boletas": {
       "t": "bool",

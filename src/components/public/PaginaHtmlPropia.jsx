@@ -66,6 +66,10 @@ export default function PaginaHtmlPropia({
   onAccion, onRegistrar, onAbrir, onDatos,
   vista = null, vistaPrevia = null,
   avisoRegistrado = null, altoMinimo = 600,
+  /* Landing a pantalla completa: el marco mide lo que la ventana y la página
+     hace su propio scroll (barra fija, animaciones al bajar). La altura que
+     manda la página se ignora. */
+  altoVentana = false,
 }) {
   const ref = useRef(null);
   const [alto, setAlto] = useState(altoMinimo);
@@ -243,7 +247,7 @@ export default function PaginaHtmlPropia({
       sandbox={SANDBOX}
       onLoad={alCargar}
       className="w-full block border-0 bg-white"
-      style={{ height: `${alto}px` }}
+      style={altoVentana ? { height: '100dvh' } : { height: `${alto}px` }}
     />
   );
 }

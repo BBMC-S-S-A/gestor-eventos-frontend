@@ -88,7 +88,10 @@ test('la silla NO se guarda en el borrador', () => {
      hora después sería mentirle a alguien sobre algo que ya no tiene. */
   const s = sinComentarios(PUBLICA);
   assert.doesNotMatch(s, /guardarProgreso\([^)]*sitio/);
-  assert.match(s, /const \[sitio, setSitio\] = useState\(null\)/);
+  /* Arranca vacía, o con la silla que la página HTML acaba de retener en ESTE
+     momento (`sitioInicial`), nunca con una guardada. */
+  assert.match(s, /const \[sitio, setSitio\] = useState\((null|sitioInicial)\)/);
+  assert.doesNotMatch(s, /guardarProgreso\([^)]*sitioInicial/);
 });
 
 /* ── 4 · Punta a punta ───────────────────────────────────────────────── */

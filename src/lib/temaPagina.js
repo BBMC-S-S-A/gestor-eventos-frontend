@@ -66,6 +66,21 @@ function valorValido(regla, v, ruta) {
 
 const listaDe = (v, max) => (Array.isArray(v) ? v.slice(0, max) : null);
 
+/* El defecto de UN elemento de una lista de objetos, armado desde las reglas
+   `ruta[].clave` (y `ruta[].obj.clave`) del esquema generado. */
+function defectoDeItem(ruta) {
+  const pref = `${ruta}[].`;
+  const out = {};
+  for (const [k, regla] of Object.entries(REGLAS)) {
+    if (!k.startsWith(pref)) continue;
+    const partes = k.slice(pref.length).split('.');
+    let o = out;
+    for (const p of partes.slice(0, -1)) o = (o[p] ||= {});
+    o[partes[partes.length - 1]] = Array.isArray(regla.def) ? [...regla.def] : (regla.def ?? null);
+  }
+  return out;
+}
+
 /* Recorre el defecto y toma de `guardado` lo que encaja. */
 function sanear(defecto, guardado, ruta) {
   const out = {};
@@ -79,12 +94,17 @@ function sanear(defecto, guardado, ruta) {
     if (r === 'version') { out[k] = VERSION_TEMA; continue; }
 
     if (regla?.t === 'list') {
-      /* Sólo hay una lista de objetos: los enlaces de la barra. */
       const items = listaDe(v, regla.max);
-      out[k] = items
-        ? items.map(it => sanear({ texto: '', url: '', icono: 'ninguno', nueva_pestana: false }, it, `${r}[]`))
-          .filter(it => it.texto.trim() && it.url.trim() && enlaceSeguro(it.url))
-        : def;
+      if (!items) { out[k] = def; continue; }
+      const saneados = items.map(it => sanear(defectoDeItem(r), it, `${r}[]`));
+      /* Los enlaces de la barra sin texto o sin destino seguro no se pintan. */
+      out[k] = r === 'navbar.enlaces'
+        ? saneados.filter(it => it.texto.trim() && it.url.trim() && enlaceSeguro(it.url))
+        : saneados;
+      continue;
+    }
+    if (regla?.t === 'ids') {
+      out[k] = Array.isArray(v) ? v.filter(x => typeof x === 'string' && /^[\w-]{1,64}$/.test(x)).slice(0, regla.max) : def;
       continue;
     }
     if (regla?.t === 'colorlist') {
@@ -310,4 +330,100 @@ export function estiloBotonBoleta(b) {
   if (b.color) s.background = b.color;
   if (b.color_texto) s.color = b.color_texto;
   return Object.keys(s).length ? s : undefined;
+}
+
+/* ── Lienzo total: tipografía, disposición, compra y espacio ────────────── */
+
+/* Atributos que el CSS de index.css traduce a pilas de fuentes (`[data-ft]`,
+   `[data-fx]`, `[data-pt]`): ninguna cadena del tema llega a una propiedad CSS. */
+export function atributosLienzo(tema) {
+  const t = tema.tipografia;
+  return {
+    'data-lienzo': '',
+    'data-ft': t.titulos,
+    'data-fx': t.texto,
+    'data-pt': t.peso_titulos,
+    ...(t.mayusculas_titulos ? { 'data-mayus': '' } : {}),
+  };
+}
+/* `zoom` escala TAMBIÉN los `rem` de Tailwind, que un `font-size` no alcanza. */
+export function estiloLienzo(tema) {
+  const e = tema.tipografia.escala;
+  return e && e !== 1 ? { zoom: e } : undefined;
+}
+
+export const ANCHO_BLOQUE = { angosto: 'max-w-2xl mx-auto', normal: 'max-w-4xl mx-auto', ancho: 'max-w-6xl mx-auto', completo: '' };
+export const ESPACIADO = { compacto: 'space-y-4', normal: 'space-y-8', amplio: 'space-y-14' };
+
+/* Orden y ocultación de bloques. La compra (`tickets`) NUNCA se oculta: es la
+   única puerta de entrada al evento. Los tipos que el tema nombra van primero,
+   en su orden; el resto conserva el suyo y va después. */
+export function ordenarBloques(bloques, disposicion) {
+  const lista = Array.isArray(bloques) ? bloques : [];
+  const ocultos = new Set((disposicion?.ocultar_bloques || []).filter(t => t !== 'tickets'));
+  const visibles = lista.filter(b => b && !ocultos.has(b.type));
+  const orden = disposicion?.orden_bloques || [];
+  if (!orden.length) return visibles;
+  const rango = (b) => { const i = orden.indexOf(b.type); return i < 0 ? orden.length : i; };
+  return visibles.map((b, i) => ({ b, i })).sort((x, y) => rango(x.b) - rango(y.b) || x.i - y.i).map(x => x.b);
+}
+
+/* Texto legible (blanco o casi negro) sobre un color de acento hex/rgb. */
+export function textoSobre(c) {
+  const s = String(c || '').trim();
+  let r; let g; let b;
+  const h = /^#([0-9a-f]{3}|[0-9a-f]{6})/i.exec(s);
+  if (h) {
+    const x = h[1].length === 3 ? h[1].split('').map(d => d + d).join('') : h[1];
+    [r, g, b] = [0, 2, 4].map(i => parseInt(x.slice(i, i + 2), 16));
+  } else {
+    const f = /^rgba?\(\s*(\d+)[\s,]+(\d+)[\s,]+(\d+)/i.exec(s);
+    if (!f) return '#FFFFFF';
+    [r, g, b] = [Number(f[1]), Number(f[2]), Number(f[3])];
+  }
+  return (0.299 * r + 0.587 * g + 0.114 * b) > 150 ? '#15171C' : '#FFFFFF';
+}
+
+/* La tarjeta de UNA boleta: colores propios del tema (`boletas.tarjeta.colores`). */
+export function estiloTarjetaBoleta(c) {
+  const s = {};
+  if (!c) return s;
+  if (c.fondo) s.background = c.fondo;
+  if (c.texto) s.color = c.texto;
+  if (c.borde) s.borderColor = c.borde;
+  return s;
+}
+
+/* El formulario de compra (modal): clases y estilo del recuadro. */
+export const ESTILO_MODAL = {
+  predeterminado: 'border-border-2 bg-surface',
+  plano: 'border-transparent bg-surface',
+  cristal: 'border-white/15 bg-white/10 backdrop-blur-xl',
+  elevado: 'border-border-2 bg-surface shadow-[0_30px_80px_rgba(0,0,0,0.6)]',
+};
+export const ANCHO_COMPRA = { angosto: 'sm:max-w-md', ancho: 'sm:max-w-5xl' };
+export function estiloCompra(c) {
+  if (!c) return undefined;
+  const s = {};
+  if (c.fondo) s.background = c.fondo;
+  if (c.texto) s.color = c.texto;
+  if (c.borde) s.borderColor = c.borde;
+  if (c.radio && c.radio !== 'xl') s.borderRadius = radioDe(c.radio);
+  if (c.colores?.fondo) s.background = c.colores.fondo;
+  if (c.colores?.texto) s.color = c.colores.texto;
+  if (c.colores?.borde) s.borderColor = c.colores.borde;
+  if (c.colores?.acento) { s['--brand-boton'] = c.colores.acento; s['--brand-boton-texto'] = textoSobre(c.colores.acento); }
+  return Object.keys(s).length ? s : undefined;
+}
+
+/* Las sesiones del Espacio del evento. */
+export function estiloEspacio(e) {
+  const c = e?.colores || {};
+  const s = {};
+  if (c.fondo) s.background = c.fondo;
+  if (c.texto) s.color = c.texto;
+  if (c.borde) s.borderColor = c.borde;
+  if (e && e.radio) s.borderRadius = radioDe(e.radio);
+  if (c.acento) s['--gk-acento'] = c.acento;
+  return s;
 }
