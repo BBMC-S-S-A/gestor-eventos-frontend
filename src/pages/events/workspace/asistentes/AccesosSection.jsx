@@ -42,8 +42,21 @@ export default function AccesosSection({ evento }) {
   const [accesosGuardados, setAccesosGuardados] = useState(() => limpiarAccesos(evento.page_json?.accesos));
 
   /* Las zonas, para poder decir a cuál da cada puerta. Sólo se leen: se
-     administran en «Zonas de interés». */
-  const zonasEvento = useMemo(() => zonasDelEvento(evento), [evento]);
+     administran en «Zonas de interés».
+
+     Y SIN las puertas. Desde la 0096 cada puerta se espeja en la tabla de
+     zonas con su mismo id —para que quepa en el plano del recinto—, y el
+     evento viaja con esa tabla dentro (`conZonas`). Así que este desplegable
+     ofrecía las puertas como destino: «Entrada principal da a… Entrada
+     principal». Quien venía a decir a qué zona da su puerta abría la lista y
+     encontraba sus propias puertas en vez de la tarima.
+
+     Se cruza por id contra `page_json.accesos`, que es el dueño de las
+     puertas: el espejo lleva el mismo id (`acc_…`) que el acceso. */
+  const zonasEvento = useMemo(() => {
+    const puertas = new Set((evento.page_json?.accesos || []).map(a => a?.id).filter(Boolean));
+    return zonasDelEvento(evento).filter(z => !puertas.has(z.id));
+  }, [evento]);
 
   const [alertas, setAlertas] = useState([]);
   const [nuevaAlerta, setNuevaAlerta] = useState('');
