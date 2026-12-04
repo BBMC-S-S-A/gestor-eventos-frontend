@@ -149,3 +149,16 @@ test('el Espacio del evento obedece a `tema.espacio`', () => {
   assert.match(a, /E\.encabezado \|\|/);
   assert.match(a, /D\?\.vista === 'tarjetas'/);
 });
+
+test('disenos de boleta: el saneado conserva varios diseños con sus tipos y descarta ids inválidos', async () => {
+  const { resolverTema } = await import('../src/lib/temaPagina.js');
+  const t = resolverTema({ version: 1, boletas: { disenos: [
+    { nombre: 'Oro', tipos: ['a1', 'b2', 'mal id'], etiqueta: 'VIP', colores: { acento: '#FFD60A' } },
+    { nombre: 'Noche', tipos: ['c3'], estilo: 'cristal' },
+  ] } });
+  assert.equal(t.boletas.disenos.length, 2);
+  assert.deepEqual(t.boletas.disenos[0].tipos, ['a1', 'b2']);
+  assert.equal(t.boletas.disenos[0].colores.acento, '#FFD60A');
+  assert.equal(t.boletas.disenos[0].estilo, 'heredar');
+  assert.equal(t.boletas.disenos[1].estilo, 'cristal');
+});

@@ -66,6 +66,21 @@ function valorValido(regla, v, ruta) {
 
 const listaDe = (v, max) => (Array.isArray(v) ? v.slice(0, max) : null);
 
+/* El defecto de UN elemento de una lista de objetos, armado desde las reglas
+   `ruta[].clave` (y `ruta[].obj.clave`) del esquema generado. */
+function defectoDeItem(ruta) {
+  const pref = `${ruta}[].`;
+  const out = {};
+  for (const [k, regla] of Object.entries(REGLAS)) {
+    if (!k.startsWith(pref)) continue;
+    const partes = k.slice(pref.length).split('.');
+    let o = out;
+    for (const p of partes.slice(0, -1)) o = (o[p] ||= {});
+    o[partes[partes.length - 1]] = Array.isArray(regla.def) ? [...regla.def] : (regla.def ?? null);
+  }
+  return out;
+}
+
 /* Recorre el defecto y toma de `guardado` lo que encaja. */
 function sanear(defecto, guardado, ruta) {
   const out = {};
@@ -79,12 +94,17 @@ function sanear(defecto, guardado, ruta) {
     if (r === 'version') { out[k] = VERSION_TEMA; continue; }
 
     if (regla?.t === 'list') {
-      /* Sólo hay una lista de objetos: los enlaces de la barra. */
       const items = listaDe(v, regla.max);
-      out[k] = items
-        ? items.map(it => sanear({ texto: '', url: '', icono: 'ninguno', nueva_pestana: false }, it, `${r}[]`))
-          .filter(it => it.texto.trim() && it.url.trim() && enlaceSeguro(it.url))
-        : def;
+      if (!items) { out[k] = def; continue; }
+      const saneados = items.map(it => sanear(defectoDeItem(r), it, `${r}[]`));
+      /* Los enlaces de la barra sin texto o sin destino seguro no se pintan. */
+      out[k] = r === 'navbar.enlaces'
+        ? saneados.filter(it => it.texto.trim() && it.url.trim() && enlaceSeguro(it.url))
+        : saneados;
+      continue;
+    }
+    if (regla?.t === 'ids') {
+      out[k] = Array.isArray(v) ? v.filter(x => typeof x === 'string' && /^[\w-]{1,64}$/.test(x)).slice(0, regla.max) : def;
       continue;
     }
     if (regla?.t === 'colorlist') {
