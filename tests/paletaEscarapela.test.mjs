@@ -62,7 +62,8 @@ test('la portada tiene tope de alto SIN cambiar su proporción', () => {
 test('el formulario de registro lleva la paleta: franja de cabecera, botones y opción elegida', () => {
   const pag = readFileSync('src/pages/public/EventoPublicoPage.jsx', 'utf8');
   assert.match(pag, /const paleta = useMemo\(\(\) => paletaEscarapela\(evento\?\.page_json, tipo\?\.nombre\)/);
-  assert.match(pag, /<form onSubmit=\{submit\} className="grid-form" style=\{varsDeMarca\(paleta\)\}>/);
+  /* La paleta sigue en el formulario; el tema le suma el estilo de los campos. */
+  assert.match(pag, /<form onSubmit=\{submit\} className=\{`grid-form[^`]*`\}\s*style=\{\{ \.\.\.\(varsDeMarca\(paleta\) \|\| \{\}\), \.\.\.camposTema\.style \}\}/);
   assert.match(pag, /background: `linear-gradient\(135deg, \$\{paleta\.papel\} 0%, \$\{paleta\.papel\} 60%, \$\{paleta\.banda\} 100%\)`/);
   assert.match(pag, /chip-marca-activo/);
   const css = readFileSync('src/index.css', 'utf8');

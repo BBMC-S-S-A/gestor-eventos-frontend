@@ -517,7 +517,7 @@ export default function ExperienceBuilder({ evento, onClose, abrirEnDatos = fals
       {/* El tema de la página pública: el diseño que no son datos, como JSON
           validado por el servidor, con vista previa en vivo y borrador. */}
       {verDatos && evento?.id && (
-        <TemaDesarrollador evento={evento} puedePublicar={puedePublicar} />
+        <TemaDesarrollador evento={evento} puedePublicar={puedePublicar} tipos={extras.ticket_types || []} />
       )}
 
       {/* ── Editor unificado ── */}

@@ -30,7 +30,11 @@ function ponerEn(obj, ruta, valor) {
   const trozos = ruta.split('.');
   let cur = r;
   for (let i = 0; i < trozos.length - 1; i++) {
-    if (typeof cur[trozos[i]] !== 'object' || cur[trozos[i]] === null || Array.isArray(cur[trozos[i]])) cur[trozos[i]] = {};
+    /* Un trozo numérico es un índice de lista (`boletas.disenos.0.nombre`). */
+    const siguienteEsIndice = /^\d+$/.test(trozos[i + 1]);
+    const actual = cur[trozos[i]];
+    const valido = siguienteEsIndice ? Array.isArray(actual) : (actual && typeof actual === 'object' && !Array.isArray(actual));
+    if (!valido) cur[trozos[i]] = siguienteEsIndice ? [] : {};
     cur = cur[trozos[i]];
   }
   const ultimo = trozos[trozos.length - 1];
@@ -60,7 +64,7 @@ const Ctl = createContext(null);
 function Sel({ ruta, opciones }) {
   const { v, cambiar } = useContext(Ctl);
   return (
-    <select value={v(ruta)} onChange={e => cambiar(ruta, e.target.value)} className="input !h-8 text-xs max-w-[150px]">
+    <select value={v(ruta) ?? opciones[0]} onChange={e => cambiar(ruta, e.target.value)} className="input !h-8 text-xs max-w-[150px]">
       {opciones.map(o => <option key={o} value={o}>{o}</option>)}
     </select>
   );
@@ -98,13 +102,84 @@ function Grupo({ titulo, children }) {
   );
 }
 
-export default function TemaDesarrollador({ evento, puedePublicar = true }) {
+const COLORES_FORMULARIO = [
+  ['fondo', 'Fondo'], ['texto', 'Texto'], ['borde', 'Borde'], ['acento', 'Acento y botón'], ['boton_texto', 'Texto del botón'],
+  ['cabecera', 'Fondo de la cabecera'], ['cabecera_texto', 'Texto de la cabecera'],
+  ['campo_fondo', 'Fondo de los campos'], ['campo_texto', 'Texto de los campos'], ['campo_borde', 'Borde de los campos'],
+];
+
+/* `boletas.disenos[]`: hasta 6 diseños; cada uno nombra sus tipos de boleta y
+   puede traer su propio formulario de reserva. Mismo JSON que edita la IA. */
+function DisenosBoleta({ parseado, sel, setSel, tipos, cambiar }) {
+  const lista = Array.isArray(parseado?.boletas?.disenos) ? parseado.boletas.disenos : [];
+  const i = Math.min(sel, Math.max(0, lista.length - 1));
+  const d = lista[i];
+  const base = `boletas.disenos.${i}`;
+  const nuevo = () => {
+    if (lista.length >= 6) return;
+    cambiar('boletas.disenos', [...lista, { nombre: `Diseño ${lista.length + 1}`, tipos: [] }]);
+    setSel(lista.length);
+  };
+  const quitar = () => { cambiar('boletas.disenos', lista.filter((_, j) => j !== i)); setSel(0); };
+  const marcar = (id, si) => {
+    const actuales = Array.isArray(d?.tipos) ? d.tipos : [];
+    cambiar(`${base}.tipos`, si ? [...new Set([...actuales, String(id)])] : actuales.filter(x => x !== String(id)));
+  };
+  return (
+    <div className="space-y-1">
+      <p className="text-[11px] text-text-3 pb-1">Cada diseño pinta las boletas que elijas (varias pueden compartirlo) y, si quieres, también su formulario de reserva.</p>
+      <div className="flex items-center gap-2 flex-wrap pb-1">
+        {lista.map((x, j) => (
+          <button key={j} type="button" onClick={() => setSel(j)}
+            className={`text-[11px] px-2.5 py-1 rounded-full border ${j === i ? 'border-primary text-text-1 bg-primary/15' : 'border-border text-text-3'}`}>
+            {x?.nombre || `Diseño ${j + 1}`}
+          </button>
+        ))}
+        <button type="button" onClick={nuevo} disabled={lista.length >= 6} className="text-[11px] text-primary-light hover:underline disabled:opacity-50">+ Nuevo diseño</button>
+      </div>
+      {d && (<>
+        <Etiqueta texto="Nombre (no se ve)"><Txt ruta={`${base}.nombre`} /></Etiqueta>
+        <div className="py-1">
+          <p className="text-xs text-text-2 mb-1">Boletas con este diseño</p>
+          {tipos.length ? tipos.map(t => (
+            <label key={t.id} className="flex items-center gap-2 text-xs text-text-2 py-0.5">
+              <input type="checkbox" checked={Array.isArray(d.tipos) && d.tipos.includes(String(t.id))} onChange={e => marcar(t.id, e.target.checked)} />
+              <span>{t.nombre}</span>
+            </label>
+          )) : <p className="text-[11px] text-text-3">Crea boletas en «Entradas» para asignarlas aquí (o pon sus ids en el JSON).</p>}
+        </div>
+        <Etiqueta texto="Cinta destacada"><Txt ruta={`${base}.etiqueta`} /></Etiqueta>
+        <Etiqueta texto="Aspecto de la tarjeta"><Sel ruta={`${base}.estilo`} opciones={['heredar', 'predeterminada', 'plana', 'borde', 'elevada', 'cristal']} /></Etiqueta>
+        <Etiqueta texto="Redondeo"><Sel ruta={`${base}.radio`} opciones={['heredar', 'ninguno', 'sm', 'md', 'lg', 'xl']} /></Etiqueta>
+        <Etiqueta texto="Disposición"><Sel ruta={`${base}.disposicion`} opciones={['heredar', 'auto', 'horizontal', 'vertical']} /></Etiqueta>
+        <Etiqueta texto="Imagen de fondo (https)"><Txt ruta={`${base}.imagen_fondo`} ancho="w-44" /></Etiqueta>
+        {COLORES_TARJETA.map(([k, t]) => (
+          <Etiqueta key={k} texto={`Tarjeta · ${t}`}><Col ruta={`${base}.colores.${k}`} /></Etiqueta>
+        ))}
+        <p className="text-xs font-semibold text-text-1 pt-2">Su formulario de reserva</p>
+        <p className="text-[11px] text-text-3 pb-1">Vacío o «heredar» = como el formulario general.</p>
+        <Etiqueta texto="Rótulo de la cabecera"><Txt ruta={`${base}.formulario.titulo`} ancho="w-44" /></Etiqueta>
+        <Etiqueta texto="Nota bajo el precio"><Txt ruta={`${base}.formulario.nota`} ancho="w-44" /></Etiqueta>
+        <Etiqueta texto="Texto del botón"><Txt ruta={`${base}.formulario.texto_boton`} /></Etiqueta>
+        <Etiqueta texto="Cabecera"><Sel ruta={`${base}.formulario.cabecera`} opciones={['heredar', 'auto', 'solida', 'degradado', 'imagen', 'ninguna']} /></Etiqueta>
+        <Etiqueta texto="Imagen de la cabecera (https)"><Txt ruta={`${base}.formulario.cabecera_imagen`} ancho="w-44" /></Etiqueta>
+        <Etiqueta texto="Campos"><Sel ruta={`${base}.formulario.campos`} opciones={['heredar', 'relleno', 'contorno', 'linea']} /></Etiqueta>
+        {COLORES_FORMULARIO.map(([k, t]) => <Etiqueta key={k} texto={t}><Col ruta={`${base}.formulario.colores.${k}`} /></Etiqueta>)}
+        <button type="button" onClick={quitar} className="text-[11px] text-danger hover:underline pt-1">Quitar este diseño</button>
+      </>)}
+    </div>
+  );
+}
+const COLORES_TARJETA = [['fondo', 'Fondo'], ['texto', 'Texto'], ['borde', 'Borde'], ['acento', 'Acento'], ['boton', 'Botón'], ['boton_texto', 'Texto del botón']];
+
+export default function TemaDesarrollador({ evento, puedePublicar = true, tipos = [] }) {
   const toast = useToast();
   const [estado, setEstado] = useState(null);
   const [texto, setTexto] = useState('{}');
   const [errores, setErrores] = useState([]);
   const [guardando, setGuardando] = useState(false);
   const [tocado, setTocado] = useState(false);
+  const [disenoSel, setDisenoSel] = useState(0);
   const iframe = useRef(null);
   const listo = useRef(false);
 
@@ -294,6 +369,29 @@ export default function TemaDesarrollador({ evento, puedePublicar = true }) {
               <Etiqueta texto="Estilo del botón"><Sel ruta="boletas.boton.estilo" opciones={['predeterminado', 'marca', 'contorno', 'suave']} /></Etiqueta>
               <Etiqueta texto="Forma del botón"><Sel ruta="boletas.boton.forma" opciones={['pildora', 'redondeado', 'cuadrado']} /></Etiqueta>
               <Etiqueta texto="Escarapela en la boleta"><Chk ruta="escarapelas.mostrar_en_boletas" /></Etiqueta>
+            </Grupo>
+
+            <Grupo titulo="Formulario de reserva / compra">
+              <p className="text-[11px] text-text-3 pb-1">El recuadro que se abre al reservar. Vale para todas las boletas; un diseño de boleta puede cambiarlo para las suyas (abajo). Los campos que se piden se eligen en la pestaña Formulario.</p>
+              <Etiqueta texto="Ancho"><Sel ruta="compra.ancho" opciones={['angosto', 'normal', 'ancho']} /></Etiqueta>
+              <Etiqueta texto="Aspecto"><Sel ruta="compra.estilo" opciones={['predeterminado', 'plano', 'cristal', 'elevado']} /></Etiqueta>
+              <Etiqueta texto="Redondeo"><Sel ruta="compra.radio" opciones={['ninguno', 'sm', 'md', 'lg', 'xl']} /></Etiqueta>
+              <Etiqueta texto="Rótulo de la cabecera"><Txt ruta="compra.titulo" ancho="w-44" /></Etiqueta>
+              <Etiqueta texto="Nota bajo el precio"><Txt ruta="compra.nota" ancho="w-44" /></Etiqueta>
+              <Etiqueta texto="Cabecera"><Sel ruta="compra.cabecera" opciones={['auto', 'solida', 'degradado', 'imagen', 'ninguna']} /></Etiqueta>
+              <Etiqueta texto="Imagen de la cabecera (https)"><Txt ruta="compra.cabecera_imagen" ancho="w-44" /></Etiqueta>
+              <Etiqueta texto="Campos"><Sel ruta="compra.campos" opciones={['relleno', 'contorno', 'linea']} /></Etiqueta>
+              <Etiqueta texto="Columnas"><Sel ruta="compra.columnas" opciones={['auto', '1', '2']} /></Etiqueta>
+              <Etiqueta texto="«¿Ya te registraste antes?»"><Chk ruta="compra.mostrar_ya_registrado" /></Etiqueta>
+              <Etiqueta texto="Texto del botón"><Txt ruta="compra.texto_boton" /></Etiqueta>
+              <Etiqueta texto="Texto de cancelar"><Txt ruta="compra.texto_cancelar" /></Etiqueta>
+              <Etiqueta texto="Estilo del botón"><Sel ruta="compra.boton_estilo" opciones={['predeterminado', 'marca', 'contorno', 'suave']} /></Etiqueta>
+              <Etiqueta texto="Forma del botón"><Sel ruta="compra.boton_forma" opciones={['pildora', 'redondeado', 'cuadrado']} /></Etiqueta>
+              {COLORES_FORMULARIO.map(([k, t]) => <Etiqueta key={k} texto={t}><Col ruta={`compra.colores.${k}`} /></Etiqueta>)}
+            </Grupo>
+
+            <Grupo titulo="Diseños por tipo de boleta">
+              <DisenosBoleta parseado={parseado} sel={disenoSel} setSel={setDisenoSel} tipos={tipos} cambiar={cambiar} />
             </Grupo>
 
             <Grupo titulo="Pie">

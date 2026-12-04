@@ -13,7 +13,7 @@ import { useDesdeExplorador } from '../../lib/origenExplorador.js';
 import { blocksVisibles, redesDelEvento, resolveBranding, coverLayout } from '../../components/public/EventChrome.jsx';
 import BarraSalidas from '../../components/public/BarraSalidas.jsx';
 import { TemaContext, CajaAnimada, useTema } from '../../components/public/TemaContext.jsx';
-import { temaDe, estiloFondo, animacionDe, CLASE_ANIM_PROPIA, ALINEA_TEXTO, atributosLienzo, estiloLienzo, ordenarBloques, ANCHO_BLOQUE, ESPACIADO, ESTILO_MODAL, ANCHO_COMPRA, estiloCompra } from '../../lib/temaPagina.js';
+import { temaDe, estiloFondo, animacionDe, CLASE_ANIM_PROPIA, ALINEA_TEXTO, atributosLienzo, estiloLienzo, ordenarBloques, ANCHO_BLOQUE, ESPACIADO, ESTILO_MODAL, ANCHO_COMPRA, estiloCompra, formularioDeBoleta, cabeceraFormulario, camposFormulario } from '../../lib/temaPagina.js';
 import CanvasPublico from '../events/editor/canvas/CanvasPublico.jsx';
 import Turnstile, { turnstileActivo } from '../../components/public/Turnstile.jsx';
 import CampoFormulario, { fallosDe, ocupaFila } from '../../components/ui/CampoFormulario.jsx';
@@ -1040,11 +1040,19 @@ function AvisoCupo({ cupo, onTomar, tipoDisponible = true }) {
 }
 
 export function ReservaModal({ tipo, slug, currency, evento, cupoToken = '', invitacion = null, origen = '', onClose, onSuccess, embebido = false, kiosco = false, sitioInicial = null }) {
-  /* Textos del formulario de compra que el tema puede cambiar. */
-  const compraTema = useTema()?.compra;
+  /* El diseño del formulario: `tema.compra` con encima el `formulario` del
+     diseño de ESTA boleta (`boletas.disenos[]`), si lo tiene. */
+  const temaPagina = useTema();
+  const compraTema = useMemo(() => formularioDeBoleta(temaPagina, tipo?.id), [temaPagina, tipo?.id]);
+  const cabeceraTema = useMemo(() => cabeceraFormulario(compraTema), [compraTema]);
+  const camposTema = useMemo(() => camposFormulario(compraTema), [compraTema]);
   /* Los colores de la escarapela de ESTA entrada, si el evento la diseñó
      (ver lib/paletaEscarapela.js). `null` → el formulario de siempre. */
   const paleta = useMemo(() => paletaEscarapela(evento?.page_json, tipo?.nombre), [evento?.page_json, tipo?.nombre]);
+  /* Cabecera con franja de color (la del tema o la de la escarapela) y si su
+     texto lleva color propio en vez de los grises del tema de GESTEK. */
+  const franja = cabeceraTema ? cabeceraTema.franja : Boolean(paleta);
+  const conColor = cabeceraTema ? Boolean(cabeceraTema.style) : Boolean(paleta);
   /* Lo que ya había escrito, si volvió a abrir esta misma boleta sin haber
      terminado. `useState(() => …)` para que `leerProgreso` (localStorage +
      JSON.parse) se ejecute una sola vez, en el primer render, y no en cada
@@ -1473,12 +1481,13 @@ export function ReservaModal({ tipo, slug, currency, evento, cupoToken = '', inv
        utiles, o sea dos columnas de ~340px, que es donde un correo o una
        direccion se leen enteros. El organizador puede subirlo o bajarlo desde
        Proceso de compra (`checkout.modal_ancho` / `modal_alto`). */
-    <ModalShell onClose={onClose} embebido={embebido}
+    <ModalShell onClose={onClose} embebido={embebido} compraPropia={compraTema}
       ancho={anchoModal(checkout.modal_ancho, 'sm:max-w-3xl')}
       alto={altoModal(checkout.modal_alto)}>
       {/* Botones, foco y barra de pasos con la banda de la escarapela de
           esta entrada (ver lib/paletaEscarapela.js). */}
-      <form onSubmit={submit} className="grid-form" style={varsDeMarca(paleta)}>
+      <form onSubmit={submit} className={`grid-form${compraTema?.columnas === '1' ? ' una-columna' : ''}`}
+        style={{ ...(varsDeMarca(paleta) || {}), ...camposTema.style }} {...camposTema.attrs}>
         {/* La cabecera manda sobre todo lo demas: es el que y el cuanto. Ocupa
             la fila entera y el precio sube de tamano, que es el dato por el que
             la gente decide. */}
@@ -1487,35 +1496,37 @@ export function ReservaModal({ tipo, slug, currency, evento, cupoToken = '', inv
               —papel que se va a la banda, letras de la escarapela—: es lo
               primero que se ve y lo que dice «esto es de este evento». Los
               campos siguen sobre el fondo de siempre, que es donde se leen. */}
-          <div className={paleta ? 'rounded-2xl px-5 py-4 sm:px-6 sm:py-5' : ''}
-            style={paleta ? {
+          <div data-cabecera-compra={compraTema?.cabecera || 'auto'}
+            className={franja ? 'rounded-2xl px-5 py-4 sm:px-6 sm:py-5' : ''}
+            style={cabeceraTema ? cabeceraTema.style : (paleta ? {
               background: `linear-gradient(135deg, ${paleta.papel} 0%, ${paleta.papel} 60%, ${paleta.banda} 100%)`,
               color: paleta.texto,
-            } : undefined}>
-          <p className={`text-xs uppercase tracking-widest font-semibold mb-2 ${paleta ? '' : 'text-text-3'}`}
-            style={paleta ? { opacity: 0.8 } : undefined}>
+            } : undefined)}>
+          <p className={`text-xs uppercase tracking-widest font-semibold mb-2 ${conColor ? '' : 'text-text-3'}`}
+            style={conColor ? { opacity: 0.8 } : undefined}>
             {compraTema?.titulo || (isFree ? 'Reserva tu cupo' : 'Compra tu boleta')}
           </p>
-          <h2 className={`text-2xl sm:text-3xl font-bold font-display tracking-tight ${paleta ? '' : 'text-text-1'}`}>{tipo.nombre}</h2>
+          <h2 className={`text-2xl sm:text-3xl font-bold font-display tracking-tight ${conColor ? '' : 'text-text-1'}`}>{tipo.nombre}</h2>
           <div className="flex items-baseline gap-2 mt-2 flex-wrap">
             {/* Con descuento se enseñan los dos: el de antes tachado y el de
                 ahora. Enseñar sólo el nuevo esconde justo lo que la persona
                 quiere ver, que es cuánto se ahorró. */}
             {promo && promo.precio_lista > promo.precio && (
-              <p className={`text-lg line-through tabular-nums ${paleta ? 'opacity-70' : 'text-text-3'}`}>
+              <p className={`text-lg line-through tabular-nums ${conColor ? 'opacity-70' : 'text-text-3'}`}>
                 ${promo.precio_lista.toLocaleString('es-CO', { maximumFractionDigits: 0 })}
               </p>
             )}
-            <p className={`text-3xl font-bold font-display tabular-nums ${paleta ? '' : 'text-text-1'}`}>
+            <p className={`text-3xl font-bold font-display tabular-nums ${conColor ? '' : 'text-text-1'}`}>
               {isFree ? 'Gratis' : `$${precio.toLocaleString('es-CO', { maximumFractionDigits: 0 })}`}
             </p>
-            {!isFree && <span className={`text-xs ${paleta ? 'opacity-70' : 'text-text-3'}`}>{tipo.currency || currency}</span>}
+            {!isFree && <span className={`text-xs ${conColor ? 'opacity-70' : 'text-text-3'}`}>{tipo.currency || currency}</span>}
             {promo && (
               <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">
                 {promo.codigo} · ahorras ${Number(promo.ahorro || 0).toLocaleString('es-CO', { maximumFractionDigits: 0 })}
               </span>
             )}
           </div>
+          {compraTema?.nota && <p className={`mt-2 text-sm ${conColor ? 'opacity-90' : 'text-text-2'}`}>{compraTema.nota}</p>}
           </div>
           {/* Sólo si hay algo que descontar: en una boleta gratis un campo de
               código es una pregunta sin respuesta posible. */}
@@ -1587,7 +1598,7 @@ export function ReservaModal({ tipo, slug, currency, evento, cupoToken = '', inv
         {/* El paso 0 también entra: si no, volver a él desde el 1 se siente
             como un salto seco justo después de haber visto deslizarse el resto. */}
         {(!paginado || paso === 0) && (<>
-        <TraerMisDatos slug={slug} campos={camposDelTipo}
+        {compraTema?.mostrar_ya_registrado !== false && <TraerMisDatos slug={slug} campos={camposDelTipo}
           onEncontrado={(r) => {
             setRespuestas(prev => ({ ...prev, ...r.respuestas }));
             /* Nombre y correo también: son lo que más se teclea, y no son
@@ -1599,7 +1610,7 @@ export function ReservaModal({ tipo, slug, currency, evento, cupoToken = '', inv
               email: f.email || r.email || '',
             }));
             setPrellenado(r);
-          }} />
+          }} />}
         <div className={`field ancho ${claseEntrada}`}>
           <label className="label" htmlFor="res-nombre">Nombre completo {requiereNombre
             ? <span className="text-danger-light">*</span>
@@ -1687,11 +1698,11 @@ export function ReservaModal({ tipo, slug, currency, evento, cupoToken = '', inv
           <div className="rounded-2xl bg-warning/10 border border-warning/25 px-4 py-3 text-xs text-text-2 leading-relaxed space-y-2">
             <p className="font-semibold text-warning-light">Pago manual vía Mercado Pago</p>
             {evento.pago_llave && (
-              <p>Pagá <strong className="text-text-1">${precio.toLocaleString('es-CO')} {tipo.currency || currency}</strong> a la llave/alias <span className="font-mono text-text-1">{evento.pago_llave}</span> en tu app de MP.</p>
+              <p>Paga <strong className="text-text-1">${precio.toLocaleString('es-CO')} {tipo.currency || currency}</strong> a la llave/alias <span className="font-mono text-text-1">{evento.pago_llave}</span> en tu app de MP.</p>
             )}
             {evento.pago_qr_url && (
               <div className="mt-2">
-                <p className="mb-2">Escaneá este QR desde tu app de MP:</p>
+                <p className="mb-2">Escanea este QR desde tu app de MP:</p>
                 <img src={evento.pago_qr_url} alt="QR Mercado Pago" className="w-40 h-40 rounded-xl bg-white object-contain mx-auto p-2" />
               </div>
             )}
@@ -1725,7 +1736,7 @@ export function ReservaModal({ tipo, slug, currency, evento, cupoToken = '', inv
           {paginado && paso > 0
             ? <button type="button" onClick={() => { setErr(''); irAPaso(Math.max(0, paso - 1)); }}
                 className="px-4 py-2.5 rounded-full text-sm text-text-2 hover:text-text-1">Atrás</button>
-            : <button type="button" onClick={onClose} className="px-4 py-2.5 rounded-full text-sm text-text-2 hover:text-text-1">Cancelar</button>}
+            : <button type="button" onClick={onClose} className="px-4 py-2.5 rounded-full text-sm text-text-2 hover:text-text-1">{compraTema?.texto_cancelar || 'Cancelar'}</button>}
           {!enUltimo ? (
             <button type="button" onClick={avanzar}
               className="btn-marca px-5 py-2.5 rounded-full text-sm font-semibold transition-all">
@@ -2098,10 +2109,12 @@ function ConfirmacionConBoleta({ ticket, evento = {}, slug, checkout = {}, onClo
    · `ancho` es un parametro porque el mismo cascaron sirve para un formulario
      de dos campos y para uno de veinte. Fijarlo en `max-w-md` obligaba a que
      todo cupiera en 400px, que es de donde viene la columna larguisima. */
-function ModalShell({ children, onClose, ancho = 'sm:max-w-md', alto = 'max-h-[90vh]', embebido = false }) {
-  /* El diseño del formulario de compra (`tema.compra`). Sin proveedor —el
+function ModalShell({ children, onClose, ancho = 'sm:max-w-md', alto = 'max-h-[90vh]', embebido = false, compraPropia }) {
+  /* El diseño del formulario de compra (`tema.compra`, o el de la boleta que
+     se está reservando si su diseño trae `formulario`). Sin proveedor —el
      embebido, las pruebas— no hay tema y queda el aspecto de siempre. */
-  const compra = useTema()?.compra;
+  const compraDelTema = useTema()?.compra;
+  const compra = compraPropia || compraDelTema;
   useEffect(() => {
     /* Bloquear el scroll del fondo tiene sentido cuando el modal tapa TODA la
        pantalla — dentro de un iframe embebido no la tapa (ver abajo), y
@@ -2164,6 +2177,7 @@ function ModalShell({ children, onClose, ancho = 'sm:max-w-md', alto = 'max-h-[9
       <div className="flex min-h-full items-end sm:items-center justify-center p-0 sm:p-4">
         <div
           data-compra="" data-bf={compra?.boton_forma} data-be={compra?.boton_estilo}
+          data-compra-texto={compra?.colores?.texto ? '' : undefined}
           style={estiloCompra(compra)}
           className={`relative w-full ${ANCHO_COMPRA[compra?.ancho] || ancho} rounded-t-3xl sm:rounded-3xl border-t sm:border ${ESTILO_MODAL[compra?.estilo] || ESTILO_MODAL.predeterminado} shadow-2xl ${alto} overflow-y-auto animate-[authCardIn_0.35s_cubic-bezier(0.16,1,0.3,1)_both]`}
           onClick={e => e.stopPropagation()}

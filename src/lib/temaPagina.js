@@ -413,7 +413,65 @@ export function estiloCompra(c) {
   if (c.colores?.texto) s.color = c.colores.texto;
   if (c.colores?.borde) s.borderColor = c.colores.borde;
   if (c.colores?.acento) { s['--brand-boton'] = c.colores.acento; s['--brand-boton-texto'] = textoSobre(c.colores.acento); }
+  if (c.colores?.boton_texto) s['--brand-boton-texto'] = c.colores.boton_texto;
+  /* Con texto propio, los grises de GESTEK de dentro del modal pasan a ese
+     color (ver `[data-compra-texto]` en index.css): si no, en un fondo claro
+     los rótulos quedan gris claro sobre crema y no se leen. */
+  if (c.colores?.texto) s['--compra-texto'] = c.colores.texto;
   return Object.keys(s).length ? s : undefined;
+}
+
+/* El formulario de UNA boleta: `compra` (todo el evento) con encima el
+   `formulario` del diseño que la nombra en `boletas.disenos[].tipos`. Lo que el
+   diseño deja en null o `heredar` sale de `compra`. Los campos y su validación
+   no se tocan: son del evento (invariante). */
+export function formularioDeBoleta(tema, tipoId) {
+  const base = tema?.compra || null;
+  const d = (tema?.boletas?.disenos || []).find(x => Array.isArray(x?.tipos) && x.tipos.includes(String(tipoId)));
+  const f = d?.formulario;
+  if (!f || typeof f !== 'object') return base;
+  const r = { ...(base || {}), colores: { ...(base?.colores || {}) } };
+  for (const [k, v] of Object.entries(f)) {
+    if (k === 'colores' || v == null || v === '' || v === 'heredar') continue;
+    r[k] = v;
+  }
+  for (const [k, v] of Object.entries(f.colores || {})) if (v) r.colores[k] = v;
+  return r;
+}
+
+/* La cabecera del formulario (nombre y precio). `null` = la de siempre: la
+   decide quien llama (la franja de la escarapela, si la hay). */
+export function cabeceraFormulario(c) {
+  const tipo = c?.cabecera || 'auto';
+  if (tipo === 'auto') return null;
+  const col = c.colores || {};
+  if (tipo === 'ninguna') return { franja: false, style: col.cabecera_texto ? { color: col.cabecera_texto } : undefined };
+  const img = tipo === 'imagen' ? imagenSegura(c.cabecera_imagen) : null;
+  const fondo = col.cabecera || col.acento || 'var(--brand-boton, #4f46e5)';
+  let background;
+  if (img) background = `linear-gradient(rgba(0,0,0,.5), rgba(0,0,0,.55)), url("${img}") center / cover no-repeat`;
+  else if (tipo === 'degradado') background = `linear-gradient(135deg, ${fondo} 0%, ${col.cabecera_fin || (col.cabecera ? col.acento : null) || fondo} 100%)`;
+  else background = fondo;
+  const texto = col.cabecera_texto || (img ? '#FFFFFF' : (/^#|^rgb/i.test(fondo) ? textoSobre(fondo) : '#FFFFFF'));
+  return { franja: true, style: { background, color: texto } };
+}
+
+/* Los campos del formulario: data-atributos y variables que lee index.css
+   (`.grid-form[data-campos]`). Sólo se pone lo que el tema dice. */
+export function camposFormulario(c) {
+  const col = c?.colores || {};
+  const attrs = {};
+  const style = {};
+  /* El botón del tema manda sobre el de la escarapela, que el formulario pone
+     en su propio estilo (varsDeMarca): por eso se repite aquí y no sólo en el
+     recuadro del modal. */
+  if (col.acento) { style['--brand-boton'] = col.acento; style['--brand-boton-texto'] = col.boton_texto || textoSobre(col.acento); }
+  else if (col.boton_texto) style['--brand-boton-texto'] = col.boton_texto;
+  if (c?.campos && c.campos !== 'relleno') attrs['data-campos'] = c.campos;
+  if (col.campo_fondo) { attrs['data-cf'] = ''; style['--campo-fondo'] = col.campo_fondo; }
+  if (col.campo_texto) { attrs['data-ct'] = ''; style['--campo-texto'] = col.campo_texto; }
+  if (col.campo_borde) { attrs['data-cb'] = ''; style['--campo-borde'] = col.campo_borde; }
+  return { attrs, style };
 }
 
 /* Las sesiones del Espacio del evento. */
