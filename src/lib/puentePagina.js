@@ -16,7 +16,7 @@ export const VERSION_PUENTE = 2;
 export const ACCIONES = ['lista', 'altura', 'registrar', 'inscribir', 'abrir', 'ir', 'datos', 'externo'];
 export const DESTINOS = ['agenda', 'mapa', 'mi-entrada', 'rueda', 'rueda-inscribirse', 'ranking', 'legal', 'torneos', 'networking', 'conectar', 'explorar', 'panel'];
 export const EVENTOS_HOST = ['contexto', 'datos', 'registrado'];
-export const SECCIONES = ['evento', 'boletas', 'agenda', 'speakers', 'expositores', 'recompensas', 'torneos'];
+export const SECCIONES = ['evento', 'boletas', 'agenda', 'speakers', 'expositores', 'recompensas', 'torneos', 'plano'];
 
 /* Las acciones que abren algo en la página de GESTEK (o una pestaña nueva,
    `externo`). Sólo se aceptan con un gesto real del visitante (ver
@@ -115,6 +115,12 @@ export function validarMensaje(d) {
       if (d.cantidad != null) {
         if (!esEntero(d.cantidad) || d.cantidad < 1 || d.cantidad > 10) return null;
         payload.cantidad = d.cantidad;
+      }
+      /* La silla elegida en el plano de la página. Se comprueba contra el plano
+         PÚBLICO antes de retenerla (ver EventoPublicoPage). */
+      if (d.espacio != null && d.espacio !== '') {
+        if (!esId(d.espacio)) return null;
+        payload.espacio = d.espacio;
       }
       return { accion, payload };
     }

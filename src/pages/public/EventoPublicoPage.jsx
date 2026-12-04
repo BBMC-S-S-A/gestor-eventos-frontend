@@ -41,6 +41,7 @@ import { datosIniciales } from '../../lib/datosDeQuienEntra.js';
 import { disenoDeEntrada, paletaEscarapela, varsDeMarca } from '../../lib/paletaEscarapela.js';
 import { idEnlace, idsInvitados } from '../../lib/invitacion.js';
 import ElegirSitio from '../../components/public/ElegirSitio.jsx';
+import { planoApi, sesionDelCarrito } from '../../api/espacios.js';
 import Instrucciones from '../../components/public/Instrucciones.jsx';
 import AvisoYaRegistrado from '../../components/public/AvisoYaRegistrado.jsx';
 import { sinBoletaQueMostrar } from '../../lib/confirmacionReserva.js';
@@ -106,6 +107,8 @@ export default function EventoPublicoPage() {
      ninguno de los dos, la página usa el tema publicado. */
   const [temaPrueba, setTemaPrueba] = useState(null);
   const [reservaTipo, setReservaTipo] = useState(null);
+  /* La silla que la página HTML ya eligió en su plano (retenida aquí). */
+  const [sitioInicial, setSitioInicial] = useState(null);
   const [reservaOk,   setReservaOk]   = useState(null);
   const [waitlistTipo, setWaitlistTipo] = useState(null);
 
@@ -349,8 +352,22 @@ export default function EventoPublicoPage() {
          contra la lista pública (o es la invitación de quien mira). */
       const tipo = (evento.ticket_types || []).find(x => x.id === (r.listaEspera || r.boleta).id);
       if (!tipo) { bajar(); return; }
-      if (r.listaEspera) setWaitlistTipo(tipo);
-      else setReservaTipo(tipo);
+      if (r.listaEspera) { setWaitlistTipo(tipo); return; }
+      /* Con silla: sólo si está en el plano público, libre y es de ESTA boleta.
+         Se retiene aquí (el servidor decide si sigue libre) y el formulario
+         abre con ella ya puesta. Si falla, se abre sin silla y se elige allí. */
+      if (payload.espacio) {
+        const silla = (datosPagina?.plano?.sillas || []).find(s => s && s.id === payload.espacio);
+        if (silla && silla.libre && silla.boleta === tipo.id) {
+          const sesion = sesionDelCarrito();
+          planoApi.retener(slug, silla.id, sesion)
+            .then(() => { setSitioInicial({ id: silla.id, nombre: silla.nombre, sesion }); setReservaTipo(tipo); })
+            .catch(() => { setSitioInicial(null); setReservaTipo(tipo); });
+          return;
+        }
+      }
+      setSitioInicial(null);
+      setReservaTipo(tipo);
       return;
     }
     if (accion === 'inscribir') {
@@ -714,6 +731,7 @@ export default function EventoPublicoPage() {
           kiosco={kiosco}
           tipo={reservaTipo}
           slug={slug}
+          sitioInicial={sitioInicial && reservaTipo ? sitioInicial : null}
           currency={evento.currency}
           evento={evento}
           /* Sólo si la oferta es para ESTA boleta: el token guarda un cupo
@@ -1021,7 +1039,7 @@ function AvisoCupo({ cupo, onTomar, tipoDisponible = true }) {
   );
 }
 
-export function ReservaModal({ tipo, slug, currency, evento, cupoToken = '', invitacion = null, origen = '', onClose, onSuccess, embebido = false, kiosco = false }) {
+export function ReservaModal({ tipo, slug, currency, evento, cupoToken = '', invitacion = null, origen = '', onClose, onSuccess, embebido = false, kiosco = false, sitioInicial = null }) {
   /* Textos del formulario de compra que el tema puede cambiar. */
   const compraTema = useTema()?.compra;
   /* Los colores de la escarapela de ESTA entrada, si el evento la diseñó
@@ -1036,7 +1054,7 @@ export function ReservaModal({ tipo, slug, currency, evento, cupoToken = '', inv
      `registroEnCurso`: una retención dura diez minutos, así que restaurar «tu
      silla es la C-14» media hora después sería mentirle a alguien sobre algo
      que ya no tiene. Lo escrito se recupera; la silla se vuelve a elegir. */
-  const [sitio, setSitio] = useState(null);
+  const [sitio, setSitio] = useState(sitioInicial);
   /* En kiosco no se lee lo guardado: el progreso es de OTRA persona, la que
      usó la pantalla antes. Es el detalle que convierte «vuelve al inicio» en
      algo que de verdad protege — sin esto, el formulario se reabre con el
