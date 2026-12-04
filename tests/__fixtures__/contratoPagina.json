@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "acciones": ["lista", "altura", "registrar", "inscribir", "abrir", "ir", "datos", "externo"],
+  "acciones": ["lista", "altura", "final", "registrar", "inscribir", "abrir", "ir", "datos", "externo"],
   "destinos": ["agenda", "mapa", "mi-entrada", "rueda", "rueda-inscribirse", "ranking", "legal", "torneos", "networking", "conectar", "explorar", "panel"],
   "eventos_host": ["contexto", "datos", "registrado"],
   "secciones": ["evento", "boletas", "agenda", "speakers", "expositores", "recompensas", "torneos", "plano"],

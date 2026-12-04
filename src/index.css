@@ -469,7 +469,12 @@
   [data-compra-texto] :is(.text-text-2, .label) { color: color-mix(in srgb, var(--compra-texto) 84%, transparent); }
   [data-compra-texto] .text-text-3 { color: color-mix(in srgb, var(--compra-texto) 66%, transparent); }
   [data-compra-texto] :is(.border-border, .border-border-2) { border-color: color-mix(in srgb, var(--compra-texto) 18%, transparent); }
-  [data-compra-texto] :is(.bg-surface-2\/40, .bg-surface-2, .bg-surface) { background-color: color-mix(in srgb, var(--compra-texto) 5%, transparent); }
+  [data-compra-texto] :is(.bg-surface-2\/40, .bg-surface-2\/60, .bg-surface-2, .bg-surface, .bg-bg) { background-color: color-mix(in srgb, var(--compra-texto) 6%, transparent); }
+  /* Los campos y los botones secundarios, si el tema no les dio colores: se
+     derivan del texto del modal, así se leen sobre cualquier fondo. */
+  [data-compra-texto] :is(.input, .input-form) { background-color: color-mix(in srgb, var(--compra-texto) 5%, transparent); color: var(--compra-texto); border-color: color-mix(in srgb, var(--compra-texto) 22%, transparent); }
+  [data-compra-texto] :is(.input, .input-form)::placeholder { color: color-mix(in srgb, var(--compra-texto) 50%, transparent); }
+  [data-compra-texto] :is(.btn-secondary, .btn-ghost) { color: var(--compra-texto); background-color: color-mix(in srgb, var(--compra-texto) 8%, transparent); border-color: color-mix(in srgb, var(--compra-texto) 25%, transparent); }
 
   /* La geometría de campo que estaba copiada literal en doce sitios
      (`input rounded-2xl py-3 text-base`). El `text-base` no es estético: por

@@ -72,3 +72,19 @@ test('el formulario de reserva usa el diseño de su boleta y deja ocultar «¿Ya
   assert.match(src, /compraTema\?\.texto_cancelar \|\| 'Cancelar'/);
   assert.doesNotMatch(src, /Pagá|Escaneá/, 'tuteo, no voseo');
 });
+
+test('estiloCompra: con fondo propio y sin texto, el texto del modal es el que se lee sobre ese fondo', () => {
+  assert.equal(estiloCompra({ colores: { fondo: '#FBF3DB' } })['--compra-texto'], '#15171C', 'crema → texto oscuro');
+  assert.equal(estiloCompra({ colores: { fondo: '#0E372E' } })['--compra-texto'], '#FFFFFF', 'verde oscuro → texto claro');
+  assert.equal(estiloCompra({ colores: { fondo: '#FBF3DB', texto: '#0E372E' } })['--compra-texto'], '#0E372E', 'el texto propio manda');
+  assert.ok(!('--compra-texto' in (estiloCompra({ colores: { acento: '#02AB9F' } }) || {})), 'sin fondo ni texto, nada');
+});
+
+test('index.css: dentro de un modal con texto propio, campos, recuadros y botones secundarios toman ese color', () => {
+  const css = readFileSync(new URL('../src/index.css', import.meta.url), 'utf8');
+  assert.match(css, /\[data-compra-texto\] :is\(\.input, \.input-form\) \{ background-color: color-mix/);
+  assert.match(css, /\[data-compra-texto\] :is\(\.btn-secondary, \.btn-ghost\)/);
+  assert.match(css, /\.bg-bg\) \{ background-color: color-mix/);
+  const src = readFileSync(new URL('../src/pages/public/EventoPublicoPage.jsx', import.meta.url), 'utf8');
+  assert.match(src, /data-compra-texto=\{compra\?\.colores\?\.texto \|\| compra\?\.colores\?\.fondo \? '' : undefined\}/);
+});
