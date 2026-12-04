@@ -81,6 +81,10 @@ export default function InscripcionSesionModal({ slug, sesion, preguntas = [], b
   useEffect(() => {
     if (!codigoListo || codigoListo.length < 4 || !pide.length) return;
     let vivo = true;
+    /* Con espera: el código se teclea letra a letra y cada pausa del dedo era
+       una petición, que además cuentan contra el límite de pruebas de códigos
+       del servidor. Sólo se pregunta cuando se deja de escribir. */
+    const espera = setTimeout(() => {
     eventosApi.prellenarSesion(slug, sesion.id, codigoListo)
       .then(d => {
         if (!vivo || !d?.respuestas) return;
@@ -108,7 +112,8 @@ export default function InscripcionSesionModal({ slug, sesion, preguntas = [], b
       /* Que esto falle no puede impedir apuntarse: es una comodidad, no un
          requisito. Se queda todo en blanco y ya. */
       .catch(() => {});
-    return () => { vivo = false; };
+    }, 500);
+    return () => { vivo = false; clearTimeout(espera); };
   }, [slug, sesion.id, codigoListo, pide.length]);
 
   const submit = async (e) => {
