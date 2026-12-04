@@ -20,7 +20,7 @@ import MarcadorMapa from '../../../components/mapa/MarcadorMapa.jsx';
 import { SANDBOX } from '../../../lib/puentePagina.js';
 import { enlaceSeguro } from '../../../lib/enlaceSeguro.js';
 import { useTema } from '../../../components/public/TemaContext.jsx';
-import { TEMA_DEFECTO, ESTILO_TARJETA, ESTILO_CONTENEDOR, radioDe, claseBotonBoleta, estiloBotonBoleta } from '../../../lib/temaPagina.js';
+import { TEMA_DEFECTO, ESTILO_TARJETA, ESTILO_CONTENEDOR, radioDe, claseBotonBoleta, estiloBotonBoleta, estiloTarjetaBoleta, ALINEA_TEXTO } from '../../../lib/temaPagina.js';
 
 /* Reordenar arrastrando en la vista previa: sólo cuando el editor lo pide.
  *
@@ -664,10 +664,16 @@ function TicketsPreview({ data, evento, onReservar, onWaitlist, isEditor }) {
           index.css): en el editor el bloque vive en una columna estrecha
           dentro de una pantalla ancha, y los `sm:` decidían por la pantalla
           —la tarjeta se ponía al lado de los datos y los aplastaba—. */}
-      <div className={`boletas-cq p-5 space-y-3 ${B ? ESTILO_CONTENEDOR[B.estilo] || ESTILO_CONTENEDOR.predeterminada : 'rounded-3xl border border-border-2 bg-surface/60'}`}
+      {/* En la página pública (hay tema) la lista va SUELTA: cada boleta es
+          su propia tarjeta. Antes todo iba además dentro de una caja con el
+          título «Boletas disponibles», o sea una tarjeta dentro de otra
+          tarjeta, repitiendo el rótulo. La caja es opcional
+          (`tema.boletas.contenedor`). En el editor (sin tema) queda como
+          siempre. */}
+      <div className={`boletas-cq space-y-3 ${!B || B.contenedor ? `p-5 ${B ? ESTILO_CONTENEDOR[B.estilo] || ESTILO_CONTENEDOR.predeterminada : 'rounded-3xl border border-border-2 bg-surface/60'}` : ''}`}
         style={{
           '--ancho-tarjeta': ANCHO_TARJETA[tema && tema.escarapelas.tamano !== 'normal' ? tema.escarapelas.tamano : data?.tamano_tarjeta] || ANCHO_TARJETA.normal,
-          ...(B ? { borderRadius: radioDe(B.radio) } : {}),
+          ...(B && B.contenedor ? { borderRadius: radioDe(B.radio) } : {}),
         }}>
       {(!B || B.mostrar_encabezado) && (
         <p className="text-xs uppercase tracking-widest text-text-3 font-semibold">
@@ -735,6 +741,10 @@ function TarjetaBoleta({ t, evento, aforoLleno, data, onReservar, onWaitlist }) 
     && !(E && (!E.mostrar_en_boletas || E.tamano === 'sin'))
     && Boolean(evento.page_json?.wallet || evento.page_json?.credenciales);
   const quedan = t.cupo != null ? Math.max(0, t.cupo - (t.vendidos || 0)) : null;
+  /* El diseño de ESTA tarjeta (`tema.boletas.tarjeta`). Sin tema, el de siempre. */
+  const TT = B?.tarjeta;
+  const cTexto = TT?.colores?.texto ? { color: TT.colores.texto } : undefined;
+  const cPrecio = TT?.colores?.acento ? { color: TT.colores.acento } : cTexto;
   const avisos = [];
   if (hasEarly && !ventaCerr) avisos.push(`Este precio hasta el ${dia(t.early_bird_hasta)}`);
   if (!ventaCerr && t.venta_hasta) avisos.push(`La venta cierra el ${dia(t.venta_hasta)}`);
@@ -746,8 +756,8 @@ function TarjetaBoleta({ t, evento, aforoLleno, data, onReservar, onWaitlist }) 
     /* En pantallas anchas la tarjeta va a la izquierda con un ancho tope y
        los datos a la derecha: a todo el ancho medía medio metro de alto y
        empujaba el botón fuera de la pantalla. */
-    <div className={`tarjeta-boleta min-w-0 p-4 ${B ? ESTILO_TARJETA[B.estilo] || ESTILO_TARJETA.predeterminada : 'border border-border bg-surface/50'} ${B ? '' : 'rounded-2xl'} ${tieneDiseno ? `con-diseno${E?.posicion === 'arriba' ? ' diseno-arriba' : ''}` : ''}`}
-      style={{ ...varsDeMarca(paleta), ...(B ? { borderRadius: radioDe(B.radio === 'xl' ? 'lg' : B.radio) } : {}) }}>
+    <div className={`tarjeta-boleta min-w-0 p-4 ${B ? ESTILO_TARJETA[B.estilo] || ESTILO_TARJETA.predeterminada : 'border border-border bg-surface/50'} ${B ? '' : 'rounded-2xl'} ${TT ? ALINEA_TEXTO[TT.alineacion] || '' : ''} ${tieneDiseno ? `con-diseno${E?.posicion === 'arriba' || TT?.disposicion === 'vertical' ? ' diseno-arriba' : ''}${TT?.disposicion === 'horizontal' ? ' diseno-lado' : ''}` : ''}`}
+      style={{ ...varsDeMarca(paleta), ...(B ? { borderRadius: radioDe(B.radio === 'xl' ? 'lg' : B.radio) } : {}), ...estiloTarjetaBoleta(TT?.colores) }}>
       {tieneDiseno && (
         <div className="tarjeta-boleta-diseno">
           <WalletCard
@@ -761,15 +771,15 @@ function TarjetaBoleta({ t, evento, aforoLleno, data, onReservar, onWaitlist }) 
       <div className="flex items-start justify-between gap-3 mb-2">
         <div className="min-w-0">
           <div className="flex items-center gap-1.5">
-            <p className="text-sm font-semibold text-text-1">{t.nombre}</p>
+            <p className="text-sm font-semibold text-text-1" style={cTexto}>{t.nombre}</p>
             {hasEarly && !ventaCerr && <span className="text-[9px] uppercase tracking-widest text-warning font-semibold">Early</span>}
           </div>
-          {t.descripcion && <p className="text-[11px] text-text-3 mt-0.5">{t.descripcion}</p>}
+          {t.descripcion && (!TT || TT.mostrar_descripcion) && <p className="text-[11px] text-text-3 mt-0.5" style={cTexto}>{t.descripcion}</p>}
           {/* Pase con duración (0136): quien compra tiene que saberlo antes. */}
           {textoDuracion(t.vigencia_cantidad, t.vigencia_unidad) && (
             <p className="text-[11px] text-text-2 mt-0.5">Válida {textoDuracion(t.vigencia_cantidad, t.vigencia_unidad)} desde tu primer ingreso</p>
           )}
-          {avisos.length > 0 && (
+          {avisos.length > 0 && (!TT || TT.mostrar_avisos) && (
             <p className="text-[11px] text-warning mt-1 leading-snug">{avisos.join(' · ')}</p>
           )}
         </div>
@@ -777,10 +787,10 @@ function TarjetaBoleta({ t, evento, aforoLleno, data, onReservar, onWaitlist }) 
       <div className="flex flex-wrap items-end justify-between gap-3 mt-2">
         <div>
           {B && !B.mostrar_precio ? null : isFree
-            ? <p className="text-xl font-bold font-display text-text-1">Gratis</p>
+            ? <p className="text-xl font-bold font-display text-text-1" style={cPrecio}>{TT?.etiqueta_gratis || 'Gratis'}</p>
             : (
               <div>
-                <p className="text-xl font-bold font-display text-text-1 tabular-nums leading-none">${precio.toLocaleString('es-CO', { maximumFractionDigits: 0 })}</p>
+                <p className="text-xl font-bold font-display text-text-1 tabular-nums leading-none" style={cPrecio}>${precio.toLocaleString('es-CO', { maximumFractionDigits: 0 })}</p>
                 {hasEarly && <p className="text-[10px] text-text-3 line-through mt-0.5">${Number(t.precio).toLocaleString('es-CO', { maximumFractionDigits: 0 })}</p>}
                 <p className="text-[10px] text-text-3 mt-0.5">{t.currency}</p>
               </div>
@@ -810,7 +820,7 @@ function TarjetaBoleta({ t, evento, aforoLleno, data, onReservar, onWaitlist }) 
                 es un registro —se dan los datos y se acabó—, y llamarlo
                 por su nombre es lo que hace que alguien lo termine. Se
                 puede cambiar por bloque en «Texto del botón». */}
-            {agotado ? 'Agotado'
+            {agotado ? (TT?.etiqueta_agotado || 'Agotado')
               : ventaCerr ? 'Cerrado'
               : B
                 ? delTema(isFree ? B.boton.texto_gratis : B.boton.texto, isFree ? TEMA_DEFECTO.boletas.boton.texto_gratis : TEMA_DEFECTO.boletas.boton.texto, data?.texto_boton)

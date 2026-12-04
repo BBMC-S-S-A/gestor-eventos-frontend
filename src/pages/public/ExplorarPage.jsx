@@ -4,6 +4,7 @@ import { eventosApi } from '../../api/eventos.js';
 import { vacantesApi, formatoPago } from '../../api/vacantes.js';
 import { useI18n } from '../../context/I18nContext.jsx';
 import DetalleVacante from '../vacantes/DetalleVacante.jsx';
+import { ESTADO_EXPLORADOR } from '../../lib/origenExplorador.js';
 
 /* ──────────────────────────────────────────────────────────────────
    Explorar — la vitrina pública de GESTEK.
@@ -101,6 +102,7 @@ function ListaEventos({ t, lang }) {
         <Link
           key={ev.id}
           to={`/explorar/${ev.slug}`}
+          state={ESTADO_EXPLORADOR}
           className="group rounded-3xl border border-border bg-surface/40 hover:bg-surface/60 hover:border-primary/35 transition-all overflow-hidden flex flex-col"
         >
           <div className="aspect-video bg-gradient-to-br from-primary/20 via-accent/10 to-bg flex items-center justify-center border-b border-border overflow-hidden">

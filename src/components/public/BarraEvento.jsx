@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
-import { eventosApi } from '../../api/eventos.js';
+import { eventoPublico } from '../../lib/eventoPublicoCache.js';
 import Icono from '../ui/Iconos.jsx';
 import { resolveBranding, seccionesDe } from './EventChrome.jsx';
 import { temaDe, TEMA_DEFECTO, FORMA_LOGO, FORMA_BOTON, estiloBoton } from '../../lib/temaPagina.js';
 import { claseEnlaceSeccion, estiloEnlaceSeccion } from '../../lib/enlaceSeccion.js';
+import { useDesdeExplorador, arrastrarOrigen } from '../../lib/origenExplorador.js';
 
 /* GESTEK — El marco del evento: lo que hace que sus páginas se sientan una sola.
  *
@@ -52,14 +53,15 @@ export default function BarraEvento({ actual, evento: eventoProp = null }) {
   const { slug } = useParams();
   const { pathname } = useLocation();
   const [evento, setEvento] = useState(eventoProp);
+  const desde = useDesdeExplorador();
 
   const enEmbed = pathname.startsWith('/embed/');
 
   useEffect(() => {
     if (enEmbed || eventoProp || !slug) return;
     let vivo = true;
-    eventosApi.publicoBySlug(slug)
-      .then(d => { if (vivo) setEvento(d.evento); })
+    eventoPublico(slug)
+      .then(e => { if (vivo) setEvento(e); })
       /* Si no carga, el marco desaparece y la página sigue siendo legible.
          Nunca al revés: un fallo del marco no puede tumbar el contenido. */
       .catch(() => {});
@@ -83,7 +85,7 @@ export default function BarraEvento({ actual, evento: eventoProp = null }) {
 
   return (
     <header className="mb-6 space-y-3">
-      <Link to={`/explorar/${slug}`} className="flex items-center gap-3 min-w-0 group w-fit">
+      <Link to={`/explorar/${slug}`} {...arrastrarOrigen(desde)} className="flex items-center gap-3 min-w-0 group w-fit">
         {logoSrc && tema.logo.visible_en_barra && (
           <img src={logoSrc} alt="" className={`${FORMA_LOGO[tema.logo.forma_barra] || FORMA_LOGO.circulo} flex-shrink-0`}
             style={{ width: Math.max(tema.logo.tamano_barra, 40), height: Math.max(tema.logo.tamano_barra, 40) }} />
@@ -107,7 +109,7 @@ export default function BarraEvento({ actual, evento: eventoProp = null }) {
             const icono = !cfg.icono || cfg.icono === 'por_defecto' ? s.icono : cfg.icono;
             return (
               <Link key={s.id}
-                to={`/explorar/${slug}${s.ruta ? `/${s.ruta}` : ''}`}
+                to={`/explorar/${slug}${s.ruta ? `/${s.ruta}` : ''}`} {...arrastrarOrigen(desde)}
                 aria-current={esta ? 'page' : undefined}
                 className={claseEnlaceSeccion(esta).replace('rounded-full', forma)}
                 style={{ ...estiloEnlaceSeccion(esta), ...estiloBoton(nav, esta) }}>

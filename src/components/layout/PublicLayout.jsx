@@ -6,6 +6,8 @@ import Volver from '../ui/Volver.jsx';
 import PublicNavbar from './PublicNavbar.jsx';
 import PublicFooter from './PublicFooter.jsx';
 import BotonConfiguracion from '../ui/BotonConfiguracion.jsx';
+import { MarcaAguaEvento } from '../public/MarcaAgua.jsx';
+import MarcoTemaEvento from '../public/MarcoTemaEvento.jsx';
 
 export default function PublicLayout() {
   const { pathname } = useLocation();
@@ -38,6 +40,9 @@ export default function PublicLayout() {
   const esPaginaEvento    = /^\/(app\/)?explorar\/[^/]+(\/.*)?$/.test(pathname) && !esListadoExplorar;
   const esPaginaTicket    = /^\/mi-ticket\/[^/]+$/.test(pathname);
   const esMarcaBlanca     = esPaginaEvento || esPaginaTicket;
+  /* La portada del evento se viste a sí misma; las demás páginas del evento
+     (Espacio, mapa, torneo…) las viste el marco del tema. */
+  const esSubPaginaEvento = esPaginaEvento && !/^\/(app\/)?explorar\/[^/]+\/?$/.test(pathname);
 
   useEffect(() => {
     if (!esMarcaBlanca) {
@@ -69,10 +74,16 @@ export default function PublicLayout() {
       )}
 
       <main key={animKey} className={`flex-1 animate-[fadeIn_0.35s_ease_both] relative z-10 ${esMarcaBlanca ? '' : 'pt-24'}`}>
-        <Outlet />
+        {esSubPaginaEvento ? <MarcoTemaEvento pathname={pathname}><Outlet /></MarcoTemaEvento> : <Outlet />}
       </main>
 
       {!esMarcaBlanca && <PublicFooter />}
+
+      {/* La marca de agua de GESTEK: al pie de TODAS las páginas del evento y
+          de la boleta, y no se puede quitar. La portada del evento la pinta ella
+          misma (con el tema que se está probando), las sub-páginas el marco del
+          tema, y aquí la boleta (que no tiene evento en la dirección). */}
+      {esPaginaTicket && <MarcaAguaEvento pathname={pathname} />}
 
       {/* El acompañante se fue al panel: en la landing distraía sin aportar,
           y su sitio natural es donde de verdad puede ayudar a trabajar.

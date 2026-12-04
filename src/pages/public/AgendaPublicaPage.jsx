@@ -11,6 +11,8 @@ import Icono from '../../components/ui/Iconos.jsx';
 import InscripcionSesionModal from './InscripcionSesionModal.jsx';
 import BarraEvento from '../../components/public/BarraEvento.jsx';
 import EventoNoEncontrado from '../../components/public/EventoNoEncontrado.jsx';
+import { useTemaEvento } from '../../components/public/useTemaEvento.js';
+import { ESTILO_TARJETA, ESTILO_CONTENEDOR, estiloEspacio } from '../../lib/temaPagina.js';
 
 /* Página pública /explorar/:slug/agenda — "Espacio del evento": el calendario
    público de todo lo que pasa dentro (charlas, stands, competencias, shows…),
@@ -21,6 +23,9 @@ export default function AgendaPublicaPage() {
   const location = useLocation();
   const { usuario, loading: authLoading } = useAuth();
   const [evento, setEvento] = useState(undefined);
+  /* El diseño del Espacio (`tema.espacio`): vista, estilo, colores… */
+  const { tema } = useTemaEvento(slug);
+  const E = tema.espacio;
   const [sessions, setSessions] = useState([]);
   const [favoritos, setFavoritos] = useState(new Set());
   const [soloFavoritos, setSoloFavoritos] = useState(false);
@@ -192,7 +197,7 @@ export default function AgendaPublicaPage() {
   const esMultiSala = tracks.length > 1;
 
   const diaMostrado = dias[diaActivo];
-  const sesionesDelDia = enfocada ? [enfocada] : (diaMostrado?.sesiones || [])
+  const sesionesDelDia = enfocada ? [enfocada] : (E.agrupar_por_dia ? (diaMostrado?.sesiones || []) : dias.flatMap(d => d.sesiones))
     .filter(s => !soloFavoritos || favoritos.has(s.id))
     .filter(s => !filtroTipo || (s.tipo || TIPO_DEFECTO) === filtroTipo)
     .filter(s => !filtroExpo || s.expositor?.id === filtroExpo);
@@ -203,7 +208,7 @@ export default function AgendaPublicaPage() {
       <div className="mb-6">
         <p className="text-xs uppercase tracking-widest text-text-3 font-semibold mb-1">Espacio del evento</p>
         <h1 className="text-2xl sm:text-3xl font-bold font-display tracking-tight text-text-1">
-          {enfocada ? enfocada.titulo : esMultiSala ? 'Programa completo' : 'Todo lo que pasa dentro'}
+          {enfocada ? enfocada.titulo : (E.encabezado || (esMultiSala ? 'Programa completo' : 'Todo lo que pasa dentro'))}
         </h1>
         {/* La salida al resto. Sin esto, quien llega por el botón de un taller
             no tiene forma de saber que hay veinte actividades más. */}
@@ -252,7 +257,7 @@ export default function AgendaPublicaPage() {
       )}
 
       <div className="flex items-center justify-between gap-3 flex-wrap mb-6">
-        {!enfocada && dias.length > 1 && (
+        {!enfocada && E.agrupar_por_dia && dias.length > 1 && (
           <div className="flex items-center gap-1 bg-surface-2 border border-border rounded-xl p-1 flex-wrap">
             {dias.map((d, i) => (
               <button key={d.fecha} onClick={() => setDiaActivo(i)}
@@ -297,7 +302,7 @@ export default function AgendaPublicaPage() {
         />
       ) : (
         <AgendaLista
-          evento={evento}
+          evento={evento} diseno={E}
           sesiones={sesionesDelDia} favoritos={favoritos}
           puedeMarcar={usuario && !bloqueado} onToggle={toggleFavorito} slug={slug}
           inscritas={inscritas} onInscribir={setInscribiendo}
@@ -332,13 +337,22 @@ export default function AgendaPublicaPage() {
   );
 }
 
-function AgendaLista({ evento, sesiones, favoritos, puedeMarcar, onToggle, slug, inscritas, onInscribir }) {
+function AgendaLista({ evento, diseno, sesiones, favoritos, puedeMarcar, onToggle, slug, inscritas, onInscribir }) {
+  const D = diseno || null;
+  const estilo = estiloEspacio(D);
+  const filas = sesiones.map(s => (
+    <SesionRow key={s.id} evento={evento} diseno={D} sesion={s} esFavorita={favoritos.has(s.id)} puedeMarcar={puedeMarcar} onToggle={onToggle} slug={slug}
+      yaInscrito={inscritas?.has(s.id)} onInscribir={onInscribir} />
+  ));
+  /* `tarjetas`: una caja por sesión, en rejilla. `lista` y `compacta`: filas
+     dentro de UNA caja, como siempre. */
+  if (D?.vista === 'tarjetas') {
+    return <div className="grid sm:grid-cols-2 gap-3">{filas}</div>;
+  }
   return (
-    <div className="rounded-3xl border border-border bg-surface/40 divide-y divide-border overflow-hidden">
-      {sesiones.map(s => (
-        <SesionRow key={s.id} evento={evento} sesion={s} esFavorita={favoritos.has(s.id)} puedeMarcar={puedeMarcar} onToggle={onToggle} slug={slug}
-          yaInscrito={inscritas?.has(s.id)} onInscribir={onInscribir} />
-      ))}
+    <div className={`border divide-y divide-border overflow-hidden ${D ? ESTILO_CONTENEDOR[D.estilo] || ESTILO_CONTENEDOR.predeterminada : 'border-border bg-surface/40'} ${D ? '' : 'rounded-3xl'}`}
+      style={D ? { ...estilo } : undefined}>
+      {filas}
     </div>
   );
 }
@@ -383,7 +397,7 @@ function AgendaGridSalas({ evento, sesiones, tracks, favoritos, puedeMarcar, onT
 /* Botón de apuntarse. Sólo aparece en los sub-eventos que lo piden: en los
    demás la entrada al evento basta, y un botón de inscripción donde no hace
    falta hace dudar de si la boleta sirve. */
-function BotonInscribir({ sesion, yaInscrito, onInscribir, compacto }) {
+function BotonInscribir({ sesion, yaInscrito, onInscribir, compacto, sinCupos = false }) {
   if (!sesion.requiere_inscripcion) return null;
 
   /* `!== false` y no `=== true`: si el campo no viniera —una API anterior a
@@ -426,18 +440,23 @@ function BotonInscribir({ sesion, yaInscrito, onInscribir, compacto }) {
         ? 'text-[11px] font-medium px-2 py-0.5 rounded-full border border-accent/50 bg-accent/10 text-text-1 hover:bg-accent/20 transition-colors'
         : 'btn-primary btn-sm rounded-full'}>
       Apuntarme
-      {sesion.libres != null && sesion.libres <= 5 && ` · quedan ${sesion.libres}`}
+      {!sinCupos && sesion.libres != null && sesion.libres <= 5 && ` · quedan ${sesion.libres}`}
     </button>
   );
 }
 
-function SesionRow({ evento, sesion, esFavorita, puedeMarcar, onToggle, slug, yaInscrito, onInscribir }) {
+function SesionRow({ evento, diseno, sesion, esFavorita, puedeMarcar, onToggle, slug, yaInscrito, onInscribir }) {
   const hi = horaCorta(sesion.inicio, evento?.timezone);
   const hf = sesion.fin ? horaCorta(sesion.fin, evento?.timezone) : null;
   const tip = tipoEspacio(sesion.tipo, evento);
+  const D = diseno;
+  const comoTarjeta = D?.vista === 'tarjetas';
+  const compacta = D?.vista === 'compacta';
+  const acento = D?.colores?.acento ? { color: D.colores.acento } : undefined;
   return (
-    <div className="flex items-start gap-4 px-5 py-4" style={{ boxShadow: `inset 3px 0 0 ${tip.color}` }}>
-      <div className="text-text-1 font-display font-bold tabular-nums text-base w-20 flex-shrink-0 leading-tight">
+    <div className={`flex items-start gap-4 px-5 py-4 ${comoTarjeta ? `border ${ESTILO_TARJETA[D.estilo] || ESTILO_TARJETA.predeterminada}` : ''}`}
+      style={{ boxShadow: `inset 3px 0 0 ${tip.color}`, ...(comoTarjeta ? estiloEspacio(D) : {}) }}>
+      <div className="text-text-1 font-display font-bold tabular-nums text-base w-20 flex-shrink-0 leading-tight" style={acento}>
         {hi}
         {hf && <span className="block text-xs text-text-3 font-sans font-normal mt-0.5">— {hf}</span>}
       </div>
@@ -455,10 +474,10 @@ function SesionRow({ evento, sesion, esFavorita, puedeMarcar, onToggle, slug, ya
             <span className="text-xs uppercase tracking-widest text-primary-light bg-primary/10 border border-primary/20 px-2 py-0.5 rounded-full">{sesion.track}</span>
           )}
         </div>
-        {sesion.descripcion && <p className="text-sm text-text-2 mt-1 leading-relaxed">{sesion.descripcion}</p>}
+        {sesion.descripcion && !compacta && <p className="text-sm text-text-2 mt-1 leading-relaxed">{sesion.descripcion}</p>}
         <div className="flex items-center gap-3 mt-2 text-sm text-text-3 flex-wrap">
           {sesion.ubicacion && <span className="inline-flex items-center gap-1"><Icono nombre="pin" className="w-3.5 h-3.5" />{sesion.ubicacion}</span>}
-          {sesion.speaker && (
+          {sesion.speaker && (!D || D.mostrar_ponentes) && (
             <span className="inline-flex items-center gap-2">
               {sesion.speaker.foto_url
                 ? <img src={sesion.speaker.foto_url} alt="" className="w-5 h-5 rounded-full object-cover" />
@@ -474,7 +493,7 @@ function SesionRow({ evento, sesion, esFavorita, puedeMarcar, onToggle, slug, ya
         </div>
         {sesion.requiere_inscripcion && (
           <div className="mt-3">
-            <BotonInscribir sesion={sesion} yaInscrito={yaInscrito} onInscribir={onInscribir} />
+            <BotonInscribir sesion={sesion} yaInscrito={yaInscrito} onInscribir={onInscribir} sinCupos={D ? !D.mostrar_cupos : false} />
           </div>
         )}
       </div>

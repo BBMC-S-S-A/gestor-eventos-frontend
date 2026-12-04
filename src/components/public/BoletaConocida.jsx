@@ -36,6 +36,7 @@ export default function BoletaConocida({ slug, tema }) {
   const [boleta, setBoleta] = useState(null);   // { codigo, nombre } si está confirmada
   const [pidiendo, setPidiendo] = useState(false);
   const [codigo, setCodigo] = useState('');
+  const [email, setEmail] = useState('');
   const [buscando, setBuscando] = useState(false);
   const [err, setErr] = useState('');
 
@@ -65,13 +66,26 @@ export default function BoletaConocida({ slug, tema }) {
     return () => { vivo = false; };
   }, [slug, verificar]);
 
+  /* Quien NO tiene sesión se identifica con el correo con el que se registró
+     Y el código de su boleta: las dos cosas. Sólo con el código bastaba para
+     abrirla, pero pedir también el correo evita que alguien pruebe códigos al
+     azar y descubra de quién son (el servidor contesta lo mismo a todo lo que
+     no coincide). */
   const submit = async (e) => {
     e.preventDefault();
     setErr(''); setBuscando(true);
-    const ok = await verificar(codigo);
+    let ok = false;
+    try {
+      const r = await eventosApi.miEntrada(slug, { email: email.trim(), codigo: codigo.trim() });
+      if (r?.encontrada && r.codigo) {
+        guardarBoleta(slug, r.codigo);
+        setBoleta({ codigo: r.codigo, nombre: r.nombre || '' });
+        ok = true;
+      }
+    } catch { /* 404 o red: se trata como «no coincide» */ }
     setBuscando(false);
-    if (ok) { setPidiendo(false); setCodigo(''); }
-    else setErr('Ese código no es de este evento o no existe. Míralo en el correo de tu entrada.');
+    if (ok) { setPidiendo(false); setCodigo(''); setEmail(''); }
+    else setErr('No encontramos una entrada con ese correo y ese código en este evento. Revísalos en el correo de confirmación.');
   };
 
   const cambiar = () => { olvidarBoleta(slug); setBoleta(null); setPidiendo(true); setCodigo(''); };
@@ -83,7 +97,7 @@ export default function BoletaConocida({ slug, tema }) {
   /* Ya reconocida: la tarjeta con las dos salidas. */
   if (boleta) {
     return (
-      <div className="rounded-2xl border border-success/30 bg-success/5 px-4 py-3.5 mb-6 flex flex-wrap items-center gap-x-4 gap-y-2">
+      <div className="relative z-10 rounded-2xl border border-success/30 bg-success/5 px-4 py-3.5 mb-6 flex flex-wrap items-center gap-x-4 gap-y-2">
         <div className="flex-1 min-w-[200px]">
           <p className="text-sm text-text-1 font-medium">
             {T.conocida.titulo}
@@ -111,7 +125,11 @@ export default function BoletaConocida({ slug, tema }) {
 
   /* Sin reconocer: una línea discreta que se abre a un campo. */
   return (
-    <div data-tema-aviso className={`mb-6 flex ${ALINEA_FLEX[T.alineacion] || 'justify-start'}`}>
+    /* `relative z-10`: la portada de borde a borde se estira 52 px hacia arriba
+       (`-mt-[52px]`, herencia de cuando la barra era fija y la tapaba) y, al ir
+       posicionada, pintaba ENCIMA de este aviso: «Ver mi entrada» no se podía
+       pulsar. */
+    <div data-tema-aviso className={`relative z-10 mb-6 flex ${ALINEA_FLEX[T.alineacion] || 'justify-start'}`}>
       <div className="min-w-0">
       {!pidiendo ? (
         <button type="button" onClick={() => setPidiendo(true)}
@@ -130,14 +148,23 @@ export default function BoletaConocida({ slug, tema }) {
         </button>
       ) : (
         <form onSubmit={submit} className="rounded-2xl border border-border bg-surface/50 px-4 py-3.5 max-w-md">
-          <label className="text-sm text-text-1 font-medium">{T.formulario.titulo}</label>
+          <p className="text-sm text-text-1 font-medium">{T.formulario.titulo}</p>
           <p className="text-[11px] text-text-3 mb-2">{T.formulario.ayuda}</p>
-          <div className="flex items-center gap-2">
-            <input value={codigo} onChange={e => { setCodigo(e.target.value.toUpperCase()); setErr(''); }}
-              placeholder="ABCD1234" autoFocus
-              className="input-form font-mono tracking-widest uppercase flex-1" />
-            <button type="submit" disabled={buscando || codigo.trim().length < 4}
-              className="px-4 py-2.5 rounded-xl bg-text-1 text-bg hover:bg-white text-sm font-semibold transition-colors disabled:opacity-50 flex-shrink-0">
+          <div className="space-y-2">
+            <label className="block">
+              <span className="text-[11px] text-text-3">{T.formulario.etiqueta_correo}</span>
+              <input type="email" inputMode="email" autoComplete="email" value={email} autoFocus
+                onChange={e => { setEmail(e.target.value); setErr(''); }}
+                placeholder="tucorreo@ejemplo.com" className="input-form w-full" />
+            </label>
+            <label className="block">
+              <span className="text-[11px] text-text-3">{T.formulario.etiqueta_codigo}</span>
+              <input value={codigo} onChange={e => { setCodigo(e.target.value.toUpperCase()); setErr(''); }}
+                placeholder="ABCD1234" autoComplete="off"
+                className="input-form w-full font-mono tracking-widest uppercase" />
+            </label>
+            <button type="submit" disabled={buscando || codigo.trim().length < 4 || !/^\S+@\S+\.\S+$/.test(email.trim())}
+              className="w-full px-4 py-2.5 rounded-xl bg-text-1 text-bg hover:bg-white text-sm font-semibold transition-colors disabled:opacity-50">
               {buscando ? '…' : T.formulario.boton}
             </button>
           </div>
