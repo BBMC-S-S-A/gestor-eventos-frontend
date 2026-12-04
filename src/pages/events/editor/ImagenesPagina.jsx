@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { eventosApi } from '../../../api/eventos.js';
-import { subirArchivo } from '../../../lib/subirArchivo.js';
+import { uploadEventImage } from '../../../components/ui/CoverUploader.jsx';
 import { useToast } from '../../../context/ToastContext.jsx';
 import { confirmDialog } from '../../../components/ui/Confirm.jsx';
 import { nombreDeImagen, TIPOS_IMAGEN, MAX_IMAGENES, MAX_BYTES_IMAGEN, conImagen, sinImagen } from '../../../lib/imagenesPagina.js';
@@ -37,8 +37,9 @@ export default function ImagenesPagina({ evento, onCambio }) {
     if (lista.some(x => x.nombre === n) && !(await confirmDialog({ title: `Ya hay una imagen «${n}»`, message: 'Se reemplaza por la nueva. La página la verá al recargar.', confirmLabel: 'Reemplazar' }))) return;
     setSubiendo(true);
     try {
-      const ext = (file.type.split('/')[1] || 'png').replace('jpeg', 'jpg');
-      const { url } = await subirArchivo('event-media', file, { ruta: `${evento.id}/pagina/${n}-${Date.now()}.${ext}`, upsert: false, eventoId: evento.id });
+      /* La misma ruta que la portada: el almacén sólo deja subir dentro de la
+         carpeta del usuario con sesión (`<uid>/…`, ver CoverUploader). */
+      const url = await uploadEventImage(file, evento.owner_id, `pagina-${n}`);
       if (!url) throw new Error('El almacén no devolvió la dirección de la imagen.');
       await guardar(conImagen(lista, n, url));
       setNombre('');
