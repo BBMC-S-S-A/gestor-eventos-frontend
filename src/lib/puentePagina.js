@@ -13,7 +13,7 @@
  * cambie el contrato). */
 
 export const VERSION_PUENTE = 2;
-export const ACCIONES = ['lista', 'altura', 'registrar', 'inscribir', 'abrir', 'ir', 'datos', 'externo'];
+export const ACCIONES = ['lista', 'altura', 'final', 'registrar', 'inscribir', 'abrir', 'ir', 'datos', 'externo'];
 export const DESTINOS = ['agenda', 'mapa', 'mi-entrada', 'rueda', 'rueda-inscribirse', 'ranking', 'legal', 'torneos', 'networking', 'conectar', 'explorar', 'panel'];
 export const EVENTOS_HOST = ['contexto', 'datos', 'registrado'];
 export const SECCIONES = ['evento', 'boletas', 'agenda', 'speakers', 'expositores', 'recompensas', 'torneos', 'plano'];
@@ -101,6 +101,9 @@ export function validarMensaje(d) {
   switch (accion) {
     case 'lista':
       return { accion, payload: {} };
+    /* A pantalla completa: la página llegó (o dejó de estar) al final de su scroll. */
+    case 'final':
+      return { accion, payload: { al_final: d.al_final === true } };
     case 'altura': {
       const alto = Number(d.alto);
       if (!enRango(alto, ALTO_MIN, ALTO_MAX)) return null;
