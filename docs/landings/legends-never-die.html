@@ -138,10 +138,15 @@
   }
 
   /* Lo que se sabe de la noche, centrado, después del homenaje */
-  .info{text-align:center;max-width:820px}
-  .info h2{font-size:clamp(44px,7vw,92px);margin:14px 0 18px}
-  .info .sub{margin:0 auto 22px}
-  .info .datos,.info .botones{justify-content:center}
+  .info{position:relative;overflow:hidden;display:grid;grid-template-columns:1.15fr 1fr;gap:clamp(24px,5vw,96px);align-items:center;
+        background:radial-gradient(40% 70% at 85% 50%,rgba(255,214,10,.12),transparent 70%),linear-gradient(180deg,#06070a,#0c0e13 50%,#06070a);
+        border-block:1px solid rgba(255,214,10,.18)}
+  .info::before{content:"999";position:absolute;right:-2vw;top:50%;transform:translateY(-50%);font-family:'Permanent Marker',cursive;font-size:min(34vw,520px);line-height:.8;
+        color:transparent;-webkit-text-stroke:2px rgba(255,214,10,.12);pointer-events:none}
+  .info h2{font-size:clamp(52px,7.5vw,150px);margin:14px 0 0;line-height:.88}
+  .info .sub{margin:0 0 24px;max-width:640px;font-size:clamp(16px,1.4vw,24px)}
+  .info-der{position:relative}
+  @media (max-width:900px){.info{grid-template-columns:1fr;text-align:center}.info .sub{margin:0 auto 22px}.info .datos,.info .botones{justify-content:center}}
   .kicker{display:inline-flex;align-items:center;gap:10px;font-weight:800;font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:var(--amarillo)}
   .kicker::before,.kicker::after{content:"";width:28px;height:2px;background:var(--amarillo)}
   .sub{font-size:clamp(15px,1.8vw,20px);color:var(--suave);max-width:620px}
@@ -182,14 +187,19 @@
   @keyframes vuela{0%,100%{transform:translate(0,0) rotate(-4deg)}50%{transform:translate(14px,-18px) rotate(4deg)}}
 
   /* ── Secciones ── */
-  section{padding:clamp(56px,9vw,110px) clamp(16px,5vw,56px);max-width:1200px;margin:0 auto}
+  section{padding:clamp(56px,8vw,130px) clamp(16px,5vw,110px);max-width:none;margin:0}
+  /* Dos columnas en pantallas anchas: el título fijo a la izquierda, el contenido llenando la derecha */
+  .partida{display:grid;grid-template-columns:minmax(280px,.8fr) 2fr;gap:clamp(24px,5vw,96px);align-items:start}
+  .partida > .titulo{position:sticky;top:90px;flex-direction:column;align-items:flex-start;margin:0}
+  .partida > .titulo p{margin-top:12px}
+  @media (max-width:900px){.partida{grid-template-columns:1fr}.partida > .titulo{position:static}}
   .titulo{display:flex;align-items:end;justify-content:space-between;gap:16px;margin-bottom:34px;flex-wrap:wrap}
-  .titulo h2{font-size:clamp(40px,6vw,76px);margin:0}
+  .titulo h2{font-size:clamp(40px,5.4vw,104px);margin:0}
   .titulo p{margin:0;color:var(--suave);max-width:420px}
   .num{font-family:Anton,sans-serif;color:var(--amarillo);font-size:14px;letter-spacing:.2em}
 
   /* Boletas: cada una con el diseño que le asignó el organizador (b.diseno) */
-  .boletas{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+  .boletas{display:grid;gap:clamp(16px,1.6vw,32px);grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
   .boleta{--acento:var(--amarillo);--fondo:linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,.02));--borde:rgba(255,214,10,.35);--txt:var(--texto);
           --btn:var(--amarillo);--btn-txt:#14110a;--radio:10px;
           position:relative;padding:26px;border-radius:var(--radio);background:var(--fondo);border:1px solid var(--borde);color:var(--txt);
@@ -216,7 +226,7 @@
   .item button{font:800 12px Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;min-height:40px;padding:0 14px;border-radius:6px;border:1px solid var(--amarillo);background:transparent;color:var(--texto);cursor:pointer}
   @media (max-width:640px){.item{grid-template-columns:92px 1fr;gap:12px}.item time{font-size:19px}.item .der{grid-column:2}}
 
-  .cartel{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+  .cartel{display:grid;gap:clamp(16px,1.6vw,32px);grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
   .artista{position:relative;aspect-ratio:4/5;border-radius:10px;overflow:hidden;padding:20px;display:flex;flex-direction:column;justify-content:flex-end;border:1px solid var(--linea);
            background:radial-gradient(80% 60% at 50% 0%,rgba(255,214,10,.22),transparent 70%),linear-gradient(180deg,#14161c,#06070a);transition:transform .35s,border-color .35s}
   .artista:hover{transform:translateY(-6px);border-color:rgba(255,214,10,.5)}
@@ -340,8 +350,11 @@
   </div>
 
   <section class="info revelar" id="la-noche">
-    <span class="kicker">Legends Never Die · 999</span>
-    <h2 class="display">Una noche de homenaje</h2>
+    <div class="info-izq">
+      <span class="kicker">Legends Never Die · 999</span>
+      <h2 class="display">Una noche de homenaje</h2>
+    </div>
+    <div class="info-der">
     <p class="sub" id="descripcion"></p>
     <ul class="datos">
       <li><i>●</i><span id="fecha"></span></li>
@@ -350,6 +363,7 @@
     <div class="botones">
       <a class="btn btn-1" href="#boletas">Elegir mi entrada</a>
       <a class="btn btn-2" href="#programa">Ver el programa</a>
+    </div>
     </div>
   </section>
 
@@ -361,7 +375,7 @@
     <div class="boletas" id="lista-boletas"></div>
   </section>
 
-  <section id="programa">
+  <section id="programa" class="partida">
     <div class="titulo revelar">
       <div><span class="num">02 · PROGRAMA</span><h2 class="display">La noche, hora a hora</h2></div>
       <p id="programa-fecha"></p>
@@ -397,14 +411,16 @@
     <div class="stands" id="lista-stands"></div>
   </section>
 
-  <section class="faq" id="faq">
+  <section class="faq partida" id="faq">
     <div class="titulo revelar">
       <div><span class="num">06 · PREGUNTAS</span><h2 class="display">Antes de venir</h2></div>
     </div>
+    <div class="preguntas">
     <details><summary>¿Cómo me llega la entrada?</summary><p>Después de pagar, GESTEK te envía la boleta con su QR al correo. También la ves en «Mi entrada».</p></details>
     <details><summary>¿Puedo salir y volver a entrar?</summary><p>Sí: tu QR registra la salida y el reingreso en las puertas habilitadas.</p></details>
     <details><summary>¿La mesa VIP es para cuántas personas?</summary><p>Para cuatro. Incluye una botella por mesa y bebida de bienvenida.</p></details>
     <details><summary>¿Hay comida dentro?</summary><p>Sí: food truck, barra y zona de merch toda la noche.</p></details>
+    </div>
   </section>
 </main>
 
