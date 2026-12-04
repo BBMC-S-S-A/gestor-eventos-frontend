@@ -55,7 +55,7 @@ test('contextoParaPagina: el host manda exactamente los campos del contrato', ()
   assert.equal('vista_previa' in c, false);
   const vacio = contextoParaPagina(null);
   assert.deepEqual(Object.keys(vacio).sort(), [...CONTRATO.campos_contexto].sort());
-  assert.deepEqual(vacio, { tema: 'oscuro', idioma: 'es', invitado: false, hash: '', alto_vista: 800 });
+  assert.deepEqual(vacio, { tema: 'oscuro', idioma: 'es', invitado: false, hash: '', alto_vista: 800, desde_explorador: false, pantalla_completa: false });
   assert.equal(contextoParaPagina({ hash: '#access_token=abc.def' }).hash, '', 'el # se filtra');
 });
 
@@ -124,7 +124,7 @@ test('validarMensaje: destinos y secciones en lista cerrada', () => {
   assert.equal(validarMensaje({ gestek: true, accion: 'datos', seccion: 'asistentes' }), null);
 });
 
-test('rutaDeDestino: los 10 destinos', () => {
+test('rutaDeDestino: los 12 destinos', () => {
   const esperado = {
     agenda: '/explorar/feria/agenda',
     mapa: '/explorar/feria/mapa',
@@ -136,10 +136,17 @@ test('rutaDeDestino: los 10 destinos', () => {
     torneos: '/explorar/feria/torneos',
     networking: '/explorar/feria/networking',
     conectar: '/explorar/feria/conectar',
+    explorar: '/explorar',
+    panel: '/login',
   };
   assert.deepEqual(Object.keys(esperado).sort(), [...DESTINOS].sort());
   for (const [d, ruta] of Object.entries(esperado)) assert.equal(rutaDeDestino('feria', d, ''), ruta, d);
   assert.equal(rutaDeDestino('feria', 'ajustes', ''), null);
+});
+
+test('rutaDeDestino: explorar y panel cambian con la sesión', () => {
+  assert.equal(rutaDeDestino('feria', 'explorar', '', { conSesion: true }), '/app/explorar');
+  assert.equal(rutaDeDestino('feria', 'panel', '', { conSesion: true }), '/inicio');
 });
 
 test('rutaDeDestino: mi-entrada con y sin código guardado, con y sin sesión', () => {

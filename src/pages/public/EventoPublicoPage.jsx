@@ -304,6 +304,10 @@ export default function EventoPublicoPage() {
   const [datosPagina, setDatosPagina] = useState(null);
   const [avisoRegistrado, setAvisoRegistrado] = useState(null);
   const esPaginaHtml = activePage?.modo === 'html';
+  /* Landing a pantalla completa: la página HTML ES la landing. GESTEK no pinta
+     su barra, su portada, el pie del tema ni la barra de compra del móvil; sólo
+     el formulario de compra (cuando la página lo pide) y la marca de agua. */
+  const completa = esPaginaHtml && Boolean(activePage?.tiene_html) && activePage?.pantalla_completa === true;
   useEffect(() => {
     if (!esPaginaHtml || !slug) return undefined;
     let vivo = true;
@@ -318,7 +322,9 @@ export default function EventoPublicoPage() {
     idioma: getLang() === 'en' ? 'en' : 'es',
     invitado: Boolean(evento?.invitacion),
     hash: typeof window !== 'undefined' ? hashSeguro(window.location.hash) : '',
-  }), [evento?.invitacion]);
+    desde_explorador: Boolean(desdeExplorador) && !isStandalone,
+    pantalla_completa: completa,
+  }), [evento?.invitacion, desdeExplorador, isStandalone, completa]);
 
   const resolverAccionPagina = useCallback((accion, payload) => {
     if (!evento) return;
@@ -329,7 +335,16 @@ export default function EventoPublicoPage() {
       const r = resolverBoleta(datosPagina?.boletas, payload.boleta, { invitacion: invitada });
       const bajar = () => document.getElementById('boletas-de-la-pagina')?.scrollIntoView({ behavior: 'smooth' });
       if (!r) { bajar(); return; }
-      if (r.bajarA) { document.getElementById(r.bajarA)?.scrollIntoView({ behavior: 'smooth' }); return; }
+      if (r.bajarA) {
+        const destino = document.getElementById(r.bajarA);
+        if (destino) { destino.scrollIntoView({ behavior: 'smooth' }); return; }
+        /* A pantalla completa no hay lista de GESTEK a la que bajar: se abre
+           la primera boleta a la venta. */
+        const primera = (datosPagina?.boletas || []).find(b => ['disponible', 'pocas'].includes(b?.estado));
+        const t = primera && (evento.ticket_types || []).find(x => x.id === primera.id);
+        if (t) setReservaTipo(t);
+        return;
+      }
       /* El objeto completo del tipo lo tiene el host; el id ya se comprobó
          contra la lista pública (o es la invitación de quien mira). */
       const tipo = (evento.ticket_types || []).find(x => x.id === (r.listaEspera || r.boleta).id);
@@ -386,7 +401,7 @@ export default function EventoPublicoPage() {
   /* Barra de compra móvil (ver más abajo). */
   const tiposActivos = (evento.ticket_types || []).filter(x => x.activo);
   const hayModal = Boolean(reservaTipo || reservaOk || waitlistTipo);
-  const barraCompra = (!kiosco && !evento.cancelado && tiposActivos.length > 0 && !hayModal)
+  const barraCompra = (!completa && !kiosco && !evento.cancelado && tiposActivos.length > 0 && !hayModal)
     ? {
         desde: Math.min(...tiposActivos.map(x => Number(x.precio) || 0)),
         etiqueta: tiposActivos.every(x => !(Number(x.precio) > 0)) ? tema.boletas.boton.texto_gratis : tema.boletas.boton.texto,
@@ -413,7 +428,7 @@ export default function EventoPublicoPage() {
         una pantalla del recinto no puede acabar en Instagram y quedarse ahí
         hasta que alguien del equipo lo note. */}
     <section {...atributosLienzo(tema)} style={estiloLienzo(tema)}
-      className={`px-5 sm:px-8 py-8 sm:py-12 max-w-6xl mx-auto${kiosco ? ' pantalla-kiosco' : ''}`}>
+      className={`${completa ? 'w-full' : 'px-5 sm:px-8 py-8 sm:py-12 max-w-6xl mx-auto'}${kiosco ? ' pantalla-kiosco' : ''}`}>
 
     {/* La cuenta atrás, sólo mientras avisa. Tocar cualquier sitio la cancela
         —lo hace el propio `useVueltaAlInicio`—, así que esto sólo informa; no
@@ -475,14 +490,14 @@ export default function EventoPublicoPage() {
       {/* La barra de salidas: sale entera del tema (qué botones, con qué
           texto e icono, en qué orden, fija o no, con qué fondo). Ver
           components/public/BarraSalidas.jsx. */}
-      <BarraSalidas tema={tema} evento={evento} slug={slug} conSesion={conSesion} standalone={isStandalone} desdeExplorador={desdeExplorador}
+      {!completa && <BarraSalidas tema={tema} evento={evento} slug={slug} conSesion={conSesion} standalone={isStandalone} desdeExplorador={desdeExplorador}
         pages={pages} pageIdx={pageIdx} logoUrl={logoUrl}
-        onPagina={(n) => setParams(prev => { const x = new URLSearchParams(prev); x.set('p', String(n)); return x; })} />
+        onPagina={(n) => setParams(prev => { const x = new URLSearchParams(prev); x.set('p', String(n)); return x; })} />}
 
       {/* Quien ya tiene boleta: reconocerlo y darle sus dos salidas (ver la
           boleta, apuntarse a actividades) en vez de sólo el botón de
           registrarse otra vez. */}
-      <BoletaConocida slug={slug} tema={tema.aviso_entrada} />
+      {!completa && <BoletaConocida slug={slug} tema={tema.aviso_entrada} />}
 
       {/* Contenedor único que envuelve TODO el contenido restante (imagen + bloques + footer):
           la píldora es sticky dentro de este contenedor, así que se mantiene visible mientras
@@ -493,7 +508,7 @@ export default function EventoPublicoPage() {
             la altura REAL de esa barra (medida con ResizeObserver arriba), no
             un número fijo — en móvil, con los enlaces envueltos a dos filas,
             72px deja de ser cierto y las dos barras se solapan. */}
-        {hasCover ? (
+        {completa ? null : hasCover ? (
           <div className="mb-8">
             {(() => {
               /* Tamaño de la portada según el bloque "Portada" (full-bleed o
@@ -576,8 +591,9 @@ export default function EventoPublicoPage() {
           /* La página hecha con IA, aislada. Pide; aquí se decide: registrarse
              abre el formulario de GESTEK, y los destinos son una lista cerrada. */
           <div key={activePage?.id}>
-            <div className="-mx-4 sm:mx-0 rounded-none sm:rounded-3xl overflow-hidden">
+            <div className={completa ? '' : '-mx-4 sm:mx-0 rounded-none sm:rounded-3xl overflow-hidden'}>
               <PaginaHtmlPropia slug={slug} paginaId={activePage.id}
+                altoVentana={completa}
                 contexto={contextoPagina}
                 onAccion={resolverAccionPagina}
                 onDatos={setDatosPagina}
@@ -590,7 +606,7 @@ export default function EventoPublicoPage() {
             </p>
             {/* Si la página pide registrarse sin decir en qué boleta y hay
                 varias, se baja aquí a elegirla. */}
-            {((datosPagina?.boletas?.length ?? (evento.ticket_types || []).filter(t => t.activo).length) > 1) && (
+            {!completa && ((datosPagina?.boletas?.length ?? (evento.ticket_types || []).filter(t => t.activo).length) > 1) && (
               <div id="boletas-de-la-pagina" className="px-4 sm:px-0 mt-6">
                 <BloqueBoletasCanvas evento={evento} onReservar={setReservaTipo} onWaitlist={setWaitlistTipo} />
               </div>
@@ -652,7 +668,7 @@ export default function EventoPublicoPage() {
             recomendación de zona de toque. */}
         {/* El pie PROPIO del evento: se puede apagar o rediseñar desde el tema.
             «Volver a explorar» sólo sale si se llegó desde el explorador. */}
-        {tema.pie.visible && (
+        {tema.pie.visible && !completa && (
           <div data-tema-pie className={`mt-12 ${ALINEA_TEXTO[tema.pie.alineacion] || 'text-center'}`}>
             {!isStandalone && desdeExplorador && tema.pie.mostrar_volver && (
               <Link to={conSesion ? '/app/explorar' : '/explorar'}

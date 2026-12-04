@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Legends Never Die</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#07040d; --bg2:#120a1a; --morado:#8b5cf6; --morado2:#c4b5fd; --ambar:#f59e0b;
+    --texto:#f5f1ea; --suave:rgba(245,241,234,.66); --linea:rgba(255,255,255,.12);
+    --vh: var(--gestek-vh, 800px);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--texto);font-family:Inter,system-ui,sans-serif;line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  a{color:inherit}
+  .display{font-family:Anton,Impact,sans-serif;text-transform:uppercase;letter-spacing:.01em;line-height:.92;font-weight:400}
+
+  /* ── Barra propia ───────────────────────────── */
+  .nav{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:14px;padding:12px clamp(16px,4vw,40px);
+       background:linear-gradient(180deg,rgba(7,4,13,.92),rgba(7,4,13,.6));backdrop-filter:blur(12px);border-bottom:1px solid var(--linea)}
+  .marca{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:800;letter-spacing:.06em;font-size:13px}
+  .marca b{font-family:Anton,sans-serif;font-weight:400;font-size:22px;color:var(--ambar);letter-spacing:.02em}
+  .nav .links{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap;justify-content:flex-end}
+  .nav .links a,.nav .links button{font:600 13px Inter,sans-serif;color:var(--suave);text-decoration:none;padding:9px 12px;border-radius:8px;background:none;border:0;cursor:pointer;min-height:40px}
+  .nav .links a:hover,.nav .links button:hover{color:var(--texto);background:rgba(255,255,255,.06)}
+  .nav .links .cta{color:#fff;background:var(--morado)}
+  .nav .links .cta:hover{background:#7c4ee6}
+  .solo-escritorio{display:inline-flex}
+  @media (max-width:760px){.solo-escritorio{display:none}.nav .links{flex-wrap:nowrap}.nav .links a,.nav .links button{padding:9px 10px}}
+
+  /* ── Portada ────────────────────────────────── */
+  .hero{position:relative;min-height:calc(var(--vh) - 64px);display:grid;align-items:end;padding:clamp(24px,6vw,72px) clamp(16px,5vw,56px) clamp(32px,6vw,64px);overflow:hidden;isolation:isolate}
+  .hero::before{content:"";position:absolute;inset:-20%;z-index:-2;
+    background:radial-gradient(40% 50% at 75% 30%,rgba(139,92,246,.55),transparent 70%),
+               radial-gradient(35% 40% at 15% 80%,rgba(245,158,11,.28),transparent 70%),
+               linear-gradient(165deg,#07040d,#1a0a24 55%,#2a0b3d);
+    animation:respira 14s ease-in-out infinite alternate}
+  @keyframes respira{to{transform:scale(1.08) translate(-2%,2%)}}
+  .nueves{position:absolute;right:-4vw;top:50%;transform:translateY(-55%);z-index:-1;font-family:Anton,sans-serif;font-size:clamp(220px,42vw,620px);line-height:.8;
+          color:transparent;-webkit-text-stroke:2px rgba(196,181,253,.18);letter-spacing:-.04em;user-select:none;pointer-events:none}
+  .hero .kicker{display:inline-flex;align-items:center;gap:10px;font-weight:700;font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--ambar)}
+  .hero .kicker::before{content:"";width:28px;height:2px;background:var(--ambar)}
+  .hero h1{font-size:clamp(56px,11vw,150px);margin:14px 0 10px}
+  .hero h1 span{display:block;color:var(--morado2)}
+  .hero .sub{font-size:clamp(16px,2vw,20px);color:var(--suave);max-width:560px;margin:0 0 26px}
+  .datos{display:flex;flex-wrap:wrap;gap:10px 22px;margin:0 0 30px;padding:0;list-style:none;font-weight:600}
+  .datos li{display:flex;gap:8px;align-items:center}
+  .datos li i{font-style:normal;color:var(--ambar)}
+  .botones{display:flex;flex-wrap:wrap;gap:12px}
+  .btn{min-height:50px;padding:0 26px;border-radius:6px;border:1px solid transparent;font:800 14px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+  .btn-1{background:var(--ambar);color:#120a1a}
+  .btn-1:hover{filter:brightness(1.08)}
+  .btn-2{background:transparent;color:var(--texto);border-color:rgba(255,255,255,.3)}
+  .btn-2:hover{border-color:var(--texto)}
+  .cuenta{display:flex;gap:10px;margin-top:34px}
+  .cuenta div{min-width:72px;padding:10px 12px;border:1px solid var(--linea);border-radius:8px;background:rgba(255,255,255,.03);text-align:center}
+  .cuenta b{display:block;font-family:Anton,sans-serif;font-weight:400;font-size:30px;line-height:1}
+  .cuenta small{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--suave)}
+
+  /* ── Secciones ─────────────────────────────── */
+  section{padding:clamp(56px,9vw,110px) clamp(16px,5vw,56px);max-width:1200px;margin:0 auto}
+  .titulo{display:flex;align-items:end;justify-content:space-between;gap:16px;margin-bottom:34px;flex-wrap:wrap}
+  .titulo h2{font-size:clamp(40px,6vw,76px);margin:0}
+  .titulo p{margin:0;color:var(--suave);max-width:420px}
+  .num{font-family:Anton,sans-serif;color:var(--ambar);font-size:14px;letter-spacing:.2em}
+
+  .boletas{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+  .boleta{position:relative;padding:26px;border-radius:10px;background:linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,.02));border:1px solid rgba(245,158,11,.35);display:flex;flex-direction:column;gap:10px;overflow:hidden}
+  .boleta::after{content:"";position:absolute;left:-1px;right:-1px;top:62%;border-top:2px dashed rgba(255,255,255,.14)}
+  .boleta.top{border-color:var(--morado);box-shadow:0 0 0 1px var(--morado),0 20px 60px -20px rgba(139,92,246,.6)}
+  .boleta .tag{align-self:flex-start;font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#120a1a;background:var(--morado2);padding:4px 8px;border-radius:4px}
+  .boleta h3{margin:0;font-size:20px}
+  .boleta .precio{font-family:Anton,sans-serif;font-size:44px;line-height:1;color:var(--ambar)}
+  .boleta .desc{color:var(--suave);font-size:14px;margin:0 0 auto}
+  .boleta .btn{margin-top:26px;width:100%}
+  .boleta .btn[disabled]{opacity:.45;cursor:default}
+
+  .agenda{display:grid;gap:0;border-top:1px solid var(--linea)}
+  .item{display:grid;grid-template-columns:150px 1fr auto;gap:20px;align-items:center;padding:22px 4px;border-bottom:1px solid var(--linea);transition:background .25s}
+  .item:hover{background:rgba(139,92,246,.07)}
+  .item time{font-family:Anton,sans-serif;font-size:28px;color:var(--morado2);white-space:nowrap}
+  .item h3{margin:0 0 4px;font-size:18px}
+  .item p{margin:0;color:var(--suave);font-size:14px}
+  .chip{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;padding:6px 10px;border-radius:4px;border:1px solid var(--linea);color:var(--suave);white-space:nowrap}
+  .chip.vivo{border-color:var(--ambar);color:var(--ambar)}
+  .item button{font:800 12px Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;min-height:40px;padding:0 14px;border-radius:6px;border:1px solid var(--morado);background:transparent;color:var(--texto);cursor:pointer}
+  @media (max-width:640px){.item{grid-template-columns:92px 1fr;gap:12px}.item time{font-size:19px}.item .der{grid-column:2}}
+
+  .cartel{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+  .artista{position:relative;aspect-ratio:4/5;border-radius:10px;overflow:hidden;padding:20px;display:flex;flex-direction:column;justify-content:flex-end;border:1px solid var(--linea);
+           background:radial-gradient(80% 60% at 50% 0%,rgba(139,92,246,.45),transparent 70%),linear-gradient(180deg,#1a0a24,#07040d)}
+  .artista .inicial{position:absolute;top:10px;right:16px;font-family:Anton,sans-serif;font-size:120px;line-height:1;color:rgba(255,255,255,.07)}
+  .artista img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.75}
+  .artista h3{position:relative;margin:0;font-family:Anton,sans-serif;font-weight:400;font-size:30px;text-transform:uppercase;line-height:1}
+  .artista p{position:relative;margin:6px 0 0;color:var(--suave);font-size:13px}
+  .artista .rol{position:relative;align-self:flex-start;margin-bottom:auto;font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--ambar)}
+
+  .batalla{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(24px,5vw,64px);align-items:center}
+  .batalla .vs{font-size:clamp(90px,16vw,200px);color:transparent;-webkit-text-stroke:2px var(--ambar);margin:0}
+  @media (max-width:760px){.batalla{grid-template-columns:1fr}}
+
+  .stands{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+  .stand{padding:20px;border-radius:10px;border:1px solid var(--linea);background:rgba(255,255,255,.025)}
+  .stand h3{margin:0 0 6px;font-size:16px}
+  .stand p{margin:0;color:var(--suave);font-size:14px}
+  .stand small{display:inline-block;margin-top:10px;color:var(--ambar);font-weight:700;letter-spacing:.1em}
+
+  .faq details{border-bottom:1px solid var(--linea);padding:18px 4px}
+  .faq summary{cursor:pointer;font-weight:700;font-size:17px;list-style:none;display:flex;justify-content:space-between;gap:16px}
+  .faq summary::after{content:"+";color:var(--ambar);font-size:22px;line-height:1}
+  .faq details[open] summary::after{content:"–"}
+  .faq p{color:var(--suave);margin:10px 0 0}
+
+  footer{border-top:1px solid var(--linea);padding:48px clamp(16px,5vw,56px) 36px;text-align:center}
+  footer .grande{font-size:clamp(48px,10vw,120px);margin:0 0 10px;color:transparent;-webkit-text-stroke:1.5px rgba(196,181,253,.5)}
+  footer nav{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px;margin-top:18px}
+  footer nav a,footer nav button{font:600 13px Inter,sans-serif;color:var(--suave);background:none;border:0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+
+  .revelar{opacity:0;transform:translateY(28px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.7,.2,1)}
+  .revelar.visto{opacity:1;transform:none}
+  @media (prefers-reduced-motion:reduce){.revelar{opacity:1;transform:none;transition:none}.hero::before{animation:none}}
+</style>
+</head>
+<body>
+
+<header class="nav" id="arriba">
+  <a class="marca" href="#inicio"><b>999</b> <span class="solo-escritorio">LEGENDS NEVER DIE</span></a>
+  <nav class="links" aria-label="Secciones">
+    <a class="solo-escritorio" href="#boletas">Entradas</a>
+    <a class="solo-escritorio" href="#programa">Programa</a>
+    <a class="solo-escritorio" href="#cartel">Cartel</a>
+    <button type="button" data-gestek="explorar" id="btn-explorar" hidden>Explorar eventos</button>
+    <button type="button" data-gestek="mi-entrada">Mi entrada</button>
+    <button type="button" data-gestek="panel" class="solo-escritorio">Mi panel</button>
+    <a class="cta" href="#boletas">Comprar</a>
+  </nav>
+</header>
+
+<main>
+  <div class="hero" id="inicio">
+    <div class="nueves" aria-hidden="true">999</div>
+    <div>
+      <span class="kicker">Tributo a Juice WRLD</span>
+      <h1 class="display">Legends<span>never die</span></h1>
+      <p class="sub" id="descripcion"></p>
+      <ul class="datos">
+        <li><i>●</i><span id="fecha"></span></li>
+        <li><i>●</i><span id="lugar"></span></li>
+      </ul>
+      <div class="botones">
+        <a class="btn btn-1" href="#boletas">Elegir mi entrada</a>
+        <a class="btn btn-2" href="#programa">Ver el programa</a>
+      </div>
+      <div class="cuenta" id="cuenta" aria-label="Cuenta regresiva"></div>
+    </div>
+  </div>
+
+  <section id="boletas">
+    <div class="titulo revelar">
+      <div><span class="num">01 · ENTRADAS</span><h2 class="display">Tu lugar en la noche</h2></div>
+      <p>Platea numerada, mesas en la pista o gradería. El pago y tu boleta con QR los emite GESTEK.</p>
+    </div>
+    <div class="boletas" id="lista-boletas"></div>
+  </section>
+
+  <section id="programa">
+    <div class="titulo revelar">
+      <div><span class="num">02 · PROGRAMA</span><h2 class="display">La noche, hora a hora</h2></div>
+      <p id="programa-fecha"></p>
+    </div>
+    <div class="agenda revelar" id="lista-agenda"></div>
+  </section>
+
+  <section id="cartel">
+    <div class="titulo revelar">
+      <div><span class="num">03 · CARTEL</span><h2 class="display">Quién se sube</h2></div>
+    </div>
+    <div class="cartel" id="lista-cartel"></div>
+  </section>
+
+  <section id="batalla" hidden>
+    <div class="batalla revelar">
+      <div>
+        <span class="num">04 · FREESTYLE</span>
+        <h2 class="display" style="font-size:clamp(40px,6vw,76px);margin:8px 0 14px" id="batalla-nombre"></h2>
+        <p style="color:var(--suave);max-width:460px" id="batalla-texto"></p>
+        <div class="botones" style="margin-top:22px">
+          <button type="button" class="btn btn-2" data-gestek="torneos">Ver la llave</button>
+        </div>
+      </div>
+      <p class="display vs" aria-hidden="true">VS</p>
+    </div>
+  </section>
+
+  <section id="stands" hidden>
+    <div class="titulo revelar">
+      <div><span class="num">05 · EN EL COLISEO</span><h2 class="display">Barra, merch y más</h2></div>
+    </div>
+    <div class="stands" id="lista-stands"></div>
+  </section>
+
+  <section class="faq" id="faq">
+    <div class="titulo revelar">
+      <div><span class="num">06 · PREGUNTAS</span><h2 class="display">Antes de venir</h2></div>
+    </div>
+    <details><summary>¿Cómo me llega la entrada?</summary><p>Después de pagar, GESTEK te envía la boleta con su QR al correo. También la ves en «Mi entrada».</p></details>
+    <details><summary>¿Puedo salir y volver a entrar?</summary><p>Sí: tu QR registra la salida y el reingreso en las puertas habilitadas.</p></details>
+    <details><summary>¿La mesa VIP es para cuántas personas?</summary><p>Para cuatro. Incluye una botella por mesa y bebida de bienvenida.</p></details>
+    <details><summary>¿Hay comida dentro?</summary><p>Sí: food truck, barra y zona de merch toda la noche.</p></details>
+  </section>
+</main>
+
+<footer>
+  <p class="display grande">999 forever</p>
+  <p style="color:var(--suave);margin:0">Nos vemos en la pista.</p>
+  <nav>
+    <a href="#arriba">Volver arriba</a>
+    <button type="button" data-gestek="mi-entrada">Ver mi entrada</button>
+    <button type="button" data-gestek="legal">Términos y privacidad</button>
+  </nav>
+</footer>
+
+<script>
+(function () {
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function txt(id, v) { var el = document.getElementById(id); if (el) el.textContent = v || ''; }
+  var DESCR = {
+    'Platea numerada': 'Silla numerada frente a la tarima. Bebida de bienvenida incluida.',
+    'Mesa VIP en pista (4 personas)': 'Mesa en la pista para cuatro, botella por mesa y bebida de bienvenida.',
+    'Gradería general': 'Gradería norte o sur, sin numerar. Póster conmemorativo incluido.'
+  };
+  var fechaInicio = null;
+
+  function pintar(ev) {
+    ev = ev || {};
+    var tz = ev.timezone || 'America/Bogota';
+    fechaInicio = ev.fecha_inicio ? new Date(ev.fecha_inicio) : null;
+    txt('descripcion', ev.descripcion);
+    txt('lugar', ev.lugar);
+    var f = fechaInicio ? fechaInicio.toLocaleString('es-CO', { weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit', timeZone: tz }) : '';
+    txt('fecha', f);
+    txt('programa-fecha', f ? 'Puertas: ' + f : '');
+
+    var boletas = ev.boletas || [];
+    var masCara = boletas.reduce(function (m, b) { return (b.precio || 0) > (m ? m.precio || 0 : -1) ? b : m; }, null);
+    document.getElementById('lista-boletas').innerHTML = boletas.map(function (b) {
+      var vende = b.estado === 'disponible' || b.estado === 'pocas';
+      var boton = vende || (b.estado === 'agotada' && b.lista_espera)
+        ? '<button type="button" class="btn btn-1" data-gestek="registrar" data-boleta="' + esc(b.id) + '">' + (vende ? 'Quiero ir' : 'Lista de espera') + '</button>'
+        : '<button type="button" class="btn btn-2" disabled>' + (b.estado === 'agotada' ? 'Sold out' : 'No disponible') + '</button>';
+      var top = masCara && b.id === masCara.id;
+      var texto = esc(b.descripcion || DESCR[b.nombre]);
+      return '<article class="boleta' + (top ? ' top' : '') + '">' +
+        (top ? '<span class="tag">La experiencia completa</span>' : (b.estado === 'pocas' ? '<span class="tag">Últimas</span>' : '')) +
+        '<h3>' + esc(b.nombre) + '</h3><div class="precio">' + esc(b.precio_formateado) + '</div>' +
+        '<p class="desc">' + texto + '</p>' + boton + '</article>';
+    }).join('') || '<p style="color:var(--suave)">Pronto abrimos la venta.</p>';
+
+    document.getElementById('lista-agenda').innerHTML = (ev.agenda || []).map(function (s) {
+      var h = new Date(s.inicio).toLocaleTimeString('es-CO', { hour: 'numeric', minute: '2-digit', timeZone: tz });
+      var quien = s.speaker ? s.speaker.nombre : '';
+      var linea = esc([quien, s.descripcion].filter(Boolean).join(' · '));
+      var der = s.requiere_inscripcion && !s.lleno
+        ? '<button type="button" data-gestek="inscribir" data-sesion="' + esc(s.id) + '">Apartar cupo</button>'
+        : '<span class="chip' + (s.tipo === 'competencia' ? ' vivo' : '') + '">' + esc(s.tipo === 'competencia' ? 'Batalla' : (s.sala || 'Tarima')) + '</span>';
+      return '<div class="item"><time>' + esc(h) + '</time><div><h3>' + esc(s.titulo) + '</h3><p>' + linea + '</p></div><div class="der">' + der + '</div></div>';
+    }).join('');
+
+    document.getElementById('lista-cartel').innerHTML = (ev.speakers || []).map(function (p, i) {
+      var bio = esc(p.bio_corta);
+      return '<article class="artista revelar" style="transition-delay:' + (i * 80) + 'ms">' +
+        (p.foto ? '<img src="' + esc(p.foto) + '" alt="">' : '<span class="inicial" aria-hidden="true">' + esc((p.nombre || '?').charAt(0)) + '</span>') +
+        '<span class="rol">' + esc(p.empresa || p.cargo || '') + '</span>' +
+        '<h3>' + esc(p.nombre) + '</h3>' + (bio ? '<p>' + bio + '</p>' : '') + '</article>';
+    }).join('');
+
+    var torneo = (ev.torneos || [])[0];
+    var batalla = (ev.agenda || []).filter(function (s) { return s.tipo === 'competencia'; })[0];
+    var secB = document.getElementById('batalla');
+    if (torneo || batalla) {
+      secB.hidden = false;
+      txt('batalla-nombre', (torneo && torneo.nombre) || (batalla && batalla.titulo));
+      document.getElementById('batalla-texto').textContent = (batalla && batalla.descripcion) || 'Freestyle en vivo en la tarima principal.';
+      var destinos = ev.destinos || [];
+      var bt = secB.querySelector('[data-gestek="torneos"]');
+      if (bt) bt.hidden = destinos.indexOf('torneos') === -1;
+    } else { secB.hidden = true; }
+
+    var stands = ev.expositores || [];
+    var secS = document.getElementById('stands');
+    secS.hidden = !stands.length;
+    document.getElementById('lista-stands').innerHTML = stands.map(function (x) {
+      var queHay = esc(x.descripcion);
+      return '<div class="stand"><h3>' + esc(x.nombre) + '</h3><p>' + queHay + '</p>' +
+        (x.stand ? '<small>STAND ' + esc(x.stand) + '</small>' : '') + '</div>';
+    }).join('');
+
+    observar();
+  }
+
+  function cuenta() {
+    var el = document.getElementById('cuenta');
+    if (!fechaInicio) { el.innerHTML = ''; return; }
+    var ms = fechaInicio.getTime() - Date.now();
+    if (ms <= 0) { el.innerHTML = '<div><b>HOY</b><small>es la noche</small></div>'; return; }
+    var d = Math.floor(ms / 864e5), h = Math.floor(ms / 36e5) % 24, m = Math.floor(ms / 6e4) % 60;
+    el.innerHTML = [[d, 'días'], [h, 'horas'], [m, 'min']].map(function (x) {
+      return '<div><b>' + x[0] + '</b><small>' + x[1] + '</small></div>';
+    }).join('');
+  }
+
+  var io = 'IntersectionObserver' in window ? new IntersectionObserver(function (es) {
+    es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('visto'); io.unobserve(e.target); } });
+  }, { threshold: 0.12 }) : null;
+  function observar() {
+    var els = document.querySelectorAll('.revelar:not(.visto)');
+    for (var i = 0; i < els.length; i++) { if (io) io.observe(els[i]); else els[i].classList.add('visto'); }
+  }
+
+  function contexto(c) {
+    c = c || {};
+    var ex = document.getElementById('btn-explorar');
+    if (ex) ex.hidden = c.desde_explorador !== true;
+  }
+
+  pintar(GESTEK.evento);
+  contexto(GESTEK.contexto);
+  cuenta(); setInterval(cuenta, 30000);
+  GESTEK.on('datos', pintar);
+  GESTEK.on('contexto', contexto);
+})();
+</script>
+</body>
+</html>

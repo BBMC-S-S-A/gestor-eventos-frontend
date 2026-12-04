@@ -63,6 +63,8 @@ export default function PaginaPropiaHtml({ evento, pagina, onPaginaHtml, puedePu
   const [validacion, setValidacion] = useState(null);
   const [vista, setVista] = useState(null);
   const [ocupado, setOcupado] = useState('');
+  /* La página ES la landing entera: sin la barra ni la portada de GESTEK. */
+  const [completa, setCompleta] = useState(pagina?.pantalla_completa === true);
   const [faltantes, setFaltantes] = useState(null);
   const [pendiente, setPendiente] = useState(null); // publicación que pidió el agente
   const [pendienteVista, setPendienteVista] = useState(null); // hash de la pendiente cuya vista previa CARGÓ
@@ -80,6 +82,7 @@ export default function PaginaPropiaHtml({ evento, pagina, onPaginaHtml, puedePu
     try {
       const d = await eventosApi.paginaHtml(evento.id, pagina.id, 'ambos');
       setEstado(d);
+      setCompleta((d?.paginas || []).find(x => x.id === d?.pagina?.id)?.pantalla_completa === true);
       const texto = d.borrador?.html ?? d.publicado?.html ?? pagina?.html ?? '';
       setHtml(h => (h ? h : texto));
       setHtmlGuardado(d.borrador?.html ?? null);
@@ -150,7 +153,7 @@ export default function PaginaPropiaHtml({ evento, pagina, onPaginaHtml, puedePu
     const pid = esHtml ? pagina.id : 'nueva';
     setOcupado('guardar');
     try {
-      const r = await eventosApi.guardarBorradorHtml(evento.id, pid, { html, nombre: pagina?.nombre });
+      const r = await eventosApi.guardarBorradorHtml(evento.id, pid, { html, nombre: pagina?.nombre, pantalla_completa: completa });
       setHash(r.borrador?.hash || null);
       setHtmlGuardado(html);
       setValidacion({ ok: true, errores: [], avisos: r.avisos || [], resumen: r.resumen });
@@ -439,6 +442,14 @@ export default function PaginaPropiaHtml({ evento, pagina, onPaginaHtml, puedePu
         </label>
         <textarea id="html-propio" value={html} onChange={e => setHtml(e.target.value)} rows={12} spellCheck={false}
           placeholder="<!doctype html>…" className="input font-mono text-xs w-full" />
+        <label className="flex items-start gap-2 text-xs text-text-2 cursor-pointer">
+          <input type="checkbox" className="mt-0.5" checked={completa} onChange={e => setCompleta(e.target.checked)} />
+          <span>
+            <b className="text-text-1">Landing a pantalla completa.</b> Tu HTML es toda la página: GESTEK no pinta su barra
+            ni su portada, así que la barra (Explorar, Mi panel, Ver mi entrada), la portada y el pie van en tu HTML.
+            Sólo queda la marca de agua de GESTEK debajo. Se aplica al guardar el borrador.
+          </span>
+        </label>
         <div className="flex flex-wrap gap-2">
           <button type="button" className="btn-secondary btn-sm" disabled={!html.trim() || Boolean(ocupado)} onClick={validar}>
             {ocupado === 'validar' ? 'Validando…' : 'Validar'}

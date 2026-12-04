@@ -14,7 +14,7 @@
 
 export const VERSION_PUENTE = 2;
 export const ACCIONES = ['lista', 'altura', 'registrar', 'inscribir', 'abrir', 'ir', 'datos', 'externo'];
-export const DESTINOS = ['agenda', 'mapa', 'mi-entrada', 'rueda', 'rueda-inscribirse', 'ranking', 'legal', 'torneos', 'networking', 'conectar'];
+export const DESTINOS = ['agenda', 'mapa', 'mi-entrada', 'rueda', 'rueda-inscribirse', 'ranking', 'legal', 'torneos', 'networking', 'conectar', 'explorar', 'panel'];
 export const EVENTOS_HOST = ['contexto', 'datos', 'registrado'];
 export const SECCIONES = ['evento', 'boletas', 'agenda', 'speakers', 'expositores', 'recompensas', 'torneos'];
 
@@ -166,8 +166,8 @@ export function hashSeguro(h) {
    lib/paginaHtml.js). Sin `vista_previa`, a propósito: la página no debe
    saber si está en vista previa (se porta igual en los dos sitios). El host
    sí lo sabe, pero no lo manda. */
-export const CAMPOS_CONTEXTO = ['tema', 'idioma', 'invitado', 'hash', 'alto_vista'];
-const CONTEXTO_BASE = { tema: 'oscuro', idioma: 'es', invitado: false, hash: '', alto_vista: 800 };
+export const CAMPOS_CONTEXTO = ['tema', 'idioma', 'invitado', 'hash', 'alto_vista', 'desde_explorador', 'pantalla_completa'];
+const CONTEXTO_BASE = { tema: 'oscuro', idioma: 'es', invitado: false, hash: '', alto_vista: 800, desde_explorador: false, pantalla_completa: false };
 
 /* El contexto que el host manda al iframe: sólo `CAMPOS_CONTEXTO`, con el
    `hash` filtrado. Cualquier otra clave que venga (p. ej. `vista_previa`) se
@@ -198,6 +198,9 @@ export function rutaDeDestino(slug, destino, codigoGuardado, { conSesion = false
     return conSesion ? '/mis-boletas' : '/verificar';
   }
   if (destino === 'rueda-inscribirse') return `${base}/rueda/inscribirse`;
+  /* Los dos botones de GESTEK en la barra de una landing a pantalla completa. */
+  if (destino === 'explorar') return conSesion ? '/app/explorar' : '/explorar';
+  if (destino === 'panel') return conSesion ? '/inicio' : '/login';
   return `${base}/${destino}`;
 }
 
