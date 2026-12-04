@@ -35,13 +35,15 @@
   .nav .links .cta:hover{background:#ffe24d}
 
   /* ── Portada: el cartel en capas (fondo del río, Juice, manos) ── */
-  .hero{position:relative;height:max(620px,calc(var(--vh) - 64px));overflow:hidden;isolation:isolate;background:radial-gradient(60% 50% at 50% 70%,#0f1a1c,#06070a 70%)}
-  .hero .fondo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 70%;z-index:-3;animation:respira 24s ease-in-out infinite alternate}
-  @keyframes respira{to{transform:scale(1.06)}}
+  .hero{--hh:max(620px,calc(var(--vh) - 64px));--ew:max(100vw,calc(var(--hh) * .9756));--eh:calc(var(--ew) * 1.025);--et:calc((var(--hh) - var(--eh)) * .75);position:relative;height:var(--hh);overflow:hidden;isolation:isolate;background:radial-gradient(60% 50% at 50% 70%,#0f1a1c,#06070a 70%)}
+  /* El escenario: mide y se recorta como la foto de fondo, para que el círculo del 999 caiga siempre bajo Juice */
+  .escenario{position:absolute;left:50%;top:var(--et);width:var(--ew);height:var(--eh);transform:translateX(-50%);z-index:-2}
+  .escenario .fondo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:respira 24s ease-in-out infinite alternate}
+  @keyframes respira{to{transform:scale(1.05)}}
   .hero::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
     background:linear-gradient(180deg,rgba(6,7,10,.55),transparent 28%,transparent 70%,rgba(6,7,10,.85))}
   /* Sin la foto del río: el 999 en neón sobre el agua, dibujado */
-  .sin-fondo{position:absolute;left:50%;bottom:4%;width:min(92vw,760px);transform:translateX(-50%);z-index:-2}
+  .sin-fondo{position:absolute;left:50%;top:60%;width:80%;transform:translateX(-50%)}
   .sin-fondo svg{width:100%;height:auto;overflow:visible}
 
   .titulo-hero{position:absolute;top:clamp(18px,4vh,48px);left:0;right:0;text-align:center;z-index:4;padding:0 12px}
@@ -59,21 +61,21 @@
   @keyframes tambalea{from{transform:rotate(calc(var(--g,10deg) * -1))}to{transform:rotate(var(--g,10deg))}}
 
   /* Juice sale del círculo del 999 */
-  .juice{position:absolute;left:50%;bottom:9%;height:min(68%,640px);width:auto;transform:translateX(-50%);z-index:2;
+  .juice{position:absolute;left:50%;height:calc(var(--hh) * .68);width:auto;bottom:calc(var(--hh) - var(--et) - var(--eh) * .775);z-index:2;
          filter:drop-shadow(0 18px 30px rgba(0,0,0,.65));animation:sube 1.4s .2s cubic-bezier(.2,.7,.2,1) both}
   @keyframes sube{from{opacity:0;transform:translate(-50%,40px)}to{opacity:1;transform:translate(-50%,0)}}
   /* Ondas de agua que nacen de su cuerpo: finas, lentas, en perspectiva */
-  .ondas{position:absolute;left:50%;bottom:6%;width:min(70vw,620px);aspect-ratio:1/.28;transform:translateX(-50%);z-index:3;pointer-events:none;mix-blend-mode:screen}
+  .ondas{position:absolute;left:50%;top:calc(var(--et) + var(--eh) * .77);width:calc(var(--ew) * .44);aspect-ratio:1/.28;transform:translate(-50%,-50%);z-index:3;pointer-events:none;mix-blend-mode:screen}
   .ondas svg{width:100%;height:100%;overflow:visible}
   .ondas ellipse{fill:none;stroke:rgba(225,240,245,.32);stroke-width:1.1;transform-box:fill-box;transform-origin:center;opacity:0;animation:onda 7s cubic-bezier(.25,.6,.35,1) infinite;filter:blur(.6px)}
   @keyframes onda{0%{transform:scale(.08);opacity:0}15%{opacity:.9}100%{transform:scale(1);opacity:0}}
 
   /* Las manos de los bordes suben y bajan; encima, la cuenta y la entrada */
-  .mano{position:absolute;bottom:-2%;z-index:3;width:clamp(150px,22vw,360px);animation:mano 6s ease-in-out infinite}
-  .mano.izq{left:-1vw}
+  .mano{position:absolute;bottom:-3%;z-index:3;width:clamp(150px,26vw,420px);animation:mano 6s ease-in-out infinite}
+  .mano.izq{left:-1vw;bottom:14%}
   .mano.der{right:-1vw;animation-duration:7s;animation-delay:-2.5s}
   .mano img,.mano svg{display:block;width:100%;height:auto;filter:drop-shadow(0 12px 30px rgba(0,0,0,.75))}
-  .mano.der img,.mano.der svg{transform:scaleX(-1)}
+  .mano.der svg{transform:scaleX(-1)}
   @keyframes mano{50%{transform:translateY(-24px)}}
   .sobre-mano{position:absolute;left:50%;bottom:72%;transform:translateX(-50%);z-index:2;white-space:nowrap}
   .cuenta{display:flex;gap:8px}
@@ -86,9 +88,11 @@
   .baja{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:4;font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--suave);text-decoration:none;animation:baja 2s ease-in-out infinite}
   @keyframes baja{50%{transform:translate(-50%,6px)}}
   @media (max-width:760px){
-    .juice{height:58%;bottom:12%}
-    .mano{width:44vw}
+    .mano{width:46vw}
+    .mano.izq{bottom:6%}
     .sobre-mano{bottom:62%}
+    .mano.izq .sobre-mano{left:12px;transform:none}
+    .mano.der .sobre-mano{left:auto;right:12px;transform:none}
     .cuenta{gap:4px}
     .cuenta div{min-width:46px;padding:5px}
     .cuenta b{font-size:20px}
@@ -237,18 +241,20 @@
 
 <main>
   <div class="hero" id="inicio">
-    <img class="fondo" data-img="fondo" alt="" hidden>
-    <div class="sin-fondo" aria-hidden="true">
-      <svg viewBox="0 0 760 300">
-        <defs><filter id="neon" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-          <radialGradient id="agua" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#1c2c30"/><stop offset="1" stop-color="#06070a" stop-opacity="0"/></radialGradient></defs>
-        <ellipse cx="380" cy="160" rx="380" ry="140" fill="url(#agua)"/>
-        <g filter="url(#neon)" fill="none" stroke="#ffd60a" stroke-linecap="round">
-          <ellipse cx="380" cy="160" rx="330" ry="118" stroke-width="2.6"/>
-          <ellipse cx="380" cy="160" rx="300" ry="104" stroke-width="1.4" opacity=".7"/>
-          <text x="380" y="205" text-anchor="middle" font-family="Permanent Marker, cursive" font-size="150" stroke-width="2.4" opacity=".9">999</text>
-        </g>
-      </svg>
+    <div class="escenario" aria-hidden="true">
+      <img class="fondo" data-img="fondo" alt="" hidden>
+      <div class="sin-fondo" aria-hidden="true">
+        <svg viewBox="0 0 760 300">
+          <defs><filter id="neon" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+            <radialGradient id="agua" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#1c2c30"/><stop offset="1" stop-color="#06070a" stop-opacity="0"/></radialGradient></defs>
+          <ellipse cx="380" cy="160" rx="380" ry="140" fill="url(#agua)"/>
+          <g filter="url(#neon)" fill="none" stroke="#ffd60a" stroke-linecap="round">
+            <ellipse cx="380" cy="160" rx="330" ry="118" stroke-width="2.6"/>
+            <ellipse cx="380" cy="160" rx="300" ry="104" stroke-width="1.4" opacity=".7"/>
+            <text x="380" y="205" text-anchor="middle" font-family="Permanent Marker, cursive" font-size="150" stroke-width="2.4" opacity=".9">999</text>
+          </g>
+        </svg>
+      </div>
     </div>
     <div class="titulo-hero">
       <h1 class="nombre tambalea" aria-label="Juice WRLD">Juice WRLD</h1>
