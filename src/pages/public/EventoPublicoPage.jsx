@@ -7,11 +7,13 @@ import { promocionesApi } from '../../api/promociones.js';
 import { waitlistApi } from '../../api/waitlist.js';
 import { BLOCK_TYPES_SISTEMA, bloqueDe } from '../events/editor/blocks.jsx';
 import BloqueSeguro from '../../components/public/BloqueSeguro.jsx';
-import { BrandingProvider, BrandHeader, PoweredBy, RedesCompactas } from '../../components/public/Branding.jsx';
+import { BrandingProvider, BrandHeader, RedesCompactas } from '../../components/public/Branding.jsx';
+import MarcaAgua from '../../components/public/MarcaAgua.jsx';
+import { useDesdeExplorador } from '../../lib/origenExplorador.js';
 import { blocksVisibles, redesDelEvento, resolveBranding, coverLayout } from '../../components/public/EventChrome.jsx';
 import BarraSalidas from '../../components/public/BarraSalidas.jsx';
-import { TemaContext, CajaAnimada } from '../../components/public/TemaContext.jsx';
-import { temaDe, estiloFondo, animacionDe, CLASE_ANIM_PROPIA, ALINEA_TEXTO } from '../../lib/temaPagina.js';
+import { TemaContext, CajaAnimada, useTema } from '../../components/public/TemaContext.jsx';
+import { temaDe, estiloFondo, animacionDe, CLASE_ANIM_PROPIA, ALINEA_TEXTO, atributosLienzo, estiloLienzo, ordenarBloques, ANCHO_BLOQUE, ESPACIADO, ESTILO_MODAL, ANCHO_COMPRA, estiloCompra } from '../../lib/temaPagina.js';
 import CanvasPublico from '../events/editor/canvas/CanvasPublico.jsx';
 import Turnstile, { turnstileActivo } from '../../components/public/Turnstile.jsx';
 import CampoFormulario, { fallosDe, ocupaFila } from '../../components/ui/CampoFormulario.jsx';
@@ -145,6 +147,9 @@ export default function EventoPublicoPage() {
      servidor la resuelve y la devuelve en `evento.enlace_entrada`. */
   const entradaToken = params.get('entrada') || '';
   const navigate = useNavigate();
+  /* ¿Llegó desde el explorador de GESTEK? Sólo entonces hay un «Explorar
+     eventos» al que volver (invariante del tema; ver lib/origenExplorador.js). */
+  const desdeExplorador = useDesdeExplorador();
 
   /* ¿Hay sesión? La página pública no lo preguntaba nunca, y por eso el
      organizador que entraba a ver su propio evento publicado se encontraba la
@@ -407,7 +412,8 @@ export default function EventoPublicoPage() {
         pie de GESTEK y las redes del organizador. No es marca blanca, es que
         una pantalla del recinto no puede acabar en Instagram y quedarse ahí
         hasta que alguien del equipo lo note. */}
-    <section className={`px-5 sm:px-8 py-8 sm:py-12 max-w-6xl mx-auto${kiosco ? ' pantalla-kiosco' : ''}`}>
+    <section {...atributosLienzo(tema)} style={estiloLienzo(tema)}
+      className={`px-5 sm:px-8 py-8 sm:py-12 max-w-6xl mx-auto${kiosco ? ' pantalla-kiosco' : ''}`}>
 
     {/* La cuenta atrás, sólo mientras avisa. Tocar cualquier sitio la cancela
         —lo hace el propio `useVueltaAlInicio`—, así que esto sólo informa; no
@@ -469,7 +475,7 @@ export default function EventoPublicoPage() {
       {/* La barra de salidas: sale entera del tema (qué botones, con qué
           texto e icono, en qué orden, fija o no, con qué fondo). Ver
           components/public/BarraSalidas.jsx. */}
-      <BarraSalidas tema={tema} evento={evento} slug={slug} conSesion={conSesion} standalone={isStandalone}
+      <BarraSalidas tema={tema} evento={evento} slug={slug} conSesion={conSesion} standalone={isStandalone} desdeExplorador={desdeExplorador}
         pages={pages} pageIdx={pageIdx} logoUrl={logoUrl}
         onPagina={(n) => setParams(prev => { const x = new URLSearchParams(prev); x.set('p', String(n)); return x; })} />
 
@@ -601,8 +607,8 @@ export default function EventoPublicoPage() {
             />
           </div>
         ) : (
-        <div className="space-y-8" key={activePage?.id}>
-          {blocksVisibles(activePage, hasCover).map((block, idx) => {
+        <div className={ESPACIADO[tema.disposicion.espaciado] || ESPACIADO.normal} key={activePage?.id}>
+          {ordenarBloques(blocksVisibles(activePage, hasCover), tema.disposicion).map((block, idx) => {
             /* La animación de entrada sale del tema; un bloque con `_anim`
                propio (editor visual) la conserva. */
             const animTema = animacionDe(tema, idx);
@@ -627,7 +633,7 @@ export default function EventoPublicoPage() {
             const propia = CLASE_ANIM_PROPIA[block.data?._anim];
             const animCls = propia || animTema.clase;
             const animStyle = propia ? { animationDuration: `${block.data?._animDur || 0.8}s`, animationDelay: `${block.data?._animDelay || 0}s` } : animTema.estilo;
-            const ancho = block.data?._ancho === 'full' ? '' : block.data?._ancho === 'angosto' ? 'max-w-xl mx-auto' : 'max-w-4xl mx-auto';
+            const ancho = block.data?._ancho === 'full' ? '' : block.data?._ancho === 'angosto' ? 'max-w-xl mx-auto' : (ANCHO_BLOQUE[tema.disposicion.ancho] ?? 'max-w-4xl mx-auto');
             return (
               <CajaAnimada key={block.id} revelar={!propia && animTema.revelar} id={block.type === 'tickets' ? 'boletas-de-la-pagina' : undefined}
                 className={`gk-bloque ${animCls} ${ancho}`} style={animStyle}>
@@ -644,18 +650,23 @@ export default function EventoPublicoPage() {
             El enlace va `inline-block` con aire: siendo `inline`, su caja medía
             sólo la altura del texto —15 px— y quedaba por debajo de cualquier
             recomendación de zona de toque. */}
+        {/* El pie PROPIO del evento: se puede apagar o rediseñar desde el tema.
+            «Volver a explorar» sólo sale si se llegó desde el explorador. */}
         {tema.pie.visible && (
           <div data-tema-pie className={`mt-12 ${ALINEA_TEXTO[tema.pie.alineacion] || 'text-center'}`}>
-            {!isStandalone && tema.pie.mostrar_volver && (
+            {!isStandalone && desdeExplorador && tema.pie.mostrar_volver && (
               <Link to={conSesion ? '/app/explorar' : '/explorar'}
                 className="inline-block py-2.5 sm:py-0 text-xs text-text-3 hover:text-text-1 transition-colors">
                 {tema.pie.texto_volver}
               </Link>
             )}
             {tema.pie.texto && <p className="text-xs text-text-2 mt-4">{tema.pie.texto}</p>}
-            <PoweredBy organizador={organizador} sinFirma={!tema.pie.mostrar_firma} alinea={ALINEA_TEXTO[tema.pie.alineacion] || 'text-center'} />
           </div>
         )}
+        {/* La marca de agua de GESTEK: INVARIANTE. Va fuera de `tema.pie` a
+            propósito —ni el tema, ni la marca blanca, ni `?standalone` la
+            apagan— y sólo su diseño sale del tema (`marca_agua`). */}
+        <MarcaAgua tema={tema} textoPropio={organizador?.branding?.footer || ''} />
       </div>
 
       {/* Barra de compra fija, solo móvil: la acción principal queda al alcance
@@ -995,6 +1006,8 @@ function AvisoCupo({ cupo, onTomar, tipoDisponible = true }) {
 }
 
 export function ReservaModal({ tipo, slug, currency, evento, cupoToken = '', invitacion = null, origen = '', onClose, onSuccess, embebido = false, kiosco = false }) {
+  /* Textos del formulario de compra que el tema puede cambiar. */
+  const compraTema = useTema()?.compra;
   /* Los colores de la escarapela de ESTA entrada, si el evento la diseñó
      (ver lib/paletaEscarapela.js). `null` → el formulario de siempre. */
   const paleta = useMemo(() => paletaEscarapela(evento?.page_json, tipo?.nombre), [evento?.page_json, tipo?.nombre]);
@@ -1447,7 +1460,7 @@ export function ReservaModal({ tipo, slug, currency, evento, cupoToken = '', inv
             } : undefined}>
           <p className={`text-xs uppercase tracking-widest font-semibold mb-2 ${paleta ? '' : 'text-text-3'}`}
             style={paleta ? { opacity: 0.8 } : undefined}>
-            {isFree ? 'Reserva tu cupo' : 'Compra tu boleta'}
+            {compraTema?.titulo || (isFree ? 'Reserva tu cupo' : 'Compra tu boleta')}
           </p>
           <h2 className={`text-2xl sm:text-3xl font-bold font-display tracking-tight ${paleta ? '' : 'text-text-1'}`}>{tipo.nombre}</h2>
           <div className="flex items-baseline gap-2 mt-2 flex-wrap">
@@ -1485,7 +1498,7 @@ export function ReservaModal({ tipo, slug, currency, evento, cupoToken = '', inv
                   <input
                     value={promoCodigo}
                     onChange={(e) => { setPromoCodigo(e.target.value.toUpperCase()); setPromoErr(''); }}
-                    placeholder="¿Tienés un código?"
+                    placeholder={compraTema?.texto_codigo || '¿Tienes un código?'}
                     aria-label="Código de descuento"
                     className="input flex-1 max-w-[14rem] font-mono uppercase" />
                   <button type="button" disabled={!promoCodigo.trim() || promoBusy}
@@ -1687,7 +1700,7 @@ export function ReservaModal({ tipo, slug, currency, evento, cupoToken = '', inv
           ) : (isFree || tienePagoSimple) ? (
             <button type="submit" disabled={working}
               className="btn-marca px-5 py-2.5 rounded-full text-sm font-semibold disabled:opacity-60 transition-all">
-              {working ? 'Reservando...' : (isFree ? 'Confirmar reserva' : 'Apartar boleta')}
+              {working ? 'Reservando...' : (compraTema?.texto_boton || (isFree ? 'Confirmar reserva' : 'Apartar boleta'))}
             </button>
           ) : (<>
             {pagoWompi && (
@@ -2052,6 +2065,9 @@ function ConfirmacionConBoleta({ ticket, evento = {}, slug, checkout = {}, onClo
      de dos campos y para uno de veinte. Fijarlo en `max-w-md` obligaba a que
      todo cupiera en 400px, que es de donde viene la columna larguisima. */
 function ModalShell({ children, onClose, ancho = 'sm:max-w-md', alto = 'max-h-[90vh]', embebido = false }) {
+  /* El diseño del formulario de compra (`tema.compra`). Sin proveedor —el
+     embebido, las pruebas— no hay tema y queda el aspecto de siempre. */
+  const compra = useTema()?.compra;
   useEffect(() => {
     /* Bloquear el scroll del fondo tiene sentido cuando el modal tapa TODA la
        pantalla — dentro de un iframe embebido no la tapa (ver abajo), y
@@ -2113,10 +2129,12 @@ function ModalShell({ children, onClose, ancho = 'sm:max-w-md', alto = 'max-h-[9
     >
       <div className="flex min-h-full items-end sm:items-center justify-center p-0 sm:p-4">
         <div
-          className={`relative w-full ${ancho} rounded-t-3xl sm:rounded-3xl border-t sm:border border-border-2 bg-surface shadow-2xl ${alto} overflow-y-auto animate-[authCardIn_0.35s_cubic-bezier(0.16,1,0.3,1)_both]`}
+          data-compra="" data-bf={compra?.boton_forma} data-be={compra?.boton_estilo}
+          style={estiloCompra(compra)}
+          className={`relative w-full ${ANCHO_COMPRA[compra?.ancho] || ancho} rounded-t-3xl sm:rounded-3xl border-t sm:border ${ESTILO_MODAL[compra?.estilo] || ESTILO_MODAL.predeterminado} shadow-2xl ${alto} overflow-y-auto animate-[authCardIn_0.35s_cubic-bezier(0.16,1,0.3,1)_both]`}
           onClick={e => e.stopPropagation()}
         >
-          <div className="sticky top-0 z-10 flex items-center justify-end px-4 sm:px-6 py-2.5 bg-surface/95 backdrop-blur border-b border-border">
+          <div className="sticky top-0 z-10 flex items-center justify-end px-4 sm:px-6 py-2.5 bg-inherit backdrop-blur border-b border-border">
             <button onClick={onClose} aria-label="Cerrar"
               className="w-9 h-9 rounded-xl text-text-3 hover:text-text-1 hover:bg-surface-2 flex items-center justify-center transition-colors">
               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>

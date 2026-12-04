@@ -130,6 +130,8 @@ export const eventosApi = {
   destinoDeArchivo: (slug, campoId, extension) =>
     client.post(`/eventos/publicos/slug/${slug}/archivo/destino`, { campo_id: campoId, extension }).then(r => r.data),
   ticketByCode : (codigo)      => client.get(`/eventos/publicos/ticket/${codigo}`).then(r => r.data),
+  /* «Ver mi entrada» sin sesión: el correo del registro Y el código. */
+  miEntrada    : (slug, { email, codigo }) => client.post(`/eventos/publicos/slug/${encodeURIComponent(slug)}/mi-entrada`, { email, codigo }).then(r => r.data),
   /* La tarjeta de contacto que se ve al escanear una escarapela con el móvil.
      Sólo trae lo que esa persona escribió y encendió a propósito: nada del
      formulario de registro. */

@@ -12,6 +12,7 @@
 
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { arrastrarOrigen } from '../../lib/origenExplorador.js';
 import Icono from '../ui/Iconos.jsx';
 import { seccionesDe } from './EventChrome.jsx';
 import { claseEnlaceSeccion, estiloEnlaceSeccion } from '../../lib/enlaceSeccion.js';
@@ -78,7 +79,7 @@ function EnlaceTema({ l, forma, estilo }) {
 }
 
 export default function BarraEvento({
-  tema, evento, slug, conSesion, standalone, pages, pageIdx, onPagina, logoUrl,
+  tema, evento, slug, conSesion, standalone, desdeExplorador = false, pages, pageIdx, onPagina, logoUrl,
 }) {
   const nav = tema.navbar;
   if (!nav.visible) return null;
@@ -101,7 +102,9 @@ export default function BarraEvento({
   const exploraHref = enlaceSeguro(nav.explorar.url || '') || (conSesion ? '/app/explorar' : '/explorar');
 
   const grupos = {
-    explorar: () => ((standalone || !nav.explorar.visible)
+    /* «Explorar eventos» sólo si se llegó desde el explorador de GESTEK: con un
+       enlace directo no hay a dónde volver (invariante, no lo decide el tema). */
+    explorar: () => ((standalone || !desdeExplorador || !nav.explorar.visible)
       ? (nav.distribucion === 'entre' ? <span key="explorar" /> : null)
       : (
         <Link key="explorar" to={exploraHref} style={estiloBtn}
@@ -164,7 +167,7 @@ export default function BarraEvento({
       const base = TEMA_DEFECTO.navbar.secciones[x.id]?.texto;
       const texto = cfg.texto && cfg.texto !== base ? cfg.texto : x.label;
       return (
-        <Link key={x.id} to={`/explorar/${slug}/${x.ruta}`}
+        <Link key={x.id} to={`/explorar/${slug}/${x.ruta}`} {...arrastrarOrigen(desdeExplorador)}
           className={claseEnlaceSeccion(false).replace('rounded-full', forma)} style={{ ...estiloEnlaceSeccion(false), ...estiloBtn }}>
           <IconoTema nombre={cfg.icono || 'por_defecto'} porDefecto={x.icono} />{texto}
         </Link>
