@@ -612,12 +612,12 @@
           <em>Su primer show sold out</em>
         </div>
       </div>
-      <button type="button" class="play" id="play" aria-label="Reproducir el video">
+      <button type="button" class="play" id="play" aria-label="Ver el video en YouTube">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>
       </button>
-      <span class="video-rotulo">Reproducir</span>
+      <span class="video-rotulo">Ver en YouTube</span>
     </div>
-    <p class="credito-video">Video: «JUICE WRLD SOLD OUT FIRST SHOW EVER – All Girls Are the Same (New Jersey)», de Concert Crave en YouTube.</p>
+    <p class="credito-video">Video: «JUICE WRLD SOLD OUT FIRST SHOW EVER – All Girls Are the Same (New Jersey)», de Concert Crave. Se abre en YouTube: el dueño de los derechos no permite verlo fuera de allí.</p>
   </section>
 </main>
 
@@ -818,16 +818,10 @@
 
   /* El video: sólo se carga el reproductor cuando alguien toca «reproducir» */
   var video = document.getElementById('video');
-  function reproducir() {
-    if (!video || video.classList.contains('sonando')) return;
-    video.classList.add('sonando');
-    var f = document.createElement('iframe');
-    f.title = 'Juice WRLD: All Girls Are the Same, en vivo';
-    f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
-    f.allowFullscreen = true;
-    f.src = 'https://www.youtube-nocookie.com/embed/ODgBJ2aDJAY?autoplay=1&rel=0&modestbranding=1&playsinline=1';
-    video.appendChild(f);
-  }
+  /* Este video no se puede reproducir incrustado: el dueño de los derechos
+     (LatinAutor - UMPG) bloqueó su reproducción fuera de YouTube. Se abre en
+     YouTube, en una pestaña nueva, con la confirmación de GESTEK. */
+  function reproducir() { GESTEK.externo('https://www.youtube.com/watch?v=ODgBJ2aDJAY'); }
   if (video) video.addEventListener('click', reproducir);
 
   document.addEventListener('click', function (e) {
