@@ -1,0 +1,1 @@
+import{u as o}from"./vendor-router-Dt81Sfk9.js";const e=Object.freeze({desdeExplorador:!0}),s=r=>(r==null?void 0:r.desdeExplorador)===!0;function n(){const{state:r}=o();return s(r)}const d=r=>r?{state:e}:{};export{e as E,d as a,n as u};
