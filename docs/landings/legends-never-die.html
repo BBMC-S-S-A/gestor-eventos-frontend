@@ -317,6 +317,57 @@
   .video iframe{position:absolute;inset:0;width:100%;height:100%;border:0;z-index:3}
   .credito-video{margin:16px auto 0;font-size:12px;color:var(--suave);max-width:900px}
 
+  /* ── El Coliseo en 3D ── */
+  .coliseo{padding-bottom:clamp(40px,5vw,80px)}
+  .coliseo-cab{display:flex;align-items:end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:24px}
+  .coliseo-cab h2{font-size:clamp(40px,5.4vw,104px);margin:0}
+  .coliseo-cab p{margin:0;color:var(--suave);max-width:520px}
+  .escena3d{position:relative;height:min(86vh,calc(var(--vh) * .86));min-height:460px;border-radius:18px;overflow:hidden;border:1px solid rgba(255,214,10,.3);
+            background:radial-gradient(70% 60% at 50% 30%,#141a20,#05060a);box-shadow:0 40px 120px -50px rgba(255,214,10,.4)}
+  #lienzo3d{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+  #lienzo3d.apunta{cursor:pointer}
+  .barra3d{position:absolute;left:14px;right:14px;top:14px;display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start;justify-content:space-between;pointer-events:none}
+  .modos{display:flex;gap:4px;padding:4px;border-radius:999px;background:rgba(6,7,10,.75);border:1px solid var(--linea);pointer-events:auto}
+  .modo{border:0;background:none;color:var(--suave);font:800 12px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:9px 14px;border-radius:999px;cursor:pointer}
+  .modo.activo{background:var(--amarillo);color:#14110a}
+  .leyenda3d{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;pointer-events:auto}
+  .leyenda3d button{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--linea);background:rgba(6,7,10,.75);color:var(--texto);font:600 12px Inter,sans-serif;padding:7px 11px;border-radius:999px;cursor:pointer}
+  .leyenda3d button i{width:10px;height:10px;border-radius:50%;display:inline-block}
+  .leyenda3d button.apagada{opacity:.4}
+  .leyenda3d span{display:inline-flex;align-items:center;gap:7px;color:var(--suave);font:600 12px Inter,sans-serif;padding:7px 4px}
+  .etiquetas3d{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+  .etq{position:absolute;transform:translate(-50%,-100%);white-space:nowrap;font:800 11px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#14110a;
+       background:var(--amarillo);padding:5px 9px;border-radius:6px;box-shadow:0 6px 18px rgba(0,0,0,.5)}
+  .etq::after{content:"";position:absolute;left:50%;bottom:-5px;margin-left:-5px;border:5px solid transparent;border-top-color:var(--amarillo);border-bottom:0}
+  .etq.zona{background:rgba(6,7,10,.85);color:var(--texto);border:1px solid rgba(255,214,10,.45)}
+  .etq.zona::after{border-top-color:rgba(255,214,10,.45)}
+  .etq small{display:block;font-weight:600;letter-spacing:.04em;text-transform:none;opacity:.8}
+  .cargando3d{position:absolute;inset:0;display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;color:var(--suave);font-weight:700;background:rgba(5,6,10,.6)}
+  .cargando3d span{width:42px;height:42px;border-radius:50%;border:3px solid rgba(255,214,10,.25);border-top-color:var(--amarillo);animation:gira3d 1s linear infinite}
+  @keyframes gira3d{to{transform:rotate(360deg)}}
+  .cargando3d.listo{display:none}
+  .pista3d{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);margin:0;padding:7px 12px;border-radius:999px;background:rgba(6,7,10,.7);color:var(--suave);font-size:12px;white-space:nowrap;pointer-events:none}
+  .panel3d{position:absolute;left:14px;bottom:14px;max-width:min(420px,calc(100% - 28px));padding:16px 18px;border-radius:14px;background:rgba(8,9,13,.9);border:1px solid rgba(255,214,10,.45);
+           box-shadow:0 20px 50px rgba(0,0,0,.6);display:flex;flex-direction:column;gap:4px;animation:sube-panel .35s cubic-bezier(.2,.7,.2,1)}
+  @keyframes sube-panel{from{opacity:0;transform:translateY(14px)}}
+  .panel3d[hidden]{display:none}
+  .p3-botones [hidden]{display:none}
+  .p3-seccion{font:800 11px Inter,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--amarillo)}
+  .p3-nombre{font-family:Anton,sans-serif;font-weight:400;font-size:30px;line-height:1.05}
+  .p3-boleta{color:var(--suave);font-size:14px}
+  .p3-botones{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .p3-botones .btn{min-height:42px;padding:0 16px;font-size:12px}
+  .p3-botones .btn[disabled]{opacity:.45;cursor:default}
+  .escena3d.dentro .pista3d{display:none}
+  @media (max-width:640px){
+    .escena3d{height:78vh}
+    .barra3d{flex-direction:column}
+    .leyenda3d{justify-content:flex-start}
+    .pista3d{display:none}
+    .panel3d{left:10px;right:10px;bottom:10px;max-width:none}
+    .p3-nombre{font-size:24px}
+  }
+
   /* Entradas animadas */
   .entra{opacity:0;transform:translateY(24px);animation:entra .9s cubic-bezier(.2,.7,.2,1) forwards}
   .entra.d1{animation-delay:.1s}.entra.d2{animation-delay:.25s}.entra.d3{animation-delay:.4s}.entra.d4{animation-delay:.55s}.entra.d5{animation-delay:.7s}
@@ -340,6 +391,7 @@
     <a class="solo-escritorio" href="#boletas">Entradas</a>
     <a class="solo-escritorio" href="#programa">Programa</a>
     <a class="solo-escritorio" href="#cartel">Cartel</a>
+    <a class="solo-escritorio" href="#coliseo" data-coliseo="mapa">Mapa</a>
     <a class="solo-escritorio" href="#llegar">Cómo llegar</a>
     <button type="button" data-gestek="explorar" id="btn-explorar" hidden>Explorar eventos</button>
     <button type="button" data-gestek="mi-entrada">Mi entrada</button>
@@ -384,7 +436,7 @@
       <img data-img="mano-der" alt="" hidden><svg viewBox="0 0 220 170" aria-hidden="true"><path fill="#2a2f33" d="M0 150 C30 120 60 112 82 104 L96 40 C98 26 112 24 114 38 L118 92 L140 22 C144 8 160 10 158 26 L148 96 L176 44 C182 32 196 36 192 50 L170 112 L204 86 C214 80 222 90 214 100 L168 150 C140 170 60 172 0 170 Z"/></svg>
     </div>
     <div class="panel-cuenta"><span class="rotulo">Faltan</span><div class="cuenta" id="cuenta" aria-label="Cuenta regresiva"></div></div>
-    <div class="panel-entrada"><a class="btn-3d" href="#boletas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4z"/><path d="M13 6v12" stroke-dasharray="2 2"/></svg>Conseguir mi entrada</a></div>
+    <div class="panel-entrada"><a class="btn-3d" href="#coliseo" data-coliseo="comprar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4z"/><path d="M13 6v12" stroke-dasharray="2 2"/></svg>Conseguir mi entrada</a></div>
     <a class="baja" href="#homenaje">Baja</a>
   </div>
 
@@ -436,9 +488,39 @@
     <div class="boletas" id="lista-boletas"></div>
   </section>
 
+  <section id="coliseo" class="coliseo">
+    <div class="coliseo-cab revelar">
+      <div><span class="num">02 · ELIGE TU LUGAR</span><h2 class="display">El Coliseo en 3D</h2></div>
+      <p>Mira el coliseo desde arriba, toca una silla y entra a verla: así se verá la tarima desde ahí. Cuando te guste, consíguela.</p>
+    </div>
+    <div class="escena3d" id="escena3d">
+      <canvas id="lienzo3d" aria-label="Modelo 3D del Coliseo MedPlus"></canvas>
+      <div class="etiquetas3d" id="etiquetas3d" aria-hidden="true"></div>
+      <div class="barra3d">
+        <div class="modos" role="tablist">
+          <button type="button" role="tab" class="modo activo" data-modo="comprar">Elegir silla</button>
+          <button type="button" role="tab" class="modo" data-modo="mapa">Mapa del evento</button>
+        </div>
+        <div class="leyenda3d" id="leyenda3d"></div>
+      </div>
+      <div class="cargando3d" id="cargando3d"><span></span>Armando el coliseo…</div>
+      <p class="pista3d" id="pista3d">Arrastra para girar · rueda o pellizca para acercar · toca una silla</p>
+      <div class="panel3d" id="panel3d" hidden>
+        <span class="p3-seccion" id="p3-seccion"></span>
+        <strong class="p3-nombre" id="p3-nombre"></strong>
+        <span class="p3-boleta" id="p3-boleta"></span>
+        <div class="p3-botones">
+          <button type="button" class="btn btn-2" id="p3-ver">Ver desde aquí</button>
+          <button type="button" class="btn btn-1" id="p3-conseguir">Conseguir esta silla</button>
+          <button type="button" class="btn btn-2" id="p3-volver" hidden>Volver al coliseo</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section id="programa" class="partida">
     <div class="titulo revelar">
-      <div><span class="num">02 · PROGRAMA</span><h2 class="display">La noche, hora a hora</h2></div>
+      <div><span class="num">03 · PROGRAMA</span><h2 class="display">La noche, hora a hora</h2></div>
       <p id="programa-fecha"></p>
     </div>
     <div class="agenda revelar" id="lista-agenda"></div>
@@ -446,7 +528,7 @@
 
   <section id="cartel">
     <div class="titulo revelar">
-      <div><span class="num">03 · CARTEL</span><h2 class="display">Quién se sube</h2></div>
+      <div><span class="num">04 · CARTEL</span><h2 class="display">Quién se sube</h2></div>
     </div>
     <div class="cartel" id="lista-cartel"></div>
   </section>
@@ -454,7 +536,7 @@
   <section id="batalla" hidden>
     <div class="batalla revelar">
       <div>
-        <span class="num">04 · FREESTYLE</span>
+        <span class="num">05 · FREESTYLE</span>
         <h2 class="display" style="font-size:clamp(40px,6vw,76px);margin:8px 0 14px" id="batalla-nombre"></h2>
         <p style="color:var(--suave);max-width:460px" id="batalla-texto"></p>
         <div class="botones" style="margin-top:22px">
@@ -467,14 +549,14 @@
 
   <section id="stands" hidden>
     <div class="titulo revelar">
-      <div><span class="num">05 · EN EL COLISEO</span><h2 class="display">Barra, merch y más</h2></div>
+      <div><span class="num">06 · EN EL COLISEO</span><h2 class="display">Barra, merch y más</h2></div>
     </div>
     <div class="stands" id="lista-stands"></div>
   </section>
 
   <section id="llegar" class="partida llegar">
     <div class="titulo revelar">
-      <div><span class="num">06 · CÓMO LLEGAR</span><h2 class="display">Rumbo al Coliseo</h2></div>
+      <div><span class="num">07 · CÓMO LLEGAR</span><h2 class="display">Rumbo al Coliseo</h2></div>
       <p>Coliseo MedPlus · Calle 80, km 1,5, vía Cota (zona de Siberia), saliendo de Bogotá por la Calle 80.</p>
       <figure class="foto-lugar">
         <img data-img="coliseo" alt="Fachada del Coliseo MedPlus" loading="lazy">
@@ -498,7 +580,7 @@
 
   <section class="faq partida" id="faq">
     <div class="titulo revelar">
-      <div><span class="num">07 · PREGUNTAS</span><h2 class="display">Antes de venir</h2></div>
+      <div><span class="num">08 · PREGUNTAS</span><h2 class="display">Antes de venir</h2></div>
       <figure class="preguntas-foto">
         <img data-img="coliseo-interior" alt="Interior del Coliseo MedPlus" loading="lazy">
         <figcaption>Foto: Futbolero44 · CC BY-SA 4.0 · Wikimedia Commons</figcaption>
@@ -621,7 +703,10 @@
     document.getElementById('lista-boletas').innerHTML = (ev.boletas || []).map(function (b, i) {
       var d = b.diseno || null;
       var vende = b.estado === 'disponible' || b.estado === 'pocas';
-      var boton = vende || (b.estado === 'agotada' && b.lista_espera)
+      var conSillas = vende && ev.plano && (ev.plano.sillas || []).some(function (x) { return x.boleta === b.id && x.libre; });
+      var boton = conSillas
+        ? '<button type="button" class="btn" data-coliseo="comprar" data-boleta-3d="' + esc(b.id) + '">Elegir mi silla</button>'
+        : vende || (b.estado === 'agotada' && b.lista_espera)
         ? '<button type="button" class="btn" data-gestek="registrar" data-boleta="' + esc(b.id) + '">' + (vende ? 'Quiero ir' : 'Lista de espera') + '</button>'
         : '<button type="button" class="btn" disabled>' + (b.estado === 'agotada' ? 'Sold out' : 'No disponible') + '</button>';
       var cinta = d && d.etiqueta ? d.etiqueta : (b.estado === 'pocas' ? 'Últimas' : '');
@@ -745,6 +830,13 @@
   }
   if (video) video.addEventListener('click', reproducir);
 
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest && e.target.closest('[data-coliseo]');
+    if (!el || !window.coliseo) return;
+    e.preventDefault();
+    window.coliseo.abrir(el.getAttribute('data-coliseo'), el.getAttribute('data-boleta-3d') || null);
+  });
+
   function contexto(c) {
     var ex = document.getElementById('btn-explorar');
     if (ex) ex.hidden = !(c && c.desde_explorador === true);
@@ -757,5 +849,359 @@
   GESTEK.on('contexto', contexto);
 })();
 </script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+/* El Coliseo MedPlus en 3D. Las sillas salen de GESTEK.evento.plano (libres y
+   ocupadas reales); al conseguir una, GESTEK la retiene y abre su formulario. */
+const caja = document.getElementById('escena3d');
+let arrancado = false;
+const io3 = new IntersectionObserver((es) => {
+  if (es.some(e => e.isIntersecting) && !arrancado) { arrancado = true; io3.disconnect(); arrancar(); }
+}, { rootMargin: '400px' });
+io3.observe(caja);
+/* Lo que se pide antes de que cargue (un botón de boleta, el mapa) se guarda */
+let pedido = null;
+window.coliseo = { abrir: (modo, boleta) => { pedido = { modo, boleta }; caja.scrollIntoView({ behavior: 'smooth', block: 'center' }); if (!arrancado) { arrancado = true; io3.disconnect(); arrancar(); } } };
+
+async function arrancar() {
+  const THREE = await import('three');
+  const { OrbitControls } = await import('three/addons/controls/OrbitControls.js');
+  const lienzo = document.getElementById('lienzo3d');
+  const capaEtq = document.getElementById('etiquetas3d');
+  const amarillo = 0xffd60a;
+
+  const renderer = new THREE.WebGLRenderer({ canvas: lienzo, antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.shadowMap.enabled = true;
+  const escena = new THREE.Scene();
+  escena.background = new THREE.Color(0x05060a);
+  escena.fog = new THREE.Fog(0x05060a, 120, 260);
+  const camara = new THREE.PerspectiveCamera(50, 1, 0.1, 600);
+  camara.position.set(0, 62, 62);
+  const ctl = new OrbitControls(camara, lienzo);
+  ctl.target.set(0, 0, -16); ctl.enableDamping = true; ctl.maxPolarAngle = 1.38; ctl.minDistance = 30; ctl.maxDistance = 200;
+  ctl.update();
+
+  /* ── Luz ── */
+  escena.add(new THREE.HemisphereLight(0x8899aa, 0x0a0a10, 0.55));
+  const foco = new THREE.SpotLight(0xffffff, 900, 220, 0.75, 0.4, 1.2);
+  foco.position.set(0, 60, 40); foco.target.position.set(0, 0, -10); foco.castShadow = true;
+  escena.add(foco, foco.target);
+  [-14, 0, 14].forEach((x, i) => {
+    const l = new THREE.PointLight(i === 1 ? amarillo : 0x8b5cf6, 260, 70, 1.6);
+    l.position.set(x, 14, -46); escena.add(l);
+  });
+
+  const mat = (c, extra) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.8, metalness: 0.1, ...(extra || {}) });
+
+  /* ── El recinto: piso, muro ovalado, graderías, tarima y pantalla ── */
+  const piso = new THREE.Mesh(new THREE.PlaneGeometry(90, 120), mat(0x1a1d22));
+  piso.rotation.x = -Math.PI / 2; piso.receiveShadow = true; escena.add(piso);
+  const anillo = new THREE.Mesh(new THREE.RingGeometry(1, 1.03, 128), mat(amarillo, { emissive: amarillo, emissiveIntensity: 0.6 }));
+  anillo.rotation.x = -Math.PI / 2; anillo.scale.set(62, 80, 1); anillo.position.y = 0.05; escena.add(anillo);
+
+  /* Graderías a los lados: escalones del muro hacia afuera */
+  const zonasGrada = [];
+  [['Gradería Norte', -1], ['Gradería Sur', 1]].forEach(([nombre, lado]) => {
+    const g = new THREE.Group();
+    for (let i = 0; i < 12; i++) {
+      const esc = new THREE.Mesh(new THREE.BoxGeometry(3.2, 1.2 + i * 1.2, 96), mat(i % 2 ? 0x2a2e35 : 0x30353d));
+      esc.position.set(lado * (36 + i * 3.2), (1.2 + i * 1.2) / 2, -4);
+      esc.castShadow = true; esc.receiveShadow = true;
+      g.add(esc);
+    }
+    /* el público, como puntos de color sobre los escalones */
+    const pts = []; const cols = [];
+    for (let i = 0; i < 1400; i++) {
+      const fila = Math.floor(Math.random() * 12);
+      pts.push(lado * (36 + fila * 3.2 + (Math.random() - .5) * 2.4), 1.2 + fila * 1.2 + 0.7, -50 + Math.random() * 92);
+      const c = new THREE.Color().setHSL(Math.random(), 0.4, 0.35 + Math.random() * 0.2); cols.push(c.r, c.g, c.b);
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+    geo.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3));
+    g.add(new THREE.Points(geo, new THREE.PointsMaterial({ size: 0.7, vertexColors: true })));
+    g.userData = { zona: nombre, lado };
+    escena.add(g); zonasGrada.push(g);
+  });
+
+  /* La tarima, la pasarela y la pantalla con el 999 */
+  const tarima = new THREE.Mesh(new THREE.BoxGeometry(34, 2.4, 12), mat(0x111317)); tarima.position.set(0, 1.2, -50); tarima.castShadow = true; escena.add(tarima);
+  const borde = new THREE.Mesh(new THREE.BoxGeometry(34.4, 0.25, 12.4), mat(amarillo, { emissive: amarillo, emissiveIntensity: 1.2 })); borde.position.set(0, 2.45, -50); escena.add(borde);
+  const lienzoPantalla = document.createElement('canvas'); lienzoPantalla.width = 1024; lienzoPantalla.height = 384;
+  const cx = lienzoPantalla.getContext('2d');
+  const pintarPantalla = (t) => {
+    const g = cx.createLinearGradient(0, 0, 1024, 384); g.addColorStop(0, '#0b0d12'); g.addColorStop(1, '#1d1606');
+    cx.fillStyle = g; cx.fillRect(0, 0, 1024, 384);
+    cx.save(); cx.globalAlpha = 0.25 + 0.15 * Math.sin(t / 600);
+    for (let r = 40; r < 600; r += 46) { cx.strokeStyle = '#ffd60a'; cx.lineWidth = 3; cx.beginPath(); cx.ellipse(512, 250, r, r * 0.32, 0, 0, Math.PI * 2); cx.stroke(); }
+    cx.restore();
+    cx.fillStyle = '#ffd60a'; cx.font = 'bold 170px Anton, Impact, sans-serif'; cx.textAlign = 'center'; cx.shadowColor = '#ffd60a'; cx.shadowBlur = 30;
+    cx.fillText('999', 512, 210); cx.shadowBlur = 0; cx.fillStyle = '#f2f5f7'; cx.font = 'bold 44px Inter, sans-serif'; cx.fillText('LEGENDS NEVER DIE', 512, 300);
+  };
+  pintarPantalla(0);
+  const texPantalla = new THREE.CanvasTexture(lienzoPantalla);
+  const pantalla = new THREE.Mesh(new THREE.PlaneGeometry(36, 13.5), new THREE.MeshBasicMaterial({ map: texPantalla }));
+  pantalla.position.set(0, 12, -56); escena.add(pantalla);
+  [-21, 21].forEach(x => { const t = new THREE.Mesh(new THREE.BoxGeometry(1.2, 22, 1.2), mat(0x22252b)); t.position.set(x, 11, -55); escena.add(t); });
+
+  /* Barra, comida, merch y baños al fondo; las puertas */
+  const puestos = [
+    { n: 'Barra Lucid Dreams', d: 'Bebidas y cócteles', x: -24, z: 58, c: 0x8b5cf6 },
+    { n: 'Food truck Wishing Well', d: 'Comida toda la noche', x: 0, z: 60, c: 0xf97316 },
+    { n: '999 Merch Oficial', d: 'Camisetas y vinilos', x: 24, z: 58, c: amarillo },
+    { n: 'Baños', d: 'Norte y sur', x: -40, z: 44, c: 0x64748b },
+  ];
+  puestos.forEach(p => {
+    const b = new THREE.Mesh(new THREE.BoxGeometry(10, 4, 5), mat(p.c, { emissive: p.c, emissiveIntensity: 0.25 }));
+    b.position.set(p.x, 2, p.z); b.castShadow = true; escena.add(b);
+  });
+
+  /* ── Las sillas reales ── */
+  const ev0 = (window.GESTEK && GESTEK.evento) || {};
+  const PALETA = [0xffd60a, 0xef4444, 0x22d3ee, 0xa78bfa, 0x34d399, 0xf97316];
+  const boletas = ev0.boletas || [];
+  const colorBoleta = new Map();
+  boletas.forEach((b, i) => {
+    const a = b.diseno && b.diseno.colores && b.diseno.colores.acento;
+    const c = a && /^#[0-9a-f]{6}$/i.test(a) && a.toLowerCase() !== '#1b1504' ? parseInt(a.slice(1), 16) : PALETA[i % PALETA.length];
+    colorBoleta.set(b.id, c);
+  });
+  /* Dos boletas con el mismo color se distinguen: la que se repite toma otro */
+  const usados = new Set();
+  [...colorBoleta.keys()].forEach((id, i) => { let c = colorBoleta.get(id); if (usados.has(c)) { c = PALETA[(i + 2) % PALETA.length]; colorBoleta.set(id, c); } usados.add(c); });
+  const OCUPADA = 0x3a3f47, SELECCION = 0xffffff;
+
+  const plano = ev0.plano || { secciones: [], sillas: [] };
+  const seccionDe = new Map((plano.secciones || []).map(s => [s.id, s]));
+  const sillas = []; // { dato, pos: Vector3, tipo }
+  const filaYNumero = (s) => {
+    if (s.fila && s.numero) return [s.fila, parseInt(s.numero, 10)];
+    const m = /([A-Z])\s*-?\s*(\d+)/i.exec(s.nombre || '');
+    return m ? [m[1].toUpperCase(), parseInt(m[2], 10)] : [null, null];
+  };
+  /* Por sección, según lo que es: mesas en la pista VIP, butacas en la platea, rejilla para el resto */
+  const porSeccion = new Map();
+  (plano.sillas || []).forEach(s => { const k = s.seccion || 'sin'; if (!porSeccion.has(k)) porSeccion.set(k, []); porSeccion.get(k).push(s); });
+  for (const [sid, lista] of porSeccion) {
+    const nom = (seccionDe.get(sid) || {}).nombre || '';
+    if (/vip|mesa/i.test(nom) || lista.every(s => s.tipo === 'mesa')) {
+      lista.forEach((s, i) => { const col = i % 4, fila = Math.floor(i / 4); sillas.push({ dato: s, tipo: 'mesa', pos: new THREE.Vector3(-18 + col * 12, 0, -38 + fila * 8) }); });
+    } else {
+      const filas = [...new Set(lista.map(s => filaYNumero(s)[0]).filter(Boolean))].sort();
+      lista.forEach((s, i) => {
+        let [f, n] = filaYNumero(s);
+        let fi = f ? filas.indexOf(f) : Math.floor(i / 14); if (!n) n = (i % 14) + 1;
+        const ancho = Math.max(...lista.map(x => filaYNumero(x)[1] || 14));
+        sillas.push({ dato: s, tipo: 'silla', pos: new THREE.Vector3((n - (ancho + 1) / 2) * 1.9, fi * 0.45, -10 + fi * 2.6) });
+      });
+    }
+  }
+  /* Instancias: una malla para butacas y otra para mesas */
+  const geoSilla = new THREE.BoxGeometry(1.3, 1.1, 1.2); geoSilla.translate(0, 0.55, 0);
+  const geoMesa = new THREE.CylinderGeometry(2.1, 2.1, 1.1, 28); geoMesa.translate(0, 0.55, 0);
+  const butacas = sillas.filter(s => s.tipo === 'silla'), mesas = sillas.filter(s => s.tipo === 'mesa');
+  const mallaB = new THREE.InstancedMesh(geoSilla, new THREE.MeshStandardMaterial({ roughness: 0.6 }), Math.max(1, butacas.length));
+  const mallaM = new THREE.InstancedMesh(geoMesa, new THREE.MeshStandardMaterial({ roughness: 0.5 }), Math.max(1, mesas.length));
+  mallaB.count = butacas.length; mallaM.count = mesas.length;
+  const m4 = new THREE.Matrix4();
+  butacas.forEach((s, i) => { m4.makeTranslation(s.pos.x, s.pos.y, s.pos.z); mallaB.setMatrixAt(i, m4); s.malla = mallaB; s.i = i; });
+  mesas.forEach((s, i) => { m4.makeTranslation(s.pos.x, s.pos.y, s.pos.z); mallaM.setMatrixAt(i, m4); s.malla = mallaM; s.i = i;
+    for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2 + Math.PI / 4; const ch = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.9, 0.9), mat(0x2a2e35)); ch.position.set(s.pos.x + Math.cos(a) * 3, 0.45, s.pos.z + Math.sin(a) * 3); escena.add(ch); } });
+  escena.add(mallaB, mallaM);
+
+  let filtro = null, elegida = null, encima = null;
+  const color = new THREE.Color();
+  function pintarSillas() {
+    sillas.forEach(s => {
+      let c = s.dato.libre ? (colorBoleta.get(s.dato.boleta) || 0x9ca3af) : OCUPADA;
+      if (filtro && s.dato.boleta !== filtro && s.dato.libre) c = 0x22262c;
+      if (encima === s && s.dato.libre) color.set(c).offsetHSL(0, 0, 0.18); else color.set(c);
+      if (elegida === s) color.set(SELECCION);
+      s.malla.setColorAt(s.i, color);
+    });
+    [mallaB, mallaM].forEach(m => { if (m.instanceColor) m.instanceColor.needsUpdate = true; });
+  }
+  pintarSillas();
+
+  /* ── La leyenda: una pastilla por boleta con sillas (filtra), y ocupada ── */
+  const leyenda = document.getElementById('leyenda3d');
+  function pintarLeyenda() {
+    const conSillas = new Set(sillas.map(s => s.dato.boleta));
+    leyenda.innerHTML = boletas.filter(b => conSillas.has(b.id)).map(b =>
+      '<button type="button" data-filtro="' + b.id.replace(/"/g, '') + '"' + (filtro && filtro !== b.id ? ' class="apagada"' : '') + '><i style="background:#' +
+      (colorBoleta.get(b.id) || 0).toString(16).padStart(6, '0') + '"></i>' + esc3(b.nombre) + ' · ' + esc3(b.precio_formateado) + '</button>').join('') +
+      '<span><i style="width:10px;height:10px;border-radius:50%;display:inline-block;background:#3a3f47"></i>Ocupada</span>';
+  }
+  function esc3(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+  leyenda.addEventListener('click', e => {
+    const b = e.target.closest('[data-filtro]'); if (!b) return;
+    filtro = filtro === b.dataset.filtro ? null : b.dataset.filtro; pintarLeyenda(); pintarSillas();
+  });
+  pintarLeyenda();
+
+  /* ── Etiquetas del mapa del evento ── */
+  const etqs = [
+    { t: 'Tarima', p: new THREE.Vector3(0, 6, -50), principal: true },
+    { t: 'Pista VIP', d: 'Mesas para 4', p: new THREE.Vector3(0, 4, -30) },
+    { t: 'Platea', d: 'Sillas numeradas', p: new THREE.Vector3(0, 5, -2) },
+    { t: 'Gradería Norte', d: 'General', p: new THREE.Vector3(-46, 16, -4) },
+    { t: 'Gradería Sur', d: 'General', p: new THREE.Vector3(46, 16, -4) },
+    ...puestos.map(p => ({ t: p.n, d: p.d, p: new THREE.Vector3(p.x, 6, p.z) })),
+    { t: 'Puerta 1 · Calle 80', d: 'Gradería', p: new THREE.Vector3(-30, 3, 72) },
+    { t: 'Puerta VIP', d: 'Platea y mesas · parqueadero', p: new THREE.Vector3(30, 3, 72) },
+  ];
+  etqs.forEach(e => { e.el = document.createElement('div'); e.el.className = 'etq' + (e.principal ? '' : ' zona'); e.el.innerHTML = esc3(e.t) + (e.d ? '<small>' + esc3(e.d) + '</small>' : ''); capaEtq.appendChild(e.el); });
+  let modo = 'comprar';
+  function ponerModo(m) {
+    modo = m;
+    document.querySelectorAll('.modo').forEach(b => b.classList.toggle('activo', b.dataset.modo === m));
+    capaEtq.style.display = m === 'mapa' ? '' : 'none';
+    document.getElementById('p3-conseguir').textContent = m === 'mapa' ? 'Ir por mi boleta con esta silla' : 'Conseguir esta silla';
+  }
+  document.querySelectorAll('.modo').forEach(b => b.addEventListener('click', () => ponerModo(b.dataset.modo)));
+  ponerModo('comprar');
+
+  /* ── Elegir con el puntero ── */
+  const rc = new THREE.Raycaster(); const ptr = new THREE.Vector2();
+  const tocado = (ev) => {
+    const r = lienzo.getBoundingClientRect();
+    ptr.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
+    rc.setFromCamera(ptr, camara);
+    const h = rc.intersectObjects([mallaB, mallaM, ...zonasGrada], true)[0];
+    if (!h) return null;
+    if (h.object === mallaB) return butacas[h.instanceId];
+    if (h.object === mallaM) return mesas[h.instanceId];
+    let o = h.object; while (o && !o.userData.zona) o = o.parent;
+    return o ? { grada: o, punto: h.point } : null;
+  };
+  let abajo = null;
+  lienzo.addEventListener('pointerdown', e => { abajo = { x: e.clientX, y: e.clientY }; });
+  lienzo.addEventListener('pointermove', e => {
+    if (dentro) return;
+    const t = tocado(e); const s = t && !t.grada ? t : null;
+    if (s !== encima) { encima = s; pintarSillas(); }
+    lienzo.classList.toggle('apunta', Boolean(t));
+  });
+  lienzo.addEventListener('pointerup', e => {
+    if (!abajo || Math.hypot(e.clientX - abajo.x, e.clientY - abajo.y) > 6 || dentro) return;
+    const t = tocado(e); if (!t) return;
+    if (t.grada) elegirGrada(t.grada, t.punto); else elegir(t);
+  });
+
+  const panel = document.getElementById('panel3d');
+  const bVer = document.getElementById('p3-ver'), bConseguir = document.getElementById('p3-conseguir'), bVolver = document.getElementById('p3-volver');
+  let actual = null; // { silla } o { grada, punto }
+  function mostrarPanel(sec, nombre, boleta, puede) {
+    document.getElementById('p3-seccion').textContent = sec;
+    document.getElementById('p3-nombre').textContent = nombre;
+    document.getElementById('p3-boleta').textContent = boleta;
+    bConseguir.disabled = !puede; panel.hidden = false;
+  }
+  const boletaDe = (id) => boletas.find(b => b.id === id);
+  function elegir(s) {
+    elegida = s; actual = { silla: s }; pintarSillas();
+    const sec = (seccionDe.get(s.dato.seccion) || {}).nombre || 'Silla';
+    const b = boletaDe(s.dato.boleta);
+    mostrarPanel(sec, s.dato.nombre, s.dato.libre ? (b ? b.nombre + ' · ' + b.precio_formateado : 'Sin boleta a la venta') : 'Ya está ocupada', s.dato.libre && Boolean(b));
+  }
+  function elegirGrada(g, punto) {
+    elegida = null; pintarSillas();
+    actual = { grada: g, punto };
+    const b = boletas.find(x => /grader/i.test(x.nombre));
+    mostrarPanel('Zona general', g.userData.zona, b ? b.nombre + ' · ' + b.precio_formateado + ' · sin silla numerada' : 'General', Boolean(b));
+  }
+  bConseguir.addEventListener('click', () => {
+    if (!actual) return;
+    if (actual.silla) GESTEK.registrar(actual.silla.dato.boleta, { espacio: actual.silla.dato.id });
+    else { const b = boletas.find(x => /grader/i.test(x.nombre)); if (b) GESTEK.registrar(b.id); }
+  });
+
+  /* ── Entrar a la silla: la cámara vuela y se pone a la altura de los ojos ── */
+  let dentro = false, vuelo = null, mirada = { yaw: 0, pitch: 0 };
+  const objetivoTarima = new THREE.Vector3(0, 7, -52);
+  function volar(aPos, aMira, ms, alFinal) {
+    vuelo = { t0: performance.now(), ms, dePos: camara.position.clone(), deMira: ctl.target.clone(), aPos, aMira, alFinal };
+  }
+  bVer.addEventListener('click', () => {
+    if (!actual) return;
+    const ojo = actual.silla ? actual.silla.pos.clone().add(new THREE.Vector3(0, actual.silla.tipo === 'mesa' ? 2.2 : 1.9, 0.6))
+      : new THREE.Vector3(actual.punto.x, actual.punto.y + 1.8, actual.punto.z);
+    ctl.enabled = false; dentro = true; caja.classList.add('dentro');
+    const dir = objetivoTarima.clone().sub(ojo);
+    mirada = { yaw: Math.atan2(dir.x, -dir.z), pitch: Math.atan2(dir.y, Math.hypot(dir.x, dir.z)) };
+    volar(ojo, objetivoTarima.clone(), 1600, () => {});
+    bVer.hidden = true; bVolver.hidden = false;
+  });
+  bVolver.addEventListener('click', salir);
+  function salir() {
+    dentro = false; caja.classList.remove('dentro');
+    volar(new THREE.Vector3(0, 62, 62), new THREE.Vector3(0, 0, -16), 1400, () => { ctl.enabled = true; });
+    bVer.hidden = false; bVolver.hidden = true;
+  }
+  /* Dentro: arrastrar mira alrededor (girar la cabeza) */
+  let girando = null;
+  lienzo.addEventListener('pointerdown', e => { if (dentro && !vuelo) { girando = { x: e.clientX, y: e.clientY, yaw: mirada.yaw, pitch: mirada.pitch }; lienzo.setPointerCapture(e.pointerId); } });
+  lienzo.addEventListener('pointermove', e => {
+    if (!girando) return;
+    mirada.yaw = girando.yaw - (e.clientX - girando.x) * 0.005;
+    mirada.pitch = Math.max(-0.9, Math.min(0.9, girando.pitch + (e.clientY - girando.y) * 0.004));
+  });
+  lienzo.addEventListener('pointerup', () => { girando = null; });
+
+  /* ── Tamaño y bucle ── */
+  function medir() {
+    const w = caja.clientWidth, h = caja.clientHeight;
+    renderer.setSize(w, h, false); camara.aspect = w / h; camara.updateProjectionMatrix();
+  }
+  new ResizeObserver(medir).observe(caja); medir();
+  const v = new THREE.Vector3();
+  const ease = (t) => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  let ultimaPantalla = 0;
+  function cuadro(t) {
+    if (vuelo) {
+      const k = Math.min(1, (t - vuelo.t0) / vuelo.ms), e = ease(k);
+      camara.position.lerpVectors(vuelo.dePos, vuelo.aPos, e);
+      ctl.target.lerpVectors(vuelo.deMira, vuelo.aMira, e);
+      camara.lookAt(ctl.target);
+      if (k >= 1) { const f = vuelo.alFinal; vuelo = null; if (f) f(); }
+    } else if (dentro) {
+      const d = new THREE.Vector3(Math.sin(mirada.yaw) * Math.cos(mirada.pitch), Math.sin(mirada.pitch), -Math.cos(mirada.yaw) * Math.cos(mirada.pitch));
+      camara.lookAt(camara.position.clone().add(d));
+    } else ctl.update();
+    if (t - ultimaPantalla > 80) { pintarPantalla(t); texPantalla.needsUpdate = true; ultimaPantalla = t; }
+    borde.material.emissiveIntensity = 1 + 0.4 * Math.sin(t / 300);
+    if (modo === 'mapa') {
+      const r = caja.getBoundingClientRect();
+      etqs.forEach(e => {
+        v.copy(e.p).project(camara);
+        const fuera = v.z > 1 || Math.abs(v.x) > 1.1 || Math.abs(v.y) > 1.1;
+        e.el.style.display = fuera ? 'none' : '';
+        if (!fuera) { e.el.style.left = ((v.x + 1) / 2 * r.width) + 'px'; e.el.style.top = ((1 - v.y) / 2 * r.height) + 'px'; }
+      });
+    }
+    renderer.render(escena, camara);
+    requestAnimationFrame(cuadro);
+  }
+  requestAnimationFrame(cuadro);
+  document.getElementById('cargando3d').classList.add('listo');
+
+  /* Datos nuevos (alguien compró): repintar los estados */
+  GESTEK.on('datos', (ev) => {
+    const nuevo = new Map(((ev && ev.plano && ev.plano.sillas) || []).map(s => [s.id, s.libre]));
+    sillas.forEach(s => { if (nuevo.has(s.dato.id)) s.dato.libre = nuevo.get(s.dato.id); });
+    pintarSillas();
+  });
+  /* Lo que se pidió antes de cargar */
+  window.coliseo.abrir = (m, boleta) => {
+    caja.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    if (dentro) salir();
+    ponerModo(m || 'comprar');
+    filtro = boleta || null; pintarLeyenda(); pintarSillas();
+  };
+  if (pedido) window.coliseo.abrir(pedido.modo, pedido.boleta);
+}
+</script>
+
 </body>
 </html>
