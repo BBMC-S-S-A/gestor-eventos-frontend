@@ -167,6 +167,7 @@ export default {
           "acento": null
         }
       },
+      "disenos": [],
       "columnas": "auto",
       "mostrar_precio": true,
       "boton": {
@@ -960,6 +961,87 @@ export default {
       "def": null
     },
     "boletas.tarjeta.colores.acento": {
+      "t": "color",
+      "def": null
+    },
+    "boletas.disenos": {
+      "t": "list",
+      "max": 6
+    },
+    "boletas.disenos[].nombre": {
+      "t": "str",
+      "def": "",
+      "max": 40
+    },
+    "boletas.disenos[].tipos": {
+      "t": "ids",
+      "max": 30,
+      "def": []
+    },
+    "boletas.disenos[].etiqueta": {
+      "t": "str",
+      "def": "",
+      "max": 32
+    },
+    "boletas.disenos[].estilo": {
+      "t": "enum",
+      "def": "heredar",
+      "v": [
+        "heredar",
+        "predeterminada",
+        "plana",
+        "borde",
+        "elevada",
+        "cristal"
+      ]
+    },
+    "boletas.disenos[].radio": {
+      "t": "enum",
+      "def": "heredar",
+      "v": [
+        "heredar",
+        "ninguno",
+        "sm",
+        "md",
+        "lg",
+        "xl"
+      ]
+    },
+    "boletas.disenos[].disposicion": {
+      "t": "enum",
+      "def": "heredar",
+      "v": [
+        "heredar",
+        "auto",
+        "horizontal",
+        "vertical"
+      ]
+    },
+    "boletas.disenos[].imagen_fondo": {
+      "t": "url",
+      "def": null
+    },
+    "boletas.disenos[].colores.fondo": {
+      "t": "color",
+      "def": null
+    },
+    "boletas.disenos[].colores.texto": {
+      "t": "color",
+      "def": null
+    },
+    "boletas.disenos[].colores.borde": {
+      "t": "color",
+      "def": null
+    },
+    "boletas.disenos[].colores.acento": {
+      "t": "color",
+      "def": null
+    },
+    "boletas.disenos[].colores.boton": {
+      "t": "color",
+      "def": null
+    },
+    "boletas.disenos[].colores.boton_texto": {
       "t": "color",
       "def": null
     },

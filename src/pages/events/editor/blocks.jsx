@@ -20,7 +20,7 @@ import MarcadorMapa from '../../../components/mapa/MarcadorMapa.jsx';
 import { SANDBOX } from '../../../lib/puentePagina.js';
 import { enlaceSeguro } from '../../../lib/enlaceSeguro.js';
 import { useTema } from '../../../components/public/TemaContext.jsx';
-import { TEMA_DEFECTO, ESTILO_TARJETA, ESTILO_CONTENEDOR, radioDe, claseBotonBoleta, estiloBotonBoleta, estiloTarjetaBoleta, ALINEA_TEXTO } from '../../../lib/temaPagina.js';
+import { TEMA_DEFECTO, ESTILO_TARJETA, ESTILO_CONTENEDOR, radioDe, claseBotonBoleta, estiloBotonBoleta, estiloTarjetaBoleta, ALINEA_TEXTO, textoSobre } from '../../../lib/temaPagina.js';
 
 /* Reordenar arrastrando en la vista previa: sólo cuando el editor lo pide.
  *
@@ -743,8 +743,21 @@ function TarjetaBoleta({ t, evento, aforoLleno, data, onReservar, onWaitlist }) 
   const quedan = t.cupo != null ? Math.max(0, t.cupo - (t.vendidos || 0)) : null;
   /* El diseño de ESTA tarjeta (`tema.boletas.tarjeta`). Sin tema, el de siempre. */
   const TT = B?.tarjeta;
-  const cTexto = TT?.colores?.texto ? { color: TT.colores.texto } : undefined;
-  const cPrecio = TT?.colores?.acento ? { color: TT.colores.acento } : cTexto;
+  /* El diseño propio de ESTE tipo de boleta (`tema.boletas.disenos`): el
+     primero que lo nombra. Lo que el diseño no dice sale de `tarjeta`. */
+  const D = (B?.disenos || []).find(d => Array.isArray(d?.tipos) && d.tipos.includes(String(t.id))) || null;
+  const DC = D?.colores || {};
+  const propio = (v) => (v && v !== 'heredar' ? v : null);
+  const estiloB = propio(D?.estilo) || B?.estilo;
+  const radioB = propio(D?.radio) || B?.radio;
+  const dispB = propio(D?.disposicion) || TT?.disposicion;
+  const coloresB = { ...(TT?.colores || {}), ...Object.fromEntries(['fondo', 'texto', 'borde', 'acento'].filter(k => DC[k]).map(k => [k, DC[k]])) };
+  const fondoImagen = D?.imagen_fondo
+    ? { backgroundImage: `linear-gradient(rgba(0,0,0,.55),rgba(0,0,0,.7)), url("${String(D.imagen_fondo).replace(/["'()]/g, '')}")`, backgroundSize: 'cover', backgroundPosition: 'center' }
+    : {};
+  const botonPropio = { ...(DC.boton ? { background: DC.boton, borderColor: DC.boton } : {}), ...(DC.boton_texto ? { color: DC.boton_texto } : {}) };
+  const cTexto = coloresB.texto ? { color: coloresB.texto } : undefined;
+  const cPrecio = coloresB.acento ? { color: coloresB.acento } : cTexto;
   const avisos = [];
   if (hasEarly && !ventaCerr) avisos.push(`Este precio hasta el ${dia(t.early_bird_hasta)}`);
   if (!ventaCerr && t.venta_hasta) avisos.push(`La venta cierra el ${dia(t.venta_hasta)}`);
@@ -756,8 +769,9 @@ function TarjetaBoleta({ t, evento, aforoLleno, data, onReservar, onWaitlist }) 
     /* En pantallas anchas la tarjeta va a la izquierda con un ancho tope y
        los datos a la derecha: a todo el ancho medía medio metro de alto y
        empujaba el botón fuera de la pantalla. */
-    <div className={`tarjeta-boleta min-w-0 p-4 ${B ? ESTILO_TARJETA[B.estilo] || ESTILO_TARJETA.predeterminada : 'border border-border bg-surface/50'} ${B ? '' : 'rounded-2xl'} ${TT ? ALINEA_TEXTO[TT.alineacion] || '' : ''} ${tieneDiseno ? `con-diseno${E?.posicion === 'arriba' || TT?.disposicion === 'vertical' ? ' diseno-arriba' : ''}${TT?.disposicion === 'horizontal' ? ' diseno-lado' : ''}` : ''}`}
-      style={{ ...varsDeMarca(paleta), ...(B ? { borderRadius: radioDe(B.radio === 'xl' ? 'lg' : B.radio) } : {}), ...estiloTarjetaBoleta(TT?.colores) }}>
+    <div data-diseno-boleta={D?.nombre || undefined}
+      className={`tarjeta-boleta min-w-0 p-4 ${B ? ESTILO_TARJETA[estiloB] || ESTILO_TARJETA.predeterminada : 'border border-border bg-surface/50'} ${B ? '' : 'rounded-2xl'} ${TT ? ALINEA_TEXTO[TT.alineacion] || '' : ''} ${tieneDiseno ? `con-diseno${E?.posicion === 'arriba' || dispB === 'vertical' ? ' diseno-arriba' : ''}${dispB === 'horizontal' ? ' diseno-lado' : ''}` : ''}`}
+      style={{ ...varsDeMarca(paleta), ...(B ? { borderRadius: radioDe(radioB === 'xl' ? 'lg' : radioB) } : {}), ...estiloTarjetaBoleta(coloresB), ...fondoImagen }}>
       {tieneDiseno && (
         <div className="tarjeta-boleta-diseno">
           <WalletCard
@@ -768,6 +782,12 @@ function TarjetaBoleta({ t, evento, aforoLleno, data, onReservar, onWaitlist }) 
         </div>
       )}
       <div className="min-w-0">
+      {D?.etiqueta && (
+        <span className="inline-block mb-2 px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-widest"
+          style={{ background: coloresB.acento || 'var(--brand-primary)', color: textoSobre(coloresB.acento || '#7C3AED') }}>
+          {D.etiqueta}
+        </span>
+      )}
       <div className="flex items-start justify-between gap-3 mb-2">
         <div className="min-w-0">
           <div className="flex items-center gap-1.5">
@@ -809,7 +829,7 @@ function TarjetaBoleta({ t, evento, aforoLleno, data, onReservar, onWaitlist }) 
             onClick={onReservar ? () => onReservar(t) : undefined}
             className={B ? claseBotonBoleta(B.boton, paleta)
               : `whitespace-nowrap px-4 py-2 rounded-full text-xs font-semibold transition-all disabled:bg-surface-3 disabled:text-text-3 disabled:cursor-not-allowed ${paleta ? 'btn-marca' : 'bg-text-1 text-bg hover:bg-white'}`}
-            style={B && !(agotado || ventaCerr) ? estiloBotonBoleta(B.boton) : undefined}
+            style={B && !(agotado || ventaCerr) ? { ...estiloBotonBoleta(B.boton), ...botonPropio } : undefined}
           >
             {/* Agotado y Cerrado son ESTADO, no etiqueta: el texto
                 personalizado no debe taparlos.
