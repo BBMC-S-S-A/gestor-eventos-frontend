@@ -455,6 +455,21 @@
      campo para releer lo que uno escribió. */
   .grid-form { @apply grid sm:grid-cols-2 gap-x-5 gap-y-4; }
   .grid-form > .ancho { @apply sm:col-span-2; }
+  /* El diseño del formulario de reserva (tema: `compra` y
+     `boletas.disenos[].formulario`, ver lib/temaPagina.js). */
+  .grid-form.una-columna { @apply sm:grid-cols-1; }
+  .grid-form[data-campos='contorno'] :is(.input, .input-form) { background-color: transparent; }
+  .grid-form[data-campos='linea'] :is(.input, .input-form) { background-color: transparent; border-width: 0 0 2px 0; border-radius: 0; padding-left: 0.25rem; padding-right: 0.25rem; }
+  .grid-form[data-cf] :is(.input, .input-form) { background-color: var(--campo-fondo); }
+  .grid-form[data-ct] :is(.input, .input-form) { color: var(--campo-texto); }
+  .grid-form[data-ct] :is(.input, .input-form)::placeholder { color: var(--campo-texto); opacity: .55; }
+  .grid-form[data-cb] :is(.input, .input-form) { border-color: var(--campo-borde); }
+  /* Modal con color de texto propio: los grises de GESTEK pasan a ese color. */
+  [data-compra-texto] :is(.text-text-1) { color: var(--compra-texto); }
+  [data-compra-texto] :is(.text-text-2, .label) { color: color-mix(in srgb, var(--compra-texto) 84%, transparent); }
+  [data-compra-texto] .text-text-3 { color: color-mix(in srgb, var(--compra-texto) 66%, transparent); }
+  [data-compra-texto] :is(.border-border, .border-border-2) { border-color: color-mix(in srgb, var(--compra-texto) 18%, transparent); }
+  [data-compra-texto] :is(.bg-surface-2\/40, .bg-surface-2, .bg-surface) { background-color: color-mix(in srgb, var(--compra-texto) 5%, transparent); }
 
   /* La geometría de campo que estaba copiada literal en doce sitios
      (`input rounded-2xl py-3 text-base`). El `text-base` no es estético: por
