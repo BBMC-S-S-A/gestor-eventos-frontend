@@ -80,23 +80,15 @@
   /* Las manos, en las coordenadas del cartel: se abren y se cierran desde la muñeca */
   .mano{position:absolute;z-index:3;pointer-events:none}
   .mano img,.mano svg{display:block;width:100%;height:auto;filter:drop-shadow(0 14px 30px rgba(0,0,0,.8))}
-  .mano.izq{left:var(--izq);top:calc(var(--et) + var(--eh) * .443);width:min(calc(var(--ew) * .276),40vw);transform-origin:4% 88%;animation:garra-izq 4.8s ease-in-out infinite}
-  .mano.der{right:var(--izq);top:calc(var(--et) + var(--eh) * .824);width:min(calc(var(--ew) * .269),40vw);transform-origin:96% 92%;animation:garra-der 5.4s ease-in-out infinite;animation-delay:-1.6s}
+  .mano.izq{left:var(--izq);top:calc(var(--et) + var(--eh) * .443);width:min(calc(var(--ew) * .276),40vw);transform-origin:10% 90%;animation:flota-izq 6s ease-in-out infinite}
+  .mano.der{right:var(--izq);top:calc(var(--et) + var(--eh) * .7);width:min(calc(var(--ew) * .3),40vw);transform-origin:90% 95%;animation:flota-der 6.6s ease-in-out infinite;animation-delay:-2s}
   .mano.der svg{transform:scaleX(-1)}
-  /* Abrir: los dedos se separan y estiran; cerrar: se recogen hacia la palma */
-  @keyframes garra-izq{
-    0%,100%{transform:rotate(0) scale(1,1) skewX(0)}
-    35%{transform:rotate(5deg) scale(1.05,.88) skewX(-7deg)}
-    55%{transform:rotate(5deg) scale(1.05,.88) skewX(-7deg)}
-    80%{transform:rotate(-2deg) scale(.98,1.04) skewX(3deg)}}
-  @keyframes garra-der{
-    0%,100%{transform:rotate(0) scale(1,1) skewX(0)}
-    35%{transform:rotate(-5deg) scale(1.05,.88) skewX(7deg)}
-    55%{transform:rotate(-5deg) scale(1.05,.88) skewX(7deg)}
-    80%{transform:rotate(2deg) scale(.98,1.04) skewX(-3deg)}}
+  /* Las manos flotan en el agua; lo que sostienen flota con ellas (misma animación) */
+  @keyframes flota-izq{50%{transform:translateY(calc(var(--hh) * -.018)) rotate(-1.5deg)}}
+  @keyframes flota-der{50%{transform:translateY(calc(var(--hh) * -.02)) rotate(1.5deg)}}
 
   /* ── La cuenta regresiva en 3D: bloques con canto, inclinados y flotando ── */
-  .panel-cuenta{position:absolute;z-index:5;left:calc(var(--izq) + var(--ew) * .035);top:calc(var(--et) + var(--eh) * .3);perspective:900px;text-align:center}
+  .panel-cuenta{position:absolute;z-index:5;left:calc(var(--izq) + var(--ew) * .045);top:calc(var(--et) + var(--eh) * .4);perspective:900px;text-align:center;transform-origin:10% 140%;animation:flota-izq 6s ease-in-out infinite}
   .panel-cuenta .rotulo{display:block;font:800 calc(var(--hh) * .014)/1 Inter,sans-serif;letter-spacing:.35em;color:var(--amarillo);margin-bottom:calc(var(--hh) * .012);text-shadow:0 0 12px rgba(255,214,10,.6)}
   .cuenta{display:flex;gap:calc(var(--hh) * .012);transform-style:preserve-3d;transform:rotateY(22deg) rotateX(10deg);animation:flota3d 7s ease-in-out infinite}
   @keyframes flota3d{50%{transform:rotateY(12deg) rotateX(4deg) translateY(calc(var(--hh) * -.012))}}
@@ -105,6 +97,7 @@
               box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -10px 18px rgba(0,0,0,.5),
                          3px 4px 0 #15171c,6px 8px 0 #0b0c0f,9px 12px 0 #050608,14px 22px 34px rgba(0,0,0,.65),0 0 30px rgba(255,214,10,.22)}
   .cuenta div::after{content:"";position:absolute;left:8%;right:8%;top:6%;height:38%;border-radius:10px;background:linear-gradient(180deg,rgba(255,255,255,.16),transparent);pointer-events:none}
+  .panel-cuenta::after,.panel-entrada::after{content:"";position:absolute;left:8%;right:8%;bottom:-14px;height:18px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.65),transparent);filter:blur(4px);z-index:-1}
   .cuenta b{display:block;font-family:Anton,sans-serif;font-weight:400;font-size:calc(var(--hh) * .056);line-height:1;color:var(--amarillo);
             text-shadow:0 1px 0 #d9b800,0 2px 0 #b89c00,0 3px 0 #937c00,0 4px 0 #6f5e00,0 6px 10px rgba(0,0,0,.7),0 0 22px rgba(255,214,10,.55)}
   .cuenta b.gira{animation:gira-cifra .7s cubic-bezier(.3,.7,.3,1)}
@@ -112,7 +105,7 @@
   .cuenta small{display:block;margin-top:4px;font-size:calc(var(--hh) * .012);letter-spacing:.2em;text-transform:uppercase;color:var(--suave)}
 
   /* ── «Conseguir mi entrada» en 3D: canto, brillo que corre y se hunde al pulsar ── */
-  .panel-entrada{position:absolute;z-index:5;right:calc(var(--izq) + var(--ew) * .03);top:calc(var(--et) + var(--eh) * .66);perspective:900px}
+  .panel-entrada{position:absolute;z-index:5;right:calc(var(--izq) + var(--ew) * .03);top:calc(var(--et) + var(--eh) * .69);perspective:900px;transform-origin:90% 160%;animation:flota-der 6.6s ease-in-out infinite;animation-delay:-2s}
   .btn-3d{position:relative;display:inline-flex;align-items:center;gap:12px;text-decoration:none;cursor:pointer;
           padding:0 calc(var(--hh) * .036);height:calc(var(--hh) * .078);border-radius:999px;font:900 calc(var(--hh) * .019) Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#14110a;
           background:linear-gradient(180deg,#fff27a,#ffd60a 45%,#f0b400);transform:rotateY(-20deg) rotateX(10deg);transform-style:preserve-3d;
@@ -134,8 +127,8 @@
     .hero{--hh:max(560px,calc(var(--vh) - 52px))}
     .mano.izq{top:calc(var(--hh) * .4);width:34vw}
     .mano.der{top:calc(var(--hh) * .5);width:34vw}
-    .panel-cuenta{left:50%;top:auto;bottom:calc(var(--hh) * .16);transform:translateX(-50%)}
-    .panel-entrada{right:auto;left:50%;top:auto;bottom:calc(var(--hh) * .05);transform:translateX(-50%)}
+    .panel-cuenta{left:50%;top:auto;bottom:calc(var(--hh) * .16);transform:translateX(-50%);animation:none}
+    .panel-entrada{right:auto;left:50%;top:auto;bottom:calc(var(--hh) * .05);transform:translateX(-50%);animation:none}
     .cuenta{transform:rotateX(14deg)}
     @keyframes flota3d{50%{transform:rotateX(6deg) translateY(-6px)}}
     .btn-3d{transform:rotateX(12deg);font-size:12px;height:52px;padding:0 22px;white-space:nowrap;letter-spacing:.08em}
