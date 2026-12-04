@@ -305,6 +305,10 @@ export default function EventoPublicoPage() {
      tipos activos: así una página no puede abrir una boleta oculta, privada o
      de lista de correos con sólo conocer su id. */
   const [datosPagina, setDatosPagina] = useState(null);
+  /* A pantalla completa la página tiene su propio scroll y avisa si llegó al
+     final (`final` del puente). `null` = no avisa (puente viejo): entonces la
+     marca va debajo, como siempre. */
+  const [alFinal, setAlFinal] = useState(null);
   const [avisoRegistrado, setAvisoRegistrado] = useState(null);
   const esPaginaHtml = activePage?.modo === 'html';
   /* Landing a pantalla completa: la página HTML ES la landing. GESTEK no pinta
@@ -614,13 +618,16 @@ export default function EventoPublicoPage() {
                 contexto={contextoPagina}
                 onAccion={resolverAccionPagina}
                 onDatos={setDatosPagina}
+                onFinal={setAlFinal}
                 avisoRegistrado={avisoRegistrado} />
             </div>
             {/* Fuera del iframe, donde la página no lo puede tapar: lo de
                 arriba lo escribió el organizador (o su IA), no GESTEK. */}
-            <p data-aviso-organizador className="mt-1.5 px-4 sm:px-1 text-[11px] text-text-3 text-right">
-              Contenido creado por el organizador
-            </p>
+            {!(completa && alFinal !== null) && (
+              <p data-aviso-organizador className="mt-1.5 px-4 sm:px-1 text-[11px] text-text-3 text-right">
+                Contenido creado por el organizador
+              </p>
+            )}
             {/* Si la página pide registrarse sin decir en qué boleta y hay
                 varias, se baja aquí a elegirla. */}
             {!completa && ((datosPagina?.boletas?.length ?? (evento.ticket_types || []).filter(t => t.activo).length) > 1) && (
@@ -699,7 +706,19 @@ export default function EventoPublicoPage() {
         {/* La marca de agua de GESTEK: INVARIANTE. Va fuera de `tema.pie` a
             propósito —ni el tema, ni la marca blanca, ni `?standalone` la
             apagan— y sólo su diseño sale del tema (`marca_agua`). */}
-        <MarcaAgua tema={tema} textoPropio={organizador?.branding?.footer || ''} />
+        {completa && alFinal !== null ? (
+          /* A pantalla completa la marca FLOTA abajo y sólo cuando la página
+             llegó a su final: antes iba debajo del marco y, como el scroll lo
+             lleva la página, al bajar del todo la ventana se corría hasta ella
+             y ya no volvía al subir. Así la ventana no se mueve nunca. */
+          <div data-marca-flotante={alFinal ? 'visible' : 'oculta'} aria-hidden={!alFinal}
+            className={`fixed inset-x-0 bottom-0 z-40 px-4 pt-10 pb-3 bg-gradient-to-t from-black/70 via-black/35 to-transparent transition-all duration-300 ${alFinal ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-full pointer-events-none'}`}>
+            <p data-aviso-organizador className="text-[11px] text-white/75 text-right">Contenido creado por el organizador</p>
+            <MarcaAgua tema={tema} textoPropio={organizador?.branding?.footer || ''} />
+          </div>
+        ) : (
+          <MarcaAgua tema={tema} textoPropio={organizador?.branding?.footer || ''} />
+        )}
       </div>
 
       {/* Barra de compra fija, solo móvil: la acción principal queda al alcance
@@ -2177,7 +2196,7 @@ function ModalShell({ children, onClose, ancho = 'sm:max-w-md', alto = 'max-h-[9
       <div className="flex min-h-full items-end sm:items-center justify-center p-0 sm:p-4">
         <div
           data-compra="" data-bf={compra?.boton_forma} data-be={compra?.boton_estilo}
-          data-compra-texto={compra?.colores?.texto ? '' : undefined}
+          data-compra-texto={compra?.colores?.texto || compra?.colores?.fondo ? '' : undefined}
           style={estiloCompra(compra)}
           className={`relative w-full ${ANCHO_COMPRA[compra?.ancho] || ancho} rounded-t-3xl sm:rounded-3xl border-t sm:border ${ESTILO_MODAL[compra?.estilo] || ESTILO_MODAL.predeterminado} shadow-2xl ${alto} overflow-y-auto animate-[authCardIn_0.35s_cubic-bezier(0.16,1,0.3,1)_both]`}
           onClick={e => e.stopPropagation()}

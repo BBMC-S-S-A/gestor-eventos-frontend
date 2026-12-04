@@ -417,7 +417,11 @@ export function estiloCompra(c) {
   /* Con texto propio, los grises de GESTEK de dentro del modal pasan a ese
      color (ver `[data-compra-texto]` en index.css): si no, en un fondo claro
      los rótulos quedan gris claro sobre crema y no se leen. */
-  if (c.colores?.texto) s['--compra-texto'] = c.colores.texto;
+  /* Sin texto propio pero con fondo propio, el texto es el que se lee sobre
+     ese fondo: un modal crema con los grises claros del tema oscuro de GESTEK
+     no se leía (rótulos, «¿Ya te registraste?», la confirmación). */
+  const textoModal = c.colores?.texto || (c.colores?.fondo && /^#|^rgb/i.test(c.colores.fondo) ? textoSobre(c.colores.fondo) : null);
+  if (textoModal) s['--compra-texto'] = textoModal;
   return Object.keys(s).length ? s : undefined;
 }
 

@@ -63,7 +63,7 @@ const MAX_RECARGAS = 3;
 
 export default function PaginaHtmlPropia({
   src: srcDado, slug, paginaId, contexto = null,
-  onAccion, onRegistrar, onAbrir, onDatos,
+  onAccion, onRegistrar, onAbrir, onDatos, onFinal,
   vista = null, vistaPrevia = null,
   avisoRegistrado = null, altoMinimo = 600,
   /* Landing a pantalla completa: el marco mide lo que la ventana y la página
@@ -100,6 +100,8 @@ export default function PaginaHtmlPropia({
   /* Datos frescos para la página: agrupados y espaciados (ver `agrupador`). */
   const onDatosRef = useRef(onDatos);
   onDatosRef.current = onDatos;
+  const onFinalRef = useRef(onFinal);
+  onFinalRef.current = onFinal;
   const solicitarDatos = useMemo(() => agrupador(
     async () => {
       if (vista) return vista.datos || {};
@@ -178,6 +180,8 @@ export default function PaginaHtmlPropia({
         return;
       }
       if (accion === 'datos') { solicitarDatos(); return; }
+      /* No es una acción del visitante: no pide gesto ni cuenta para el freno. */
+      if (accion === 'final') { onFinalRef.current?.(payload.al_final); return; }
       if (accion === 'ir') {
         if (!permitirIr()) return;
         const top = iframe.getBoundingClientRect().top + window.scrollY + payload.y;
