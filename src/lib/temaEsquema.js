@@ -201,11 +201,25 @@ export default {
       "texto_codigo": "¿Tienes un código?",
       "boton_estilo": "predeterminado",
       "boton_forma": "pildora",
+      "texto_cancelar": null,
+      "nota": null,
+      "cabecera": "auto",
+      "cabecera_imagen": null,
+      "campos": "relleno",
+      "columnas": "auto",
+      "mostrar_ya_registrado": true,
       "colores": {
         "fondo": null,
         "texto": null,
         "acento": null,
-        "borde": null
+        "borde": null,
+        "cabecera": null,
+        "cabecera_fin": null,
+        "cabecera_texto": null,
+        "campo_fondo": null,
+        "campo_texto": null,
+        "campo_borde": null,
+        "boton_texto": null
       }
     },
     "espacio": {
@@ -1045,6 +1059,91 @@ export default {
       "t": "color",
       "def": null
     },
+    "boletas.disenos[].formulario.titulo": {
+      "t": "str",
+      "def": null,
+      "max": 80
+    },
+    "boletas.disenos[].formulario.texto_boton": {
+      "t": "str",
+      "def": null,
+      "max": 30
+    },
+    "boletas.disenos[].formulario.nota": {
+      "t": "str",
+      "def": null,
+      "max": 160
+    },
+    "boletas.disenos[].formulario.cabecera": {
+      "t": "enum",
+      "def": "heredar",
+      "v": [
+        "heredar",
+        "auto",
+        "solida",
+        "degradado",
+        "imagen",
+        "ninguna"
+      ]
+    },
+    "boletas.disenos[].formulario.cabecera_imagen": {
+      "t": "url",
+      "def": null
+    },
+    "boletas.disenos[].formulario.campos": {
+      "t": "enum",
+      "def": "heredar",
+      "v": [
+        "heredar",
+        "relleno",
+        "contorno",
+        "linea"
+      ]
+    },
+    "boletas.disenos[].formulario.colores.fondo": {
+      "t": "color",
+      "def": null
+    },
+    "boletas.disenos[].formulario.colores.texto": {
+      "t": "color",
+      "def": null
+    },
+    "boletas.disenos[].formulario.colores.acento": {
+      "t": "color",
+      "def": null
+    },
+    "boletas.disenos[].formulario.colores.borde": {
+      "t": "color",
+      "def": null
+    },
+    "boletas.disenos[].formulario.colores.cabecera": {
+      "t": "color",
+      "def": null
+    },
+    "boletas.disenos[].formulario.colores.cabecera_fin": {
+      "t": "color",
+      "def": null
+    },
+    "boletas.disenos[].formulario.colores.cabecera_texto": {
+      "t": "color",
+      "def": null
+    },
+    "boletas.disenos[].formulario.colores.campo_fondo": {
+      "t": "color",
+      "def": null
+    },
+    "boletas.disenos[].formulario.colores.campo_texto": {
+      "t": "color",
+      "def": null
+    },
+    "boletas.disenos[].formulario.colores.campo_borde": {
+      "t": "color",
+      "def": null
+    },
+    "boletas.disenos[].formulario.colores.boton_texto": {
+      "t": "color",
+      "def": null
+    },
     "boletas.columnas": {
       "t": "enum",
       "def": "auto",
@@ -1217,6 +1316,53 @@ export default {
         "cuadrado"
       ]
     },
+    "compra.texto_cancelar": {
+      "t": "str",
+      "def": null,
+      "max": 20
+    },
+    "compra.nota": {
+      "t": "str",
+      "def": null,
+      "max": 160
+    },
+    "compra.cabecera": {
+      "t": "enum",
+      "def": "auto",
+      "v": [
+        "auto",
+        "solida",
+        "degradado",
+        "imagen",
+        "ninguna"
+      ]
+    },
+    "compra.cabecera_imagen": {
+      "t": "url",
+      "def": null
+    },
+    "compra.campos": {
+      "t": "enum",
+      "def": "relleno",
+      "v": [
+        "relleno",
+        "contorno",
+        "linea"
+      ]
+    },
+    "compra.columnas": {
+      "t": "enum",
+      "def": "auto",
+      "v": [
+        "auto",
+        "1",
+        "2"
+      ]
+    },
+    "compra.mostrar_ya_registrado": {
+      "t": "bool",
+      "def": true
+    },
     "compra.colores.fondo": {
       "t": "color",
       "def": null
@@ -1230,6 +1376,34 @@ export default {
       "def": null
     },
     "compra.colores.borde": {
+      "t": "color",
+      "def": null
+    },
+    "compra.colores.cabecera": {
+      "t": "color",
+      "def": null
+    },
+    "compra.colores.cabecera_fin": {
+      "t": "color",
+      "def": null
+    },
+    "compra.colores.cabecera_texto": {
+      "t": "color",
+      "def": null
+    },
+    "compra.colores.campo_fondo": {
+      "t": "color",
+      "def": null
+    },
+    "compra.colores.campo_texto": {
+      "t": "color",
+      "def": null
+    },
+    "compra.colores.campo_borde": {
+      "t": "color",
+      "def": null
+    },
+    "compra.colores.boton_texto": {
       "t": "color",
       "def": null
     },
