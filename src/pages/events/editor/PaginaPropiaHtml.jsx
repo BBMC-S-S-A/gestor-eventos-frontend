@@ -4,6 +4,7 @@ import { useToast } from '../../../context/ToastContext.jsx';
 import { confirmDialog } from '../../../components/ui/Confirm.jsx';
 import PaginaHtmlPropia from '../../../components/public/PaginaHtmlPropia.jsx';
 import GuiaConexionMcp from '../../../components/ajustes/GuiaConexionMcp.jsx';
+import ImagenesPagina from './ImagenesPagina.jsx';
 import {
   vistaDeLaPendiente, puedeConfirmarPendiente, fechaDePendiente,
   tokenDeVistaPrevia, sePuedeOirLaCarga, escucharVistasCargadas,
@@ -435,6 +436,8 @@ export default function PaginaPropiaHtml({ evento, pagina, onPaginaHtml, puedePu
           </ol>
         )}
       </section>
+
+      <ImagenesPagina evento={evento} />
 
       <section className="rounded-2xl border border-border bg-surface/60 p-4 space-y-3">
         <label className="block text-sm font-semibold text-text-1" htmlFor="html-propio">
