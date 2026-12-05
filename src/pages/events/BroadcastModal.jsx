@@ -76,7 +76,7 @@ export default function BroadcastModal({ evento, onClose, onEnviado }) {
           <div className="field">
             <label className="label">Mensaje *</label>
             <textarea value={mensaje} onChange={e => setMensaje(e.target.value)}
-              placeholder="¿Qué querés contarles?" rows={3} required maxLength={300}
+              placeholder="¿Qué quieres contarles?" rows={3} required maxLength={300}
               className="input-form resize-none" />
             <p className="text-xs text-text-3 mt-1 tabular-nums">{mensaje.length} / 300</p>
           </div>

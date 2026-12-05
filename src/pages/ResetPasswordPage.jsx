@@ -103,7 +103,7 @@ export default function ResetPasswordPage() {
               Contraseña actualizada
             </h1>
             <p className="text-base text-text-2">
-              {AUTH_PROPIA ? 'Ya podés entrar con ella. Llevándote a la pantalla de entrada...' : 'Redirigiendo al dashboard...'}
+              {AUTH_PROPIA ? 'Ya puedes entrar con ella. Llevándote a la pantalla de entrada...' : 'Redirigiendo al dashboard...'}
             </p>
           </div>
         ) : (

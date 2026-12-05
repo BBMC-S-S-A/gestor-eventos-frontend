@@ -203,7 +203,7 @@ export default function EventEditPage() {
         <div className="rounded-2xl bg-warning/10 border border-warning/25 px-4 py-3 text-sm text-text-2 leading-relaxed">
           <p className="font-semibold text-warning-light mb-1">Sin verificación automática</p>
           <p>
-            Si pegás tu llave/alias o subís un QR de Mercado Pago acá, los asistentes lo verán al reservar tickets pagos y pagarán por fuera. La boleta queda en estado <strong>emitido</strong> y tenés que confirmarla manualmente desde el tab <strong>Clientes</strong>.
+            Si pegas tu llave/alias o subes un QR de Mercado Pago aquí, los asistentes lo verán al reservar tickets pagos y pagarán por fuera. La boleta queda en estado <strong>emitido</strong> y tienes que confirmarla manualmente desde el tab <strong>Clientes</strong>.
           </p>
           <p className="mt-1.5 text-text-3">
             <strong>No recomendado para eventos grandes</strong> (más de ~50 asistentes pagos). Para esos casos conectá tu cuenta MP completa en <strong>Configuración → Pagos</strong> y los pagos se confirman solos por webhook.

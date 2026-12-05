@@ -196,7 +196,7 @@ function AuditoriaSection({ eventoId }) {
                 </p>
                 {a.detalle && Object.keys(a.detalle).length > 0 && (
                   <p className="text-xs text-text-3 truncate">
-                    {Object.entries(a.detalle).map(([k, v]) => `${k}: ${Array.isArray(v) ? v.join(', ') : v}`).join(' · ')}
+                    {Object.entries(a.detalle).map(([k, v]) => `${k}: ${valorAuditoria(v)}`).join(' · ')}
                   </p>
                 )}
               </div>
@@ -748,4 +748,18 @@ function EditIcon({ className }) {
 }
 function TrashIcon({ className }) {
   return <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}><path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>;
+}
+
+/* Un valor del detalle de la auditoría, legible. Los de las herramientas del
+   agente son objetos: pintados tal cual salían «[object Object]». */
+function valorAuditoria(v) {
+  if (v == null) return '—';
+  if (Array.isArray(v)) return v.map(valorAuditoria).join(', ');
+  if (typeof v === 'object') {
+    const partes = Object.entries(v).filter(([, x]) => x != null && x !== '').slice(0, 4)
+      .map(([k, x]) => `${k}=${typeof x === 'object' ? JSON.stringify(x) : String(x)}`);
+    const t = partes.join(', ');
+    return t.length > 120 ? t.slice(0, 117) + '…' : (t || '—');
+  }
+  return String(v);
 }

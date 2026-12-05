@@ -143,7 +143,7 @@ export default function WhiteLabelSection({ evento, reload, valor, onChange }) {
         {/* mini footer */}
         <div className="px-5 py-3 text-center" style={{ borderTop: `1px solid ${bgClaro ? '#00000014' : '#ffffff14'}` }}>
           <p className="text-[10px]" style={{ color: bgClaro ? '#64748B' : '#64748B' }}>
-            {b.footer || (b.ocultar_marca ? '' : 'Eventos gestionados con GESTEK')}
+            {b.footer || 'Eventos gestionados con GESTEK'}
           </p>
         </div>
       </div>
@@ -280,18 +280,10 @@ export default function WhiteLabelSection({ evento, reload, valor, onChange }) {
               <Campo label="Instagram"><input className="input" value={b.instagram || ''} onChange={e => set('instagram', e.target.value)} placeholder="https://instagram.com/…" /></Campo>
               <Campo label="WhatsApp"><input className="input" value={b.whatsapp || ''} onChange={e => set('whatsapp', e.target.value)} placeholder="+57 300 000 0000" /></Campo>
             </div>
-            <label className="flex items-center gap-3 cursor-pointer select-none">
-              <button
-                type="button"
-                role="switch"
-                aria-checked={!!b.ocultar_marca}
-                onClick={() => set('ocultar_marca', !b.ocultar_marca)}
-                className={`relative w-9 h-5 rounded-full transition-colors ${b.ocultar_marca ? 'bg-accent' : 'bg-surface-3'}`}
-              >
-                <span className={`absolute top-0.5 w-4 h-4 rounded-full bg-white transition-all ${b.ocultar_marca ? 'left-[18px]' : 'left-0.5'}`} />
-              </button>
-              <span className="text-sm text-text-1">Ocultar "Eventos gestionados con GESTEK" en el footer</span>
-            </label>
+            {/* La marca de agua «Eventos gestionados con GESTEK» es un invariante:
+                ni la marca blanca la quita. Antes aquí había un interruptor
+                para ocultarla que ya no hacía nada y prometía lo contrario. */}
+            <p className="text-xs text-text-3">La firma «Eventos gestionados con GESTEK» va siempre al pie de la página pública; su diseño se elige en el tema (marca de agua).</p>
           </div>
         </Card>
 
