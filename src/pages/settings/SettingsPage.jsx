@@ -1362,8 +1362,8 @@ export function NotificacionesTab() {
             <>
               <p className="text-sm text-text-2 leading-relaxed">
                 {subscribed
-                  ? 'Este dispositivo recibirá notificaciones. Podés activar otros (móvil, laptop) repitiendo el paso desde cada uno.'
-                  : 'Activá notificaciones en este dispositivo. Si tenés otros, repetí el proceso desde cada uno.'}
+                  ? 'Este dispositivo recibirá notificaciones. Puedes activar otros (móvil, laptop) repitiendo el paso desde cada uno.'
+                  : 'Activa las notificaciones en este dispositivo. Si tienes otros, repite el proceso desde cada uno.'}
               </p>
 
               <div className="flex flex-wrap items-center gap-2">
@@ -1393,7 +1393,7 @@ export function NotificacionesTab() {
         </div>
         <ul className="card-body text-sm text-text-2 space-y-2 leading-relaxed list-disc list-inside">
           <li>Cada dispositivo (laptop, móvil, tablet) se suscribe por separado. Activalas en cada uno donde uses GESTEK.</li>
-          <li>Si cerrás el navegador o reiniciás el dispositivo, las notificaciones siguen llegando.</li>
+          <li>Si cierras el navegador o reinicias el dispositivo, las notificaciones siguen llegando.</li>
                   </ul>
       </div>
     </div>

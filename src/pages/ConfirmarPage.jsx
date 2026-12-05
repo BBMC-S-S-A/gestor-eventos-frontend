@@ -28,7 +28,7 @@ export default function ConfirmarPage() {
           return;
         }
         setStatus('success');
-        setMessage('Ya podés entrar con tu correo y tu contraseña.');
+        setMessage('Ya puedes entrar con tu correo y tu contraseña.');
         setTimeout(() => navigate('/login'), 2200);
       });
       return;
