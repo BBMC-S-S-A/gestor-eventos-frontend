@@ -28,9 +28,35 @@ client.interceptors.request.use(async (config) => {
   return config;
 });
 
+/* Un 401 con sesión no siempre es una sesión muerta: un token que caducó
+   entre leerlo y usarlo, un reloj desfasado o un fallo momentáneo al
+   validarlo daban el mismo 401, y se echaba a la persona a /login varias
+   veces al día. Primero se renueva el token y se reintenta UNA vez; sólo si
+   la renovación falla o el reintento vuelve a dar 401 se cierra la sesión.
+   Varias peticiones a la vez comparten la misma renovación. */
+let renovando = null;
+async function renovarSesion() {
+  if (typeof auth.refreshSession !== 'function') return null;
+  if (!renovando) {
+    renovando = auth.refreshSession()
+      .then(({ data, error }) => (error ? null : data?.session || null))
+      .catch(() => null)
+      .finally(() => { setTimeout(() => { renovando = null; }, 0); });
+  }
+  return renovando;
+}
+
 client.interceptors.response.use(
   (res) => res,
-  (err) => {
+  async (err) => {
+    const status0 = err.response?.status;
+    if (status0 === 401 && err.config?.__conSesion && !err.config.__reintento) {
+      const nueva = await renovarSesion();
+      if (nueva?.access_token) {
+        const cfg = { ...err.config, __reintento: true, sesionFijada: nueva };
+        try { return await client.request(cfg); } catch (e2) { return Promise.reject(e2); }
+      }
+    }
     const msg = err.response?.data?.error || err.response?.data?.message || err.message || 'Error desconocido';
     const status = err.response?.status;
 
@@ -39,7 +65,7 @@ client.interceptors.response.use(
        sabrá qué hacer — típicamente ofrecer registrarse. Antes se echaba a
        /login a cualquiera, incluido un visitante anónimo mirando una página
        pública, que es justo lo contrario de lo que uno quiere ahí. */
-    if (status === 401 && err.config?.__conSesion) {
+    if (status === 401 && err.config?.__conSesion && (err.config.__reintento || typeof auth.refreshSession !== 'function' || !(await renovarSesion())?.access_token)) {
       auth.signOut().finally(() => {
         if (typeof window !== 'undefined' && window.location.pathname !== '/login') {
           window.location.href = '/login';
