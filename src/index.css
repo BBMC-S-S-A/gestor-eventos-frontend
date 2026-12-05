@@ -458,6 +458,10 @@
   /* El diseño del formulario de reserva (tema: `compra` y
      `boletas.disenos[].formulario`, ver lib/temaPagina.js). */
   .grid-form.una-columna { @apply sm:grid-cols-1; }
+  /* Sesiones de la agenda con color de texto del tema (`tema.espacio`). */
+  [data-espacio-texto] .text-text-1 { color: var(--esp-texto); }
+  [data-espacio-texto] .text-text-2 { color: color-mix(in srgb, var(--esp-texto) 82%, transparent); }
+  [data-espacio-texto] .text-text-3 { color: color-mix(in srgb, var(--esp-texto) 64%, transparent); }
   .grid-form[data-campos='contorno'] :is(.input, .input-form) { background-color: transparent; }
   .grid-form[data-campos='linea'] :is(.input, .input-form) { background-color: transparent; border-width: 0 0 2px 0; border-radius: 0; padding-left: 0.25rem; padding-right: 0.25rem; }
   .grid-form[data-cf] :is(.input, .input-form) { background-color: var(--campo-fondo); }
