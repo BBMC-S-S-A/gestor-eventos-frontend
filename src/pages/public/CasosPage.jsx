@@ -4,6 +4,7 @@ import { eventosApi } from '../../api/eventos.js';
 import { valorDeCifra, fmtFecha } from '../../lib/casoExito.js';
 import { useI18n } from '../../context/I18nContext.jsx';
 import CadenaEslabones from './landing/CadenaEslabones.jsx';
+import CadenaSerpiente from './landing/CadenaSerpiente.jsx';
 
 /* Eventos destacados — la vitrina de eventos hechos en GESTEK.
 
@@ -46,10 +47,19 @@ export default function CasosPage() {
 
       {error && <p className="text-danger text-sm text-center">{error}</p>}
       {!casos && !error && <div className="mx-auto max-w-xl h-72 rounded-3xl bg-surface/40 animate-pulse" />}
+      {/* Escritorio: el camino en serpiente con los eslabones de «Cómo
+          funciona». Móvil: la misma cadena, recta, con las tarjetas al lado. */}
       {casos && (
-        <CadenaEslabones pasos={pasos}>
-          {(paso) => (paso.cierre ? <TarjetaCierre /> : <TarjetaDestacado c={paso.caso} n={paso.n} />)}
-        </CadenaEslabones>
+        <div className="hidden md:block">
+          <CadenaSerpiente casos={casos} />
+        </div>
+      )}
+      {casos && (
+        <div className="md:hidden">
+          <CadenaEslabones pasos={pasos}>
+            {(paso) => (paso.cierre ? <TarjetaCierre /> : <TarjetaDestacado c={paso.caso} n={paso.n} />)}
+          </CadenaEslabones>
+        </div>
       )}
     </main>
   );
