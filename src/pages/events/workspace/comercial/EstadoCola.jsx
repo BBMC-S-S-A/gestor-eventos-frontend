@@ -181,7 +181,7 @@ export default function EstadoCola({ evento }) {
           se cortó a la mitad. <strong className="text-text-1">No se reenvían solos</strong> —
           insistir con una dirección mala perjudica a todos los demás correos del
           evento, y reenviar uno que quedó a medias puede mandar una segunda boleta.
-          Si sabés que el problema ya está resuelto, reintentalos con el botón.
+          Si sabes que el problema ya está resuelto, reinténtalos con el botón.
         </p>
       )}
     </div>

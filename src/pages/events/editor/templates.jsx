@@ -90,7 +90,7 @@ export const TEMPLATES = [
           { id: id(), type: 'countdown',   data: { titulo: 'Cierre de inscripciones en', fecha: null } },
           { id: id(), type: 'direccion',   data: {} },
           { id: id(), type: 'faq',         data: { titulo: 'Dudas frecuentes', items: [
-            { q: '¿Necesito experiencia previa?', a: 'Te pedimos un nivel mínimo que aclaramos al inscribirte. Si tenés dudas, escribinos.' },
+            { q: '¿Necesito experiencia previa?', a: 'Te pedimos un nivel mínimo que aclaramos al inscribirte. Si tienes dudas, escríbenos.' },
             { q: '¿Qué tengo que llevar?',         a: 'Tu laptop y ganas. Lo demás lo ponemos nosotros.' },
             { q: '¿Hay material posterior?',       a: 'Sí, te enviamos el material y la grabación tras el workshop.' },
           ]}},
@@ -164,7 +164,7 @@ export const TEMPLATES = [
           { id: id(), type: 'tickets',     data: {} },
           { id: id(), type: 'faq', data: { titulo: 'Preguntas frecuentes', items: [
             { q: '¿Queda grabado?', a: 'Sí, los registrados reciben la grabación por 30 días.' },
-            { q: '¿Necesito cámara?', a: 'No, solo escuchás y participás por chat si querés.' },
+            { q: '¿Necesito cámara?', a: 'No, solo escuchas y participas por chat si quieres.' },
             { q: '¿Tiene costo?', a: 'Indicado en la sección de inscripción.' },
           ]}},
           { id: id(), type: 'redes', data: { titulo: 'Seguinos', items: [{ tipo: 'linkedin', url: '' }, { tipo: 'youtube', url: '' }] } },
@@ -300,7 +300,7 @@ export const TEMPLATES = [
           { id: id(), type: 'tickets',     data: {} },
           { id: id(), type: 'faq', data: { titulo: 'Preguntas frecuentes', items: [
             { q: '¿Necesito conocimientos previos?', a: 'Se aclara el nivel requerido al inscribirte.' },
-            { q: '¿Las sesiones quedan grabadas?', a: 'Sí, tenés acceso a las grabaciones.' },
+            { q: '¿Las sesiones quedan grabadas?', a: 'Sí, tienes acceso a las grabaciones.' },
             { q: '¿Dan certificado?', a: 'Sí, al completar el programa.' },
           ]}},
           { id: id(), type: 'links',       data: {} },
