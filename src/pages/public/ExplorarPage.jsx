@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { eventosApi } from '../../api/eventos.js';
 import { vacantesApi, formatoPago } from '../../api/vacantes.js';
 import { useI18n } from '../../context/I18nContext.jsx';
@@ -38,6 +38,11 @@ export default function ExplorarPage() {
     else url.searchParams.set('ver', id);
     window.history.replaceState({}, '', url);
   };
+  /* `?ver=vacantes` también cuando ya se está en Explorar (antes sólo al montar). */
+  const { search } = useLocation();
+  useEffect(() => {
+    setCategoria(new URLSearchParams(search).get('ver') === 'vacantes' ? 'vacantes' : 'eventos');
+  }, [search]);
 
   return (
     <section className="px-5 sm:px-8 py-12 max-w-6xl mx-auto">

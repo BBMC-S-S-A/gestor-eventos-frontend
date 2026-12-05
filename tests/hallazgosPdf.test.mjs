@@ -22,3 +22,14 @@ test('tuteo: no quedan formas de voseo en los textos de la interfaz', () => {
   const malos = jsx('src').filter(f => VOS.test(readFileSync(f, 'utf8')));
   assert.deepEqual(malos, []);
 });
+
+test('Mi Espacio y Explorar siguen el parámetro de la URL aunque ya estés en la página', () => {
+  const me = readFileSync('src/pages/espacio/MiEspacioPage.jsx', 'utf8');
+  assert.match(me, /const \{ search \} = useLocation\(\);[\s\S]*get\('tab'\)/);
+  const ex = readFileSync('src/pages/public/ExplorarPage.jsx', 'utf8');
+  assert.match(ex, /const \{ search \} = useLocation\(\);[\s\S]*get\('ver'\) === 'vacantes'/);
+});
+
+test('Analytics: la asistencia se mide sobre boletas válidas', () => {
+  assert.match(readFileSync('src/pages/events/tabs/AnalyticsTab.jsx', 'utf8'), /tickets_validos \?\? r\.tickets_pagados/);
+});

@@ -70,7 +70,7 @@ export default function AnalyticsTab({ evento }) {
         <Kpi orden="label-primero" label="Visitas" valor={r.visitas} nota={`${r.visitantes_unicos} únicos`} />
         <Kpi orden="label-primero" label="Conversión" valor={`${r.conversion}%`} nota={`${r.tickets_total} tickets / ${r.visitantes_unicos} visitantes`} />
         <Kpi orden="label-primero" label="Ingresos" valor={`$${Math.round(r.ingresos).toLocaleString('es-CO')}`} nota={currency} tono="exito" />
-        <Kpi orden="label-primero" label="Tasa de asistencia" valor={`${r.tasa_asistencia}%`} nota={`${r.asistencias} de ${r.tickets_pagados} pagados`} />
+        <Kpi orden="label-primero" label="Tasa de asistencia" valor={`${r.tasa_asistencia}%`} nota={`${r.asistencias} de ${r.tickets_validos ?? r.tickets_pagados} boletas válidas`} />
       </div>
 
       {/* Time series */}

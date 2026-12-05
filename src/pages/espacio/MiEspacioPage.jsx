@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useI18n } from '../../context/I18nContext.jsx';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { meApi } from '../../api/me.js';
 import { solicitudesApi } from '../../api/solicitudes.js';
 import { vacantesApi } from '../../api/vacantes.js';
@@ -66,6 +66,14 @@ export default function MiEspacioPage() {
     if (v === 'panel') url.searchParams.delete('tab'); else url.searchParams.set('tab', v);
     window.history.replaceState({}, '', url);
   };
+  /* Si se llega con otro `?tab=` estando ya aquí (un enlace, el menú, una
+     notificación), la pestaña sigue a la dirección: antes sólo se leía al
+     montar y el enlace no cambiaba nada. */
+  const { search } = useLocation();
+  useEffect(() => {
+    const pedida = new URLSearchParams(search).get('tab');
+    setVista(VISTAS.includes(pedida) ? pedida : 'panel');
+  }, [search]); // eslint-disable-line react-hooks/exhaustive-deps
 
   /* Las facetas aparecen cuando se usan, no antes. Seis pestañas de entrada,
      la mayoría vacías, es lo que hacía sentir la aplicación duplicada aunque
