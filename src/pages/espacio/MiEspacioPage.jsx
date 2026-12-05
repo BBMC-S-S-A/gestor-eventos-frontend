@@ -73,7 +73,7 @@ export default function MiEspacioPage() {
   useEffect(() => {
     const pedida = new URLSearchParams(search).get('tab');
     setVista(VISTAS.includes(pedida) ? pedida : 'panel');
-  }, [search]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [search]);
 
   /* Las facetas aparecen cuando se usan, no antes. Seis pestañas de entrada,
      la mayoría vacías, es lo que hacía sentir la aplicación duplicada aunque
