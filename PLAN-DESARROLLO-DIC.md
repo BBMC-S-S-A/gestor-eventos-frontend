@@ -15,6 +15,26 @@ Los detalles de cada lote (archivos, criterios de aceptación) siguen en `docs/P
 | **Estudio de arquitectura (PDF)** | Hay una versión (`docs/GESTEK-arquitectura-2026-12.pdf`). Inventario de las 59 pantallas del panel hecho | Capturas a 1920 px de página completa de todas las pantallas y opciones; arquitectura, comunicación back↔front, base de datos y relaciones, flujo de navegación; regenerar el PDF |
 | **Video** | Por definir con el dueño (alcance y guion). Hay un guion del video del bot en `docs/VIDEO-BOT.md` | Decidir qué video y con qué voz |
 
+## 0bis. Hecho el 4-dic por la tarde y la noche (todo en producción)
+
+| Qué | Dónde |
+|---|---|
+| **FITTCA publicada.** Landing a pantalla completa como página principal del evento, con las imágenes `paisaje` y `honda`. Tema propio: fondo verde, Espacio del evento en tarjetas verdes legibles, barra sólida, formulario de reserva crema con cabecera naranja-amarillo e icono de pestaña con el logo | evento `nb` |
+| **Formulario de reserva editable** por evento (`compra`) y por diseño de boleta (`boletas.disenos[].formulario`): cabecera, campos, columnas, colores y textos, en el panel y por MCP | back #160/#161, front #170/#171 |
+| **Contraste del formulario.** Con fondo propio, el texto, los campos, los rótulos y la confirmación se derivan del color que se lee sobre ese fondo | front #172/#173 |
+| **Marca de agua a pantalla completa.** Ya no se queda fija: el puente avisa `final` y la marca flota abajo solo al final de la página | back #164/#165, front #172/#173 |
+| **Pestaña «Dinero» arreglada.** Fallaba por un `alias:columna` en un select; una prueba impide volver a usarlos | back #162/#163 |
+| **Eventos destacados** (antes «Casos de éxito»): cadena en serpiente con los eslabones de «Cómo funciona», vista previa al pasar el cursor y último eslabón para cotizar | front #174–#183 |
+| **FESTECH:** más de 7.000 asistentes, y 9 fotos de Ibagué y El Espinal en su galería (servidas en `/destacados/festech/`) | back #166/#167, front #180/#181 y SQL en `gestek_datos` |
+| **PDF de arquitectura regenerado:** 174 páginas, capturas a 1920 px, comunicación back↔front, flujo de navegación, lo nuevo de diciembre y hallazgos | `docs/GESTEK-arquitectura-2026-12.pdf` (local) |
+
+**Siguiente, en orden:**
+1. La agenda pública no aplica a los títulos de las actividades el color de texto de `tema.espacio` (en fondo claro se vuelven invisibles).
+2. Hallazgos del PDF: el interruptor «Ocultar Eventos gestionados con GESTEK» en Marca contradice el invariante; la auditoría muestra `[object Object]`; quedan textos en voseo; `?tab=` y `?ver=vacantes` no abren su pestaña; Analytics muestra porcentajes de más del 100 %.
+3. La sesión de Supabase se cierra sola en el Chrome del dueño cada cierto tiempo (se vio varias veces el 4-dic): revisar la renovación del token.
+4. Legends Never Die: volver a publicar su página con la barra más grande (ya está en `docs/landings/`). Al terminar las pruebas, devolver la Fila A y quitar la boleta de prueba.
+5. Video: alcance y guion por definir con el dueño.
+
 ## 1. Estado en producción (medido hoy)
 
 | Qué | Resultado |
