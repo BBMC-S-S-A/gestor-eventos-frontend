@@ -68,7 +68,7 @@ export default function CasoExitoPage() {
   }, [slug]);
 
   useEffect(() => {
-    if (d?.evento?.titulo) document.title = `${d.caso?.titulo || d.evento.titulo} | Casos de éxito GESTEK`;
+    if (d?.evento?.titulo) document.title = `${d.caso?.titulo || d.evento.titulo} | Eventos destacados GESTEK`;
   }, [d]);
 
   /* Al entrar: arriba del todo y el foco en el titular, para que teclado y
