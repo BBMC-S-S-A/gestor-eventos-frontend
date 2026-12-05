@@ -31,7 +31,7 @@ export default function PublicFooter() {
             {[
               ['/como-funciona', 'Cómo funciona'],
               ['/producto',      'Producto'      ],
-              ['/casos',         'Casos de éxito'],
+              ['/casos',         'Eventos destacados'],
               ['/precios',       'Precios'       ],
               ['/cotizar',       'Cotiza tu evento'],
               ['/explorar',      'Explorar'      ],

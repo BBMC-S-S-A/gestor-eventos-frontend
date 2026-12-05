@@ -73,7 +73,8 @@ test('/precios existe, con los dos planes y el correo', () => {
 test('la franja del inicio pide la lista única de casos y calla si falla', () => {
   const s = leer('src/pages/public/landing/CasosDestacados.jsx');
   assert.match(s, /casosPublicos\(\)/);
-  assert.doesNotMatch(s, /destacados/);
+  /* Ya no hay un campo «destacado» aparte (el rótulo «Eventos destacados» sí). */
+  assert.doesNotMatch(s, /\.destacados?|destacados?\s*[:=]/);
   assert.match(s, /if \(!casos\.length\) return null/);
   assert.match(s, /\.catch\(/);
   assert.match(leer('src/api/eventos.js'), /casosPublicos\s*: \(params = \{\}\)/);

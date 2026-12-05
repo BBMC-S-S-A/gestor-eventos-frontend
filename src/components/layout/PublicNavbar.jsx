@@ -9,7 +9,7 @@ const NAV_LINKS = [
   { to: '/',              label: 'Inicio'        },
   { to: '/como-funciona', label: 'Cómo funciona' },
   { to: '/producto',      label: 'Producto'      },
-  { to: '/casos',         label: 'Casos de éxito' },
+  { to: '/casos',         label: 'Eventos destacados' },
   { to: '/precios',       label: 'Precios'       },
   { to: '/explorar',      label: 'Explorar'      },
 ];
