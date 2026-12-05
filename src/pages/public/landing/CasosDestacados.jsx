@@ -25,7 +25,7 @@ export default function CasosDestacados({ className = '' }) {
     <section className={`px-5 sm:px-8 py-20 sm:py-24 ${className}`}>
       <div className="max-w-6xl mx-auto">
         <header className="text-center max-w-2xl mx-auto mb-10 sm:mb-14">
-          <p className="text-xs font-semibold uppercase tracking-[0.28em] text-primary mb-4">{t('Casos de éxito')}</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.28em] text-primary mb-4">{t('Eventos destacados')}</p>
           <h2 className="text-3xl sm:text-5xl font-bold font-display tracking-tight text-text-1 leading-tight">
             {t('Eventos que ya confiaron en GESTEK')}
           </h2>
