@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { eventosApi } from '../../api/eventos.js';
 import { valorDeCifra, fmtFecha } from '../../lib/casoExito.js';
+import CadenaSerpiente from './landing/CadenaSerpiente.jsx';
 
 /* Casos de éxito — vitrina de eventos ya realizados en GESTEK.
    Sólo cifras agregadas y anónimas; nada personal ni del organizador. */
@@ -38,8 +39,15 @@ export default function CasosPage() {
       {casos && casos.length === 0 && (
         <p className="text-text-2">Pronto publicaremos los primeros casos.</p>
       )}
+      {/* Escritorio: los casos como un camino, la cadena de GESTEK en serpiente.
+          Móvil: la lista de tarjetas de siempre. */}
       {casos && casos.length > 0 && (
-        <div className="grid gap-4 sm:gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="hidden md:block">
+          <CadenaSerpiente casos={casos} />
+        </div>
+      )}
+      {casos && casos.length > 0 && (
+        <div className="grid gap-4 sm:gap-6 sm:grid-cols-2 lg:grid-cols-3 md:hidden">
           {casos.map(c => (
             <Link key={c.slug} to={`/casos/${c.slug}`} className="card overflow-hidden group flex flex-col hover:border-primary/40 transition-colors">
               <div className="aspect-[16/9] bg-surface-2 overflow-hidden">
