@@ -88,3 +88,10 @@ test('index.css: dentro de un modal con texto propio, campos, recuadros y botone
   const src = readFileSync(new URL('../src/pages/public/EventoPublicoPage.jsx', import.meta.url), 'utf8');
   assert.match(src, /data-compra-texto=\{compra\?\.colores\?\.texto \|\| compra\?\.colores\?\.fondo \? '' : undefined\}/);
 });
+
+test('agenda: el color de texto de tema.espacio llega a los títulos y textos de cada sesión', () => {
+  const css = readFileSync(new URL('../src/index.css', import.meta.url), 'utf8');
+  assert.match(css, /\[data-espacio-texto\] \.text-text-1 \{ color: var\(--esp-texto\); \}/);
+  const pag = readFileSync(new URL('../src/pages/public/AgendaPublicaPage.jsx', import.meta.url), 'utf8');
+  assert.equal((pag.match(/data-espacio-texto=/g) || []).length, 2, 'en la lista y en cada tarjeta');
+});
