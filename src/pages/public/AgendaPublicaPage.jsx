@@ -351,7 +351,7 @@ function AgendaLista({ evento, diseno, sesiones, favoritos, puedeMarcar, onToggl
   }
   return (
     <div className={`border divide-y divide-border overflow-hidden ${D ? ESTILO_CONTENEDOR[D.estilo] || ESTILO_CONTENEDOR.predeterminada : 'border-border bg-surface/40'} ${D ? '' : 'rounded-3xl'}`}
-      style={D ? { ...estilo } : undefined}>
+      style={D ? { ...estilo } : undefined} data-espacio-texto={D?.colores?.texto ? '' : undefined}>
       {filas}
     </div>
   );
@@ -455,7 +455,8 @@ function SesionRow({ evento, diseno, sesion, esFavorita, puedeMarcar, onToggle, 
   const acento = D?.colores?.acento ? { color: D.colores.acento } : undefined;
   return (
     <div className={`flex items-start gap-4 px-5 py-4 ${comoTarjeta ? `border ${ESTILO_TARJETA[D.estilo] || ESTILO_TARJETA.predeterminada}` : ''}`}
-      style={{ boxShadow: `inset 3px 0 0 ${tip.color}`, ...(comoTarjeta ? estiloEspacio(D) : {}) }}>
+      style={{ boxShadow: `inset 3px 0 0 ${tip.color}`, ...(comoTarjeta ? estiloEspacio(D) : {}) }}
+      data-espacio-texto={comoTarjeta && D?.colores?.texto ? '' : undefined}>
       <div className="text-text-1 font-display font-bold tabular-nums text-base w-20 flex-shrink-0 leading-tight" style={acento}>
         {hi}
         {hf && <span className="block text-xs text-text-3 font-sans font-normal mt-0.5">— {hf}</span>}

@@ -487,5 +487,9 @@ export function estiloEspacio(e) {
   if (c.borde) s.borderColor = c.borde;
   if (e && e.radio) s.borderRadius = radioDe(e.radio);
   if (c.acento) s['--gk-acento'] = c.acento;
+  /* El título y los textos de cada sesión llevan clases de color de GESTEK
+     (text-text-1/2/3): sin esto ignoraban el color del tema y en un fondo
+     claro quedaban casi invisibles. Ver `[data-espacio-texto]` en index.css. */
+  if (c.texto) s['--esp-texto'] = c.texto;
   return s;
 }
