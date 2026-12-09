@@ -1,0 +1,7 @@
+Pon aquí las imágenes de la landing de Legends Never Die, con estos nombres:
+
+  fondo.png    el cartel SIN Juice (el río con el 999 y las manos)
+  juice.png    Juice solo, sobre fondo blanco o transparente
+  cartel.png   el cartel completo, para tomar las medidas
+
+Formatos: PNG o JPG.
