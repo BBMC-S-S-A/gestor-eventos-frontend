@@ -1,61 +1,72 @@
-import { useState, useEffect, useMemo, useCallback } from 'react';
+import { useState, useEffect, useMemo, useCallback, lazy, Suspense } from 'react';
 import { useParams, useNavigate, useSearchParams, Link, NavLink } from 'react-router-dom';
 import { eventosApi } from '../../../api/eventos.js';
 import { useAuth } from '../../../context/AuthContext.jsx';
 import { useToast } from '../../../context/ToastContext.jsx';
+import { EventProvider } from '../../../context/EventContext.jsx';
 import { confirmDialog } from '../../../components/ui/Confirm.jsx';
 import { EstadoBadge } from '../../../components/ui/Badge.jsx';
 import GLoader from '../../../components/ui/GLoader.jsx';
 import ErrorBoundary from '../../../components/ui/ErrorBoundary.jsx';
 import GestekMark from '../../../components/layout/GestekMark.jsx';
 import TopBar from '../../../components/layout/TopBar.jsx';
+import MobileBottomNav from '../../../components/ui/MobileBottomNav.jsx';
+import PerspectiveSwitcher from '../../../components/ui/PerspectiveSwitcher.jsx';
+import {
+  PERSPECTIVAS_EVENTO,
+  perspectivasDisponibles,
+  guardarUltimaPerspectiva,
+} from '../../../app/navigation.config.js';
 import { useI18n } from '../../../context/I18nContext.jsx';
 
-import ResumenSection    from './ResumenSection.jsx';
+import ResumenSection from './ResumenSection.jsx';
 import CasoExitoSection, { esSoporteDelEvento } from './CasoExitoSection.jsx';
-import WhiteLabelSection from './WhiteLabelSection.jsx';
-import PublicacionSection from './PublicacionSection.jsx';
-import AnunciosSection from './AnunciosSection.jsx';
 import GestbotSidebar from '../../../components/agente/GestbotSidebar.jsx';
-import PagosSection        from './comercial/PagosSection.jsx';
-import DineroSection       from './comercial/DineroSection.jsx';
-import CheckoutSection      from './comercial/CheckoutSection.jsx';
-import SeoSection           from './comercial/SeoSection.jsx';
-import EmailsSection        from './comercial/EmailsSection.jsx';
-import FacturacionSection  from './comercial/FacturacionSection.jsx';
-import PromocionesSection  from './comercial/PromocionesSection.jsx';
-import AccesosSection     from './asistentes/AccesosSection.jsx';
-import AforoSection       from './asistentes/AforoSection.jsx';
-import IngresosPorHoraSection from './asistentes/IngresosPorHoraSection.jsx';
-import AcreditacionSection from './asistentes/AcreditacionSection.jsx';
-import PreviosSection      from './asistentes/PreviosSection.jsx';
-import DocumentosSection    from './DocumentosSection.jsx';
-import PaginaPublicaTab  from '../tabs/PaginaPublicaTab.jsx';
-import FormularioTab     from '../tabs/FormularioTab.jsx';
-import EquipoTab         from '../tabs/EquipoTab.jsx';
-import TareasTab         from '../tabs/TareasTab.jsx';
-import SolicitudesTab    from '../tabs/SolicitudesTab.jsx';
-import AgendaTab         from '../tabs/AgendaTab.jsx';
-import StandsTab         from '../tabs/StandsTab.jsx';
-import VacantesTab       from '../tabs/VacantesTab.jsx';
-import ReporteTab        from '../tabs/ReporteTab.jsx';
-import AutomatizacionesSection from './AutomatizacionesSection.jsx';
-import IntegracionesSection from './IntegracionesSection.jsx';
-import RankingTab        from '../tabs/RankingTab.jsx';
-import TicketsTab        from '../tabs/TicketsTab.jsx';
-import DerechosTab       from '../tabs/DerechosTab.jsx';
-import PlanoTab          from '../tabs/PlanoTab.jsx';
-import AnalyticsTab      from '../tabs/AnalyticsTab.jsx';
-import ClientesTab       from '../tabs/ClientesTab.jsx';
-import CheckinTab        from '../tabs/CheckinTab.jsx';
-import AcreditadosTab    from '../tabs/AcreditadosTab.jsx';
-import NetworkingTab     from '../tabs/NetworkingTab.jsx';
-import TorneoTab         from '../tabs/TorneoTab.jsx';
-import MapaSection       from './MapaSection.jsx';
-import ZonasSection      from './espacio/ZonasSection.jsx';
-import ChatTab           from '../tabs/ChatTab.jsx';
-import PlaceholderTab    from '../tabs/PlaceholderTab.jsx';
-import BroadcastModal    from '../BroadcastModal.jsx';
+
+/* Carga diferida (lazy) por sección: divide el chunk de 1 MB de EventWorkspace
+   en módulos bajo demanda para arranque rápido en móvil. */
+const WhiteLabelSection      = lazy(() => import('./WhiteLabelSection.jsx'));
+const PublicacionSection     = lazy(() => import('./PublicacionSection.jsx'));
+const AnunciosSection        = lazy(() => import('./AnunciosSection.jsx'));
+const PagosSection           = lazy(() => import('./comercial/PagosSection.jsx'));
+const DineroSection          = lazy(() => import('./comercial/DineroSection.jsx'));
+const CheckoutSection        = lazy(() => import('./comercial/CheckoutSection.jsx'));
+const SeoSection             = lazy(() => import('./comercial/SeoSection.jsx'));
+const EmailsSection          = lazy(() => import('./comercial/EmailsSection.jsx'));
+const FacturacionSection     = lazy(() => import('./comercial/FacturacionSection.jsx'));
+const PromocionesSection     = lazy(() => import('./comercial/PromocionesSection.jsx'));
+const AccesosSection         = lazy(() => import('./asistentes/AccesosSection.jsx'));
+const AforoSection           = lazy(() => import('./asistentes/AforoSection.jsx'));
+const IngresosPorHoraSection = lazy(() => import('./asistentes/IngresosPorHoraSection.jsx'));
+const AcreditacionSection    = lazy(() => import('./asistentes/AcreditacionSection.jsx'));
+const PreviosSection         = lazy(() => import('./asistentes/PreviosSection.jsx'));
+const DocumentosSection      = lazy(() => import('./DocumentosSection.jsx'));
+const PaginaPublicaTab       = lazy(() => import('../tabs/PaginaPublicaTab.jsx'));
+const FormularioTab          = lazy(() => import('../tabs/FormularioTab.jsx'));
+const EquipoTab              = lazy(() => import('../tabs/EquipoTab.jsx'));
+const TareasTab              = lazy(() => import('../tabs/TareasTab.jsx'));
+const SolicitudesTab         = lazy(() => import('../tabs/SolicitudesTab.jsx'));
+const AgendaTab              = lazy(() => import('../tabs/AgendaTab.jsx'));
+const StandsTab              = lazy(() => import('../tabs/StandsTab.jsx'));
+const VacantesTab            = lazy(() => import('../tabs/VacantesTab.jsx'));
+const ReporteTab             = lazy(() => import('../tabs/ReporteTab.jsx'));
+const AutomatizacionesSection = lazy(() => import('./AutomatizacionesSection.jsx'));
+const IntegracionesSection   = lazy(() => import('./IntegracionesSection.jsx'));
+const RankingTab             = lazy(() => import('../tabs/RankingTab.jsx'));
+const TicketsTab             = lazy(() => import('../tabs/TicketsTab.jsx'));
+const DerechosTab            = lazy(() => import('../tabs/DerechosTab.jsx'));
+const PlanoTab               = lazy(() => import('../tabs/PlanoTab.jsx'));
+const AnalyticsTab           = lazy(() => import('../tabs/AnalyticsTab.jsx'));
+const ClientesTab            = lazy(() => import('../tabs/ClientesTab.jsx'));
+const CheckinTab             = lazy(() => import('../tabs/CheckinTab.jsx'));
+const AcreditadosTab         = lazy(() => import('../tabs/AcreditadosTab.jsx'));
+const NetworkingTab          = lazy(() => import('../tabs/NetworkingTab.jsx'));
+const TorneoTab              = lazy(() => import('../tabs/TorneoTab.jsx'));
+const MapaSection            = lazy(() => import('./MapaSection.jsx'));
+const ZonasSection           = lazy(() => import('./espacio/ZonasSection.jsx'));
+const ChatTab                = lazy(() => import('../tabs/ChatTab.jsx'));
+const PlaceholderTab         = lazy(() => import('../tabs/PlaceholderTab.jsx'));
+const BroadcastModal         = lazy(() => import('../BroadcastModal.jsx'));
 import Volver from '../../../components/ui/Volver.jsx';
 import { guardarEvento, leerEvento } from '../../../lib/eventoEnCache.js';
 import { ruedaEncendida, topeValido, TOPE_MAX } from '../../../lib/ajustesRueda.js';
@@ -578,7 +589,33 @@ export default function EventWorkspace() {
     </aside>
   );
 
+  const perspectivas = useMemo(
+    () => perspectivasDisponibles({ soyOwner: mandaTodo, permisos }),
+    [mandaTodo, permisos],
+  );
+
+  const cambiarPerspectiva = useCallback((nueva) => {
+    guardarUltimaPerspectiva(evento.id, nueva);
+    if (nueva === 'admin') return;
+    if (nueva === 'visitante') {
+      navigate(evento.slug ? `/explorar/${evento.slug}` : '/app/explorar');
+      return;
+    }
+    if (evento.slug && PERSPECTIVAS_EVENTO[nueva]) {
+      navigate(PERSPECTIVAS_EVENTO[nueva].rutaDirecta(evento.slug));
+    }
+  }, [evento.id, evento.slug, navigate]);
+
   return (
+    <EventProvider
+      evento={evento}
+      soyOwner={mandaTodo}
+      permisos={permisos}
+      miRolId={miRolId}
+      perspectiva="admin"
+      setPerspectiva={cambiarPerspectiva}
+      reload={reload}
+    >
     <div className="flex h-screen bg-bg overflow-hidden">
       {/* Sidebar desktop */}
       <div className="hidden lg:flex">{sidebar}</div>
@@ -594,7 +631,7 @@ export default function EventWorkspace() {
       <div className="flex flex-col flex-1 min-w-0 overflow-hidden">
         <TopBar onMenu={() => setDrawer(true)} />
         <main className="relative flex-1 overflow-y-auto overflow-x-hidden">
-          <div className="relative z-10 p-4 sm:p-6 w-full space-y-5">
+          <div className="relative z-10 p-4 sm:p-6 w-full space-y-5 cristal-has-bottom-nav">
 
             {/* Lo que se está viendo salió de una copia guardada.
                 Se dice arriba del todo y con la hora: quien está en la puerta
@@ -639,6 +676,13 @@ export default function EventWorkspace() {
                 <h1 className="text-xl sm:text-2xl font-bold font-display text-text-1 tracking-tight">{seccion?.label ? t(seccion.label) : ''}</h1>
               </div>
               <div className="flex items-center gap-2 flex-wrap">
+                <PerspectiveSwitcher
+                  actual="admin"
+                  disponibles={perspectivas}
+                  slug={evento.slug}
+                  onChange={cambiarPerspectiva}
+                  onCopyLink={(_url, p) => success(`Enlace directo de ${p.label} copiado`)}
+                />
                 <a href={`/explorar/${evento.slug}`} target="_blank" rel="noreferrer" className="btn-secondary btn-sm">
                   <EyeIcon className="w-4 h-4" /> Ver sitio público
                 </a>
@@ -675,6 +719,7 @@ export default function EventWorkspace() {
                 un error acotado y el sidebar sigue usable (no se cae toda la app). */}
             <div key={`${seccion?.id}-${tabActivo?.id}`} className="animate-[fadeUp_0.3s_cubic-bezier(0.16,1,0.3,1)_both]">
               <ErrorBoundary key={`eb-${seccion?.id}-${tabActivo?.id}`} compact>
+                <Suspense fallback={<GLoader message="Cargando módulo..." />}>
                 {/* Un co-dueño manda igual: las pantallas de dentro reciben
                     `soyOwner` en true. Lo que NO recibe es `onEliminar` —ver
                     abajo—, porque borrar el evento se queda en quien lo creó y
@@ -692,20 +737,32 @@ export default function EventWorkspace() {
                   onEditar={puedeVer('editar_evento', mandaTodo, permisos) ? () => navigate(`/eventos/${evento.id}/editar`) : null}
                   onEliminar={soyOwner ? eliminar : null}
                   anunciosVersion={anunciosVersion} />
+                </Suspense>
               </ErrorBoundary>
             </div>
           </div>
         </main>
       </div>
 
+      {/* Barra inferior Cristal A en móvil (≤ 900px) dentro del evento */}
+      <MobileBottomNav
+        items={PERSPECTIVAS_EVENTO.admin.mobileBar}
+        activeId={PERSPECTIVAS_EVENTO.admin.mobileBar.find((m) => m.seccion === seccion?.id)?.id || null}
+        onSelect={(m) => irA(m.seccion, m.tab)}
+        onMore={() => setDrawer(true)}
+      />
+
       {broadcastOpen && (
-        <BroadcastModal
-          evento={evento}
-          onClose={() => setBroadcastOpen(false)}
-          onEnviado={() => setAnunciosVersion(v => v + 1)}
-        />
+        <Suspense fallback={null}>
+          <BroadcastModal
+            evento={evento}
+            onClose={() => setBroadcastOpen(false)}
+            onEnviado={() => setAnunciosVersion(v => v + 1)}
+          />
+        </Suspense>
       )}
     </div>
+    </EventProvider>
   );
 }
 

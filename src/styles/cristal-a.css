@@ -1,0 +1,133 @@
+/* src/styles/cristal-a.css — Sistema visual Cristal A (diciembre 2026)
+ * Superficies de vidrio solo en navegación/selectores/flotantes; datos y QR
+ * siempre sobre superficie opaca. Fallback sólido garantizado. */
+
+:root {
+  --cristal-bg: #F6F6F7;
+  --cristal-surface: #FFFFFF;
+  --cristal-ink: #141417;
+  --cristal-secondary: #626269;
+  --cristal-brand: #FFDB65;
+  --cristal-success: #14644E;
+  --cristal-error: #9D3432;
+
+  --cristal-radius-field: 15px;
+  --cristal-radius-surface: 24px;
+  --cristal-touch-min: 44px;
+
+  --cristal-bezier: cubic-bezier(0.16, 0.86, 0.22, 1);
+  --cristal-route-ms: 410ms;
+  --cristal-press-ms: 235ms;
+  --cristal-picker-ms: 240ms;
+}
+
+.dark {
+  --cristal-bg: #121215;
+  --cristal-surface: #1A1A1F;
+  --cristal-ink: #F4F4F6;
+  --cristal-secondary: #A1A1AA;
+}
+
+/* Superficie de vidrio para barras, selectores de perspectiva y flotantes */
+.cristal-glass {
+  background-color: rgba(255, 255, 255, 0.94);
+  border: 1px solid rgba(20, 20, 23, 0.08);
+  box-shadow: 0 10px 30px -12px rgba(20, 20, 23, 0.16);
+}
+
+.dark .cristal-glass {
+  background-color: rgba(24, 24, 29, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.48);
+}
+
+@supports (backdrop-filter: blur(20px)) {
+  .cristal-glass {
+    background-color: rgba(255, 255, 255, 0.78);
+    backdrop-filter: blur(20px) saturate(1.25);
+    -webkit-backdrop-filter: blur(20px) saturate(1.25);
+  }
+  .dark .cristal-glass {
+    background-color: rgba(24, 24, 29, 0.76);
+  }
+}
+
+.cristal-surface {
+  background-color: var(--cristal-surface);
+  color: var(--cristal-ink);
+  border-radius: var(--cristal-radius-surface);
+  border: 1px solid rgba(20, 20, 23, 0.08);
+}
+
+.dark .cristal-surface {
+  border-color: rgba(255, 255, 255, 0.09);
+}
+
+.cristal-field {
+  border-radius: var(--cristal-radius-field);
+  min-height: var(--cristal-touch-min);
+}
+
+.cristal-touch {
+  min-height: var(--cristal-touch-min);
+  min-width: var(--cristal-touch-min);
+}
+
+.cristal-press {
+  transition: transform var(--cristal-press-ms) var(--cristal-bezier),
+              background-color 180ms ease,
+              border-color 180ms ease;
+}
+
+.cristal-press:active {
+  transform: scale(0.965);
+}
+
+@keyframes cristalRouteIn {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.cristal-route-enter {
+  animation: cristalRouteIn var(--cristal-route-ms) var(--cristal-bezier) both;
+}
+
+/* Barra inferior fija en móvil (≤ 900px según Cristal-A.json) */
+.cristal-bottom-nav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 45;
+  padding-bottom: max(0.35rem, env(safe-area-inset-bottom));
+}
+
+@media (min-width: 901px) {
+  .cristal-bottom-nav {
+    display: none !important;
+  }
+}
+
+/* Espacio inferior seguro para que la barra móvil nunca tape contenido */
+@media (max-width: 900px) {
+  .cristal-has-bottom-nav {
+    padding-bottom: 5.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cristal-route-enter,
+  .cristal-press {
+    animation: none !important;
+    transition: none !important;
+  }
+  .cristal-press:active {
+    transform: none !important;
+  }
+}

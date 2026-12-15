@@ -60,6 +60,8 @@ const NotificacionesPage = lazy(() => import('./pages/settings/NotificacionesPag
 const RecompensasPage    = lazy(() => import('./pages/settings/RecompensasPage.jsx'));
 const MiEspacioPage      = lazy(() => import('./pages/espacio/MiEspacioPage.jsx'));
 const MisBoletasPage     = lazy(() => import('./pages/settings/MisBoletasPage.jsx'));
+const RecuperarCompraPage = lazy(() => import('./pages/public/RecuperarCompraPage.jsx'));
+const EventPerspectiveShell = lazy(() => import('./features/shells/EventPerspectiveShell.jsx'));
 // Muestra interna del sistema visual (L1-A). Sólo en `npm run dev`: en el
 // build `import.meta.env.DEV` es false y Vite elimina la ruta y el archivo.
 const MuestraUiPage      = import.meta.env.DEV ? lazy(() => import('./pages/dev/MuestraUiPage.jsx')) : null;
@@ -157,6 +159,8 @@ export default function App() {
                     no. */}
                 <Route path="/verificar" element={<VerificarBoletaPage />} />
                 <Route path="/verificar/:codigo" element={<VerificarBoletaPage />} />
+                {/* CU10: Recuperación de compra por documento + correo y enlace de un uso */}
+                <Route path="/recuperar-compra" element={<RecuperarCompraPage />} />
                 {/* Consentimiento del conector OAuth. Publica a proposito: se
                     llega desde Claude sin sesion, y la propia pantalla manda a
                     entrar guardando a donde volver. */}
@@ -189,6 +193,14 @@ export default function App() {
 
               {/* Workspace del evento: contexto completo con sidebar propio */}
               <Route path="/eventos/:id" element={<PrivateRoute><EventWorkspace /></PrivateRoute>} />
+
+              {/* 6 Shells operativos por perspectiva dentro del mismo evento (rutas directas compartibles) */}
+              <Route path="/e/:slug/admin"  element={<PrivateRoute><EventPerspectiveShell perspectiva="admin" /></PrivateRoute>} />
+              <Route path="/e/:slug/puerta" element={<PrivateRoute><EventPerspectiveShell perspectiva="puerta" /></PrivateRoute>} />
+              <Route path="/e/:slug/cocina" element={<PrivateRoute><EventPerspectiveShell perspectiva="cocina" /></PrivateRoute>} />
+              <Route path="/e/:slug/jurado" element={<PrivateRoute><EventPerspectiveShell perspectiva="jurado" /></PrivateRoute>} />
+              <Route path="/e/:slug/stand"  element={<PrivateRoute><EventPerspectiveShell perspectiva="stand" /></PrivateRoute>} />
+              <Route path="/e/:slug"        element={<Navigate to="/explorar/:slug" replace />} />
 
               <Route element={<PrivateRoute><AppLayout /></PrivateRoute>}>
                 <Route path="/inicio"             element={<InicioPage />} />

@@ -3,6 +3,8 @@ import { Outlet, useLocation } from 'react-router-dom';
 import Sidebar from './Sidebar.jsx';
 import TopBar from './TopBar.jsx';
 import Acompanante from '../agente/Acompanante.jsx';
+import MobileBottomNav from '../ui/MobileBottomNav.jsx';
+import { GLOBAL_NAV_ITEMS, GLOBAL_MOBILE_BAR } from '../../app/navigation.config.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 
 export default function AppLayout() {
@@ -57,11 +59,18 @@ export default function AppLayout() {
             <div className="absolute inset-x-0 top-0 h-px"
                  style={{ background: `linear-gradient(90deg, transparent, ${bPrimary}55, transparent)` }} />
           </div>
-          <div className="relative z-10 p-4 sm:p-6">
+          <div className="relative z-10 p-4 sm:p-6 cristal-has-bottom-nav">
             <Outlet />
           </div>
         </main>
       </div>
+
+      {/* Barra inferior Cristal A en móvil (≤ 900px): 4 accesos globales + Más */}
+      <MobileBottomNav
+        items={GLOBAL_MOBILE_BAR.map((id) => GLOBAL_NAV_ITEMS.find((i) => i.id === id)).filter(Boolean)}
+        activeId={GLOBAL_NAV_ITEMS.find((i) => pathname === i.to || pathname.startsWith(`${i.to}/`))?.id || null}
+        onMore={() => setOpen((o) => !o)}
+      />
 
       {/* El acompañante vive aquí, no en la landing: dentro de la plataforma
           es donde puede ayudar. Va a la derecha porque el sidebar ocupa la
