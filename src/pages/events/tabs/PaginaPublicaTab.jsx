@@ -130,16 +130,16 @@ export default function PaginaPublicaTab({ evento, puedePublicar = true }) {
         </div>
       </div>
 
-      {/* Preview */}
-      <div className="rounded-3xl border border-border-2 bg-bg p-3 sm:p-5 overflow-x-auto">
-        <div className="mx-auto transition-all duration-500" style={{ maxWidth: previewWidth }}>
-          <div className="rounded-2xl overflow-hidden border border-border shadow-card">
+      {/* Preview sin recortes laterales ni verticales */}
+      <div className="rounded-3xl border border-border-2 bg-bg p-3 sm:p-5 overflow-hidden">
+        <div className="w-full mx-auto transition-all duration-300" style={{ maxWidth: previewWidth }}>
+          <div className="rounded-2xl overflow-hidden border border-border shadow-card bg-bg">
             <iframe
               key={reloadKey}
               src={url}
               title="Vista cliente del evento"
-              className="w-full bg-bg"
-              style={{ height: '75vh', minHeight: '600px' }}
+              className="block w-full border-0 bg-bg"
+              style={{ height: '76vh', minHeight: '620px' }}
             />
           </div>
         </div>
@@ -150,11 +150,10 @@ export default function PaginaPublicaTab({ evento, puedePublicar = true }) {
           anunciando como futuro algo construido y a diez centímetros. */}
       <div className="rounded-2xl border border-border bg-surface/40 px-5 py-3 text-xs text-text-3 leading-relaxed">
         Esto es <strong className="text-text-2">la página de GESTEK</strong>, tal cual la ve tu público
-        —no una imitación: es la página de verdad dentro de un marco—. Para cambiarla, el{' '}
-        <strong className="text-text-2">Editor</strong>: arrastras secciones y editas cada una. Y el{' '}
-        <strong className="text-text-2">Modo desarrollador</strong> la tiene escrita en el formato que
-        valida el servidor: se edita ahí mismo, se copia la página entera o un solo bloque, y se
-        incrusta en otra web.
+        dentro de un marco real. Para cambiarla usa el{' '}
+        <strong className="text-text-2">Editor</strong> donde arrastras secciones y editas cada bloque. Con el{' '}
+        <strong className="text-text-2">Modo desarrollador</strong> puedes editar el formato que
+        valida el servidor, copiar la página completa o incrustar un bloque en otra web.
       </div>
     </div>
   );

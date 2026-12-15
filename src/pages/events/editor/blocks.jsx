@@ -460,7 +460,7 @@ function DireccionPreview({ data = {}, evento, isEditor }) {
              así que el aire sólo se añade donde se toca con el dedo. */
           className="inline-flex items-center gap-1.5 mt-3 py-2.5 sm:py-0 text-sm font-medium text-primary hover:underline"
         >
-          {data.texto_boton || 'Cómo llegar'} →
+          {data.texto_boton || 'Cómo llegar'}
         </a>
       )}
     </Seccion>
@@ -1528,7 +1528,7 @@ function MapaPreview({ data, evento, isEditor }) {
       </div>
       <a href={linkSrc} target="_blank" rel="noreferrer noopener"
         className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-border bg-surface/40 hover:bg-surface text-sm text-text-1 transition-all">
-        Cómo llegar →
+        Cómo llegar
       </a>
     </div>
   );

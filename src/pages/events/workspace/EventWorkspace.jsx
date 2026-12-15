@@ -23,13 +23,12 @@ import CasoExitoSection, { esSoporteDelEvento } from './CasoExitoSection.jsx';
 
 /* Carga diferida (lazy) por sección: divide el chunk de 1 MB de EventWorkspace
    en módulos bajo demanda para arranque rápido en móvil. */
-const WhiteLabelSection      = lazy(() => import('./WhiteLabelSection.jsx'));
-const PublicacionSection     = lazy(() => import('./PublicacionSection.jsx'));
+const AnaliticaReporteSection = lazy(() => import('./AnaliticaReporteSection.jsx'));
+const TuPaginaEstudioSection  = lazy(() => import('./TuPaginaEstudioSection.jsx'));
 const AnunciosSection        = lazy(() => import('./AnunciosSection.jsx'));
 const PagosSection           = lazy(() => import('./comercial/PagosSection.jsx'));
 const DineroSection          = lazy(() => import('./comercial/DineroSection.jsx'));
 const CheckoutSection        = lazy(() => import('./comercial/CheckoutSection.jsx'));
-const SeoSection             = lazy(() => import('./comercial/SeoSection.jsx'));
 const EmailsSection          = lazy(() => import('./comercial/EmailsSection.jsx'));
 const FacturacionSection     = lazy(() => import('./comercial/FacturacionSection.jsx'));
 const PromocionesSection     = lazy(() => import('./comercial/PromocionesSection.jsx'));
@@ -39,7 +38,6 @@ const IngresosPorHoraSection = lazy(() => import('./asistentes/IngresosPorHoraSe
 const AcreditacionSection    = lazy(() => import('./asistentes/AcreditacionSection.jsx'));
 const PreviosSection         = lazy(() => import('./asistentes/PreviosSection.jsx'));
 const DocumentosSection      = lazy(() => import('./DocumentosSection.jsx'));
-const PaginaPublicaTab       = lazy(() => import('../tabs/PaginaPublicaTab.jsx'));
 const FormularioTab          = lazy(() => import('../tabs/FormularioTab.jsx'));
 const EquipoTab              = lazy(() => import('../tabs/EquipoTab.jsx'));
 const TareasTab              = lazy(() => import('../tabs/TareasTab.jsx'));
@@ -47,14 +45,12 @@ const SolicitudesTab         = lazy(() => import('../tabs/SolicitudesTab.jsx'));
 const AgendaTab              = lazy(() => import('../tabs/AgendaTab.jsx'));
 const StandsTab              = lazy(() => import('../tabs/StandsTab.jsx'));
 const VacantesTab            = lazy(() => import('../tabs/VacantesTab.jsx'));
-const ReporteTab             = lazy(() => import('../tabs/ReporteTab.jsx'));
 const AutomatizacionesSection = lazy(() => import('./AutomatizacionesSection.jsx'));
 const IntegracionesSection   = lazy(() => import('./IntegracionesSection.jsx'));
 const RankingTab             = lazy(() => import('../tabs/RankingTab.jsx'));
 const TicketsTab             = lazy(() => import('../tabs/TicketsTab.jsx'));
 const DerechosTab            = lazy(() => import('../tabs/DerechosTab.jsx'));
 const PlanoTab               = lazy(() => import('../tabs/PlanoTab.jsx'));
-const AnalyticsTab           = lazy(() => import('../tabs/AnalyticsTab.jsx'));
 const ClientesTab            = lazy(() => import('../tabs/ClientesTab.jsx'));
 const CheckinTab             = lazy(() => import('../tabs/CheckinTab.jsx'));
 const AcreditadosTab         = lazy(() => import('../tabs/AcreditadosTab.jsx'));
@@ -111,32 +107,12 @@ import { ruedaEncendida, topeValido, TOPE_MAX } from '../../../lib/ajustesRueda.
  * equipo. Un array = le basta cualquiera de ellos. */
 const SECCIONES = [
   { id: 'resumen', label: 'Resumen', icon: HomeIcon, tabs: [
-    { id: 'general',   label: 'Resumen',   perm: null },
-    { id: 'analytics', label: 'Analytics', perm: 'ver_analytics' },
-    { id: 'reporte',   label: 'Reporte',   perm: 'ver_analytics' },
+    { id: 'general',   label: 'Resumen',             perm: null },
+    { id: 'analytics', label: 'Analítica y reporte', perm: 'ver_analytics' },
   ]},
   { id: 'pagina', label: 'Tu página', icon: SparkIcon, tabs: [
-    { id: 'landing',     label: 'Landing',            perm: 'editar_pagina_publica' },
-    { id: 'publicacion', label: 'Publicación',        perm: 'editar_pagina_publica' },
-    /* Se cayó de esta lista en el reagrupe de las 9 secciones (fd43248): esa
-       misma migración de menú movió «Proceso de compra» y «Emails» a otras
-       secciones y, sin querer, no reubicó «Marca» a ningún lado — se quedó
-       sin entrada aquí. El componente (`WhiteLabelSection`) y su ruta
-       (`case 'pagina/whitelabel'`, más abajo) nunca se tocaron: sólo faltaba
-       el enlace del menú para llegar a ellos. */
-    /* «Formularios» existe (`case 'pagina/formularios'`, más abajo) y volvió a
-       quedarse fuera del menú: la pantalla se pinta perfecta y no hay forma de
-       llegar a ella salvo escribiendo la dirección. Ya costó que un organizador
-       buscara media hora dónde se agrupan los campos y concluyera que no se
-       podía. `menu.test.mjs` comprueba los dos sentidos desde entonces. */
-    { id: 'formularios', label: 'Formularios',        perm: 'editar_evento' },
-    { id: 'whitelabel',  label: 'Marca',              perm: 'editar_pagina_publica' },
-    { id: 'seo',         label: 'SEO',                perm: 'editar_pagina_publica' },
-    /* «Proceso de compra» se fue a «Entradas y dinero». Estaba aquí porque se
-       edita como se edita la landing —con un formulario y una previa—, pero lo
-       que decide no es cómo se ve: es qué datos se piden para cobrar y qué pasa
-       al pagar. Su propio permiso lo decía: pedía `gestionar_tickets`, que es
-       de Entradas, viviendo en la sección de la página. */
+    { id: 'landing',     label: 'Estudio web', perm: 'editar_pagina_publica' },
+    { id: 'formularios', label: 'Formularios', perm: 'editar_evento' },
   ]},
   /* Actividades del evento: QUÉ pasa.
      `agenda_sessions` ya tiene un `tipo` competitivo y un `torneo_id`, así que
@@ -411,24 +387,28 @@ export default function EventWorkspace() {
     'espacio/aforo'          : ['zonas', 'aforo'],
     'espacio/stands'         : ['zonas', 'stands'],
     'espacio/accesos'        : ['zonas', 'accesos'],
-    /* Event Experience → Tu página (y los correos, a Mensajes) */
+    /* Event Experience → Tu página (estudio unificado) y correos a Mensajes */
     'experience/landing'     : ['pagina', 'landing'],
-    'experience/publicacion' : ['pagina', 'publicacion'],
-    'experience/seo'         : ['pagina', 'seo'],
+    'experience/publicacion' : ['pagina', 'landing'],
+    'experience/seo'         : ['pagina', 'landing'],
+    'pagina/publicacion'     : ['pagina', 'landing'],
+    'pagina/whitelabel'      : ['pagina', 'landing'],
+    'pagina/seo'             : ['pagina', 'landing'],
     /* Y la de antes de HOY, que llevaba a «Tu página»: un enlace guardado o
        pegado en un correo tiene que seguir abriendo la pantalla, no un 404. */
     'experience/checkout'    : ['comercial', 'checkout'],
     'pagina/checkout'        : ['comercial', 'checkout'],
     'experience/formularios' : ['pagina', 'formularios'],
-    'experience/whitelabel'  : ['pagina', 'whitelabel'],
+    'experience/whitelabel'  : ['pagina', 'landing'],
     'experience/emails'      : ['mensajes', 'emails'],
-    /* Organización → Equipo y tareas (y el Reporte, con la otra medición) */
+    /* Organización → Equipo y tareas (y el Reporte, fusionado en Analítica y reporte) */
     'organizacion/equipo'      : ['equipo', 'equipo'],
     'organizacion/tareas'      : ['equipo', 'tareas'],
     'organizacion/vacantes'    : ['equipo', 'vacantes'],
     'organizacion/solicitudes' : ['equipo', 'solicitudes'],
     'organizacion/documentos'  : ['equipo', 'documentos'],
-    'organizacion/reporte'     : ['resumen', 'reporte'],
+    'organizacion/reporte'     : ['resumen', 'analytics'],
+    'resumen/reporte'          : ['resumen', 'analytics'],
     'comercial/analytics'      : ['resumen', 'analytics'],
     /* Las dos fusiones de Asistentes */
     'asistentes/credenciales'  : ['asistentes', 'acreditacion'],
@@ -442,6 +422,11 @@ export default function EventWorkspace() {
   const sBruto = searchParams.get('s') || 'resumen';
   const tBruto = searchParams.get('t') || '';
   const [seccionId, tabId] = REUBICADAS[`${sBruto}/${tBruto}`] || [sBruto, tBruto];
+  const subInicial = searchParams.get('sub')
+    || (tBruto === 'reporte' ? 'reporte' : null)
+    || (tBruto === 'publicacion' ? 'publicacion' : null)
+    || (tBruto === 'whitelabel' ? 'marca' : null)
+    || (tBruto === 'seo' ? 'seo' : null);
 
   useEffect(() => {
     setLoading(true);
@@ -899,6 +884,7 @@ export default function EventWorkspace() {
                 <Contenido seccion={seccion} tab={tabActivo} evento={evento} soyOwner={mandaTodo} reload={reload}
                   miRolId={miRolId} miUserId={usuario?.id || null}
                   permisos={permisos}
+                  subInicial={subInicial}
                   /* Ya vienen decididos: un atajo que abre un 403 es peor que
                      no ofrecerlo. `onEliminar` lo hacía así desde siempre;
                      estos dos iban sueltos y los tapaba un `soyOwner` dentro
@@ -940,7 +926,7 @@ export default function EventWorkspace() {
 /* `anunciosVersion` viaja como prop y no como variable suelta: es estado del
    componente de arriba, y aquí dentro no existía. Al abrir Comunicación →
    Anuncios se lanzaba un ReferenceError y la pestaña no se pintaba. */
-function Contenido({ seccion, tab, evento, soyOwner, reload, permisos, onAnuncio, onEditar, onEliminar, anunciosVersion, miRolId, miUserId }) {
+function Contenido({ seccion, tab, evento, soyOwner, reload, permisos, onAnuncio, onEditar, onEliminar, anunciosVersion, miRolId, miUserId, subInicial }) {
   const { t } = useI18n();
   if (!seccion || !tab) return null;
   if (tab.placeholder) return <PlaceholderTab title={t(tab.placeholder[0])} desc={t(tab.placeholder[1])} icon="spark" />;
@@ -948,17 +934,12 @@ function Contenido({ seccion, tab, evento, soyOwner, reload, permisos, onAnuncio
   const k = `${seccion.id}/${tab.id}`;
   switch (k) {
     case 'resumen/general'          : return <ResumenSection evento={evento} soyOwner={soyOwner} reload={reload} onEditar={onEditar} onAnuncio={onAnuncio} onEliminar={onEliminar} />;
-    case 'pagina/landing'       : return <PaginaPublicaTab evento={evento}
-                                  /* Lo que pone o quita algo del aire (publicar la página IA,
-                                     confirmar lo que pidió el agente, quitar una página
-                                     publicada) pide `publicar_evento` en el servidor. */
-                                  puedePublicar={puedeVer('publicar_evento', soyOwner, permisos)} />;
-    case 'pagina/publicacion'   : return <PublicacionSection evento={evento} reload={reload} />;
+    case 'pagina/landing'       : return <TuPaginaEstudioSection evento={evento} reload={reload}
+                                  puedePublicar={puedeVer('publicar_evento', soyOwner, permisos)}
+                                  vistaInicial={subInicial} />;
     case 'pagina/formularios'   : return <FormularioTab evento={evento} />;
     case 'comercial/checkout'   : return <CheckoutSection evento={evento} />;
-    case 'pagina/seo'           : return <SeoSection evento={evento} />;
     case 'mensajes/emails'        : return <EmailsSection evento={evento} reload={reload} />;
-    case 'pagina/whitelabel'    : return <WhiteLabelSection evento={evento} reload={reload} />;
     case 'equipo/equipo'      : return <EquipoTab evento={evento} />;
     /* La pestaña ya dejaba entrar con `editar_evento` y el servidor pide
        exactamente eso: el muro de dentro no lo pedia nadie. */
@@ -990,7 +971,6 @@ function Contenido({ seccion, tab, evento, soyOwner, reload, permisos, onAnuncio
                                      dejaba la zona de subir escondida. */
                                   puedeEditar={puedeVer('editar_evento', soyOwner, permisos)
                                     || puedeVer('gestionar_documentos', soyOwner, permisos)} />;
-    case 'resumen/reporte'     : return <ReporteTab evento={evento} />;
 
     /* Espacio del evento: las cuatro vistas de lo mismo. */
     case 'actividades/calendario'   : return <AgendaTab evento={evento} recargarEvento={reload} />;
@@ -1010,7 +990,7 @@ function Contenido({ seccion, tab, evento, soyOwner, reload, permisos, onAnuncio
     case 'comercial/plano'          : return <PlanoTab evento={evento} recargarEvento={reload} />;
     case 'comercial/pagos'          : return <PagosSection evento={evento} reload={reload} />;
     case 'comercial/dinero'         : return <DineroSection evento={evento} />;
-    case 'resumen/analytics'      : return <AnalyticsTab evento={evento} />;
+    case 'resumen/analytics'      : return <AnaliticaReporteSection evento={evento} soyOwner={soyOwner} permisos={permisos} vistaInicial={subInicial} />;
     case 'comercial/promociones'    : return <PromocionesSection evento={evento} />;
     case 'comercial/facturacion'    : return <FacturacionSection evento={evento} />;
     /* Borrar boletas va aparte de atender: la pantalla lo recibe para no

@@ -28,25 +28,25 @@
   - [x] Reemplazar símbolos informales por redacción editorial limpia e iconos SVG finos
 
 ## Fase A · Navegación consolidada, Zona 1 y Onboarding
-- [ ] [Fase A] Refactorizar SECCIONES y REUBICADAS en EventWorkspace conservando compatibilidad de rutas antiguas y pruebas de menú !urgente @2026-12-18 #fase-a #zona-1 #frontend
-  - [ ] Reorganizar bloques acordeón en Diseño y ventas, Experiencia y Operación
-  - [ ] Mantener redirecciones en REUBICADAS para enlaces históricos y deep links
-  - [ ] Actualizar pruebas automatizadas de navegación y menú lateral
-- [ ] [Fase A] Fusionar Analytics, Reporte imprimible PDF e Ingresos por hora en una sola pestaña Analítica y reporte !alta @2026-12-19 #fase-a #zona-1 #frontend
-  - [ ] Integrar métricas generales, curva de ingresos por hora y botón de exportación PDF
-  - [ ] Retirar pestañas redundantes conservando accesos desde Resumen
-- [ ] [Fase A] Unificar Tu página en un estudio marca blanca único con Landing, Marca, Publicación, Embeds y SEO sin duplicados !alta @2026-12-20 #fase-a #zona-1 #frontend
-  - [ ] Agrupar sub-paneles Landing, Marca, Publicación, Embeds y SEO en un solo flujo
-  - [ ] Eliminar controles repetidos entre configuración de evento y apariencia pública
-- [ ] [Fase A] Corregir recorte del preview de Tu página y retirar la flecha Cómo llegar en la vista pública !media @2026-12-21 #fase-a #zona-1 #frontend
-  - [ ] Ajustar contenedor responsive del preview para evitar recortes laterales y verticales
-  - [ ] Retirar flecha en el enlace Cómo llegar de la página pública del evento
-- [ ] [Fase A] Mostrar franja de Gastronomía en Resumen solo cuando aplique y corregir enlace a Tareas !media @2026-12-21 #fase-a #zona-1 #frontend
-  - [ ] Condicionar visibilidad de la franja de Gastronomía al estado activo del módulo
-  - [ ] Apuntar el acceso rápido de Tareas a la ruta consolidada de Zona 6
-- [ ] [Fase A] Aclarar onboarding global separando visualmente Tu cuenta y marca de organizador frente a Crear tu primer evento !alta @2026-12-22 #fase-a #zona-1 #frontend
-  - [ ] Dividir el flujo inicial en dos tarjetas claras de identidad de organizador y primer evento
-  - [ ] Validar estado vacío para nuevos organizadores en modo claro y oscuro
+- [x] [Fase A] Refactorizar SECCIONES y REUBICADAS en EventWorkspace conservando compatibilidad de rutas antiguas y pruebas de menú !urgente @2026-12-18 #fase-a #zona-1 #frontend
+  - [x] Reorganizar bloques acordeón en Diseño y ventas, Experiencia y Operación
+  - [x] Mantener redirecciones en REUBICADAS para enlaces históricos y deep links
+  - [x] Actualizar pruebas automatizadas de navegación y menú lateral
+- [x] [Fase A] Fusionar Analytics, Reporte imprimible PDF e Ingresos por hora en una sola pestaña Analítica y reporte !alta @2026-12-19 #fase-a #zona-1 #frontend
+  - [x] Integrar métricas generales, curva de ingresos por hora y botón de exportación PDF
+  - [x] Retirar pestañas redundantes conservando accesos desde Resumen
+- [x] [Fase A] Unificar Tu página en un estudio marca blanca único con Landing, Marca, Publicación, Embeds y SEO sin duplicados !alta @2026-12-20 #fase-a #zona-1 #frontend
+  - [x] Agrupar sub-paneles Landing, Marca, Publicación, Embeds y SEO en un solo flujo
+  - [x] Eliminar controles repetidos entre configuración de evento y apariencia pública
+- [x] [Fase A] Corregir recorte del preview de Tu página y retirar la flecha Cómo llegar en la vista pública !media @2026-12-21 #fase-a #zona-1 #frontend
+  - [x] Ajustar contenedor responsive del preview para evitar recortes laterales y verticales
+  - [x] Retirar flecha en el enlace Cómo llegar de la página pública del evento
+- [x] [Fase A] Mostrar franja de Gastronomía en Resumen solo cuando aplique y corregir enlace a Tareas !media @2026-12-21 #fase-a #zona-1 #frontend
+  - [x] Condicionar visibilidad de la franja de Gastronomía al estado activo del módulo
+  - [x] Apuntar el acceso rápido de Tareas a la ruta consolidada de Zona 6
+- [x] [Fase A] Aclarar onboarding global separando visualmente Tu cuenta y marca de organizador frente a Crear tu primer evento !alta @2026-12-22 #fase-a #zona-1 #frontend
+  - [x] Dividir el flujo inicial en dos tarjetas claras de identidad de organizador y primer evento
+  - [x] Validar estado vacío para nuevos organizadores en modo claro y oscuro
 
 ## Fase B · Zona 2 Entradas y dinero (de 9 a 3 pestañas)
 - [ ] [Fase B] Fusionar Boletas, Lo que incluye y Promociones y cupones en la pestaña Boletas y beneficios !alta @2026-12-24 #fase-b #zona-2 #frontend

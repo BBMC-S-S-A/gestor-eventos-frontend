@@ -104,7 +104,7 @@ export default function ResumenSection({ evento, soyOwner, onEditar, onAnuncio, 
   if (vencidas.length > 0) sugerencias.push(vencidas.length === 1
       ? t('Detecté 1 tarea vencida.')
       : t('Detecté {n} tareas vencidas.', { n: vencidas.length }));
-  if (pct !== null && pct >= 90) sugerencias.push(t('El aforo va en {pct}% — considera abrir lista de espera.', { pct }));
+  if (pct !== null && pct >= 90) sugerencias.push(t('El aforo va en {pct}%. Considera abrir lista de espera.', { pct }));
   if (!evento.cover_url) sugerencias.push(t('La landing no tiene imagen de portada.'));
   if (sugerencias.length === 0) sugerencias.push(t('Todo en orden por ahora. Pregúntame lo que necesites.'));
 
@@ -120,7 +120,11 @@ export default function ResumenSection({ evento, soyOwner, onEditar, onAnuncio, 
       .slice(0, 4);
   }, [sesiones]);
 
-  const irATareas = () => setSearchParams({ s: 'organizacion', t: 'tareas' });
+  const irATareas = () => setSearchParams({ s: 'equipo', t: 'tareas' });
+  const modulosActivos = Array.isArray(evento?.page_json?.modulos) ? evento.page_json.modulos : null;
+  const mostrarGastronomia = modulosActivos
+    ? modulosActivos.includes('gastronomia')
+    : ['feria', 'festival', 'gastronomia'].includes(String(evento?.modalidad || '').toLowerCase());
 
   return (
     <div className="space-y-6">
@@ -136,20 +140,22 @@ export default function ResumenSection({ evento, soyOwner, onEditar, onAnuncio, 
         onVerBoletas={() => setSearchParams({ s: 'comercial', t: 'boletas' })}
       />
 
-      {/* ── Franja rápida de Gastronomía (fiel a OR01.jpg) ── */}
-      <div className="rounded-[20px] bg-[#202126] text-white px-5 py-3.5 flex items-center justify-between gap-3 flex-wrap">
-        <span className="text-[15px] font-medium flex items-center gap-2.5">
-          <span className="text-[#FFDB65]">●</span>
-          Gastronomía y plazoleta POS · Locales y cocina en vivo
-        </span>
-        <button
-          type="button"
-          onClick={() => setSearchParams({ s: 'zonas', t: 'gastronomia' })}
-          className="rounded-full bg-white text-[#141417] px-4 py-2 text-[14px] font-semibold hover:brightness-95 transition"
-        >
-          Gestionar plazoleta
-        </button>
-      </div>
+      {/* ── Franja rápida de Gastronomía (solo cuando aplica al evento) ── */}
+      {mostrarGastronomia && (
+        <div className="rounded-[20px] bg-[#202126] text-white px-5 py-3.5 flex items-center justify-between gap-3 flex-wrap">
+          <span className="text-[15px] font-medium flex items-center gap-2.5">
+            <span className="text-[#FFDB65]">●</span>
+            Gastronomía y plazoleta POS · Locales y cocina en vivo
+          </span>
+          <button
+            type="button"
+            onClick={() => setSearchParams({ s: 'zonas', t: 'gastronomia' })}
+            className="rounded-full bg-white text-[#141417] px-4 py-2 text-[14px] font-semibold hover:brightness-95 transition"
+          >
+            Gestionar plazoleta
+          </button>
+        </div>
+      )}
 
       {/* ── Operación de la jornada (KPIs grandes legibles Cristal A) ── */}
       <h2 className="gk-display text-[26px] text-text-1 pt-1">Operación de la jornada</h2>

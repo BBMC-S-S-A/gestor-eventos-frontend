@@ -158,8 +158,55 @@ function InicioContent() {
         <PantallaCarga />
       ) : (
         <>
-          {/* Franja oscura rápida a Gastronomía / Plazoleta (CU04.jpg) */}
+          {/* Onboarding claro para organizadores nuevos: Cuenta y marca vs Primer evento */}
+          {!eventoPrincipal && (
+            <section className="grid grid-cols-1 md:grid-cols-2 gap-4" aria-label="Primeros pasos como organizador">
+              <div className="gk-sheet p-6 flex flex-col justify-between gap-4 border border-border">
+                <div className="space-y-2">
+                  <span className="inline-flex items-center gap-2 rounded-full bg-surface-2 border border-border px-3 py-1 text-[12px] font-bold uppercase tracking-wider text-text-2">
+                    Paso 1 · Tu cuenta de organizador
+                  </span>
+                  <h2 className="gk-display text-[24px] text-text-1 leading-tight">
+                    Tu cuenta y marca global
+                  </h2>
+                  <p className="text-[14.5px] text-text-2 leading-relaxed">
+                    Tu cuenta en Gestek es tu espacio como organizador. Desde aquí defines tu perfil, identidad general y accesos. Crear tu cuenta aún no crea un evento público.
+                  </p>
+                </div>
+                <div>
+                  <Link to="/ajustes" className="gk-btn !min-h-[42px]">
+                    Configurar mi cuenta
+                  </Link>
+                </div>
+              </div>
+
+              <div className="gk-sheet p-6 flex flex-col justify-between gap-4 border border-[#D6A526]/40 bg-[#FFF8E1]/50 dark:bg-[#FFDB65]/10">
+                <div className="space-y-2">
+                  <span className="inline-flex items-center gap-2 rounded-full bg-[#FFDB65]/30 border border-[#D6A526]/40 px-3 py-1 text-[12px] font-bold uppercase tracking-wider text-[#6E4D07] dark:text-[#FFE99E]">
+                    Paso 2 · Tu primer evento
+                  </span>
+                  <h2 className="gk-display text-[24px] text-text-1 leading-tight">
+                    Crea y personaliza tu evento
+                  </h2>
+                  <p className="text-[14.5px] text-text-2 leading-relaxed">
+                    Cada evento tiene su propia landing marca blanca, boletas con QR, mapa del recinto, agenda y puertas de ingreso independientes.
+                  </p>
+                </div>
+                <div>
+                  <Link to="/eventos/nuevo" className="gk-btn gk-btn-gold !min-h-[42px]">
+                    Crear primer evento
+                  </Link>
+                </div>
+              </div>
+            </section>
+          )}
+
+          {/* Franja oscura rápida a Gastronomía (solo cuando el evento activo usa gastronomía) */}
           {eventoPrincipal && (
+            Array.isArray(eventoPrincipal.page_json?.modulos)
+              ? eventoPrincipal.page_json.modulos.includes('gastronomia')
+              : ['feria', 'festival', 'gastronomia'].includes(String(eventoPrincipal.modalidad || '').toLowerCase())
+          ) && (
             <div className="rounded-[20px] bg-[#202126] text-white px-5 py-3.5 flex items-center justify-between gap-3 flex-wrap shadow-sm">
               <span className="text-[15px] font-medium flex items-center gap-2.5">
                 <span className="text-[#FFDB65]">●</span>
@@ -194,15 +241,15 @@ function InicioContent() {
             >
               <span className="inline-flex items-center gap-2 rounded-full bg-white/15 backdrop-blur-xl border border-white/30 px-3.5 py-1.5 text-[13px] font-semibold">
                 <i className="w-2 h-2 rounded-full bg-[#9CF5B9]" />
-                {eventoPrincipal?.estado === 'borrador' ? 'Borrador' : 'En curso'}
+                {!eventoPrincipal ? 'Sin eventos todavía' : eventoPrincipal.estado === 'borrador' ? 'Borrador' : 'En curso'}
               </span>
 
               <div className="space-y-2 max-w-xl">
                 <h2 className="gk-display text-[34px] sm:text-[44px] leading-none text-white">
-                  {eventoPrincipal?.titulo?.split('—')[0]?.trim() || 'Tu próximo evento'}
+                  {eventoPrincipal?.titulo?.split('—')[0]?.trim() || 'Aún no has creado un evento'}
                 </h2>
                 <p className="text-[16px] text-white/90 font-medium">
-                  {eventoPrincipal?.location_nombre || 'Corferias · Bogotá'}
+                  {eventoPrincipal?.location_nombre || 'Tu cuenta está lista. Crea tu primer evento para activar landing, boletas y mapa.'}
                 </p>
                 <div className="flex items-center gap-2.5 flex-wrap pt-2">
                   <Link

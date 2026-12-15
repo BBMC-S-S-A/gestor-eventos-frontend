@@ -152,7 +152,8 @@ test('NR5 y aviso: sin `publicar_evento` no se ofrece publicar, confirmar ni qui
   assert.match(ed, /disabled=\{Boolean\(ocupado\)\} onClick=\{descartarPendiente\}/);
   assert.match(ed, /El código lo escribió tu agente\. Revisa la vista previa; GESTEK limita lo que la página puede hacer, pero no garantiza su comportamiento\./);
   const ws = readFileSync('src/pages/events/workspace/EventWorkspace.jsx', 'utf8');
-  assert.match(ws, /<PaginaPublicaTab evento=\{evento\}[\s\S]*?puedePublicar=\{puedeVer\('publicar_evento', soyOwner, permisos\)\}/);
+  assert.match(ws, /<TuPaginaEstudioSection evento=\{evento\}[\s\S]*?puedePublicar=\{puedeVer\('publicar_evento', soyOwner, permisos\)\}/);
+  assert.match(readFileSync('src/pages/events/workspace/TuPaginaEstudioSection.jsx', 'utf8'), /<PaginaPublicaTab evento=\{evento\} puedePublicar=\{puedePublicar\} \/>/);
   assert.match(readFileSync('src/pages/events/tabs/PaginaPublicaTab.jsx', 'utf8'), /puedePublicar=\{puedePublicar\}/);
   const eb = readFileSync('src/pages/events/editor/ExperienceBuilder.jsx', 'utf8');
   assert.match(eb, /puedePublicar=\{puedePublicar\}/);
