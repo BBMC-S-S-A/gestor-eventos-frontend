@@ -24,6 +24,35 @@ export const operacionApi = {
   entregarSuministro: (eventoId, suministroId, cantidad) =>
     client.post(`/eventos/${eventoId}/operacion/suministros/${suministroId}/entregar`, { cantidad }).then((r) => r.data),
 
+  ingresarLoteSuministro: (eventoId, suministroId, body) =>
+    client.post(`/eventos/${eventoId}/operacion/suministros/${suministroId}/lotes`, body).then((r) => r.data),
+
+  listarEntregasSuministro: (eventoId, suministroId) =>
+    client.get(`/eventos/${eventoId}/operacion/suministros/${suministroId}/entregas`).then((r) => r.data),
+
+  registrarEntregaNominal: (eventoId, suministroId, body) =>
+    client.post(`/eventos/${eventoId}/operacion/suministros/${suministroId}/entregas`, body).then((r) => r.data),
+
+  enrolarDispositivo: (eventoId, activoId, body = {}) =>
+    client.post(`/eventos/${eventoId}/operacion/activos/${activoId}/enrolar`, body).then((r) => r.data),
+
+  bloquearDispositivo: (eventoId, activoId, body = {}) =>
+    client.post(`/eventos/${eventoId}/operacion/activos/${activoId}/bloquear`, body).then((r) => r.data),
+
+  listarLatidosDispositivo: (eventoId, activoId, limit = 50) =>
+    client.get(`/eventos/${eventoId}/operacion/activos/${activoId}/latidos`, { params: { limit } }).then((r) => r.data),
+
+  enviarLatidoCustodia: (deviceToken, body = {}) =>
+    client.post('/eventos/publicos/custodia/latido', body, {
+      headers: deviceToken ? { Authorization: `Bearer ${deviceToken}` } : {},
+    }).then((r) => r.data),
+
+  listarDocumentosCpanel: (eventoId) =>
+    client.get(`/eventos/${eventoId}/documentos`).then((r) => r.data),
+
+  subirPdfCpanel: (eventoId, body) =>
+    client.post(`/eventos/${eventoId}/documentos/pdf`, body).then((r) => r.data),
+
   resumenCierre: (eventoId) =>
     client.get(`/eventos/${eventoId}/operacion/cierre`).then((r) => r.data),
 

@@ -8,6 +8,7 @@ import { useAuth } from '../../../context/AuthContext.jsx';
 import { useToast } from '../../../context/ToastContext.jsx';
 import GLoader from '../../../components/ui/GLoader.jsx';
 import Spinner from '../../../components/ui/Spinner.jsx';
+import HiloScrumbanTarea from '../../../components/v2/HiloScrumbanTarea.jsx';
 
 /* Tab Tareas — vista Lista o Kanban (tipo Trello).
    Tareas asignables a usuarios o roles, con prioridad, vencimiento y log. */
@@ -562,6 +563,9 @@ function TareaModal({ eventoId, tarea, miembros, roles, onClose, onSaved, onDele
             Comentar
           </button>
         </form>
+
+        {/* Hilo Scrumban con /modulo, @menciones y reporte a Mensajes */}
+        <HiloScrumbanTarea eventoId={eventoId} tareaId={tarea.id} />
 
         {/* Log */}
         {log.length > 0 && (

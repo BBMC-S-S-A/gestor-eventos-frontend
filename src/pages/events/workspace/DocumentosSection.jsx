@@ -7,6 +7,7 @@ import { auth } from '../../../lib/sesion.js';
 import {
   validarArchivo, sanitizarNombre, TIPOS_DOCUMENTO, ACCEPT_DOCUMENTO, MAX_DOCUMENTO,
 } from '../../../lib/archivos.js';
+import PanelDocumentosCpanel from '../../../components/v2/PanelDocumentosCpanel.jsx';
 
 /* Asistentes/Organización · Documentos del evento — sube y guarda archivos
    (PDF, imágenes, ofimática) asociados al evento, dentro de la plataforma.
@@ -159,6 +160,8 @@ export default function DocumentosSection({ evento, puedeEditar = true }) {
           ))}
         </div>
       )}
+      {/* Biblioteca PDF en almacenamiento propio cPanel (incluye PDFs archivados por GestBot) */}
+      <PanelDocumentosCpanel eventoId={evento.id} puedeSubir={puedeEditar} />
     </div>
   );
 }
