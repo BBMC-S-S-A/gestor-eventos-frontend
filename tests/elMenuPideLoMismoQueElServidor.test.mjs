@@ -44,9 +44,8 @@ const LO_QUE_PIDE_EL_SERVIDOR = {
   calendario : ['gestionar_agenda', 'editar_evento', 'checkin'],   // PERMS_AGENDA_LEER
   torneos    : ['gestionar_torneo', 'editar_evento'],              // PERMS_TORNEO
   networking : ['gestionar_expositores', 'editar_evento'],         // PERMS_EXPOSITORES
-  boletas    : ['gestionar_tickets'],                              // PERMS_TICKETS
+  boletas    : ['gestionar_tickets', 'gestionar_descuentos'],      // BoletasBeneficiosSection: PERMS_TICKETS + routes/promociones.js
   plano      : ['gestionar_tickets'],                              // routes/espacios.js
-  promociones: ['gestionar_descuentos'],                           // routes/promociones.js
   /* Dos cosas dentro con dueños distintos: el padrón pide `editar_evento`
      (PERMS_PADRON) y la lista de espera `gestionar_clientes` desde que dejó de
      ser del dueño. La pestaña se abre con cualquiera de los dos y

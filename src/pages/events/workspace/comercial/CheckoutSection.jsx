@@ -43,6 +43,11 @@ const DEFECTO = {
      de la URL se reemplaza por el código de la boleta. Lo pidió Festech: quieren
      que lleve a su web. */
   enlace_boleta      : '',
+  /* Tarjeta QR marca blanca opcional en el registro sin requerir cuenta en Gestek */
+  perfilQrRegistro   : false,
+  perfilQrPedirCargo : true,
+  perfilQrPedirRedes : true,
+  perfilQrColor      : '#14644E',
 };
 
 const ANCHOS = [
@@ -58,12 +63,16 @@ const ALTOS = [
   ['completo', 'Casi pantalla completa'],
 ];
 
-export default function CheckoutSection({ evento }) {
+export default function CheckoutSection({ evento, vistaInicial = null }) {
   const { success, error } = useToast();
   const [f, setF] = useState({ ...DEFECTO, ...(evento.page_json?.checkout || {}) });
   const [saving, setSaving] = useState(false);
-  const [verForm, setVerForm] = useState(false);
+  const [verForm, setVerForm] = useState(vistaInicial === 'formularios');
   const [vista, setVista] = useState('compra'); // compra | confirmacion
+
+  useEffect(() => {
+    if (vistaInicial === 'formularios') setVerForm(true);
+  }, [vistaInicial]);
 
   const set = (patch) => setF(x => ({ ...x, ...patch }));
 
@@ -138,8 +147,8 @@ export default function CheckoutSection({ evento }) {
             accion={<button onClick={() => setVerForm(v => !v)} className="btn-secondary btn-sm">{verForm ? 'Ocultar formulario' : 'Editar formulario'}</button>}
             activo={verForm} />
           <Paso n={2} titulo="Pago"
-            desc={tienePago ? 'Bre-B / Mercado Pago configurado' : 'Aún sin método de cobro'}
-            accion={<Link to="?s=comercial&t=pagos" className="btn-secondary btn-sm">Configurar pagos</Link>} />
+            desc={tienePago ? 'Bre-B, Wompi o Mercado Pago configurado' : 'Aún sin método de cobro'}
+            accion={<Link to="?s=comercial&t=dinero&sub=pagos" className="btn-secondary btn-sm">Configurar pagos</Link>} />
           <Paso n={3} titulo="Confirmación" desc="Mensaje y redirección tras comprar" activo />
         </div>
 
@@ -194,6 +203,88 @@ export default function CheckoutSection({ evento }) {
             </div>
           </div>
         )}
+
+        {/* Bloque opcional: Tarjeta QR marca blanca durante el registro sin iniciar sesión */}
+        <div className="card">
+          <div className="card-header flex items-center justify-between gap-3 flex-wrap">
+            <div>
+              <h3 className="text-base font-semibold text-text-1">Tarjeta QR marca blanca en el registro</h3>
+              <p className="text-xs text-text-3 mt-0.5">
+                Permite que cada asistente personalice su perfil para rueda de negocios o escarapela QR sin crear cuenta ni iniciar sesión.
+              </p>
+            </div>
+            <label className="inline-flex items-center gap-2.5 cursor-pointer text-sm font-medium text-text-1">
+              <input
+                type="checkbox"
+                checked={Boolean(f.perfilQrRegistro)}
+                onChange={(e) => set({ perfilQrRegistro: e.target.checked })}
+                className="w-4 h-4 accent-[#D6A526] rounded"
+              />
+              <span>{f.perfilQrRegistro ? 'Activa en registro' : 'Desactivada'}</span>
+            </label>
+          </div>
+          {f.perfilQrRegistro && (
+            <div className="card-body grid sm:grid-cols-2 gap-4 items-center">
+              <div className="space-y-3">
+                <label className="flex items-center gap-2.5 text-sm text-text-1 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={Boolean(f.perfilQrPedirCargo)}
+                    onChange={(e) => set({ perfilQrPedirCargo: e.target.checked })}
+                    className="w-4 h-4 accent-[#D6A526] rounded"
+                  />
+                  <span>Incluir cargo, empresa y breve bio</span>
+                </label>
+                <label className="flex items-center gap-2.5 text-sm text-text-1 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={Boolean(f.perfilQrPedirRedes)}
+                    onChange={(e) => set({ perfilQrPedirRedes: e.target.checked })}
+                    className="w-4 h-4 accent-[#D6A526] rounded"
+                  />
+                  <span>Permitir enlaces sociales y LinkedIn</span>
+                </label>
+                <div className="flex items-center gap-3 pt-1">
+                  <label className="text-xs font-medium text-text-2">Color de acento</label>
+                  <input
+                    type="color"
+                    value={f.perfilQrColor || '#14644E'}
+                    onChange={(e) => set({ perfilQrColor: e.target.value })}
+                    className="w-9 h-8 rounded-lg border border-border bg-transparent cursor-pointer"
+                  />
+                  <span className="text-xs font-mono text-text-3">{f.perfilQrColor || '#14644E'}</span>
+                </div>
+                <p className="text-xs text-text-3 leading-relaxed">
+                  Tras confirmar la boleta, el asistente también podrá editar estos datos sin login desde su enlace seguro de boleta.
+                </p>
+              </div>
+
+              <div className="rounded-2xl border border-border bg-surface-2/70 p-4 space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span
+                    className="text-[10.5px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full text-white"
+                    style={{ background: f.perfilQrColor || '#14644E' }}
+                  >
+                    Tarjeta QR · Vista previa
+                  </span>
+                  <span className="text-[11px] text-text-3">Sin inicio de sesión</span>
+                </div>
+                <div>
+                  <p className="text-[15px] font-semibold text-text-1">Valeria Mendoza</p>
+                  {f.perfilQrPedirCargo && (
+                    <p className="text-xs text-text-2">Directora de Producto · Marca Invitada</p>
+                  )}
+                </div>
+                {f.perfilQrPedirRedes && (
+                  <div className="flex items-center gap-1.5 flex-wrap pt-0.5">
+                    <span className="text-[11px] px-2 py-0.5 rounded-full bg-surface border border-border text-text-2">LinkedIn</span>
+                    <span className="text-[11px] px-2 py-0.5 rounded-full bg-surface border border-border text-text-2">Sitio web</span>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+        </div>
 
         {/* Reglas de la COMPRA, no del formulario.
 

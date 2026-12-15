@@ -49,21 +49,21 @@
   - [x] Validar estado vacío para nuevos organizadores en modo claro y oscuro
 
 ## Fase B · Zona 2 Entradas y dinero (de 9 a 3 pestañas)
-- [ ] [Fase B] Fusionar Boletas, Lo que incluye y Promociones y cupones en la pestaña Boletas y beneficios !alta @2026-12-24 #fase-b #zona-2 #frontend
-  - [ ] Integrar editor de tipos de boleta con beneficios incluidos y gestión de cupones
-  - [ ] Conservar compatibilidad con el editor visual de boletas y MCP
-- [ ] [Fase B] Unificar Compra y formularios como hogar único de Formularios por tipo de boleta !alta @2026-12-26 #fase-b #zona-2 #frontend
-  - [ ] Consolidar configuración de checkout y campos personalizados por boleta
-  - [ ] Eliminar duplicidad de pestañas de formularios en el menú del evento
-- [ ] [Fase B] Reemplazar emoji de candado en FormularioTab por icono SVG fino estilo Cristal A !media @2026-12-27 #fase-b #zona-2 #frontend
-  - [ ] Sustituir el emoji de candado por icono SVG consistente con la línea Cristal A
-  - [ ] Verificar alineación y contraste en campos obligatorios y bloqueados
-- [ ] [Fase B] Agregar bloque opcional en formulario de registro para personalizar Tarjeta QR marca blanca sin iniciar sesión !alta @2026-12-28 #fase-b #zona-2 #frontend
-  - [ ] Permitir activar sección opt-in de foto, cargo y enlaces sociales en el registro
-  - [ ] Previsualizar la Tarjeta QR marca blanca antes de confirmar la inscripción
-- [ ] [Fase B] Fusionar Dinero, Facturación CSV y Pagos (Bre-B, Wompi, Mercado Pago) en Finanzas y cobros !urgente @2026-12-29 #fase-b #zona-2 #frontend
-  - [ ] Unificar saldo, conciliación de pagos online y llave Bre-B en una vista única
-  - [ ] Integrar exportación de facturación CSV y filtros por pasarela de pago
+- [x] [Fase B] Fusionar Boletas, Lo que incluye y Promociones y cupones en la pestaña Boletas y beneficios !alta @2026-12-24 #fase-b #zona-2 #frontend
+  - [x] Integrar editor de tipos de boleta con beneficios incluidos y gestión de cupones
+  - [x] Conservar compatibilidad con el editor visual de boletas y MCP
+- [x] [Fase B] Unificar Compra y formularios como hogar único de Formularios por tipo de boleta !alta @2026-12-26 #fase-b #zona-2 #frontend
+  - [x] Consolidar configuración de checkout y campos personalizados por boleta
+  - [x] Eliminar duplicidad de pestañas de formularios en el menú del evento
+- [x] [Fase B] Reemplazar emoji de candado en FormularioTab por icono SVG fino estilo Cristal A !media @2026-12-27 #fase-b #zona-2 #frontend
+  - [x] Sustituir el emoji de candado por icono SVG consistente con la línea Cristal A
+  - [x] Verificar alineación y contraste en campos obligatorios y bloqueados
+- [x] [Fase B] Agregar bloque opcional en formulario de registro para personalizar Tarjeta QR marca blanca sin iniciar sesión !alta @2026-12-28 #fase-b #zona-2 #frontend
+  - [x] Permitir activar sección opt-in de foto, cargo y enlaces sociales en el registro
+  - [x] Previsualizar la Tarjeta QR marca blanca antes de confirmar la inscripción
+- [x] [Fase B] Fusionar Dinero, Facturación CSV y Pagos (Bre-B, Wompi, Mercado Pago) en Finanzas y cobros !urgente @2026-12-29 #fase-b #zona-2 #frontend
+  - [x] Unificar saldo, conciliación de pagos online y llave Bre-B en una vista única
+  - [x] Integrar exportación de facturación CSV y filtros por pasarela de pago
 
 ## Fase C · Zonas 3 y 4 Actividades, Recinto, Mapa con fuego y Stands QR
 - [ ] [Fase C] Fusionar Calendario y Speakers en Agenda y encargados renombrando Speakers a Encargados !alta @2027-01-04 #fase-c #zona-3 #frontend

@@ -23,35 +23,30 @@ import CasoExitoSection, { esSoporteDelEvento } from './CasoExitoSection.jsx';
 
 /* Carga diferida (lazy) por sección: divide el chunk de 1 MB de EventWorkspace
    en módulos bajo demanda para arranque rápido en móvil. */
-const AnaliticaReporteSection = lazy(() => import('./AnaliticaReporteSection.jsx'));
-const TuPaginaEstudioSection  = lazy(() => import('./TuPaginaEstudioSection.jsx'));
-const AnunciosSection        = lazy(() => import('./AnunciosSection.jsx'));
-const PagosSection           = lazy(() => import('./comercial/PagosSection.jsx'));
-const DineroSection          = lazy(() => import('./comercial/DineroSection.jsx'));
-const CheckoutSection        = lazy(() => import('./comercial/CheckoutSection.jsx'));
-const EmailsSection          = lazy(() => import('./comercial/EmailsSection.jsx'));
-const FacturacionSection     = lazy(() => import('./comercial/FacturacionSection.jsx'));
-const PromocionesSection     = lazy(() => import('./comercial/PromocionesSection.jsx'));
-const AccesosSection         = lazy(() => import('./asistentes/AccesosSection.jsx'));
-const AforoSection           = lazy(() => import('./asistentes/AforoSection.jsx'));
-const IngresosPorHoraSection = lazy(() => import('./asistentes/IngresosPorHoraSection.jsx'));
-const AcreditacionSection    = lazy(() => import('./asistentes/AcreditacionSection.jsx'));
-const PreviosSection         = lazy(() => import('./asistentes/PreviosSection.jsx'));
-const DocumentosSection      = lazy(() => import('./DocumentosSection.jsx'));
-const FormularioTab          = lazy(() => import('../tabs/FormularioTab.jsx'));
-const EquipoTab              = lazy(() => import('../tabs/EquipoTab.jsx'));
-const TareasTab              = lazy(() => import('../tabs/TareasTab.jsx'));
-const SolicitudesTab         = lazy(() => import('../tabs/SolicitudesTab.jsx'));
-const AgendaTab              = lazy(() => import('../tabs/AgendaTab.jsx'));
-const StandsTab              = lazy(() => import('../tabs/StandsTab.jsx'));
-const VacantesTab            = lazy(() => import('../tabs/VacantesTab.jsx'));
-const AutomatizacionesSection = lazy(() => import('./AutomatizacionesSection.jsx'));
-const IntegracionesSection   = lazy(() => import('./IntegracionesSection.jsx'));
-const RankingTab             = lazy(() => import('../tabs/RankingTab.jsx'));
-const TicketsTab             = lazy(() => import('../tabs/TicketsTab.jsx'));
-const DerechosTab            = lazy(() => import('../tabs/DerechosTab.jsx'));
-const PlanoTab               = lazy(() => import('../tabs/PlanoTab.jsx'));
-const ClientesTab            = lazy(() => import('../tabs/ClientesTab.jsx'));
+const AnaliticaReporteSection  = lazy(() => import('./AnaliticaReporteSection.jsx'));
+const TuPaginaEstudioSection   = lazy(() => import('./TuPaginaEstudioSection.jsx'));
+const BoletasBeneficiosSection = lazy(() => import('./comercial/BoletasBeneficiosSection.jsx'));
+const FinanzasCobrosSection    = lazy(() => import('./comercial/FinanzasCobrosSection.jsx'));
+const AnunciosSection          = lazy(() => import('./AnunciosSection.jsx'));
+const CheckoutSection          = lazy(() => import('./comercial/CheckoutSection.jsx'));
+const EmailsSection            = lazy(() => import('./comercial/EmailsSection.jsx'));
+const AccesosSection           = lazy(() => import('./asistentes/AccesosSection.jsx'));
+const AforoSection             = lazy(() => import('./asistentes/AforoSection.jsx'));
+const IngresosPorHoraSection   = lazy(() => import('./asistentes/IngresosPorHoraSection.jsx'));
+const AcreditacionSection      = lazy(() => import('./asistentes/AcreditacionSection.jsx'));
+const PreviosSection           = lazy(() => import('./asistentes/PreviosSection.jsx'));
+const DocumentosSection        = lazy(() => import('./DocumentosSection.jsx'));
+const EquipoTab                = lazy(() => import('../tabs/EquipoTab.jsx'));
+const TareasTab                = lazy(() => import('../tabs/TareasTab.jsx'));
+const SolicitudesTab           = lazy(() => import('../tabs/SolicitudesTab.jsx'));
+const AgendaTab                = lazy(() => import('../tabs/AgendaTab.jsx'));
+const StandsTab                = lazy(() => import('../tabs/StandsTab.jsx'));
+const VacantesTab              = lazy(() => import('../tabs/VacantesTab.jsx'));
+const AutomatizacionesSection  = lazy(() => import('./AutomatizacionesSection.jsx'));
+const IntegracionesSection     = lazy(() => import('./IntegracionesSection.jsx'));
+const RankingTab               = lazy(() => import('../tabs/RankingTab.jsx'));
+const PlanoTab                 = lazy(() => import('../tabs/PlanoTab.jsx'));
+const ClientesTab              = lazy(() => import('../tabs/ClientesTab.jsx'));
 const CheckinTab             = lazy(() => import('../tabs/CheckinTab.jsx'));
 const AcreditadosTab         = lazy(() => import('../tabs/AcreditadosTab.jsx'));
 const NetworkingTab          = lazy(() => import('../tabs/NetworkingTab.jsx'));
@@ -112,7 +107,6 @@ const SECCIONES = [
   ]},
   { id: 'pagina', label: 'Tu página', icon: SparkIcon, tabs: [
     { id: 'landing',     label: 'Estudio web', perm: 'editar_pagina_publica' },
-    { id: 'formularios', label: 'Formularios', perm: 'editar_evento' },
   ]},
   /* Actividades del evento: QUÉ pasa.
      `agenda_sessions` ya tiene un `tipo` competitivo y un `torneo_id`, así que
@@ -181,26 +175,10 @@ const SECCIONES = [
      factura. Antes «Proceso de compra» estaba en otra sección y «Dinero» salía
      antes que «Pagos» — el resultado se lee, no se explica. */
   { id: 'comercial', label: 'Entradas y dinero', icon: WalletIcon, tabs: [
-    { id: 'boletas',      label: 'Boletas',           perm: 'gestionar_tickets' },
-    /* Lo que la boleta INCLUYE y alguien reparte: refrigerios, almuerzos,
-       kits, parqueadero (0126). Va junto a las boletas y no en Asistentes
-       porque es configuración de lo que se vende, y lo decide quien pone los
-       precios. Repartirlo se hace en «Escanear». */
-    { id: 'derechos',     label: 'Lo que incluye',    perm: 'gestionar_tickets' },
-    /* Para eventos donde se compra un sitio concreto —silla, mesa, palco—. Va
-       junto a Boletas porque el plano y el precio son la misma decisión: una
-       localidad ES un tipo de boleta sobre un conjunto de espacios. */
-    { id: 'plano',        label: 'Plano de venta',    perm: 'gestionar_tickets' },
-    { id: 'checkout',     label: 'Proceso de compra', perm: 'gestionar_tickets' },
-    { id: 'promociones',  label: 'Promociones',       perm: 'gestionar_descuentos' },
-    { id: 'pagos',        label: 'Pagos',             perm: 'editar_evento' },
-    /* `ver_pagos` prometía un «dashboard financiero» que no existía; ésta es esa
-       pantalla, y por eso la pestaña pide justo ese permiso. */
-    { id: 'dinero',       label: 'Dinero',            perm: 'ver_pagos' },
-    /* Facturación pedía `ver_clientes`, que tienen Puerta, Atención y VIP host:
-       quien está escaneando en la entrada veía la facturación del evento. Es
-       dinero, y va con los permisos de dinero. */
-    { id: 'facturacion',  label: 'Facturación',       perm: ['ver_pagos', 'editar_evento'] },
+    { id: 'boletas',  label: 'Boletas y beneficios', perm: ['gestionar_tickets', 'gestionar_descuentos'] },
+    { id: 'checkout', label: 'Compra y formularios', perm: ['gestionar_tickets', 'editar_evento'] },
+    { id: 'dinero',   label: 'Finanzas y cobros',    perm: ['ver_pagos', 'editar_evento'] },
+    { id: 'plano',    label: 'Plano de venta',       perm: 'gestionar_tickets' },
   ]},
   { id: 'asistentes', label: 'Asistentes', icon: TicketIcon, tabs: [
     { id: 'clientes',     label: 'Clientes',  perm: 'ver_clientes' },
@@ -398,7 +376,12 @@ export default function EventWorkspace() {
        pegado en un correo tiene que seguir abriendo la pantalla, no un 404. */
     'experience/checkout'    : ['comercial', 'checkout'],
     'pagina/checkout'        : ['comercial', 'checkout'],
-    'experience/formularios' : ['pagina', 'formularios'],
+    'pagina/formularios'     : ['comercial', 'checkout'],
+    'experience/formularios' : ['comercial', 'checkout'],
+    'comercial/derechos'     : ['comercial', 'boletas'],
+    'comercial/promociones'  : ['comercial', 'boletas'],
+    'comercial/pagos'        : ['comercial', 'dinero'],
+    'comercial/facturacion'  : ['comercial', 'dinero'],
     'experience/whitelabel'  : ['pagina', 'landing'],
     'experience/emails'      : ['mensajes', 'emails'],
     /* Organización → Equipo y tareas (y el Reporte, fusionado en Analítica y reporte) */
@@ -426,7 +409,12 @@ export default function EventWorkspace() {
     || (tBruto === 'reporte' ? 'reporte' : null)
     || (tBruto === 'publicacion' ? 'publicacion' : null)
     || (tBruto === 'whitelabel' ? 'marca' : null)
-    || (tBruto === 'seo' ? 'seo' : null);
+    || (tBruto === 'seo' ? 'seo' : null)
+    || (tBruto === 'formularios' ? 'formularios' : null)
+    || (tBruto === 'derechos' ? 'derechos' : null)
+    || (tBruto === 'promociones' ? 'promociones' : null)
+    || (tBruto === 'pagos' ? 'pagos' : null)
+    || (tBruto === 'facturacion' ? 'facturacion' : null);
 
   useEffect(() => {
     setLoading(true);
@@ -937,8 +925,7 @@ function Contenido({ seccion, tab, evento, soyOwner, reload, permisos, onAnuncio
     case 'pagina/landing'       : return <TuPaginaEstudioSection evento={evento} reload={reload}
                                   puedePublicar={puedeVer('publicar_evento', soyOwner, permisos)}
                                   vistaInicial={subInicial} />;
-    case 'pagina/formularios'   : return <FormularioTab evento={evento} />;
-    case 'comercial/checkout'   : return <CheckoutSection evento={evento} />;
+    case 'comercial/checkout'   : return <CheckoutSection evento={evento} vistaInicial={subInicial} />;
     case 'mensajes/emails'        : return <EmailsSection evento={evento} reload={reload} />;
     case 'equipo/equipo'      : return <EquipoTab evento={evento} />;
     /* La pestaña ya dejaba entrar con `editar_evento` y el servidor pide
@@ -985,14 +972,10 @@ function Contenido({ seccion, tab, evento, soyOwner, reload, permisos, onAnuncio
     case 'zonas/accesos'          : return <AccesosSection evento={evento} />;
     case 'zonas/gastronomia'      : return <CocinaPosWorkspace evento={evento} />;
     case 'actividades/ranking'          : return <RankingTab evento={evento} />;
-    case 'comercial/boletas'        : return <TicketsTab evento={evento} />;
-    case 'comercial/derechos'       : return <DerechosTab evento={evento} />;
+    case 'comercial/boletas'        : return <BoletasBeneficiosSection evento={evento} soyOwner={soyOwner} permisos={permisos} vistaInicial={subInicial} />;
     case 'comercial/plano'          : return <PlanoTab evento={evento} recargarEvento={reload} />;
-    case 'comercial/pagos'          : return <PagosSection evento={evento} reload={reload} />;
-    case 'comercial/dinero'         : return <DineroSection evento={evento} />;
+    case 'comercial/dinero'         : return <FinanzasCobrosSection evento={evento} reload={reload} soyOwner={soyOwner} permisos={permisos} vistaInicial={subInicial} />;
     case 'resumen/analytics'      : return <AnaliticaReporteSection evento={evento} soyOwner={soyOwner} permisos={permisos} vistaInicial={subInicial} />;
-    case 'comercial/promociones'    : return <PromocionesSection evento={evento} />;
-    case 'comercial/facturacion'    : return <FacturacionSection evento={evento} />;
     /* Borrar boletas va aparte de atender: la pantalla lo recibe para no
        ofrecer un botón que el servidor va a rechazar, que es peor que no
        ofrecerlo. Quien manda sigue siendo la ruta. */

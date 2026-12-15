@@ -77,8 +77,9 @@ test('Stands es la pantalla de quien coordina expositores', () => {
 
 test('la facturación va con los permisos de dinero', () => {
   /* Pedía `ver_clientes`, que tienen Puerta, Atención y VIP host: quien está
-     escaneando en la entrada veía la facturación del evento. */
-  const f = PESTANAS.find(p => p.tab === 'facturacion');
+     escaneando en la entrada veía la facturación del evento. Ahora vive dentro
+     de Finanzas y cobros (`comercial/dinero`) y mantiene los mismos permisos. */
+  const f = PESTANAS.find(p => p.tab === 'facturacion') || PESTANAS.find(p => p.tab === 'dinero');
   assert.ok(!f.perms.includes('ver_clientes'),
     'quien escanea en la puerta vuelve a ver la facturación');
   assert.ok(f.perms.includes('ver_pagos'), 'la facturación dejó de pedir un permiso de dinero');

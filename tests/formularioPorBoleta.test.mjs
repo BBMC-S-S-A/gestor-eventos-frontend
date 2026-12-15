@@ -40,12 +40,11 @@ test('el editor pinta su propio selector de boleta cuando nadie se lo pasa', () 
   assert.match(limpio, /!loControlaElPadre && tiposBoleta\.length > 1/);
 });
 
-test('los dos sitios que montan el editor acaban con selector', () => {
-  /* Uno lo controla desde fuera y el otro deja que el editor se gobierne solo.
-     Lo que no puede volver a existir es una tercera forma: montarlo pasando
-     `ticketTypeId={null}` fijo, que es «acótalo a nada» y vuelve a dejar la
-     pantalla sin pregunta. */
-  assert.match(sinComentarios(WORKSPACE), /<FormularioTab evento=\{evento\} \/>/);
+test('el hogar único del editor de formularios (Compra y formularios) conserva selector por boleta', () => {
+  /* Formularios se consolidó dentro de CheckoutSection (Zona 2 · Compra y formularios)
+     y la ruta antigua pagina/formularios redirige ahí. Lo que no puede volver a
+     existir es montarlo pasando `ticketTypeId={null}` fijo. */
+  assert.match(sinComentarios(WORKSPACE), /'pagina\/formularios'\s*:\s*\['comercial',\s*'checkout'\]/);
   assert.match(sinComentarios(CHECKOUT), /ticketTypeId=\{tipoSel\}/);
 
   for (const [nombre, texto] of [['EventWorkspace', WORKSPACE], ['CheckoutSection', CHECKOUT]]) {
