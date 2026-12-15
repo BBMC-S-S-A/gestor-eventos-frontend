@@ -63,6 +63,7 @@ const MisBoletasPage     = lazy(() => import('./pages/settings/MisBoletasPage.js
 const RecuperarCompraPage = lazy(() => import('./pages/public/RecuperarCompraPage.jsx'));
 const EventPerspectiveShell = lazy(() => import('./features/shells/EventPerspectiveShell.jsx'));
 const ExperienciaVisitantePage = lazy(() => import('./features/visitante/ExperienciaVisitantePage.jsx'));
+const PlazoletaPublicaPage = lazy(() => import('./features/gastronomia/PlazoletaPublicaPage.jsx'));
 // Muestra interna del sistema visual (L1-A). Sólo en `npm run dev`: en el
 // build `import.meta.env.DEV` es false y Vite elimina la ruta y el archivo.
 const MuestraUiPage      = import.meta.env.DEV ? lazy(() => import('./pages/dev/MuestraUiPage.jsx')) : null;
@@ -138,6 +139,7 @@ export default function App() {
                 <Route path="/explorar/:slug/agenda" element={<AgendaPublicaPage />} />
                 <Route path="/explorar/:slug/invitacion" element={<InvitacionesPage />} />
                 <Route path="/explorar/:slug/mapa"   element={<MapaPublicoPage />} />
+                <Route path="/explorar/:slug/gastronomia" element={<PlazoletaPublicaPage />} />
                 {/* Faltaba, y sin ella el bloque de consentimiento del checkout
                     enlazaba a una ruta inexistente: quien pulsaba «léelos»
                     acababa en la portada. Aceptar unas condiciones que no se

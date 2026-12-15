@@ -303,6 +303,9 @@ export default function ExperienciaVisitantePage() {
             <button type="button" onClick={() => { setVista('sellos'); setMenuMas(false); }} className="cristal-touch w-full text-left rounded-2xl border border-border-1 px-4 py-3 text-[14px] font-semibold">
               Pasaporte de sellos ({sellos.length})
             </button>
+            <Link to={`/explorar/${slug}/gastronomia`} className="cristal-touch block rounded-2xl border border-border-1 px-4 py-3 text-[14px] font-semibold">
+              Plazoleta gastronómica y pedidos
+            </Link>
             <Link to={`/explorar/${slug}/torneo`} className="cristal-touch block rounded-2xl border border-border-1 px-4 py-3 text-[14px] font-semibold">
               Arena y Torneos en vivo
             </Link>

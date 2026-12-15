@@ -67,6 +67,7 @@ const ZonasSection           = lazy(() => import('./espacio/ZonasSection.jsx'));
 const ChatTab                = lazy(() => import('../tabs/ChatTab.jsx'));
 const PlaceholderTab         = lazy(() => import('../tabs/PlaceholderTab.jsx'));
 const BroadcastModal         = lazy(() => import('../BroadcastModal.jsx'));
+const CocinaPosWorkspace     = lazy(() => import('../../../features/gastronomia/CocinaPosWorkspace.jsx'));
 import Volver from '../../../components/ui/Volver.jsx';
 import { guardarEvento, leerEvento } from '../../../lib/eventoEnCache.js';
 import { ruedaEncendida, topeValido, TOPE_MAX } from '../../../lib/ajustesRueda.js';
@@ -184,6 +185,7 @@ const SECCIONES = [
     /* Era del dueño y de nadie más, y configurar puertas es trabajo de
        logística. Con la 0122 se puede conceder. */
     { id: 'accesos', label: 'Accesos e ingresos', perm: 'gestionar_accesos' },
+    { id: 'gastronomia', label: 'Gastronomía y POS', perm: ['gestionar_gastronomia', 'operar_pos'] },
   ]},
   /* Los permisos de aquí dicen lo que el SERVIDOR comprueba, no lo que suena
      bien. Antes no coincidían y el menú prometía de más:
@@ -831,6 +833,7 @@ function Contenido({ seccion, tab, evento, soyOwner, reload, permisos, onAnuncio
                                                          || puedeVer('editar_evento', soyOwner, permisos)} />;
     case 'zonas/mapa'             : return <MapaSection evento={evento} />;
     case 'zonas/accesos'          : return <AccesosSection evento={evento} />;
+    case 'zonas/gastronomia'      : return <CocinaPosWorkspace evento={evento} />;
     case 'actividades/ranking'          : return <RankingTab evento={evento} />;
     case 'comercial/boletas'        : return <TicketsTab evento={evento} />;
     case 'comercial/derechos'       : return <DerechosTab evento={evento} />;

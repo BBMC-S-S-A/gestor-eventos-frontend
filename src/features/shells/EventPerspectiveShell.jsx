@@ -28,6 +28,7 @@ const AcreditacionSection = lazy(() => import('../../pages/events/workspace/asis
 const TorneoTab           = lazy(() => import('../../pages/events/tabs/TorneoTab.jsx'));
 const StandsTab           = lazy(() => import('../../pages/events/tabs/StandsTab.jsx'));
 const NetworkingTab       = lazy(() => import('../../pages/events/tabs/NetworkingTab.jsx'));
+const CocinaPosWorkspace  = lazy(() => import('../gastronomia/CocinaPosWorkspace.jsx'));
 
 export default function EventPerspectiveShell({ perspectiva = 'puerta' }) {
   const { slug } = useParams();
@@ -211,15 +212,7 @@ export default function EventPerspectiveShell({ perspectiva = 'puerta' }) {
               )}
 
               {perspectiva === 'cocina' && (
-                <div className="cristal-surface p-6 space-y-3">
-                  <div className="inline-flex items-center gap-2 rounded-full bg-[#FFDB65]/30 px-3 py-1 text-[12px] font-semibold">
-                    Shell Gastronomía / POS · {def.mobileBar.find(m => m.vista === vista)?.label}
-                  </div>
-                  <h2 className="text-xl font-bold">Operación de plazoleta y local POS</h2>
-                  <p className="text-sm text-text-2 leading-relaxed">
-                    Este shell dedicado ya está activo con la navegación móvil de 4 accesos (Cocina, Entregar QR, Mi menú y Caja). En la Fase 4 se conecta al módulo <code className="text-xs">modules/gastronomia</code> con pasarela propia por local, tablero en vivo y canje único de comprobantes.
-                  </p>
-                </div>
+                <CocinaPosWorkspace evento={evento} vista={vista} />
               )}
             </Suspense>
           </ErrorBoundary>
