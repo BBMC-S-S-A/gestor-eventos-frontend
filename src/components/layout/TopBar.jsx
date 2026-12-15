@@ -201,7 +201,7 @@ export default function TopBar({ onMenu, eventoContexto = null, perspectivaActua
 
   const presetActivo = DESIGN_PRESETS.find(
     (p) => p.font === design.font && p.material === design.material,
-  )?.label || 'Estilo';
+  )?.nombre || 'Estilo';
 
   return (
     <header className="sticky top-0 z-30 h-[66px] px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3 bg-bg/85 backdrop-blur-xl border-b border-transparent">
@@ -223,10 +223,10 @@ export default function TopBar({ onMenu, eventoContexto = null, perspectivaActua
           <span className="gk-display font-bold text-[19px] text-text-1">Gestek</span>
         </Link>
 
-        <nav className="hidden lg:flex items-center gap-2 text-[15px] min-w-0" aria-label="Ubicación actual">
+        <nav className="hidden lg:flex items-center gap-2.5 text-[15px] min-w-0" aria-label="Ubicación actual">
           {crumbs.map((c, i) => (
-            <span key={i} className="flex items-center gap-2 min-w-0">
-              {i > 0 && <span className="text-text-3">/</span>}
+            <span key={i} className="flex items-center gap-2.5 min-w-0">
+              {i > 0 && <span className="w-1 h-1 rounded-full bg-text-3/60 shrink-0" aria-hidden="true" />}
               {c.to ? (
                 <Link to={c.to} className="text-text-2 hover:text-text-1 font-medium transition-colors truncate max-w-[260px]">
                   {t(c.label)}
@@ -288,8 +288,8 @@ export default function TopBar({ onMenu, eventoContexto = null, perspectivaActua
                         }`}
                       >
                         <span className="min-w-0">
-                          <strong className="block text-[14.5px] font-semibold leading-tight">{p.label}</strong>
-                          <small className="block text-[12.5px] text-text-2 truncate">{p.subtitle}</small>
+                          <strong className="block text-[14.5px] font-semibold leading-tight">{p.id} · {p.nombre}</strong>
+                          <small className="block text-[12.5px] text-text-2 truncate">{p.tipografiaLabel}</small>
                         </span>
                         {activo && <CheckIcon className="w-4 h-4 text-[#845C08] dark:text-[#FFDB65] shrink-0" />}
                       </button>
@@ -302,7 +302,7 @@ export default function TopBar({ onMenu, eventoContexto = null, perspectivaActua
                     onClick={() => { styleMenu.cerrarAhora(); openStyleModal(); }}
                     className="w-full px-3 py-2 rounded-[13px] text-[14px] font-semibold text-primary hover:bg-primary/10 transition-colors text-left"
                   >
-                    Combinar tipografía y botones →
+                    Combinar tipografía y botones
                   </button>
                 </div>
               </div>
@@ -491,7 +491,7 @@ export default function TopBar({ onMenu, eventoContexto = null, perspectivaActua
                     icon={<SlidersIcon className="w-4 h-4" />}
                     onClick={() => { accountMenu.cerrarAhora(); openStyleModal(); }}
                   >
-                    Estilos (Cristal / Ranura)
+                    Estilos visuales
                   </MenuItem>
                   <MenuItem
                     icon={<SupportIcon className="w-4 h-4" />}
@@ -510,7 +510,12 @@ export default function TopBar({ onMenu, eventoContexto = null, perspectivaActua
                       onClick={toggleTheme}
                       className="inline-flex items-center gap-1.5 rounded-full bg-surface border border-border px-3 py-1 text-[13px] font-semibold text-text-1 hover:border-border-2 transition-colors"
                     >
-                      <span>{theme === 'dark' ? '☾ Oscuro' : '☀ Claro'}</span>
+                      {theme === 'dark' ? (
+                        <MoonIcon className="w-3.5 h-3.5 text-text-2" />
+                      ) : (
+                        <SunIcon className="w-3.5 h-3.5 text-text-2" />
+                      )}
+                      <span>{theme === 'dark' ? 'Oscuro' : 'Claro'}</span>
                     </button>
                   </div>
                   <div className="flex items-center justify-between gap-2">
@@ -617,4 +622,10 @@ function SupportIcon({ className }) {
 }
 function LogoutIcon({ className }) {
   return <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9" /></svg>;
+}
+function SunIcon({ className }) {
+  return <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round"><circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41" /></svg>;
+}
+function MoonIcon({ className }) {
+  return <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" /></svg>;
 }

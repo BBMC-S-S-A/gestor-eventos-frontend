@@ -242,7 +242,7 @@ export default function JuradoArenaWorkspace({ evento, vista = 'llaves' }) {
             <p className="text-[13px] text-text-2">El marcador oficial se mantiene independiente de la señal de video embebida.</p>
           </div>
           <a href={`/explorar/${evento.slug}/torneo`} target="_blank" rel="noreferrer" className="btn-primary btn-sm">
-            Abrir pantalla pública Arena ↗
+            Abrir pantalla pública Arena
           </a>
         </div>
 

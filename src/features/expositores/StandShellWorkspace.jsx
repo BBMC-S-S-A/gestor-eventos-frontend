@@ -97,7 +97,7 @@ export default function StandShellWorkspace({ evento, vista = 'ficha' }) {
         </div>
 
         <Link to={`/explorar/${evento.slug}/conectar`} className="cristal-touch cristal-press inline-flex items-center justify-center rounded-2xl bg-[#141417] text-white px-5 py-2.5 text-[14px] font-semibold">
-          Abrir escáner «Conectar» ↗
+          Abrir escáner Conectar
         </Link>
       </div>
     );

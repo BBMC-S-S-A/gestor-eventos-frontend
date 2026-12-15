@@ -32,7 +32,7 @@ function detectarContextoPantalla(pathname, search) {
     return {
       id: 'stand',
       etiqueta: 'Zonas del evento · Stands',
-      saludo: 'Detecté que estás en Zonas del evento → Stands. ¿Agregamos un stand nuevo? Arrástrame un PDF, ficha comercial o imagen del expositor y relleno nombre, número de stand, descripción y sitio web para que solo revises y guardes.',
+      saludo: 'Detecté que estás en Zonas del evento, Stands. ¿Agregamos un stand nuevo? Arrástrame un PDF, ficha comercial o imagen del expositor y relleno nombre, número de stand, descripción y sitio web para que solo revises y guardes.',
       sugerencias: [
         'Agrega el stand Café del Valle en el puesto B-14, café de especialidad, web https://cafedelvalle.co',
         'Rellena un stand patrocinador tecnológico en el pabellón principal',
@@ -44,7 +44,7 @@ function detectarContextoPantalla(pathname, search) {
     return {
       id: 'boleta',
       etiqueta: 'Entradas y dinero · Boletas y diseño',
-      saludo: 'Estás en Entradas y dinero → Boletas. Puedo crear boletas desde un PDF de tarifas o personalizar el diseño visual de cualquiera (colores, estilo Cristal/Oscuro/Metálico, metal Oro/Plata/Cobre e insignia) al instante o vía MCP.',
+      saludo: 'Estás en Entradas y dinero, Boletas. Puedo crear boletas desde un PDF de tarifas o personalizar el diseño visual de cualquiera (colores, estilo Cristal, Oscuro o Metálico, aleación Oro, Plata o Cobre e insignia) al instante o vía MCP.',
       sugerencias: [
         'Diseña una boleta VIP oscura con acento dorado y metal Oro',
         'Crea un Pase General en $45.000 con 500 cupos y estilo Cristal',
@@ -58,7 +58,7 @@ function detectarContextoPantalla(pathname, search) {
       etiqueta: 'Zonas del evento · Recinto y mapa',
       saludo: 'Estás en Zonas del evento. Arrástrame un PDF o plano con tus zonas, aforos o stands y te ayudo a estructurarlas o revisar la operación del recinto.',
       sugerencias: [
-        'Revisa el estado del mapa 2D/3D y marcadores',
+        'Revisa el estado del mapa 2D y 3D con sus marcadores',
         'Crea la zona Pabellón Innovación con capacidad para 600 personas',
         '¿Cómo está el arqueo de la plazoleta gastronómica POS?',
       ],
@@ -228,7 +228,7 @@ export default function GestBotContextualDrawer() {
         ...prev,
         {
           role: 'user',
-          content: `📎 Adjunté "${leido.nombre}"${leido.paginas ? ` (${leido.paginas} pág.)` : ''}.`,
+          content: `Adjunté "${leido.nombre}"${leido.paginas ? ` (${leido.paginas} pág.)` : ''}.`,
         },
         {
           role: 'assistant',
@@ -386,8 +386,11 @@ export default function GestBotContextualDrawer() {
                     : 'border-border-2 bg-surface-2/50 hover:border-[#D6A526]/70 hover:bg-surface-2'
                 }`}
               >
-                <span className="w-10 h-10 rounded-xl bg-[#FFDB65]/25 text-[#715912] dark:text-[#FFE48A] flex items-center justify-center shrink-0 text-lg">
-                  📄
+                <span className="w-10 h-10 rounded-xl bg-[#FFDB65]/25 text-[#715912] dark:text-[#FFE48A] flex items-center justify-center shrink-0">
+                  <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" />
+                    <path d="M14 2v6h6M12 18v-6m-3 3l3-3 3 3" />
+                  </svg>
                 </span>
                 <span className="min-w-0 flex-1">
                   <strong className="block text-[14px] font-semibold text-text-1">
@@ -440,7 +443,7 @@ export default function GestBotContextualDrawer() {
                       onClick={() => enviarMensaje(sug)}
                       className="w-full text-left rounded-[15px] border border-border bg-surface hover:bg-surface-2 px-3.5 py-2.5 text-[14px] text-text-1 transition-all cristal-press"
                     >
-                      ✦ {sug}
+                      {sug}
                     </button>
                   ))}
                 </div>
@@ -469,7 +472,7 @@ export default function GestBotContextualDrawer() {
                 <div className="rounded-[20px] border-2 border-[#D6A526]/55 bg-[#FFF9E6] dark:bg-[#FFDB65]/10 p-4 space-y-3 animate-[fadeUp_0.3s_ease_both]">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-[13px] font-bold uppercase tracking-wider text-[#715912] dark:text-[#FFE48A]">
-                      ✦ Datos listos ({camposExtraidos.origen})
+                      Datos listos ({camposExtraidos.origen})
                     </span>
                     <button
                       type="button"
@@ -496,7 +499,7 @@ export default function GestBotContextualDrawer() {
                     onClick={() => aplicarCamposAlFormulario(camposExtraidos)}
                     className="gk-btn gk-btn-gold w-full !py-2.5 !text-[14.5px]"
                   >
-                    Aplicar al formulario ahora ✦
+                    Aplicar al formulario ahora
                   </button>
                 </div>
               )}

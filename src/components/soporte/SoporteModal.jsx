@@ -15,7 +15,7 @@ const CATEGORIAS = [
   { id: 'soporte',    label: 'Soporte técnico',       desc: 'Ayuda con una función o acceso' },
   { id: 'mejora',     label: 'Solicitud de función',  desc: 'Proponer una mejora o módulo' },
   { id: 'error',      label: 'Reportar un error',     desc: 'Algo no cargó o falló' },
-  { id: 'comercial',  label: 'Facturación / Evento',  desc: 'Cotización o planes a medida' },
+  { id: 'comercial',  label: 'Facturación y eventos', desc: 'Cotización o planes a medida' },
 ];
 
 export default function SoporteModal() {

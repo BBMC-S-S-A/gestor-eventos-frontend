@@ -21,7 +21,7 @@ export default function MensajesWidget() {
         )}
       </div>
       <Link to="/chat" className="block text-center text-sm text-accent hover:underline py-3 border-t border-border">
-        Abrir chats →
+        Abrir chats
       </Link>
     </div>
   );

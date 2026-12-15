@@ -218,7 +218,7 @@ export default function CocinaPosWorkspace({ evento, vista = 'tablero' }) {
               {localActual.pausado ? 'Reanudar pedidos' : 'Pausar pedidos'}
             </button>
             <a href={`/explorar/${evento.slug}/gastronomia`} target="_blank" rel="noreferrer" className="btn-secondary btn-sm">
-              Ver plazoleta pública ↗
+              Ver plazoleta pública
             </a>
           </div>
         )}

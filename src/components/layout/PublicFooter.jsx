@@ -21,7 +21,7 @@ export default function PublicFooter() {
             <span className="text-2xl font-bold font-display tracking-tight text-text-1">GESTEK</span>
           </div>
           <p className="text-sm text-text-2 max-w-xs leading-relaxed">
-            {t('La plataforma todo-en-uno para organizar, automatizar y escalar eventos profesionales.')}
+            {t('La plataforma integral para organizar, automatizar y escalar eventos profesionales.')}
           </p>
         </div>
 
@@ -49,6 +49,15 @@ export default function PublicFooter() {
             <li><Link to="/login"    className="inline-block py-1.5 sm:py-0 text-sm text-text-2 hover:text-text-1 transition-colors">{t('Iniciar sesión')}</Link></li>
             <li><Link to="/register" className="inline-block py-1.5 sm:py-0 text-sm text-text-2 hover:text-text-1 transition-colors">{t('Registrarse')}</Link></li>
             <li><Link to="/faq"      className="inline-block py-1.5 sm:py-0 text-sm text-text-2 hover:text-text-1 transition-colors">FAQ</Link></li>
+            <li>
+              <button
+                type="button"
+                onClick={() => window.dispatchEvent(new CustomEvent('gestek:abrir-soporte'))}
+                className="inline-block py-1.5 sm:py-0 text-sm text-text-2 hover:text-text-1 transition-colors"
+              >
+                {t('Buzón de soporte')}
+              </button>
+            </li>
           </ul>
         </div>
 

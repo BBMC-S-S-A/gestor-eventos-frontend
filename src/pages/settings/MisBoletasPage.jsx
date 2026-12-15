@@ -48,7 +48,7 @@ export default function MisBoletasPage() {
     <div className="space-y-6 animate-[fadeUp_0.4s_ease_both]">
       <div className="flex items-end justify-between gap-3 flex-wrap">
         <div>
-          <p className="gk-kicker">Mi espacio / Compras</p>
+          <p className="gk-kicker">Mi espacio · Compras</p>
           <h1 className="gk-h1 text-text-1 mt-1">Mis boletas</h1>
           <p className="text-[16px] text-text-2 mt-1">{boletas.length} boleta{boletas.length !== 1 ? 's' : ''} en total</p>
         </div>
@@ -151,7 +151,7 @@ export default function MisBoletasPage() {
                       to={`/mi-ticket/${b.codigo}`}
                       className="text-[14px] text-text-2 hover:text-text-1 transition-colors"
                     >
-                      Boleta completa →
+                      Ver boleta completa
                     </Link>
                   </div>
                 </div>
@@ -166,7 +166,7 @@ export default function MisBoletasPage() {
           <p className="text-sm font-semibold text-text-1">La boleta se transfirió, pero el correo no salió.</p>
           <p className="text-sm text-text-2 mt-1 leading-relaxed">
             Ya no es tuya y la otra persona todavía no tiene cómo abrirla. Pásale este código
-            tú mismo — con él entra desde «Mi boleta»:
+            tú mismo para que entre desde "Mi boleta":
           </p>
           {avisoTransferencia
             ? <p className="text-lg font-mono font-bold text-text-1 mt-2 tracking-wider">{avisoTransferencia}</p>

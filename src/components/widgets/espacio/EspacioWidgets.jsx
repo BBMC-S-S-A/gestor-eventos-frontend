@@ -304,7 +304,7 @@ export function MisBoletasWidget() {
             </ul>
           )}
       </div>
-      <Link to="/mis-boletas" className="block text-center text-sm text-accent hover:underline py-3 border-t border-border">Ver mis boletas →</Link>
+      <Link to="/mis-boletas" className="block text-center text-sm text-accent hover:underline py-3 border-t border-border">Ver mis boletas</Link>
     </div>
   );
 }

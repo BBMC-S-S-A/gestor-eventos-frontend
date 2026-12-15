@@ -142,7 +142,7 @@ function Hero() {
           <p className="mt-4 text-[15px] text-text-2">
             {t('¿Ya compraste tu boleta?')}{' '}
             <Link to="/recuperar-compra" className="font-semibold text-text-1 underline underline-offset-4 hover:opacity-80">
-              {t('Recuperar mis boletas')} →
+              {t('Recuperar mis boletas')}
             </Link>
           </p>
         </div>
@@ -179,7 +179,7 @@ function Vitrina3DLanding() {
           <div className="inline-flex rounded-full bg-surface border border-border p-1.5 gap-1 flex-wrap">
             {[
               { id: 'vida', label: 'Vida del evento (6 eslabones)' },
-              { id: 'cadena', label: 'Mi cadena 3D → QR' },
+              { id: 'cadena', label: 'Mi cadena 3D y QR' },
               { id: 'recinto', label: 'Recinto 3D (.glb)' },
             ].map((tab) => (
               <button
@@ -220,12 +220,12 @@ function Vitrina3DLanding() {
 
 /* ─────────── 2B · 6 PERSPECTIVAS CRISTAL A ─────────── */
 const PERSPECTIVAS_LANDING = [
-  { t: 'Producción / Admin', d: 'Panel modular filtrado por modalidad del evento, boletería unificada Wompi/MP y cierre.' },
-  { t: 'Puerta y Aforo offline', d: 'Escáner QR móvil-first con cola local y reconciliación de conflictos sin perder ingresos.' },
+  { t: 'Producción y administración', d: 'Panel modular filtrado por modalidad del evento, boletería unificada con Wompi y Mercado Pago y cierre.' },
+  { t: 'Puerta y aforo offline', d: 'Escáner QR optimizado para móvil con cola local y reconciliación de conflictos sin perder ingresos.' },
   { t: 'Gastronomía y POS', d: 'Plazoleta por local con pasarela propia, tablero de cocina en vivo, QR de canje único y arqueo.' },
-  { t: 'Torneos y Jurado', d: 'Llaves, actas arbitrales versionadas, premios con comprobante y pantalla Arena en vivo.' },
-  { t: 'Expositor / Stand', d: 'Ficha autogestionada, citas B2B anti-cruce, escarapela por campo y exportación de leads.' },
-  { t: 'Visitante 2D / 3D', d: 'Pase con Forja Cadena QR, mapa interactivo 2D/3D con rutas en dispositivo y pasaporte.' },
+  { t: 'Torneos y jurado', d: 'Llaves, actas arbitrales versionadas, premios con comprobante y pantalla Arena en vivo.' },
+  { t: 'Expositor y stand', d: 'Ficha autogestionada, citas B2B sin cruces, escarapela por campo y exportación de contactos.' },
+  { t: 'Visitante 2D y 3D', d: 'Pase con cadena metálica QR, mapa interactivo 2D y 3D con rutas en dispositivo y pasaporte.' },
 ];
 
 function EcosistemaCristal() {
@@ -243,7 +243,7 @@ function EcosistemaCristal() {
             </h2>
           </div>
           <Link to="/explorar" className="cristal-press rounded-2xl border border-border-2 bg-surface px-5 py-2.5 text-sm font-semibold text-text-1">
-            {t('Explorar eventos')} →
+            {t('Explorar eventos')}
           </Link>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">

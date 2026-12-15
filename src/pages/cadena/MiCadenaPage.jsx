@@ -29,7 +29,7 @@ export default function MiCadenaPage() {
       <div className="flex items-end justify-between gap-4 flex-wrap">
         <div>
           <p className="gk-kicker">
-            Mis boletas / {boleta?.evento?.titulo?.split('—')[0]?.trim() || 'SOFA'}
+            Mis boletas · {boleta?.evento?.titulo?.split('—')[0]?.trim() || 'SOFA'}
           </p>
           <h1 className="gk-h1 text-text-1 mt-1">Mi cadena</h1>
         </div>

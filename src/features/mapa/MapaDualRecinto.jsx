@@ -244,7 +244,7 @@ export default function MapaDualRecinto({
                 <div className="text-[14px] font-bold text-[#14644E]">
                   Caminar a {destinoObj.nombre} · ~{ruta.metros} m ({ruta.tiempoTexto})
                 </div>
-                <p className="text-[13px] text-text-2 mt-0.5">{ruta.pasos.join(' → ')}</p>
+                <p className="text-[13px] text-text-2 mt-0.5">{ruta.pasos.join(', luego ')}</p>
               </div>
               <button
                 type="button"

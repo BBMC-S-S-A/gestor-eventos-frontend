@@ -106,7 +106,7 @@ export default function StandsTab({ evento, soyOwner, puedeStands, puedeConfigur
           <p className="text-sm text-text-2 mt-1">
             Los stands del evento, su cuota de puntos y el catálogo de motivos.
             Cada stand da SUS puntos desde su propio enlace, contra su cuota;
-            los del evento se dan en <b className="text-text-1">Asistentes → Escanear</b>.
+            los del evento se dan en <b className="text-text-1">Asistentes, sección Escanear</b>.
           </p>
           {/* La misma tabla que la rueda de negocios, y hasta ahora nadie lo
               decía: se creaba un expositor allí y aparecía aquí solo. */}
@@ -232,7 +232,7 @@ function StandsEditor({ evento, gestiona }) {
 
   if (!gestiona) return (
     <div className="rounded-3xl border border-border bg-surface/40 px-6 py-14 text-center">
-      <p className="text-sm text-text-3">Para llevar el directorio de stands hace falta el permiso «Gestionar expositores».</p>
+      <p className="text-sm text-text-3">Para llevar el directorio de stands hace falta el permiso Gestionar expositores.</p>
     </div>
   );
 
@@ -255,7 +255,7 @@ function StandsEditor({ evento, gestiona }) {
 
       <div className="flex items-center justify-between gap-3 flex-wrap">
         <p className="text-sm text-text-3 leading-relaxed max-w-2xl">
-          Estos son los stands/expositores del evento. Se crean solos cuando alguien compra una
+          Estos son los stands y expositores del evento. Se crean solos cuando alguien compra una
           <strong className="text-text-2"> boleta de stand</strong>, y también puedes agregarlos aquí a mano
           (patrocinadores, aliados). Aparecen en el <strong className="text-text-2">directorio</strong> y en el
           <strong className="text-text-2"> mapa</strong> del evento.
@@ -272,7 +272,7 @@ function StandsEditor({ evento, gestiona }) {
               }}
               className="gk-btn !py-2 !px-4 !min-h-[40px] !text-[14px]"
             >
-              ✦ Rellenar con GestBot / PDF
+              Rellenar con GestBot o PDF
             </button>
             <button onClick={abrirNuevo} className="btn-primary btn-sm flex-shrink-0">+ Agregar stand</button>
           </div>
@@ -305,9 +305,11 @@ function StandsEditor({ evento, gestiona }) {
                 }))}
                 className="rounded-full bg-[#FFF3CE] dark:bg-[#FFDB65]/20 border border-[#D6A526]/40 px-3.5 py-1.5 text-[13px] font-semibold text-[#715912] dark:text-[#FFE48A] hover:brightness-95 transition-all"
               >
-                ✦ Arrastrar PDF / Rellenar con GestBot
+                Arrastrar PDF o llenar con GestBot
               </button>
-              <button onClick={cerrar} className="text-text-3 hover:text-text-1 text-base px-1">✕</button>
+              <button onClick={cerrar} aria-label="Cerrar" className="w-8 h-8 rounded-full hover:bg-surface-2 text-text-2 hover:text-text-1 flex items-center justify-center">
+                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} strokeLinecap="round"><path d="M6 18L18 6M6 6l12 12" /></svg>
+              </button>
             </div>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-[1fr_180px] gap-3">
@@ -415,7 +417,7 @@ function PasaporteConfig({ evento, configura }) {
 
   if (!configura) return (
     <div className="rounded-3xl border border-border bg-surface/40 px-6 py-14 text-center">
-      <p className="text-sm text-text-3">Configurar el pasaporte cambia las reglas del evento: hace falta el permiso «Editar evento».</p>
+      <p className="text-sm text-text-3">Configurar el pasaporte cambia las reglas del evento: hace falta el permiso Editar evento.</p>
     </div>
   );
 
@@ -513,7 +515,7 @@ function MotivosEditor({ evento, motivos, configura, onGuardado }) {
 
   if (!configura) return (
     <div className="rounded-3xl border border-border bg-surface/40 px-6 py-14 text-center">
-      <p className="text-sm text-text-3">Definir los motivos cambia lo que puntúa en todo el evento: hace falta el permiso «Editar evento».</p>
+      <p className="text-sm text-text-3">Definir los motivos cambia lo que puntúa en todo el evento: hace falta el permiso Editar evento.</p>
     </div>
   );
 
@@ -559,7 +561,7 @@ function MotivosEditor({ evento, motivos, configura, onGuardado }) {
                 <select value={m.tipo} onChange={e => set(m._key, { tipo: e.target.value })}
                   className="input bg-surface-2 rounded-xl py-2.5 text-sm">
                   <option value="positivo">Suma puntos</option>
-                  <option value="negativo">Resta / novedad</option>
+                  <option value="negativo">Resta o novedad</option>
                 </select>
               </div>
               <div className="field">
@@ -659,7 +661,7 @@ function Historial({ evento, items, puedeDeshacer, onCambio, pagina = 1, tramo =
       {tramo.paginas > 1 && (
         <div className="flex items-center justify-between gap-3 mt-3 px-1">
           <p className="text-xs text-text-3 tabular-nums">
-            {(pagina - 1) * 50 + 1}–{(pagina - 1) * 50 + items.length} de {tramo.total}
+            {(pagina - 1) * 50 + 1} a {(pagina - 1) * 50 + items.length} de {tramo.total}
           </p>
           <div className="flex items-center gap-2">
             <button onClick={() => onPagina?.(p => Math.max(1, p - 1))} disabled={pagina <= 1}

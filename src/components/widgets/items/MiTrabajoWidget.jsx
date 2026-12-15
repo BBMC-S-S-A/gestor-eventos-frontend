@@ -29,7 +29,7 @@ export default function MiTrabajoWidget() {
         )}
       </div>
       <Link to="/mi-espacio" className="block text-center text-sm text-accent hover:underline py-3 border-t border-border">
-        Ir a Mi Espacio →
+        Ir a Mi Espacio
       </Link>
     </div>
   );

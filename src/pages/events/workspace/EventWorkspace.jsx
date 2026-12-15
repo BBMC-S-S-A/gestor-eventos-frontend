@@ -704,7 +704,7 @@ export default function EventWorkspace() {
                 por eso no están las demás pestañas. */}
             {sinConexion && (
               <div className="rounded-2xl border border-warning/40 bg-warning/10 px-4 py-3">
-                <p className="text-sm text-text-1 font-medium">Sin conexión — trabajando con una copia guardada.</p>
+                <p className="text-sm text-text-1 font-medium">Sin conexión. Trabajando con una copia guardada.</p>
                 <p className="text-xs text-text-3 mt-1 leading-relaxed">
                   Puedes seguir escaneando: los ingresos se guardan aquí y se registran solos al volver
                   el internet. El resto del panel necesita conexión, por eso no aparece.
@@ -729,8 +729,10 @@ export default function EventWorkspace() {
                   es la salida. La misma idea que `Volver` —el texto es el
                   destino—, con la ventaja de que aquí además sitúa. */}
               <div className="min-w-0">
-                <p className="gk-eyebrow mb-1">
-                  Organizador / {seccion?.label ? t(seccion.label) : 'Resumen'}
+                <p className="gk-eyebrow mb-1 flex items-center gap-2">
+                  <span>Organizador</span>
+                  <span className="w-1 h-1 rounded-full bg-text-3/70 inline-block" aria-hidden="true" />
+                  <span>{seccion?.label ? t(seccion.label) : 'Resumen'}</span>
                 </p>
                 <h1 className="gk-h1 text-text-1 truncate">
                   {seccion?.id === 'resumen' ? evento.titulo : (seccion?.label ? t(seccion.label) : evento.titulo)}
@@ -746,7 +748,8 @@ export default function EventWorkspace() {
                   }))}
                   className="gk-btn gk-btn-gold !py-2 !px-4 !min-h-[40px] !text-[14px]"
                 >
-                  ✦ GestBot IA
+                  <SparkIcon className="w-4 h-4" />
+                  GestBot IA
                 </button>
                 {evento.page_json?.modulos && (
                   <button
@@ -988,7 +991,7 @@ function ConfigGeneral({ evento, reload }) {
         <div className="card-body border-t border-border flex flex-wrap gap-2">
           <Link to={`/eventos/${evento.id}/editar`} className="btn-secondary btn-sm">Editar información completa</Link>
           <button onClick={togglePlantilla} disabled={guardando} className={`btn-sm ${esPlantilla ? 'btn-secondary' : 'btn-ghost'}`}>
-            {guardando ? 'Guardando…' : esPlantilla ? '✓ Es plantilla — quitar' : 'Usar como plantilla'}
+            {guardando ? 'Guardando…' : esPlantilla ? 'Plantilla activa (quitar)' : 'Usar como plantilla'}
           </button>
         </div>
       </div>

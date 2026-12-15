@@ -142,7 +142,7 @@ function ToastItem({ toast, dismiss }) {
             }}
             className="mt-1.5 text-[13px] font-semibold text-primary hover:underline"
           >
-            Reportar al buzón de soporte →
+            Reportar al buzón de soporte
           </button>
         )}
       </div>

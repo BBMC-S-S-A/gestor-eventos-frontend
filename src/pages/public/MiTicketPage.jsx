@@ -139,7 +139,7 @@ export default function MiTicketPage() {
         <div className="order-[-5] sm:order-none mb-6 rounded-2xl border-2 border-primary/40 bg-primary/10 px-4 py-3.5">
           <p className="text-sm text-text-1 font-semibold">Estamos confirmando tu pago.</p>
           <p className="text-xs text-text-2 mt-1 leading-relaxed">
-            Puede tardar unos minutos —con PSE o transferencia, a veces más—. No hace falta
+            Puede tardar unos minutos (con PSE o transferencia, a veces más). No hace falta
             que pagues otra vez ni que hagas nada: en cuanto el banco confirme, tu entrada
             queda lista y te llega el correo.
           </p>
@@ -156,7 +156,7 @@ export default function MiTicketPage() {
           <p className="text-sm text-text-1 font-semibold">Tu pago no se completó.</p>
           <p className="text-xs text-text-2 mt-1 leading-relaxed">
             Esta entrada está apartada, no confirmada. Puedes terminar el pago de{' '}
-            <strong className="text-text-1">esta misma entrada</strong> — si ya pagaste,
+            <strong className="text-text-1">esta misma entrada</strong>, si ya pagaste,
             escribe a quien organiza con el código de abajo antes de volver a intentarlo.
           </p>
           <BotonReanudar codigo={ticket.codigo} slug={ticket.evento?.slug} />
@@ -413,13 +413,13 @@ export default function MiTicketPage() {
           <span className="text-sm text-text-1">
             <strong>Mira el programa</strong> y apúntate a los talleres y torneos.
           </span>
-          <span className="text-primary-light text-sm font-medium whitespace-nowrap">Ver →</span>
+          <span className="text-primary-light text-sm font-medium whitespace-nowrap">Ver</span>
         </Link>
       </div>
 
       <div className="mt-4 text-center no-print">
         <Link to={`/explorar/${ticket.evento?.slug}`} className="text-sm text-text-2 hover:text-text-1 transition-colors">
-          Ver evento →
+          Ver evento
         </Link>
       </div>
 

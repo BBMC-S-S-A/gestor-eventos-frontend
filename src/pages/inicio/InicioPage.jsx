@@ -230,10 +230,10 @@ function InicioContent() {
             {/* Hoja 2×2 de indicadores con divisores 1px (idéntica a Navegacion.gif) */}
             <div className="gk-sheet overflow-hidden grid grid-cols-2">
               {[
-                { val: loading ? '—' : activos, label: t('Eventos activos'), to: '/eventos' },
-                { val: loading ? '—' : vendidos.toLocaleString(lang === 'en' ? 'en-US' : 'es-CO'), label: t('Boletas vendidas'), to: eventoPrincipal ? `/eventos/${eventoPrincipal.id}?s=comercial&t=boletas` : '/eventos' },
-                { val: loading ? '—' : pendientes, label: t('Tareas pendientes'), to: eventoPrincipal ? `/eventos/${eventoPrincipal.id}?s=equipo&t=tareas` : '/mi-espacio' },
-                { val: loading ? '—' : sinLeer, label: t('Avisos de equipo'), to: '/notificaciones' },
+                { val: loading ? '…' : activos, label: t('Eventos activos'), to: '/eventos' },
+                { val: loading ? '…' : vendidos.toLocaleString(lang === 'en' ? 'en-US' : 'es-CO'), label: t('Boletas vendidas'), to: eventoPrincipal ? `/eventos/${eventoPrincipal.id}?s=comercial&t=boletas` : '/eventos' },
+                { val: loading ? '…' : pendientes, label: t('Tareas pendientes'), to: eventoPrincipal ? `/eventos/${eventoPrincipal.id}?s=equipo&t=tareas` : '/mi-espacio' },
+                { val: loading ? '…' : sinLeer, label: t('Avisos de equipo'), to: '/notificaciones' },
               ].map((m, idx) => (
                 <button
                   key={m.label}
@@ -261,7 +261,7 @@ function InicioContent() {
                   {tab3D === 'vida'
                     ? 'Ciclo de vida del evento en 6 eslabones 3D'
                     : tab3D === 'cadena'
-                      ? 'Mi cadena metálica 3D → Código QR'
+                      ? 'Mi cadena metálica 3D y código QR'
                       : 'Recinto interactivo en 3D (.glb)'}
                 </h2>
               </div>
@@ -269,7 +269,7 @@ function InicioContent() {
               <div className="inline-flex rounded-full bg-surface border border-border p-1 gap-1 flex-wrap">
                 {[
                   { id: 'vida', label: 'Vida del evento (6 eslabones)' },
-                  { id: 'cadena', label: 'Mi cadena 3D → QR' },
+                  { id: 'cadena', label: 'Mi cadena 3D y QR' },
                   { id: 'recinto', label: 'Recinto 3D (.glb)' },
                 ].map((tab) => (
                   <button
@@ -350,7 +350,6 @@ function InicioContent() {
                       <strong className="block text-[16px] font-semibold text-text-1 truncate">{act.titulo}</strong>
                       <small className="block text-[14px] text-text-2 mt-0.5 truncate">{act.hora} · {act.lugar}</small>
                     </div>
-                    <span className="text-text-2 shrink-0">→</span>
                   </button>
                 ))}
               </div>
@@ -382,7 +381,6 @@ function InicioContent() {
                       <strong className="block text-[15px] font-semibold text-text-1">{ac.titulo}</strong>
                       <small className="block text-[13px] text-text-2 mt-0.5">{ac.desc}</small>
                     </div>
-                    <span className="text-text-2 shrink-0">→</span>
                   </button>
                 ))}
               </div>

@@ -35,7 +35,7 @@ function derivarEslabonesDesdeEvento(evento, sesionesCount = 0) {
   if (!evento) {
     /* Estado demostrativo fiel a OR01.jpg (3 de 6 listos, listo para forjar interactivamente) */
     return [
-      { listo: true,  resumen: 'Corferias · Bogotá · 16–18 Oct' },
+      { listo: true,  resumen: 'Corferias · Bogotá · 16 al 18 oct' },
       { listo: true,  resumen: 'SOFA 2026 · Portada publicada' },
       { listo: false, resumen: '' },
       { listo: false, resumen: '' },
@@ -214,7 +214,7 @@ export default function VidaDelEventoCadena({
     const item = estadosLista[idx];
     const nuevoListo = !item.listo;
     const demos = [
-      'Corferias · Bogotá · 16–18 Oct',
+      'Corferias · Bogotá · 16 al 18 oct',
       'Portada publicada · Vista pública activa',
       '3 tipos de boleta · 4.420 cupos',
       '5 zonas activas · Plano 2D y 3D .glb',
@@ -370,9 +370,10 @@ export default function VidaDelEventoCadena({
                       },
                     }));
                   }}
-                  className="cristal-press rounded-full border border-[#FFDC86]/40 bg-[#FFDC86]/12 hover:bg-[#FFDC86]/22 px-4 py-2.5 text-[14px] font-semibold text-[#FFE59B]"
+                  className="cristal-press inline-flex items-center gap-1.5 rounded-full border border-[#FFDC86]/40 bg-[#FFDC86]/12 hover:bg-[#FFDC86]/22 px-4 py-2.5 text-[14px] font-semibold text-[#FFE59B]"
                 >
-                  ✦ Rellenar con GestBot
+                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round"><path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8z" /></svg>
+                  Rellenar con GestBot
                 </button>
 
                 <button

@@ -181,8 +181,8 @@ export default function CommandPalette() {
 
         <div className="flex items-center justify-between px-5 py-3 border-t border-border bg-surface-2/50 text-[13px] text-text-2">
           <span className="flex items-center gap-2">
-            <kbd className="font-mono bg-surface border border-border rounded px-1.5 py-0.5 text-[12px]">↑↓</kbd> navegar
-            <kbd className="font-mono bg-surface border border-border rounded px-1.5 py-0.5 text-[12px] ml-2">↵</kbd> abrir
+            <kbd className="font-mono bg-surface border border-border rounded px-2 py-0.5 text-[12px]">Teclas</kbd> navegar
+            <kbd className="font-mono bg-surface border border-border rounded px-2 py-0.5 text-[12px] ml-2">Enter</kbd> abrir
           </span>
           <span className="flex items-center gap-1">
             <kbd className="font-mono bg-surface border border-border rounded px-1.5 py-0.5 text-[12px]">Ctrl</kbd>

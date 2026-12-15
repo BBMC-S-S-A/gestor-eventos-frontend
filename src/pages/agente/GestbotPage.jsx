@@ -230,7 +230,7 @@ export default function GestbotPage() {
       {/* Cabecera abierta Cristal A */}
       <header className="flex items-end justify-between gap-4 flex-wrap">
         <div>
-          <p className="gk-kicker">Mi espacio / Inteligencia artificial</p>
+          <p className="gk-kicker">Mi espacio · Inteligencia artificial</p>
           <h1 className="gk-h1 text-text-1 mt-1">GestBot</h1>
         </div>
         <div className="flex items-center gap-2.5 flex-wrap">
@@ -448,10 +448,15 @@ export default function GestbotPage() {
                   <button
                     type="button"
                     onClick={toggleTheme}
-                    title="Alternar modo claro / oscuro"
+                    title="Alternar modo claro y oscuro"
                     className="gk-btn !min-h-[38px] !px-3.5 !py-1.5 !text-[13px]"
                   >
-                    {theme === 'dark' ? '☀ Modo claro' : '☾ Modo oscuro'}
+                    {theme === 'dark' ? (
+                      <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round"><circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41" /></svg>
+                    ) : (
+                      <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" /></svg>
+                    )}
+                    <span>{theme === 'dark' ? 'Modo claro' : 'Modo oscuro'}</span>
                   </button>
                 </div>
               </div>
@@ -483,13 +488,14 @@ export default function GestbotPage() {
                             {m.acciones.map((a, j) => (
                               <span
                                 key={j}
-                                className={`text-[12px] font-semibold px-2.5 py-0.5 rounded-full ${
+                                className={`inline-flex items-center gap-1.5 text-[12px] font-semibold px-2.5 py-0.5 rounded-full ${
                                   a.ok
                                     ? 'bg-[#E0F2E6] text-[#135D3C] dark:bg-[#14644E]/25 dark:text-[#7CE8B4]'
                                     : 'bg-[#FCE5E1] text-[#893E34]'
                                 }`}
                               >
-                                {a.ok ? '✓' : '✕'} {a.tool}
+                                <span className={`w-1.5 h-1.5 rounded-full ${a.ok ? 'bg-current' : 'bg-current'}`} />
+                                {a.tool}
                               </span>
                             ))}
                           </div>
@@ -519,7 +525,7 @@ export default function GestbotPage() {
                     <span className="inline-block rounded-full bg-[#FFDB65] text-[#141417] px-3 py-1 text-[12px] font-bold">
                       Paso 4 · Aprobar acción sensible
                     </span>
-                    <p className="text-[16px] font-semibold text-text-1">«{pendienteAprobar.texto}»</p>
+                    <p className="text-[16px] font-semibold text-text-1">"{pendienteAprobar.texto}"</p>
                     <p className="text-[14px] text-text-2">{pendienteAprobar.resumen}</p>
                     <div className="flex items-center gap-2.5 pt-1">
                       <button
@@ -614,7 +620,7 @@ export default function GestbotPage() {
                 <span className={`inline-block rounded-full px-3 py-1 text-[13px] font-semibold ${
                   evPrev._ok ? 'bg-[#E0F2E6] text-[#135D3C]' : 'bg-[#FFF0C9] text-[#77500A]'
                 }`}>
-                  {evPrev._ok ? 'Guardado en Gestek ✓' : 'En preparación'}
+                  {evPrev._ok ? 'Guardado en Gestek' : 'En preparación'}
                 </span>
                 {evPrev.descripcion && <p className="text-[15px] text-text-2">{evPrev.descripcion}</p>}
               </aside>

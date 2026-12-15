@@ -216,7 +216,7 @@ export function TicketDesignStudioModal({
           <div>
             <p className="gk-eyebrow">DISEÑO DE BOLETA · MANUAL O VÍA MCP</p>
             <h3 className="gk-display text-[28px] text-text-1 mt-1">
-              Personaliza «{ticket.nombre}»
+              Personaliza {ticket.nombre}
             </h3>
             <p className="text-[14.5px] text-text-2 mt-0.5">
               Los cambios se reflejan en el pase digital, la tienda pública y el conector MCP (<code className="font-mono text-[13px]">actualizar_diseno_boleta</code>).
@@ -265,7 +265,7 @@ export function TicketDesignStudioModal({
                 }}
                 className="gk-btn gk-btn-gold !py-2 !px-4 !min-h-[40px] !text-[13.5px]"
               >
-                ✦ Diseñar con GestBot
+                Diseñar con GestBot
               </button>
             </div>
           </div>

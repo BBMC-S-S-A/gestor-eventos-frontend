@@ -51,7 +51,7 @@ export default function TicketsTab({ evento }) {
   };
 
   const onBorrar = async (t) => {
-    if (!(await confirmDialog({ message:(`¿Borrar "${t.nombre}"?${t.vendidos > 0 ? ' (Tiene ventas — se archivará en vez de borrar)' : ''}`), danger:true }))) return;
+    if (!(await confirmDialog({ message:(`¿Borrar "${t.nombre}"?${t.vendidos > 0 ? ' (Tiene ventas, se archivará en vez de borrar)' : ''}`), danger:true }))) return;
     try {
       await ticketsApi.borrar(evento.id, t.id);
       success('Ticket eliminado.');
@@ -114,7 +114,7 @@ export default function TicketsTab({ evento }) {
             }))}
             className="gk-btn !py-2 !px-4 !min-h-[40px] !text-[14px]"
           >
-            ✦ Diseñar / crear con GestBot
+            Crear o diseñar con GestBot
           </button>
           <button onClick={() => setCreating(v => !v)} className="btn-gradient btn-sm">
             <PlusIcon className="w-3.5 h-3.5" />
@@ -234,7 +234,7 @@ function TicketCard({ ticket, slug, eventoTitulo, isEditing, onStartEdit, onCanc
             }))}
             className="rounded-full bg-[#FFF3CE] dark:bg-[#FFDB65]/18 border border-[#D6A526]/40 px-3.5 py-1.5 text-[13.5px] font-semibold text-[#715912] dark:text-[#FFE48A] hover:brightness-95 transition-all"
           >
-            ✦ IA / MCP
+            Asistir con IA y MCP
           </button>
         </div>
         <span className="text-[12.5px] text-text-3 font-medium">Editable manual y MCP</span>
@@ -252,7 +252,7 @@ function TicketCard({ ticket, slug, eventoTitulo, isEditing, onStartEdit, onCanc
             <p className="text-[11px] text-accent mt-1 truncate"
               title={deActividades.map(x => x.titulo).join(' · ')}>
               Da acceso a {deActividades.length === 1
-                ? `«${deActividades[0].titulo}»`
+                ? `"${deActividades[0].titulo}"`
                 : `${deActividades.length} actividades`}
             </p>
           ) : (

@@ -233,7 +233,6 @@ export default function TodosModulosPage() {
                       className="w-full flex items-center justify-between px-8 py-3.5 text-left text-[15px] text-text-1 hover:bg-surface-2/50 transition-colors group"
                     >
                       <span>{it.nombre}</span>
-                      <span className="text-text-2 transition-transform group-hover:translate-x-1">→</span>
                     </button>
                   ))}
                 </div>
@@ -243,7 +242,7 @@ export default function TodosModulosPage() {
         })}
         {gruposFiltrados.length === 0 && (
           <p className="text-[15px] text-text-2 py-8 text-center">
-            No hay coincidencias. Prueba con «boletas», «mapa» o «tareas».
+            No hay coincidencias. Prueba con "boletas", "mapa" o "tareas".
           </p>
         )}
       </div>

@@ -217,7 +217,11 @@ export default function Acompanante({ lado = 'derecha', alAbrir = null }) {
           aria-label={etiquetaLampara}
           className="cristal-glass cristal-press w-10 h-10 rounded-full flex items-center justify-center text-text-1"
         >
-          {esOscuro ? '☀' : '☾'}
+          {esOscuro ? (
+            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round"><circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41" /></svg>
+          ) : (
+            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" /></svg>
+          )}
         </button>
       </div>
     );
@@ -260,9 +264,9 @@ export default function Acompanante({ lado = 'derecha', alAbrir = null }) {
           onClick={() => alternarMinimizado(true)}
           title="Minimizar escritorio de GestBot"
           aria-label="Minimizar escritorio de GestBot"
-          className="pointer-events-auto opacity-0 group-hover/desk:opacity-100 focus:opacity-100 transition-opacity absolute right-1 top-2 w-7 h-7 rounded-full cristal-glass text-[13px] font-bold text-text-2 hover:text-text-1 flex items-center justify-center z-20"
+          className="pointer-events-auto opacity-0 group-hover/desk:opacity-100 focus:opacity-100 transition-opacity absolute right-1 top-2 w-7 h-7 rounded-full cristal-glass text-text-2 hover:text-text-1 flex items-center justify-center z-20"
         >
-          –
+          <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round"><path d="M6 12h12" /></svg>
         </button>
 
         {/* Tooltip flotante de cristal sobre la lámpara o estado */}

@@ -151,17 +151,17 @@ export default function ResumenSection({ evento, soyOwner, onEditar, onAnuncio, 
       <h2 className="gk-display text-[26px] text-text-1 pt-1">Operación de la jornada</h2>
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-3.5">
         <Kpi label={t('Boletas vendidas')} valor={vendidas.toLocaleString(lang === 'en' ? 'en-US' : 'es-CO')} />
-        <Kpi label={t('Aforo')} valor={pct !== null ? `${pct}%` : t('Sin tope')} sub={evento.aforo_total ? `${vendidas} / ${evento.aforo_total}` : null} />
+        <Kpi label={t('Aforo')} valor={pct !== null ? `${pct}%` : t('Sin tope')} sub={evento.aforo_total ? `${vendidas} de ${evento.aforo_total}` : null} />
         <Kpi label={t('En el evento ahora')} valor={ingresados ?? 0} />
         <Kpi label={t('Tareas abiertas')} valor={tareas.filter(x => x.estado !== 'hecho').length} alerta={vencidas.length > 0 ? t('{n} vencidas', { n: vencidas.length }) : null} />
-        <Kpi label={diasRestantes !== null && diasRestantes >= 0 ? t('Días para el evento') : t('Estado')} valor={diasRestantes !== null && diasRestantes >= 0 ? diasRestantes : (evento.estado || '—')} />
+        <Kpi label={diasRestantes !== null && diasRestantes >= 0 ? t('Días para el evento') : t('Estado')} valor={diasRestantes !== null && diasRestantes >= 0 ? diasRestantes : (evento.estado || 'Activo')} />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
         {/* ── Columna principal ── */}
         <div className="lg:col-span-2 space-y-5 min-w-0">
           {/* Mi trabajo */}
-          <Card titulo={t('Mi trabajo')} accion={<button onClick={irATareas} className="text-xs text-accent hover:underline">{t('Ver tareas →')}</button>}>
+          <Card titulo={t('Mi trabajo')} accion={<button onClick={irATareas} className="text-sm font-medium text-accent hover:underline">{t('Ver tareas')}</button>}>
             {misTareas.length === 0 ? (
               <p className="text-sm text-text-2 py-2">{t('No tienes tareas pendientes en este evento.')}</p>
             ) : (
@@ -187,7 +187,7 @@ export default function ResumenSection({ evento, soyOwner, onEditar, onAnuncio, 
           {/* Equipo del evento — quién trabaja y su rol */}
           {miembros.length > 0 && (
             <Card titulo={t('Equipo del evento')}
-              accion={<Link to="?s=equipo&t=equipo" className="text-xs text-accent hover:underline">{t('Gestionar equipo →')}</Link>}>
+              accion={<Link to="?s=equipo&t=equipo" className="text-sm font-medium text-accent hover:underline">{t('Gestionar equipo')}</Link>}>
               <ul className="divide-y divide-border -mx-5">
                 {miembros.map(m => (
                   <li key={m.id} className="flex items-center gap-3 px-5 py-2.5">
@@ -204,7 +204,7 @@ export default function ResumenSection({ evento, soyOwner, onEditar, onAnuncio, 
                   </li>
                 ))}
               </ul>
-              <Link to="?s=mensajes&t=chat" className="block mt-3 text-xs text-accent hover:underline">{t('Escribir al equipo en los chats →')}</Link>
+              <Link to="?s=mensajes&t=chat" className="block mt-3 text-sm font-medium text-accent hover:underline">{t('Escribir al equipo en los chats')}</Link>
             </Card>
           )}
 
@@ -270,7 +270,9 @@ export default function ResumenSection({ evento, soyOwner, onEditar, onAnuncio, 
           {/* Gestbot */}
           <div className="rounded-3xl border border-accent/25 bg-gradient-to-br from-accent/15 to-transparent p-5">
             <div className="flex items-center gap-2.5 mb-3">
-              <span className="w-8 h-8 rounded-xl bg-accent/25 text-accent flex items-center justify-center">✦</span>
+              <span className="w-8 h-8 rounded-xl bg-accent/25 text-accent flex items-center justify-center">
+                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round"><path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8z" /></svg>
+              </span>
               <h3 className="text-sm font-semibold text-text-1">{t('Sugerencias de Gestbot')}</h3>
             </div>
             <ul className="space-y-2 mb-4">
