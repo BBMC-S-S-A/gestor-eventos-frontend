@@ -122,7 +122,7 @@ function reproducirClicLampara(vaAClaro) {
   } catch { /* audio bloqueado */ }
 }
 
-export default function Acompanante({ lado = 'derecha', alAbrir = null }) {
+export default function Acompanante({ lado = 'derecha', alAbrir = null, embebido = false }) {
   useInjectCss();
   const navegar = useNavigate();
   const { theme, toggle } = useTheme();
@@ -195,7 +195,7 @@ export default function Acompanante({ lado = 'derecha', alAbrir = null }) {
 
   const posStyle = lado === 'izquierda' ? { left: 16 } : { right: 16 };
 
-  if (minimizado) {
+  if (!embebido && minimizado) {
     return (
       <div
         className="hidden lg:flex fixed bottom-4 z-40 items-center gap-2"
@@ -254,24 +254,30 @@ export default function Acompanante({ lado = 'derecha', alAbrir = null }) {
       )}
 
       <div
-        className={`gk6-root ${tirando ? 'gk6-pull' : ''} hidden lg:block fixed bottom-0 z-40 select-none pointer-events-none group/desk`}
-        style={{ ...posStyle, width: W, height: H }}
+        className={`gk6-root ${tirando ? 'gk6-pull' : ''} ${
+          embebido
+            ? 'relative mx-auto select-none pointer-events-none'
+            : 'hidden lg:block fixed bottom-0 z-40 select-none pointer-events-none group/desk'
+        }`}
+        style={embebido ? { width: W, height: H } : { ...posStyle, width: W, height: H }}
         data-testid="gestbot-escritorio"
       >
-        {/* Botón sutil para minimizar el escritorio al pasar el cursor */}
-        <button
-          type="button"
-          onClick={() => alternarMinimizado(true)}
-          title="Minimizar escritorio de GestBot"
-          aria-label="Minimizar escritorio de GestBot"
-          className="pointer-events-auto opacity-0 group-hover/desk:opacity-100 focus:opacity-100 transition-opacity absolute right-1 top-2 w-7 h-7 rounded-full cristal-glass text-text-2 hover:text-text-1 flex items-center justify-center z-20"
-        >
-          <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round"><path d="M6 12h12" /></svg>
-        </button>
+        {/* Botón sutil para minimizar el escritorio (solo cuando está flotando libre) */}
+        {!embebido && (
+          <button
+            type="button"
+            onClick={() => alternarMinimizado(true)}
+            title="Minimizar escritorio de GestBot"
+            aria-label="Minimizar escritorio de GestBot"
+            className="pointer-events-auto opacity-0 group-hover/desk:opacity-100 focus:opacity-100 transition-opacity absolute right-1 top-2 w-7 h-7 rounded-full cristal-glass text-text-2 hover:text-text-1 flex items-center justify-center z-20"
+          >
+            <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round"><path d="M6 12h12" /></svg>
+          </button>
+        )}
 
         {/* Tooltip flotante de cristal sobre la lámpara o estado */}
-        {(cargando || hoverLampara || hoverBot) && (
-          <div className="absolute left-2 right-8 bottom-[194px] flex justify-end animate-fade-in">
+        {(cargando || hoverLampara || (!embebido && hoverBot)) && (
+          <div className={`absolute left-2 right-8 ${embebido ? 'top-0' : 'bottom-[194px]'} flex justify-end animate-fade-in z-20`}>
             <div className="inline-flex items-center gap-2 rounded-full cristal-glass px-3.5 py-1.5 text-[13px] font-semibold text-text-1">
               <span
                 className={`h-2.5 w-2.5 rounded-full ${esOscuro ? 'bg-[#FFDB65]' : 'bg-[#14644E]'}`}

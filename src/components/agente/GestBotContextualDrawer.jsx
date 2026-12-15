@@ -133,7 +133,7 @@ export default function GestBotContextualDrawer() {
     [pathname, search],
   );
 
-  const [abierto, setAbierto] = useState(false);
+  const [faseDrawer, setFaseDrawer] = useState('cerrado'); // cerrado | agarrando | arrastrando | abierto | cerrando
   const [overrideCtx, setOverrideCtx] = useState(null); // { contexto, ticketId, ticketNombre, seccion }
   const [mensajes, setMensajes] = useState([]);
   const [entrada, setEntrada] = useState('');
@@ -144,6 +144,41 @@ export default function GestBotContextualDrawer() {
 
   const fileInputRef = useRef(null);
   const scrollRef = useRef(null);
+  const animTimersRef = useRef([]);
+
+  const limpiarAnimTimers = () => {
+    animTimersRef.current.forEach(clearTimeout);
+    animTimersRef.current = [];
+  };
+
+  useEffect(() => () => limpiarAnimTimers(), []);
+
+  const abrirConAnimacion = () => {
+    if (faseDrawer === 'abierto' || faseDrawer === 'arrastrando' || faseDrawer === 'agarrando') return;
+    limpiarAnimTimers();
+    const reducido = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (reducido) {
+      setFaseDrawer('abierto');
+      return;
+    }
+    setFaseDrawer('agarrando');
+    animTimersRef.current.push(setTimeout(() => setFaseDrawer('arrastrando'), 220));
+    animTimersRef.current.push(setTimeout(() => setFaseDrawer('abierto'), 700));
+  };
+
+  const cerrarConAnimacion = () => {
+    if (faseDrawer === 'cerrado' || faseDrawer === 'cerrando') return;
+    limpiarAnimTimers();
+    const reducido = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (reducido) {
+      setFaseDrawer('cerrado');
+      return;
+    }
+    setFaseDrawer('cerrando');
+    animTimersRef.current.push(setTimeout(() => setFaseDrawer('cerrado'), 260));
+  };
+
+  const drawerVisible = faseDrawer === 'arrastrando' || faseDrawer === 'abierto' || faseDrawer === 'cerrando';
 
   const ctxActual = useMemo(() => {
     if (!overrideCtx) return contextoBase;
@@ -177,18 +212,18 @@ export default function GestBotContextualDrawer() {
       if (detail.promptSugerido) {
         setEntrada(detail.promptSugerido);
       }
-      setAbierto(true);
+      abrirConAnimacion();
     };
     window.addEventListener('gestbot:abrir', onAbrir);
     return () => window.removeEventListener('gestbot:abrir', onAbrir);
-  }, []);
+  }, [faseDrawer]);
 
   useEffect(() => {
-    if (!abierto) return undefined;
-    const onKey = (e) => { if (e.key === 'Escape') setAbierto(false); };
+    if (!drawerVisible) return undefined;
+    const onKey = (e) => { if (e.key === 'Escape') cerrarConAnimacion(); };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [abierto]);
+  }, [drawerVisible, faseDrawer]);
 
   useEffect(() => {
     if (scrollRef.current) {
@@ -301,13 +336,16 @@ export default function GestBotContextualDrawer() {
 
   return (
     <>
-      {/* GestBot en su escritorio con lámpara interactiva — presente en toda la app */}
-      {!ocultarEscritorio && (
-        <Acompanante lado="derecha" alAbrir={() => setAbierto(true)} />
+      {/* Cabecita circular compacta de GestBot: al hacer clic saca la mano y arrastra el panel lateral */}
+      {!ocultarEscritorio && (faseDrawer === 'cerrado' || faseDrawer === 'agarrando') && (
+        <GestBotCabezaCircular
+          agarrando={faseDrawer === 'agarrando'}
+          onAbrir={abrirConAnimacion}
+        />
       )}
 
-      {/* Drawer lateral contextual de cristal (sin salir de tu pantalla actual) */}
-      {abierto && typeof document !== 'undefined' && createPortal(
+      {/* Drawer lateral contextual arrastrado por la mano de GestBot; al abrir, GestBot se instala en su escritorio abajo */}
+      {drawerVisible && typeof document !== 'undefined' && createPortal(
         <div
           className="fixed inset-0 z-[10010] flex justify-end"
           role="dialog"
@@ -316,8 +354,10 @@ export default function GestBotContextualDrawer() {
           data-testid="gestbot-contextual-drawer"
         >
           <div
-            className="absolute inset-0 bg-[#111218]/35 backdrop-blur-[2px]"
-            onClick={() => setAbierto(false)}
+            className={`absolute inset-0 bg-[#111218]/35 backdrop-blur-[2px] transition-opacity duration-300 ${
+              faseDrawer === 'cerrando' ? 'opacity-0' : 'opacity-100'
+            }`}
+            onClick={cerrarConAnimacion}
           />
 
           <aside
@@ -329,15 +369,30 @@ export default function GestBotContextualDrawer() {
               const f = e.dataTransfer?.files?.[0];
               if (f) procesarArchivo(f);
             }}
-            className={`relative z-10 h-full w-[455px] max-w-[95vw] bg-surface/95 dark:bg-[#181920]/95 backdrop-blur-2xl border-l border-border-2 shadow-2xl flex flex-col gk-slide-over ${
-              arrastrando ? 'ring-4 ring-inset ring-[#FFDB65]' : ''
-            }`}
+            className={`relative z-10 h-full w-[460px] max-w-[95vw] bg-surface/95 dark:bg-[#181920]/95 backdrop-blur-2xl border-l border-border-2 shadow-2xl flex flex-col ${
+              faseDrawer === 'cerrando' ? 'gk-drawer-push-out' : 'gk-drawer-pull-in'
+            } ${arrastrando ? 'ring-4 ring-inset ring-[#FFDB65]' : ''}`}
           >
+            {/* Mano mecánica de GestBot sujetando el borde izquierdo del panel durante el arrastre */}
+            {faseDrawer === 'arrastrando' && (
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -left-[46px] bottom-[96px] z-30 gk-grip-release"
+              >
+                <svg width="56" height="44" viewBox="0 0 56 44" fill="none">
+                  <path d="M4 22 H34" stroke="#2B313F" strokeWidth="11" strokeLinecap="round" />
+                  <path d="M4 22 H34" stroke="#E0B642" strokeWidth="1.6" strokeLinecap="round" strokeOpacity="0.65" />
+                  <rect x="28" y="8" width="22" height="28" rx="9" fill="#232935" stroke="#FFDB65" strokeWidth="2" />
+                  <path d="M36 14 H48 M36 22 H49 M36 30 H47" stroke="#FFDB65" strokeWidth="2.4" strokeLinecap="round" />
+                </svg>
+              </div>
+            )}
+
             {/* Cabecera contextual */}
-            <div className="px-5 py-4 border-b border-border flex items-center justify-between gap-3">
+            <div className="px-5 py-3.5 border-b border-border flex items-center justify-between gap-3">
               <div className="flex items-center gap-3 min-w-0">
                 <div className="shrink-0 -my-1">
-                  <Criatura size={44} mood={enviando || leyendoArchivo ? 'thinking' : 'happy'} sinAura />
+                  <Criatura size={42} mood={enviando || leyendoArchivo ? 'thinking' : 'happy'} sinAura />
                 </div>
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
@@ -356,7 +411,7 @@ export default function GestBotContextualDrawer() {
                 {token && (
                   <Link
                     to="/gestbot"
-                    onClick={() => setAbierto(false)}
+                    onClick={cerrarConAnimacion}
                     title="Abrir vista completa y conexiones MCP"
                     className="px-3 py-1.5 rounded-full bg-surface-2 hover:bg-surface-3 text-[13px] font-semibold text-text-1 transition-colors"
                   >
@@ -365,7 +420,7 @@ export default function GestBotContextualDrawer() {
                 )}
                 <button
                   type="button"
-                  onClick={() => setAbierto(false)}
+                  onClick={cerrarConAnimacion}
                   aria-label="Cerrar GestBot"
                   className="w-9 h-9 rounded-full bg-surface-2 hover:bg-surface-3 text-text-1 text-lg flex items-center justify-center transition-colors"
                 >
@@ -515,7 +570,7 @@ export default function GestBotContextualDrawer() {
             {/* Compositor inferior */}
             <form
               onSubmit={(e) => { e.preventDefault(); enviarMensaje(); }}
-              className="p-4 border-t border-border bg-surface/80 flex items-center gap-2"
+              className="px-4 py-3 border-t border-border bg-surface/85 flex items-center gap-2"
             >
               <input
                 type="text"
@@ -532,10 +587,144 @@ export default function GestBotContextualDrawer() {
                 Enviar
               </button>
             </form>
+
+            {/* Escritorio de GestBot con lámpara interactiva instalado en la base del panel */}
+            <div className="border-t border-border bg-surface-2/55 dark:bg-[#11131A]/85 px-4 pt-1 pb-2 overflow-hidden">
+              <div className="gk-desk-settle flex items-end justify-between gap-2">
+                <div className="min-w-0 pb-3 pl-1 hidden sm:block">
+                  <span className="inline-flex items-center gap-1.5 text-[11.5px] font-bold uppercase tracking-wider text-primary">
+                    <span className="w-2 h-2 rounded-full bg-[#FFDB65]" />
+                    Escritorio activo
+                  </span>
+                  <p className="text-[12.5px] text-text-2 leading-snug mt-1 max-w-[140px]">
+                    Toca la lámpara o jala el cordón para cambiar el ambiente claro y oscuro.
+                  </p>
+                </div>
+                <div className="shrink-0 origin-bottom-right scale-[0.82] -my-4">
+                  <Acompanante embebido alAbrir={false} />
+                </div>
+              </div>
+            </div>
           </aside>
         </div>,
         document.body,
       )}
     </>
+  );
+}
+
+/* Cabecita circular flotante de GestBot con ojos que siguen el cursor y mano mecánica que arrastra el panel */
+function GestBotCabezaCircular({ agarrando, onAbrir }) {
+  const btnRef = useRef(null);
+  const [mirada, setMirada] = useState({ x: 0, y: 0 });
+  const [hover, setHover] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return undefined;
+    const onMove = (e) => {
+      const el = btnRef.current;
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      const dx = e.clientX - (r.left + r.width / 2);
+      const dy = e.clientY - (r.top + r.height / 2);
+      const dist = Math.hypot(dx, dy) || 1;
+      const max = 2.6;
+      setMirada({ x: (dx / dist) * max, y: (dy / dist) * max * 0.75 });
+    };
+    window.addEventListener('pointermove', onMove, { passive: true });
+    return () => window.removeEventListener('pointermove', onMove);
+  }, []);
+
+  return (
+    <div className="fixed right-5 bottom-5 z-40 flex items-center gap-2.5 select-none" data-testid="gestbot-launcher-circular">
+      {hover && !agarrando && (
+        <span className="hidden sm:inline-flex items-center gap-2 rounded-full gk-drop-panel px-3.5 py-1.5 text-[13px] font-semibold text-text-1 animate-[fadeUp_0.2s_ease_both]">
+          <span className="w-2 h-2 rounded-full bg-[#FFDB65]" />
+          Abrir GestBot IA
+        </span>
+      )}
+
+      <div className="relative">
+        {/* Mano mecánica saliendo hacia el borde derecho para enganchar y jalar el panel */}
+        {agarrando && (
+          <svg
+            width="54"
+            height="34"
+            viewBox="0 0 54 34"
+            fill="none"
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-7 top-1/2 -translate-y-1/2 z-20 gk-bot-arm-reach"
+          >
+            <path d="M4 17 H34" stroke="#2A303E" strokeWidth="9" strokeLinecap="round" />
+            <path d="M4 17 H34" stroke="#E0B642" strokeWidth="1.5" strokeLinecap="round" strokeOpacity="0.7" />
+            <rect x="29" y="6" width="18" height="22" rx="7" fill="#1F2430" stroke="#FFDB65" strokeWidth="1.8" />
+            <path d="M36 11 H45 M36 17 H46 M36 23 H45" stroke="#FFDB65" strokeWidth="2.2" strokeLinecap="round" />
+            <circle cx="48" cy="17" r="4" fill="#FFDB65" fillOpacity="0.45" />
+          </svg>
+        )}
+
+        <button
+          ref={btnRef}
+          type="button"
+          onClick={onAbrir}
+          onPointerEnter={() => setHover(true)}
+          onPointerLeave={() => setHover(false)}
+          aria-label="Abrir GestBot IA"
+          title="Abrir GestBot IA"
+          className={`relative w-[66px] h-[66px] rounded-full p-0 border-2 border-[#D6A526]/70 bg-gradient-to-br from-[#2B3140] via-[#1C202B] to-[#11131A] shadow-[0_12px_30px_rgba(0,0,0,0.38),0_0_0_4px_rgba(255,219,101,0.16)] hover:shadow-[0_14px_34px_rgba(255,219,101,0.32),0_0_0_5px_rgba(255,219,101,0.28)] transition-all duration-200 hover:scale-105 active:scale-95 flex items-center justify-center cursor-pointer ${
+            agarrando ? 'gk-bot-head-lean' : 'gk-bot-head-pop'
+          }`}
+        >
+          <svg viewBox="0 0 88 88" width="60" height="60" aria-hidden="true">
+            <defs>
+              <linearGradient id="gbh-shell" x1="0" y1="0" x2="0.4" y2="1">
+                <stop offset="0%" stopColor="#41495A" />
+                <stop offset="55%" stopColor="#252B37" />
+                <stop offset="100%" stopColor="#13171F" />
+              </linearGradient>
+              <linearGradient id="gbh-brass" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#FFF0B8" />
+                <stop offset="100%" stopColor="#B8891E" />
+              </linearGradient>
+              <radialGradient id="gbh-visor" cx="50%" cy="38%" r="76%">
+                <stop offset="0%" stopColor="#3B2F13" />
+                <stop offset="68%" stopColor="#161308" />
+                <stop offset="100%" stopColor="#080A0D" />
+              </radialGradient>
+            </defs>
+
+            {/* Antena luminosa */}
+            <path d="M44 19 Q45 13 43 10" stroke="#7A8396" strokeWidth="2.6" fill="none" strokeLinecap="round" />
+            <circle cx="43" cy="8.5" r="4" fill="#FFDB65" />
+
+            {/* Orejas de latón */}
+            <rect x="7" y="36" width="8.5" height="18" rx="4.2" fill="url(#gbh-brass)" />
+            <rect x="72.5" y="36" width="8.5" height="18" rx="4.2" fill="url(#gbh-brass)" />
+
+            {/* Cabeza */}
+            <rect x="14" y="20" width="60" height="50" rx="21" fill="url(#gbh-shell)" stroke="#D6A526" strokeWidth="1.4" strokeOpacity="0.6" />
+
+            {/* Visor */}
+            <rect x="21" y="28" width="46" height="34" rx="15" fill="url(#gbh-visor)" stroke="#D6A526" strokeWidth="1.2" strokeOpacity="0.4" />
+
+            {/* Ojos con mirada reactiva al cursor + sonrisa cálida */}
+            <g transform={`translate(${mirada.x.toFixed(2)}, ${mirada.y.toFixed(2)})`}>
+              <ellipse cx="35.5" cy="42.5" rx="4.3" ry={agarrando ? 5.2 : 4.8} fill="#FFE694" />
+              <ellipse cx="52.5" cy="42.5" rx="4.3" ry={agarrando ? 5.2 : 4.8} fill="#FFE694" />
+              <circle cx="34.2" cy="40.6" r="1.4" fill="#FFFFFF" opacity="0.85" />
+              <circle cx="51.2" cy="40.6" r="1.4" fill="#FFFFFF" opacity="0.85" />
+              <path
+                d={hover || agarrando ? 'M37 52 Q44 57.5 51 52' : 'M38.5 52.5 Q44 55.8 49.5 52.5'}
+                fill="none"
+                stroke="#FFE694"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+              />
+            </g>
+          </svg>
+        </button>
+      </div>
+    </div>
   );
 }

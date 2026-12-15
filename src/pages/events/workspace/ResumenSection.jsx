@@ -131,6 +131,7 @@ export default function ResumenSection({ evento, soyOwner, onEditar, onAnuncio, 
         sesionesCount={sesiones.length}
         vendidas={vendidas}
         ingresados={ingresados}
+        miembros={miembros}
         onConfigurar={(eslabon) => setSearchParams({ s: eslabon.s, t: eslabon.t })}
         onVerBoletas={() => setSearchParams({ s: 'comercial', t: 'boletas' })}
       />

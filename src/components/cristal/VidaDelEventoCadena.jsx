@@ -15,6 +15,8 @@
 import { useEffect, useRef, useState, useCallback, useMemo } from 'react';
 import { renderizarForjaEslabones } from '../../lib/motorCadena3D.js';
 import ForjaUnionModal from './ForjaUnionModal.jsx';
+import { TicketDesignCard, TicketDesignStudioModal } from './TicketDesignCard.jsx';
+import { ticketsApi } from '../../api/tickets.js';
 import {
   CRISTAL_A,
   estaSilenciado,
@@ -92,6 +94,7 @@ export default function VidaDelEventoCadena({
   sesionesCount = 0,
   vendidas = null,
   ingresados = null,
+  miembros = [],
   onConfigurar = null,
   onVerBoletas = null,
   interactivoDemo = false,
@@ -428,7 +431,8 @@ export default function VidaDelEventoCadena({
                 sesiones={sesiones}
                 vendidas={vendidas}
                 ingresados={ingresados}
-                onConfigurar={onConfigurar ? () => onConfigurar(seleccionado) : null}
+                miembros={miembros}
+                onNavegar={onConfigurar}
               />
             </div>
           </div>
@@ -478,18 +482,6 @@ export default function VidaDelEventoCadena({
   );
 }
 
-const NOMBRES_MODULO = {
-  boletas: 'Boletas',
-  mapa: 'Mapa interactivo',
-  agenda: 'Programa',
-  stands: 'Stands',
-  gastronomia: 'Gastronomía POS',
-  torneos: 'Torneos',
-  operacion: 'Operación',
-  networking: 'Rueda de negocios',
-  puerta: 'Control de puerta',
-};
-
 const NOMBRES_TIPO_MARCADOR = {
   puerta: 'Puerta',
   stand: 'Stand',
@@ -511,12 +503,6 @@ const DEMO_SESIONES = [
   { id: 's-4', titulo: 'Finales oficiales y premiación', inicio: '2026-10-18T18:00:00.000Z', ubicacion: 'Arena Principal', tipo: 'Final', cupo: 800, inscritos: 640 },
 ];
 
-function formatoMoneda(valor) {
-  const n = Number(valor || 0);
-  if (!n) return 'Gratis';
-  return `$${n.toLocaleString('es-CO')}`;
-}
-
 function formatoFechaCorta(iso) {
   if (!iso) return 'Por definir';
   try {
@@ -535,6 +521,98 @@ function formatoHora(iso) {
   }
 }
 
+const SECTORES_WEB = [
+  {
+    titulo: '1. Portada y registro',
+    items: [
+      { id: 'portada', label: 'Portada e identidad', s: 'pagina', t: 'landing', siempre: true },
+      { id: 'boletas', label: 'Boletas y pases',     s: 'comercial', t: 'boletas' },
+    ],
+  },
+  {
+    titulo: '2. Recinto y recorrido',
+    items: [
+      { id: 'mapa',        label: 'Mapa interactivo', s: 'zonas', t: 'mapa' },
+      { id: 'stands',      label: 'Stands y marcas',  s: 'zonas', t: 'stands' },
+      { id: 'gastronomia', label: 'Gastronomía POS',  s: 'zonas', t: 'gastronomia' },
+    ],
+  },
+  {
+    titulo: '3. Agenda y dinámicas',
+    items: [
+      { id: 'agenda',     label: 'Programa y horarios', s: 'actividades', t: 'calendario' },
+      { id: 'torneos',    label: 'Torneos y llaves',    s: 'actividades', t: 'torneos' },
+      { id: 'networking', label: 'Rueda de negocios',   s: 'actividades', t: 'networking' },
+    ],
+  },
+  {
+    titulo: '4. Operación en sitio',
+    items: [
+      { id: 'puerta',    label: 'Control de puerta', s: 'zonas', t: 'accesos' },
+      { id: 'operacion', label: 'Operación de campo', s: 'equipo', t: 'operacion' },
+    ],
+  },
+];
+
+function destinoDeMarcador(tipo) {
+  if (tipo === 'puerta') return { s: 'zonas', t: 'accesos', label: 'Configurar puerta' };
+  if (tipo === 'stand') return { s: 'zonas', t: 'stands', label: 'Gestionar stands' };
+  if (tipo === 'comida') return { s: 'zonas', t: 'gastronomia', label: 'Abrir plazoleta POS' };
+  if (tipo === 'escenario') return { s: 'actividades', t: 'calendario', label: 'Ver programación' };
+  return { s: 'zonas', t: 'mapa', label: 'Editar en el mapa' };
+}
+
+function detallesDeMarcador(m, evento, miembros) {
+  const accesos = Array.isArray(evento?.page_json?.accesos) ? evento.page_json.accesos : [];
+  const nombreNorm = String(m?.nombre || '').toLowerCase();
+  const accesoMatch = m?.tipo === 'puerta'
+    ? accesos.find((a) => String(a.id) === String(m.id) || String(a.nombre || '').toLowerCase().includes(nombreNorm.slice(0, 8))) || accesos[0]
+    : null;
+  const lider = miembros.find((x) => /puerta|log|coord|oper/i.test(String(x.rol || ''))) || miembros[0] || null;
+
+  if (m?.tipo === 'puerta') {
+    const encargado = accesoMatch?.staff?.length
+      ? `${accesoMatch.staff.length} persona(s) asignadas en puerta`
+      : lider
+        ? `${lider.nombre} (${lider.rol})`
+        : 'Staff de puerta asignado';
+    const admite = accesoMatch?.tipos?.length
+      ? `${accesoMatch.tipos.length} tipo(s) de boleta específicos`
+      : 'Todas las localidades activas';
+    return {
+      encargado,
+      regla: admite,
+      estado: 'Operativa · Escáner QR sin conexión',
+    };
+  }
+  if (m?.tipo === 'stand') {
+    return {
+      encargado: lider ? `${lider.nombre} · Coordinación de expositores` : 'Expositor titular del stand',
+      regla: 'Acreditación de expositor y registro de visitas QR',
+      estado: 'Stand activo en recorrido',
+    };
+  }
+  if (m?.tipo === 'comida') {
+    return {
+      encargado: 'Equipo de cocina y caja POS del local',
+      regla: 'Pedidos digitales sin fila y retiro con comprobante QR',
+      estado: 'Plazoleta POS en línea',
+    };
+  }
+  if (m?.tipo === 'escenario') {
+    return {
+      encargado: lider ? `${lider.nombre} · Producción de escenario` : 'Coordinación de agenda y arena',
+      regla: 'Charlas, finales de torneo y control de horarios',
+      estado: 'Programación activa',
+    };
+  }
+  return {
+    encargado: lider ? `${lider.nombre} (${lider.rol})` : 'Equipo organizador',
+    regla: 'Zona activa en plano 2D y recorrido 3D',
+    estado: 'Disponible',
+  };
+}
+
 function DetalleVisualEslabon({
   id,
   evento,
@@ -542,9 +620,15 @@ function DetalleVisualEslabon({
   sesiones,
   vendidas,
   ingresados,
-  onConfigurar,
+  miembros = [],
+  onNavegar,
 }) {
   const [iframeListo, setIframeListo] = useState(false);
+  const [vistaWeb, setVistaWeb] = useState('desktop'); // desktop | mobile
+  const [marcadorSelId, setMarcadorSelId] = useState(null);
+  const [boletaDisenando, setBoletaDisenando] = useState(null);
+  const [disenosLocales, setDisenosLocales] = useState({});
+
   const portada = evento?.cover_url || '/destacados/festech/01-ibague-latidos-de-futuro.webp';
   const tituloEvento = evento?.titulo || 'SOFA y Festech 2026';
   const ciudad = evento?.location_ciudad || 'Bogotá, Colombia';
@@ -555,6 +639,17 @@ function DetalleVisualEslabon({
     : evento?.estado === 'publicado'
       ? 'Publicado'
       : 'Borrador';
+
+  const guardarDisenoDesdeCadena = async (ticketId, nuevoDiseno) => {
+    setDisenosLocales((prev) => ({ ...prev, [ticketId]: nuevoDiseno }));
+    if (evento?.id && !String(ticketId).startsWith('demo-')) {
+      try {
+        await ticketsApi.editar(evento.id, ticketId, { diseno: nuevoDiseno });
+      } catch {
+        /* mantiene la vista previa local si la red falla */
+      }
+    }
+  };
 
   if (id === 'evento') {
     const aforoTotal = Number(evento?.aforo_total || evento?.capacidad || 5000);
@@ -619,106 +714,167 @@ function DetalleVisualEslabon({
   }
 
   if (id === 'pagina') {
-    const modulos = Array.isArray(evento?.page_json?.modulos) && evento.page_json.modulos.length > 0
-      ? evento.page_json.modulos
-      : ['boletas', 'mapa', 'agenda', 'stands', 'gastronomia', 'puerta'];
+    const modulosActivos = new Set(
+      Array.isArray(evento?.page_json?.modulos) && evento.page_json.modulos.length > 0
+        ? evento.page_json.modulos
+        : ['boletas', 'mapa', 'agenda', 'stands', 'gastronomia', 'puerta'],
+    );
     const urlPublica = `/explorar/${slug}`;
 
     return (
-      <div className="pt-4 border-t border-white/10 grid grid-cols-1 lg:grid-cols-12 gap-4">
-        {/* Vista previa real tipo navegador de la página web pública */}
-        <div className="lg:col-span-7 rounded-[18px] overflow-hidden border border-white/15 bg-[#0F131C] shadow-[0_12px_28px_rgba(0,0,0,0.4)]">
-          <div className="px-3.5 py-2.5 bg-white/[0.06] border-b border-white/10 flex items-center justify-between gap-2">
+      <div className="pt-4 border-t border-white/10 grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+        {/* Vista previa real interactiva y desplazable de la página web pública */}
+        <div className="lg:col-span-8 rounded-[18px] overflow-hidden border border-white/15 bg-[#0F131C] shadow-[0_12px_28px_rgba(0,0,0,0.4)] flex flex-col">
+          <div className="px-3.5 py-2.5 bg-white/[0.06] border-b border-white/10 flex items-center justify-between gap-2 flex-wrap">
             <div className="flex items-center gap-1.5 shrink-0">
               <span className="w-2.5 h-2.5 rounded-full bg-white/25" />
               <span className="w-2.5 h-2.5 rounded-full bg-white/25" />
               <span className="w-2.5 h-2.5 rounded-full bg-white/25" />
             </div>
-            <div className="flex-1 min-w-0 mx-2 rounded-full bg-black/35 border border-white/10 px-3 py-1 text-[12px] font-mono text-[#DCE3F1] truncate flex items-center gap-2">
+            <div className="flex-1 min-w-[160px] mx-1 rounded-full bg-black/35 border border-white/10 px-3 py-1 text-[12px] font-mono text-[#DCE3F1] truncate flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-[#39D38C] shrink-0" />
               <span className="truncate">gestek.co{urlPublica}</span>
             </div>
-            <a
-              href={urlPublica}
-              target="_blank"
-              rel="noreferrer"
-              className="shrink-0 rounded-full bg-white/10 hover:bg-white/20 px-3 py-1 text-[12px] font-semibold text-white transition-colors"
-            >
-              Abrir sitio
-            </a>
+            <div className="flex items-center gap-1.5 shrink-0">
+              <div className="inline-flex rounded-full bg-black/35 border border-white/10 p-0.5 text-[11.5px]">
+                <button
+                  type="button"
+                  onClick={() => setVistaWeb('desktop')}
+                  className={`px-2.5 py-0.5 rounded-full font-semibold transition-colors ${
+                    vistaWeb === 'desktop' ? 'bg-[#FFDB65] text-[#141417]' : 'text-[#CBD4E4] hover:text-white'
+                  }`}
+                >
+                  Escritorio
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setVistaWeb('mobile')}
+                  className={`px-2.5 py-0.5 rounded-full font-semibold transition-colors ${
+                    vistaWeb === 'mobile' ? 'bg-[#FFDB65] text-[#141417]' : 'text-[#CBD4E4] hover:text-white'
+                  }`}
+                >
+                  Móvil
+                </button>
+              </div>
+              <a
+                href={urlPublica}
+                target="_blank"
+                rel="noreferrer"
+                className="rounded-full bg-white/10 hover:bg-white/20 px-3 py-1 text-[12px] font-semibold text-white transition-colors"
+              >
+                Abrir sitio
+              </a>
+            </div>
           </div>
 
-          <div className="relative h-[220px] w-full overflow-hidden bg-[#141822]">
+          <div className="relative h-[370px] w-full overflow-hidden bg-[#141822] flex justify-center">
             {/* Respaldo visual instantáneo mientras carga la vista real */}
-            <div
-              className="absolute inset-0 bg-cover bg-center opacity-55"
-              style={{ backgroundImage: `url("${portada}")` }}
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#0D1119] via-[#0D1119]/65 to-transparent" />
-            <div className="relative z-10 h-full p-5 flex flex-col justify-between">
-              <div className="flex items-center justify-between text-[12px] text-white/85">
-                <span className="font-bold tracking-tight">Gestek</span>
-                <span className="rounded-full bg-black/40 border border-white/15 px-2.5 py-0.5 text-[11.5px]">
-                  {estadoLabel}
-                </span>
-              </div>
-              <div className="space-y-2">
-                <p className="text-[12px] font-semibold uppercase tracking-wider text-[#FFDE94]">
-                  {ciudad} · {formatoFechaCorta(evento?.fecha_inicio)}
-                </p>
-                <h4 className="text-[20px] font-bold text-white leading-tight line-clamp-1">{tituloEvento}</h4>
-                <p className="text-[13px] text-[#DCE3F1] line-clamp-1">{lugar}</p>
-                <div className="flex items-center gap-2 pt-1">
-                  <span className="rounded-full bg-[#FFDB65] text-[#141417] px-3.5 py-1 text-[12px] font-bold">
-                    Obtener boletas
-                  </span>
-                  <span className="rounded-full bg-white/15 border border-white/20 text-white px-3 py-1 text-[12px] font-medium">
-                    Ver agenda y mapa
-                  </span>
+            {!iframeListo && (
+              <div className="absolute inset-0 z-10">
+                <div
+                  className="absolute inset-0 bg-cover bg-center opacity-50"
+                  style={{ backgroundImage: `url("${portada}")` }}
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#0D1119] via-[#0D1119]/65 to-transparent" />
+                <div className="relative z-10 h-full p-6 flex flex-col justify-between">
+                  <div className="flex items-center justify-between text-[12px] text-white/85">
+                    <span className="font-bold tracking-tight">Gestek</span>
+                    <span className="rounded-full bg-black/40 border border-white/15 px-2.5 py-0.5 text-[11.5px]">
+                      {estadoLabel}
+                    </span>
+                  </div>
+                  <div className="space-y-2">
+                    <p className="text-[12px] font-semibold uppercase tracking-wider text-[#FFDE94]">
+                      {ciudad} · {formatoFechaCorta(evento?.fecha_inicio)}
+                    </p>
+                    <h4 className="text-[22px] font-bold text-white leading-tight line-clamp-1">{tituloEvento}</h4>
+                    <p className="text-[13.5px] text-[#DCE3F1] line-clamp-1">{lugar}</p>
+                  </div>
                 </div>
               </div>
-            </div>
-            {evento?.slug && (
-              <iframe
-                key={evento.slug}
-                title={`Vista previa de ${tituloEvento}`}
-                src={urlPublica}
-                loading="lazy"
-                onLoad={() => setIframeListo(true)}
-                className={`absolute inset-0 z-20 w-[200%] h-[200%] origin-top-left scale-50 border-0 pointer-events-none transition-opacity duration-300 ${
-                  iframeListo ? 'opacity-100' : 'opacity-0'
-                }`}
-              />
             )}
+
+            {evento?.slug && (
+              vistaWeb === 'mobile' ? (
+                <div className="relative z-20 my-2.5 w-[340px] max-w-[94%] h-[350px] rounded-[22px] overflow-hidden border-2 border-white/20 shadow-2xl bg-[#111319]">
+                  <iframe
+                    key={`${evento.slug}-m`}
+                    title={`Vista móvil interactiva de ${tituloEvento}`}
+                    src={urlPublica}
+                    onLoad={() => setIframeListo(true)}
+                    className={`w-full h-full border-0 transition-opacity duration-300 ${
+                      iframeListo ? 'opacity-100' : 'opacity-0'
+                    }`}
+                  />
+                </div>
+              ) : (
+                <div className="relative z-20 w-full h-full overflow-hidden">
+                  <iframe
+                    key={`${evento.slug}-d`}
+                    title={`Vista interactiva de ${tituloEvento}`}
+                    src={urlPublica}
+                    onLoad={() => setIframeListo(true)}
+                    className={`w-[133.34%] h-[133.34%] origin-top-left scale-75 border-0 transition-opacity duration-300 ${
+                      iframeListo ? 'opacity-100' : 'opacity-0'
+                    }`}
+                  />
+                </div>
+              )
+            )}
+          </div>
+          <div className="px-3.5 py-1.5 bg-white/[0.04] border-t border-white/10 text-[12px] text-[#B8C2D4] flex items-center justify-between gap-2">
+            <span>Vista interactiva: puedes desplazarte y probar botones directamente aquí.</span>
+            <span className="text-[#9FF2D3] font-medium shrink-0">En vivo</span>
           </div>
         </div>
 
-        {/* Módulos activos publicados en la página */}
-        <div className="lg:col-span-5 rounded-[18px] bg-white/[0.05] border border-white/10 p-4 flex flex-col justify-between gap-3">
-          <div>
-            <p className="text-[12px] font-bold uppercase tracking-[0.09em] text-[#FFDE94]">
-              Secciones visibles en tu web
-            </p>
-            <p className="text-[13.5px] text-[#DCE3F1] mt-1">
-              Los visitantes ven estos bloques activos al entrar por el enlace público.
-            </p>
-            <div className="flex flex-wrap gap-2 mt-3">
-              {modulos.map((m) => (
-                <span
-                  key={m}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-white/10 border border-white/15 px-3 py-1 text-[12.5px] font-medium text-white"
-                >
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#39D38C]" />
-                  {NOMBRES_MODULO[m] || m}
-                </span>
-              ))}
+        {/* Estructura ordenada y sectorizada de la página web */}
+        <div className="lg:col-span-4 rounded-[18px] bg-white/[0.05] border border-white/10 p-4 flex flex-col justify-between gap-3">
+          <div className="space-y-3">
+            <div>
+              <p className="text-[12px] font-bold uppercase tracking-[0.09em] text-[#FFDE94]">
+                Estructura del sitio web
+              </p>
+              <p className="text-[12.5px] text-[#B8C2D4] mt-0.5">
+                Orden real de las secciones. Haz clic en cualquiera para configurarla.
+              </p>
+            </div>
+
+            <div className="space-y-2.5 max-h-[295px] overflow-y-auto no-scrollbar pr-0.5">
+              {SECTORES_WEB.map((sector) => {
+                const visibles = sector.items.filter((it) => it.siempre || modulosActivos.has(it.id));
+                if (visibles.length === 0) return null;
+                return (
+                  <div key={sector.titulo} className="rounded-[14px] bg-white/[0.04] border border-white/10 p-2.5 space-y-1.5">
+                    <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-[#CBD4E4] px-1">
+                      {sector.titulo}
+                    </p>
+                    <div className="space-y-1">
+                      {visibles.map((it) => (
+                        <button
+                          key={it.id}
+                          type="button"
+                          onClick={() => onNavegar?.({ s: it.s, t: it.t })}
+                          className="w-full flex items-center justify-between gap-2 rounded-[10px] px-2.5 py-1.5 text-left text-[13px] font-medium text-white hover:bg-white/10 transition-colors"
+                        >
+                          <span className="flex items-center gap-2 min-w-0">
+                            <span className="w-2 h-2 rounded-full bg-[#39D38C] shrink-0" />
+                            <span className="truncate">{it.label}</span>
+                          </span>
+                          <span className="text-[11.5px] text-[#FFDE94] shrink-0">Editar</span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           </div>
 
-          <div className="pt-3 border-t border-white/10 flex items-center justify-between gap-2 text-[13px]">
+          <div className="pt-2.5 border-t border-white/10 flex items-center justify-between gap-2 text-[12.5px]">
             <span className="text-[#CBD4E4]">Portada y marca</span>
             <span className="font-semibold text-white">
-              {evento?.cover_url ? 'Portada propia cargada' : 'Portada predeterminada'}
+              {evento?.cover_url ? 'Portada propia' : 'Predeterminada'}
             </span>
           </div>
         </div>
@@ -734,7 +890,7 @@ function DetalleVisualEslabon({
     const pctGlobal = totalCupos > 0 ? Math.min(100, Math.round((totalVendidos / totalCupos) * 100)) : 0;
 
     return (
-      <div className="pt-4 border-t border-white/10 space-y-3.5">
+      <div className="pt-4 border-t border-white/10 space-y-4">
         {/* Resumen agregado de ocupación y recaudo */}
         <div className="rounded-[18px] bg-white/[0.05] border border-white/10 px-4 py-3 flex items-center justify-between gap-4 flex-wrap">
           <div className="flex items-center gap-6 flex-wrap">
@@ -763,47 +919,35 @@ function DetalleVisualEslabon({
           </div>
         </div>
 
-        {/* Tarjeta individual por cada tipo de boleta con barra de ocupación */}
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+        {/* Vista previa real con QR + diseño personalizado + ocupación de cada boleta */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3.5">
           {lista.map((tt) => {
+            const ticketConDiseno = disenosLocales[tt.id]
+              ? { ...tt, diseno: disenosLocales[tt.id] }
+              : tt;
             const cupo = Number(tt.cupo || tt.capacidad || 0);
             const ocupados = Number(tt.vendidos || 0);
             const disponibles = Math.max(0, cupo - ocupados);
             const pct = cupo > 0 ? Math.min(100, Math.round((ocupados / cupo) * 100)) : 0;
             const subtotal = ocupados * Number(tt.precio || 0);
-            const activa = tt.activo !== false;
 
             return (
-              <button
+              <div
                 key={tt.id || tt.nombre}
-                type="button"
-                onClick={onConfigurar || undefined}
-                className="text-left rounded-[18px] bg-white/[0.06] hover:bg-white/[0.11] border border-white/15 p-4 space-y-2.5 transition-colors"
+                className="rounded-[22px] bg-white/[0.05] border border-white/15 p-3 space-y-3 flex flex-col justify-between"
               >
-                <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0">
-                    <strong className="block text-[15px] font-semibold text-white truncate">{tt.nombre}</strong>
-                    <span className="text-[14px] font-bold text-[#FFDE94] tabular-nums">
-                      {formatoMoneda(tt.precio)}
-                    </span>
-                  </div>
-                  <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11.5px] font-semibold border ${
-                    tt.es_stand
-                      ? 'bg-[#FFDC86]/15 text-[#FFE59B] border-[#FFDC86]/35'
-                      : activa
-                        ? 'bg-[#14644E]/45 text-[#9FF2D3] border-[#39D38C]/35'
-                        : 'bg-white/10 text-[#CBD4E4] border-white/15'
-                  }`}>
-                    {tt.es_stand ? 'Stand' : activa ? 'Activa' : 'Pausada'}
-                  </span>
-                </div>
+                <TicketDesignCard
+                  ticket={ticketConDiseno}
+                  eventoTitulo={tituloEvento}
+                  compacto
+                />
 
-                <div className="space-y-1.5">
+                <div className="px-1 space-y-2">
                   <div className="flex items-center justify-between text-[12.5px]">
                     <span className="text-[#DCE3F1] tabular-nums">
                       {ocupados.toLocaleString('es-CO')} de {cupo.toLocaleString('es-CO')} ocupados
                     </span>
-                    <span className="font-semibold text-white tabular-nums">{pct}%</span>
+                    <span className="font-semibold text-[#FFDE94] tabular-nums">{pct}%</span>
                   </div>
                   <div className="h-2 rounded-full bg-white/10 overflow-hidden">
                     <div
@@ -815,16 +959,42 @@ function DetalleVisualEslabon({
                       style={{ width: `${Math.max(pct, ocupados > 0 ? 4 : 0)}%` }}
                     />
                   </div>
+                  <div className="flex items-center justify-between text-[12px] text-[#B8C2D4] tabular-nums">
+                    <span>Disponibles: {disponibles.toLocaleString('es-CO')}</span>
+                    <span>{subtotal > 0 ? `$${subtotal.toLocaleString('es-CO')}` : 'Sin ventas aún'}</span>
+                  </div>
                 </div>
 
-                <div className="flex items-center justify-between text-[12px] text-[#B8C2D4] pt-1 border-t border-white/10 tabular-nums">
-                  <span>Disponibles: {disponibles.toLocaleString('es-CO')}</span>
-                  <span>{subtotal > 0 ? `$${subtotal.toLocaleString('es-CO')}` : 'Sin ventas aún'}</span>
+                <div className="flex items-center gap-2 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => setBoletaDisenando(ticketConDiseno)}
+                    className="flex-1 rounded-full bg-[#FFDC86]/20 hover:bg-[#FFDC86]/30 border border-[#FFDC86]/45 px-3 py-2 text-[12.5px] font-semibold text-[#FFE99E] transition-colors"
+                  >
+                    Editar diseño y QR
+                  </button>
+                  {onNavegar && (
+                    <button
+                      type="button"
+                      onClick={() => onNavegar({ s: 'comercial', t: 'boletas' })}
+                      className="rounded-full bg-white/10 hover:bg-white/20 border border-white/15 px-3 py-2 text-[12.5px] font-medium text-white transition-colors"
+                    >
+                      Cupos
+                    </button>
+                  )}
                 </div>
-              </button>
+              </div>
             );
           })}
         </div>
+
+        <TicketDesignStudioModal
+          abierto={Boolean(boletaDisenando)}
+          ticket={boletaDisenando}
+          eventoTitulo={tituloEvento}
+          onClose={() => setBoletaDisenando(null)}
+          onGuardar={guardarDisenoDesdeCadena}
+        />
       </div>
     );
   }
@@ -833,18 +1003,44 @@ function DetalleVisualEslabon({
     const mapa = evento?.page_json?.mapa || {};
     const marcadores = Array.isArray(mapa.marcadores) ? mapa.marcadores : [];
     const camaras = Array.isArray(mapa.camaras_sillas) ? mapa.camaras_sillas : [];
+    const marcadorActivo = marcadores.find((m) => (m.id || m.codigo) === marcadorSelId) || marcadores[0] || null;
+    const fichaActiva = marcadorActivo ? detallesDeMarcador(marcadorActivo, evento, miembros) : null;
+    const destinoActivo = marcadorActivo ? destinoDeMarcador(marcadorActivo.tipo) : null;
 
     return (
-      <div className="pt-4 border-t border-white/10 grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <div className="lg:col-span-6 rounded-[18px] overflow-hidden border border-white/15 bg-[#0F131C] relative min-h-[205px]">
+      <div className="pt-4 border-t border-white/10 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        {/* Plano completo sin recortes con pines clicables */}
+        <div className="lg:col-span-7 rounded-[18px] overflow-hidden border border-white/15 bg-[#0F131C] p-3 space-y-2.5">
           {mapa.imagen_url ? (
-            <img
-              src={mapa.imagen_url}
-              alt="Vista previa del plano del recinto"
-              className="w-full h-[215px] object-cover opacity-95"
-            />
+            <div className="relative w-full aspect-[1000/620] rounded-[14px] overflow-hidden bg-[#F6F6F7] border border-white/10">
+              <img
+                src={mapa.imagen_url}
+                alt="Vista previa interactiva del plano del recinto"
+                className="w-full h-full object-contain block"
+              />
+              {marcadores.map((m) => {
+                const key = m.id || m.codigo;
+                const sel = marcadorActivo && (marcadorActivo.id || marcadorActivo.codigo) === key;
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    onClick={() => setMarcadorSelId(key)}
+                    title={`${m.codigo || ''} ${m.nombre || ''}`}
+                    style={{ left: `${Number(m.x || 50)}%`, top: `${Number(m.y || 50)}%` }}
+                    className={`absolute -translate-x-1/2 -translate-y-1/2 rounded-full px-2.5 py-1 text-[11px] font-bold transition-all cursor-pointer whitespace-nowrap ${
+                      sel
+                        ? 'z-30 scale-115 bg-[#FFDB65] text-[#141417] ring-4 ring-[#FFDB65]/45 shadow-[0_6px_18px_rgba(255,219,101,0.55)]'
+                        : 'z-20 bg-[#141417]/90 hover:bg-[#141417] text-[#FFDE94] border border-[#FFDB65]/80 hover:scale-105 shadow-md'
+                    }`}
+                  >
+                    {m.codigo || m.nombre}
+                  </button>
+                );
+              })}
+            </div>
           ) : (
-            <div className="w-full h-[215px] flex flex-col items-center justify-center text-center p-5 bg-white/[0.03]">
+            <div className="w-full h-[240px] flex flex-col items-center justify-center text-center p-5 rounded-[14px] bg-white/[0.03]">
               <p className="text-[14.5px] font-semibold text-white">Sin plano 2D cargado todavía</p>
               <p className="text-[13px] text-[#B8C2D4] mt-1">
                 Sube el plano del recinto o pídele a GestBot organizar tus zonas.
@@ -852,68 +1048,122 @@ function DetalleVisualEslabon({
             </div>
           )}
 
-          {/* Pines en vivo sobre la vista previa del plano */}
-          {mapa.imagen_url && marcadores.map((m) => (
-            <span
-              key={m.id || m.codigo}
-              title={`${m.codigo || ''} ${m.nombre || ''}`}
-              style={{ left: `${Number(m.x || 50)}%`, top: `${Number(m.y || 50)}%` }}
-              className="absolute -translate-x-1/2 -translate-y-1/2 px-2 py-0.5 rounded-full bg-[#141417]/90 border border-[#FFDB65] text-[10.5px] font-bold text-[#FFDE94] shadow-md whitespace-nowrap"
-            >
-              {m.codigo || m.nombre}
-            </span>
-          ))}
-
-          <div className="absolute bottom-2.5 left-2.5 right-2.5 flex items-center justify-between gap-2 pointer-events-none">
-            <span className="rounded-full bg-[#141417]/85 border border-white/20 px-3 py-1 text-[12px] font-semibold text-white">
+          <div className="flex items-center justify-between gap-2 flex-wrap px-1">
+            <span className="rounded-full bg-white/10 border border-white/15 px-3 py-1 text-[12px] font-semibold text-white">
               {mapa.modelo_3d_url ? 'Plano 2D y modelo 3D activos' : 'Plano 2D del recinto'}
             </span>
+            <span className="text-[12px] text-[#B8C2D4]">
+              Haz clic en cualquier punto del plano o de la lista para ver sus detalles.
+            </span>
             {camaras.length > 0 && (
-              <span className="rounded-full bg-[#141417]/85 border border-[#FFDB65]/40 px-3 py-1 text-[12px] font-semibold text-[#FFDE94]">
+              <span className="rounded-full bg-[#FFDB65]/15 border border-[#FFDB65]/40 px-3 py-1 text-[12px] font-semibold text-[#FFDE94]">
                 {camaras.length} vistas 3D
               </span>
             )}
           </div>
         </div>
 
-        <div className="lg:col-span-6 rounded-[18px] bg-white/[0.05] border border-white/10 p-4 space-y-2.5">
-          <div className="flex items-center justify-between">
-            <strong className="text-[13.5px] font-semibold text-[#FFDE94] uppercase tracking-wider">
-              Puntos y zonas en el mapa
-            </strong>
-            <span className="text-[12.5px] text-[#CBD4E4] tabular-nums">{marcadores.length} puntos</span>
-          </div>
-          {marcadores.length === 0 ? (
-            <p className="text-[13.5px] text-[#CBD4E4] py-4">
-              Aún no has marcado stands, escenarios ni puertas en el plano.
-            </p>
-          ) : (
-            <div className="space-y-2 max-h-[165px] overflow-y-auto no-scrollbar pr-1">
-              {marcadores.slice(0, 6).map((m) => (
-                <div
-                  key={m.id || m.codigo}
-                  className="rounded-[14px] bg-white/[0.05] border border-white/10 px-3 py-2 flex items-center justify-between gap-3"
-                >
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2">
-                      {m.codigo && (
-                        <span className="rounded-md bg-[#FFDC86]/20 text-[#FFDE94] px-1.5 py-0.5 text-[11px] font-bold">
-                          {m.codigo}
-                        </span>
-                      )}
-                      <span className="text-[13.5px] font-semibold text-white truncate">{m.nombre}</span>
-                    </div>
-                    {m.descripcion && (
-                      <p className="text-[12px] text-[#B8C2D4] truncate mt-0.5">{m.descripcion}</p>
+        {/* Lista interactiva + ficha de especificaciones del punto seleccionado */}
+        <div className="lg:col-span-5 space-y-3">
+          {marcadorActivo && fichaActiva && (
+            <div
+              key={marcadorActivo.id || marcadorActivo.codigo}
+              className="rounded-[18px] bg-[#FFDB65]/10 border border-[#FFDB65]/40 p-4 space-y-2.5 animate-[fadeUp_0.22s_ease_both]"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    {marcadorActivo.codigo && (
+                      <span className="rounded-md bg-[#FFDB65] text-[#141417] px-2 py-0.5 text-[11.5px] font-bold">
+                        {marcadorActivo.codigo}
+                      </span>
                     )}
+                    <strong className="text-[15.5px] font-semibold text-white truncate">
+                      {marcadorActivo.nombre}
+                    </strong>
                   </div>
-                  <span className="shrink-0 rounded-full bg-white/10 px-2.5 py-0.5 text-[11.5px] text-[#DCE3F1]">
-                    {NOMBRES_TIPO_MARCADOR[m.tipo] || 'Zona'}
-                  </span>
+                  {marcadorActivo.descripcion && (
+                    <p className="text-[13px] text-[#E2E8F4] mt-1">{marcadorActivo.descripcion}</p>
+                  )}
                 </div>
-              ))}
+                <span className="shrink-0 rounded-full bg-black/35 border border-white/15 px-2.5 py-0.5 text-[11.5px] font-semibold text-[#FFDE94]">
+                  {NOMBRES_TIPO_MARCADOR[marcadorActivo.tipo] || 'Zona'}
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 gap-1.5 text-[12.5px] pt-2 border-t border-white/15">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[#CBD4E4]">A cargo</span>
+                  <span className="font-semibold text-white text-right">{fichaActiva.encargado}</span>
+                </div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[#CBD4E4]">Operación</span>
+                  <span className="font-medium text-[#E2E8F4] text-right">{fichaActiva.regla}</span>
+                </div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[#CBD4E4]">Estado</span>
+                  <span className="font-semibold text-[#9FF2D3] text-right">{fichaActiva.estado}</span>
+                </div>
+              </div>
+
+              {onNavegar && destinoActivo && (
+                <button
+                  type="button"
+                  onClick={() => onNavegar({ s: destinoActivo.s, t: destinoActivo.t })}
+                  className="w-full rounded-full bg-[#FFDB65] hover:brightness-105 text-[#141417] py-2 text-[13px] font-bold transition"
+                >
+                  {destinoActivo.label}
+                </button>
+              )}
             </div>
           )}
+
+          <div className="rounded-[18px] bg-white/[0.05] border border-white/10 p-3.5 space-y-2">
+            <div className="flex items-center justify-between px-1">
+              <strong className="text-[12.5px] font-semibold text-[#FFDE94] uppercase tracking-wider">
+                Puntos y zonas en el mapa
+              </strong>
+              <span className="text-[12px] text-[#CBD4E4] tabular-nums">{marcadores.length} puntos</span>
+            </div>
+            {marcadores.length === 0 ? (
+              <p className="text-[13px] text-[#CBD4E4] py-3 px-1">
+                Aún no has marcado stands, escenarios ni puertas en el plano.
+              </p>
+            ) : (
+              <div className="space-y-1.5 max-h-[190px] overflow-y-auto no-scrollbar pr-0.5">
+                {marcadores.map((m) => {
+                  const key = m.id || m.codigo;
+                  const sel = marcadorActivo && (marcadorActivo.id || marcadorActivo.codigo) === key;
+                  return (
+                    <button
+                      key={key}
+                      type="button"
+                      onClick={() => setMarcadorSelId(key)}
+                      className={`w-full text-left rounded-[13px] px-3 py-2 flex items-center justify-between gap-3 border transition-all ${
+                        sel
+                          ? 'bg-[#FFDB65]/20 border-[#FFDB65]/60 text-white'
+                          : 'bg-white/[0.04] hover:bg-white/[0.09] border-white/10 text-white'
+                      }`}
+                    >
+                      <div className="min-w-0 flex items-center gap-2">
+                        {m.codigo && (
+                          <span className={`rounded-md px-1.5 py-0.5 text-[11px] font-bold shrink-0 ${
+                            sel ? 'bg-[#FFDB65] text-[#141417]' : 'bg-[#FFDC86]/20 text-[#FFDE94]'
+                          }`}>
+                            {m.codigo}
+                          </span>
+                        )}
+                        <span className="text-[13.5px] font-semibold truncate">{m.nombre}</span>
+                      </div>
+                      <span className="shrink-0 rounded-full bg-white/10 px-2.5 py-0.5 text-[11px] text-[#DCE3F1]">
+                        {NOMBRES_TIPO_MARCADOR[m.tipo] || 'Zona'}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
         </div>
       </div>
     );

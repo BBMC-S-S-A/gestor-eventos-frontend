@@ -704,6 +704,40 @@ h1.gk-h1 {
   from { opacity: 0; transform: translateX(32px) scale(0.985); }
   to   { opacity: 1; transform: none; }
 }
+@keyframes gkBotHeadPop {
+  0%   { opacity: 0; transform: scale(0.7) translateY(14px); }
+  65%  { opacity: 1; transform: scale(1.06) translateY(-2px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+@keyframes gkBotHeadLean {
+  0%   { transform: rotate(0deg) translateX(0); }
+  45%  { transform: rotate(10deg) translateX(5px) scale(1.04); }
+  100% { transform: rotate(-6deg) translateX(-10px) scale(0.96); }
+}
+@keyframes gkBotArmReach {
+  0%   { opacity: 0; transform: translateX(-14px) scaleX(0.35); }
+  55%  { opacity: 1; transform: translateX(10px) scaleX(1.12); }
+  100% { opacity: 1; transform: translateX(16px) scaleX(1.04); }
+}
+@keyframes gkDrawerPullIn {
+  0%   { transform: translateX(100%); }
+  78%  { transform: translateX(-8px); }
+  100% { transform: translateX(0); }
+}
+@keyframes gkDrawerPushOut {
+  0%   { transform: translateX(0); opacity: 1; }
+  100% { transform: translateX(104%); opacity: 0.7; }
+}
+@keyframes gkGripRelease {
+  0%   { opacity: 1; transform: translateX(0) scale(1); }
+  65%  { opacity: 1; transform: translateX(-4px) scale(1.06); }
+  100% { opacity: 0; transform: translateX(-16px) scale(0.75); }
+}
+@keyframes gkDeskSettle {
+  0%   { opacity: 0; transform: translateY(20px) scale(0.92); }
+  70%  { opacity: 1; transform: translateY(-2px) scale(1.01); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
 .gk-check-path {
   stroke-dasharray: 32;
   stroke-dashoffset: 0;
@@ -713,6 +747,13 @@ h1.gk-h1 {
 .gk-error-shake { animation: gkErrorShake 440ms ease-in-out both; }
 .gk-autofill-flash { animation: gkAutofillGlow 1.15s ease-out both; }
 .gk-slide-over { animation: gkSlideOverIn 320ms var(--cristal-bezier) both; }
+.gk-bot-head-pop { animation: gkBotHeadPop 360ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+.gk-bot-head-lean { animation: gkBotHeadLean 260ms cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+.gk-bot-arm-reach { animation: gkBotArmReach 240ms cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+.gk-drawer-pull-in { animation: gkDrawerPullIn 480ms cubic-bezier(0.18, 0.9, 0.24, 1) both; }
+.gk-drawer-push-out { animation: gkDrawerPushOut 270ms cubic-bezier(0.4, 0, 0.85, 0.4) forwards; }
+.gk-grip-release { animation: gkGripRelease 520ms cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+.gk-desk-settle { animation: gkDeskSettle 420ms cubic-bezier(0.22, 1, 0.36, 1) 120ms both; }
 
 @media (prefers-reduced-motion: reduce) {
   .cristal-route-enter,
