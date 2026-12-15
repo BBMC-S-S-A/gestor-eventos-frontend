@@ -37,7 +37,7 @@ export default function AppLayout() {
     <div className="min-h-screen bg-bg text-text-1">
       {/* Barra lateral flotante de vidrio en escritorio (≥ 901px, 70px ↔ 236px) */}
       <div
-        className="hidden lg:block fixed left-[10px] top-[11px] bottom-[11px] z-40"
+        className="hidden lg:block fixed left-[10px] top-[11px] bottom-[11px] z-50"
         data-testid="sidebar-desktop"
       >
         <Sidebar pinned={pinned} onTogglePin={togglePin} />

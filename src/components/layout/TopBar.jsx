@@ -204,7 +204,7 @@ export default function TopBar({ onMenu, eventoContexto = null, perspectivaActua
   )?.nombre || 'Estilo';
 
   return (
-    <header className="sticky top-0 z-50 h-[66px] px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3 bg-bg/90 backdrop-blur-xl border-b border-transparent">
+    <header className="sticky top-0 z-40 h-[66px] px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3 bg-bg/90 backdrop-blur-xl border-b border-transparent">
       {/* Izquierda: menú móvil + miga de pan */}
       <div className="flex items-center gap-3 min-w-0">
         {onMenu && (

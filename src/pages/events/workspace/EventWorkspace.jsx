@@ -773,7 +773,7 @@ export default function EventWorkspace() {
     >
     <div className="min-h-screen bg-bg text-text-1">
       {/* Sidebar flotante de cristal en escritorio */}
-      <div className="hidden lg:block fixed left-[10px] top-[11px] bottom-[11px] z-40">
+      <div className="hidden lg:block fixed left-[10px] top-[11px] bottom-[11px] z-50">
         {renderSidebar(false)}
       </div>
 
@@ -826,7 +826,7 @@ export default function EventWorkspace() {
                   <span className="w-1 h-1 rounded-full bg-text-3/70 inline-block" aria-hidden="true" />
                   <span>{seccion?.label ? t(seccion.label) : 'Resumen'}</span>
                 </p>
-                <h1 className="gk-h1 text-text-1 truncate">
+                <h1 className="gk-h1 text-text-1 truncate pb-1">
                   {seccion?.id === 'resumen' ? evento.titulo : (seccion?.label ? t(seccion.label) : evento.titulo)}
                 </h1>
               </div>
