@@ -516,6 +516,24 @@ export default function EventWorkspace() {
     catch (e) { toastErr(e.response?.data?.error || e.message); setWorking(false); }
   };
 
+  const perspectivas = useMemo(
+    () => perspectivasDisponibles({ soyOwner: mandaTodo, permisos }),
+    [mandaTodo, permisos],
+  );
+
+  const cambiarPerspectiva = useCallback((nueva) => {
+    if (!evento) return;
+    guardarUltimaPerspectiva(evento.id, nueva);
+    if (nueva === 'admin') return;
+    if (nueva === 'visitante') {
+      navigate(evento.slug ? `/explorar/${evento.slug}` : '/app/explorar');
+      return;
+    }
+    if (evento.slug && PERSPECTIVAS_EVENTO[nueva]) {
+      navigate(PERSPECTIVAS_EVENTO[nueva].rutaDirecta(evento.slug));
+    }
+  }, [evento, navigate]);
+
   if (loading) return <div className="h-screen flex items-center justify-center bg-bg"><GLoader size="lg" message="Cargando evento…" /></div>;
   if (!evento) return (
     <div className="h-screen flex flex-col items-center justify-center bg-bg gap-4">
@@ -588,23 +606,6 @@ export default function EventWorkspace() {
       </div>
     </aside>
   );
-
-  const perspectivas = useMemo(
-    () => perspectivasDisponibles({ soyOwner: mandaTodo, permisos }),
-    [mandaTodo, permisos],
-  );
-
-  const cambiarPerspectiva = useCallback((nueva) => {
-    guardarUltimaPerspectiva(evento.id, nueva);
-    if (nueva === 'admin') return;
-    if (nueva === 'visitante') {
-      navigate(evento.slug ? `/explorar/${evento.slug}` : '/app/explorar');
-      return;
-    }
-    if (evento.slug && PERSPECTIVAS_EVENTO[nueva]) {
-      navigate(PERSPECTIVAS_EVENTO[nueva].rutaDirecta(evento.slug));
-    }
-  }, [evento.id, evento.slug, navigate]);
 
   return (
     <EventProvider

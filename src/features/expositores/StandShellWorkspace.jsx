@@ -6,12 +6,16 @@ import { Link } from 'react-router-dom';
 import GLoader from '../../components/ui/GLoader.jsx';
 import { descargarCsv } from '../../lib/exportarCsv.js';
 import { useToast } from '../../context/ToastContext.jsx';
+import { useEventWorkspace } from '../../context/EventContext.jsx';
 
 const StandsTab = lazy(() => import('../../pages/events/tabs/StandsTab.jsx'));
 const NetworkingTab = lazy(() => import('../../pages/events/tabs/NetworkingTab.jsx'));
 
 export default function StandShellWorkspace({ evento, vista = 'ficha' }) {
   const { success } = useToast();
+  const { soyOwner, permisos = [] } = useEventWorkspace();
+  const puedeStands = soyOwner || permisos.includes('*') || permisos.includes('gestionar_expositores');
+  const puedeConfigurar = soyOwner || permisos.includes('*') || permisos.includes('editar_evento');
   const [visibilidad, setVisibilidad] = useState({
     nombre: true,
     empresa: true,
@@ -55,7 +59,7 @@ export default function StandShellWorkspace({ evento, vista = 'ficha' }) {
   if (vista === 'ficha') {
     return (
       <Suspense fallback={<GLoader message="Cargando mi stand…" />}>
-        <StandsTab evento={evento} />
+        <StandsTab evento={evento} soyOwner={soyOwner} puedeStands={puedeStands} puedeConfigurar={puedeConfigurar} />
       </Suspense>
     );
   }
@@ -63,7 +67,7 @@ export default function StandShellWorkspace({ evento, vista = 'ficha' }) {
   if (vista === 'citas') {
     return (
       <Suspense fallback={<GLoader message="Cargando agenda de citas B2B…" />}>
-        <NetworkingTab evento={evento} />
+        <NetworkingTab evento={evento} soyOwner={soyOwner} />
       </Suspense>
     );
   }

@@ -117,7 +117,7 @@
 /* Espacio inferior seguro para que la barra móvil nunca tape contenido */
 @media (max-width: 900px) {
   .cristal-has-bottom-nav {
-    padding-bottom: 5.25rem;
+    padding-bottom: calc(5.75rem + env(safe-area-inset-bottom)) !important;
   }
 }
 

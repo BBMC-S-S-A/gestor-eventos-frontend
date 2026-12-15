@@ -220,7 +220,7 @@ export default function MapaDualRecinto({
                     type="button"
                     onClick={() => setDestinoKey(p.key)}
                     style={{ left: `${p.x}%`, top: `${p.y}%` }}
-                    className={`-translate-x-1/2 -translate-y-1/2 absolute flex items-center gap-1 rounded-full border-2 px-2.5 py-1 text-[12px] font-semibold shadow-md transition-transform ${
+                    className={`-translate-x-1/2 -translate-y-1/2 absolute flex items-center gap-1 whitespace-nowrap rounded-full border-2 px-2.5 py-1 text-[12px] font-semibold shadow-md transition-transform ${
                       esDestino
                         ? 'z-20 scale-110 border-[#141417] bg-[#FFDB65] text-[#141417]'
                         : esOrigen

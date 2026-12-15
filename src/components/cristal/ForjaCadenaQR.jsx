@@ -97,12 +97,12 @@ export default function ForjaCadenaQR({
       </div>
 
       {fase !== 'qr' ? (
-        <div className="rounded-3xl bg-[#141417] p-6 text-white overflow-hidden">
-          <div className="flex items-center justify-center gap-2 flex-wrap py-3">
+        <div className="rounded-3xl bg-[#141417] p-5 sm:p-6 text-white overflow-hidden">
+          <div className="flex items-center justify-center gap-1.5 flex-wrap py-3">
             {eslabones.map((e, idx) => (
               <div key={e.id || idx} className="flex items-center">
                 <div
-                  className={`flex h-12 min-w-[78px] items-center justify-center rounded-full border-2 px-4 text-[13px] font-semibold transition-all ${
+                  className={`flex h-11 min-w-[66px] items-center justify-center whitespace-nowrap rounded-full border-2 px-3 text-[12px] font-semibold transition-all ${
                     e.listo || fase === 'forjando'
                       ? 'border-[#FFDB65] bg-gradient-to-br from-[#FFDB65] to-[#C9A227] text-[#141417] shadow-[0_0_24px_rgba(255,219,101,0.35)]'
                       : 'border-white/25 bg-white/10 text-white/75'
@@ -116,7 +116,7 @@ export default function ForjaCadenaQR({
                   {e.label}
                 </div>
                 {idx < eslabones.length - 1 && (
-                  <div className={`h-1 w-4 -mx-1 rounded-full ${e.listo ? 'bg-[#FFDB65]' : 'bg-white/20'}`} />
+                  <div className={`hidden sm:block h-1 w-3 -mx-0.5 rounded-full ${e.listo ? 'bg-[#FFDB65]' : 'bg-white/20'}`} />
                 )}
               </div>
             ))}
