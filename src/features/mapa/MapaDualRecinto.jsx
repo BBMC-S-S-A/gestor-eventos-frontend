@@ -23,13 +23,14 @@ const TIPO_LABEL = {
 export default function MapaDualRecinto({
   mapa = {},
   tituloEvento = '',
+  modoInicial = null,
 }) {
   const imagenUrl = mapa?.imagen_url || '';
   const modelo3dUrl = mapa?.modelo_3d_url || '';
   const camarasSillas = Array.isArray(mapa?.camaras_sillas) ? mapa.camaras_sillas : [];
   const marcadores = useMemo(() => (Array.isArray(mapa?.marcadores) ? mapa.marcadores : []), [mapa]);
 
-  const [modo, setModo] = useState(modelo3dUrl && !imagenUrl ? '3d' : '2d');
+  const [modo, setModo] = useState(modoInicial || (modelo3dUrl ? '3d' : '2d'));
   const [busqueda, setBusqueda] = useState('');
   const [filtroTipo, setFiltroTipo] = useState('todos');
   const [zoom, setZoom] = useState(1);
@@ -89,26 +90,26 @@ export default function MapaDualRecinto({
         </div>
 
         <div className="inline-flex rounded-2xl border border-border-1 bg-surface p-1 gap-1">
-          <button
-            type="button"
-            onClick={() => setModo('2d')}
-            className={`cristal-press rounded-xl px-4 py-2 text-[13px] font-semibold ${
-              modo === '2d' ? 'bg-[#141417] text-white' : 'text-text-2 hover:text-text-1'
-            }`}
-          >
-            Plano 2D
-          </button>
           {modelo3dUrl && (
             <button
               type="button"
               onClick={() => setModo('3d')}
-              className={`cristal-press rounded-xl px-4 py-2 text-[13px] font-semibold ${
+              className={`cristal-press rounded-xl px-4 py-2 text-sm font-bold ${
                 modo === '3d' ? 'bg-[#FFDB65] text-[#141417]' : 'text-text-2 hover:text-text-1'
               }`}
             >
               Recinto 3D
             </button>
           )}
+          <button
+            type="button"
+            onClick={() => setModo('2d')}
+            className={`cristal-press rounded-xl px-4 py-2 text-sm font-semibold ${
+              modo === '2d' ? 'bg-[#141417] text-white' : 'text-text-2 hover:text-text-1'
+            }`}
+          >
+            Plano 2D
+          </button>
         </div>
       </div>
 

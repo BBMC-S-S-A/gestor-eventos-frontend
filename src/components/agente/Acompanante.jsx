@@ -1,336 +1,426 @@
-/* El acompañante — el bot trabajando en su escritorio, abajo a la izquierda.
-
-   Qué cambió y por qué:
-   - EL CORDÓN, tercer intento. Primero colgaba del bombillo. Luego se movió a
-     una cajita en la junta del brazo, que sonaba bien pero seguía viéndose
-     mal, y el motivo no era estético: la caja y el arranque del cordón caían
-     DENTRO del cono de la pantalla, y como se pintan después de ella,
-     aparecían encima, pegados al bombillo. Parecía un hilo saliendo del
-     vidrio porque, dibujado, eso es lo que era.
-     Ahora hay una regla y está en las constantes: la pantalla acaba en
-     APEX_X, y el interruptor y el cordón empiezan a la derecha de ahí. Nunca
-     se pueden solapar, aunque alguien mueva las alturas. Medido: 16,5px
-     libres entre el halo del bombillo y el borde de la caja.
-   - Antes era una lámpara flotando sobre un bot en el aire. Ahora hay
-     escritorio, portátil encendido y una lámpara de trabajo: el bot está
-     trabajando, y por eso tiene una luz que apagar.
-   - El idioma salió de aquí. Estaba también en la navbar — dos controles
-     para lo mismo. Vive en el botón de configuración, abajo a la derecha.
-   - La escena se fue a la izquierda para no chocar con ese botón.
-
-   Geometría: el SVG cubre el mismo recuadro que el contenedor con viewBox
-   1:1, así que sus unidades SON píxeles del contenedor. Eso deja clavar la
-   punta del cordón donde queda la mano levantada del bot: con size=112 la
-   mano vive en (114/140·112, 32/140·112) = (91.2, 25.6) desde su esquina,
-   y el bot arranca en (18, 42) → mano en (109, 68). */
+/* src/components/agente/Acompanante.jsx — GestBot en su escritorio con lámpara/linterna articulada.
+ *
+ * Reconstruido desde cero:
+ *   - Escritorio completo dentro del lienzo (superficie, patas, taza de café con vapor, nota y reflejo)
+ *   - GestBot sentado detrás del escritorio siguiendo el cursor y reaccionando al encender/apagar
+ *   - Lámpara/linterna articulada de latón con brazo de doble barra, rótulas, interruptor de cadena
+ *     y botón superior, completamente separada del cono de luz
+ *   - Al hacer clic en la lámpara o su cadena: clic mecánico suave (Web Audio), rebote físico del
+ *     brazo y la cadena, onda de luz radial en toda la pantalla y transición Claro ↔ Oscuro */
 
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import Criatura from './Criatura.jsx';
 import { useTheme } from '../../context/ThemeContext.jsx';
 import { useI18n } from '../../context/I18nContext.jsx';
 import { alCambiarCarga } from '../../lib/cargaGlobal.js';
+import { estaSilenciado } from '../../lib/cristalA.js';
 
-/* Se encogió ~30%: a 250x190 el escritorio se comía la esquina de la barra
-   lateral y empujaba los atajos hacia arriba. El personaje sigue
-   reconociéndose a este tamaño; el mueble era lo que sobraba. */
-const ANCHO = 176;
-const ALTO  = 134;
-const BOT   = 79;
-const BOT_X = 13;
-const BOT_Y = 30;
-const MANO_X = Math.round(BOT_X + (114 / 140) * BOT);   // 109
-const MANO_Y = Math.round(BOT_Y + (32 / 140) * BOT);    // 68
+const W = 236;
+const H = 192;
+const MESA_Y = 152;
+const BOT_SIZE = 90;
+const BOT_X = 22;
+const BOT_Y = 66;
 
-const MESA_Y = 158;   // superficie del escritorio
-
-/* ── Geometría de la lámpara ────────────────────────────────────────────
-   Va toda en constantes porque las tres veces que esto se rompió fue por lo
-   mismo: se movía una pieza a ojo y se olvidaba otra, y acababan solapadas.
-
-   La regla que manda: la PANTALLA queda enteramente a la izquierda de
-   APEX_X, y el interruptor y el cordón enteramente a la derecha. Mientras se
-   respete eso, el cordón no puede cruzar el bombillo aunque se muevan las
-   alturas. Antes no había regla: la caja del interruptor y el arranque del
-   cordón caían DENTRO del cono, y como se pintan después de la pantalla,
-   aparecían encima de ella pegados al bombillo. Eso es lo que se veía.
-
-   El cordón cae a plomo sobre MANO_X, que es donde el bot tiene la mano
-   levantada: la punta le queda justo en la mano y por eso el gesto de tirar
-   se lee. */
-const APEX_X   = 100;             // punta de la pantalla; también el fin del brazo
-const APEX_Y   = 20;
-const BOCA_IZQ = [63, 40];        // boca de la pantalla
-const BOCA_DER = [91, 52];
-const BOMBILLO = [77, 45];        // asomando por la boca
-const SW_X     = MANO_X;          // interruptor: sobre el brazo, a plomo de la mano
-const SW_Y     = 21;
-const SW_ALTO  = 13;
-
-const LATON       = '#C9A227';
-const LATON_CLARO = '#F2D66B';
-
-const STYLE_ID = 'gestek-acompanante-v3';
+const STYLE_ID = 'gestek-acompanante-v5';
 const CSS = `
-@keyframes ac-entrar {from{opacity:0;transform:translateY(20px) scale(.94)}to{opacity:1;transform:none}}
-@keyframes ac-cordon {0%,100%{transform:translateY(0)}22%{transform:translateY(8px)}42%{transform:translateY(-2px)}64%{transform:translateY(5px)}84%{transform:translateY(1px)}}
-@keyframes ac-lampara{0%,100%{transform:rotate(0)}24%{transform:rotate(1.6deg)}58%{transform:rotate(-1.1deg)}}
-.ac-raiz{animation:ac-entrar .6s cubic-bezier(.16,1,.3,1) both}
-.ac-tirando .ac-cordon{animation:ac-cordon 1.15s cubic-bezier(.36,.07,.19,.97)}
-.ac-tirando .ac-lampara{animation:ac-lampara 1.7s cubic-bezier(.36,.07,.19,.97)}
-.ac-lampara{transform-box:view-box;transform-origin:210px ${MESA_Y}px}
-.ac-cono{transition:opacity .55s ease}
-@media (prefers-reduced-motion:reduce){.ac-raiz,.ac-raiz *{animation:none!important}}
+@keyframes ac5-enter {
+  from { opacity: 0; transform: translateY(22px) scale(.94); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes ac5-chain-pull {
+  0%   { transform: translateY(0); }
+  22%  { transform: translateY(13px); }
+  46%  { transform: translateY(-3px); }
+  68%  { transform: translateY(5px); }
+  85%  { transform: translateY(-1px); }
+  100% { transform: translateY(0); }
+}
+@keyframes ac5-lamp-nod {
+  0%   { transform: rotate(0deg); }
+  24%  { transform: rotate(-6deg); }
+  54%  { transform: rotate(3deg); }
+  78%  { transform: rotate(-1.5deg); }
+  100% { transform: rotate(0deg); }
+}
+@keyframes ac5-steam {
+  0%   { opacity: 0; transform: translateY(4px) scaleX(.9); }
+  35%  { opacity: .65; }
+  100% { opacity: 0; transform: translateY(-14px) scaleX(1.15); }
+}
+@keyframes ac5-mote {
+  0%, 100% { opacity: .15; transform: translate(0, 0); }
+  50%      { opacity: .85; transform: translate(-4px, 7px); }
+}
+@keyframes ac5-pilot {
+  0%, 100% { opacity: .45; transform: scale(.9); }
+  50%      { opacity: 1; transform: scale(1.25); }
+}
+@keyframes ac5-wave-on {
+  0%   { opacity: .55; transform: scale(.04); }
+  55%  { opacity: .38; }
+  100% { opacity: 0; transform: scale(2.8); }
+}
+@keyframes ac5-wave-off {
+  0%   { opacity: .5; transform: scale(.04); }
+  60%  { opacity: .35; }
+  100% { opacity: 0; transform: scale(2.6); }
+}
+
+.ac5-root { animation: ac5-enter .55s cubic-bezier(.16,.86,.22,1) both; }
+.ac5-pulling .ac5-chain { animation: ac5-chain-pull .95s cubic-bezier(.22,1,.36,1); }
+.ac5-pulling .ac5-head  { animation: ac5-lamp-nod 1.05s cubic-bezier(.22,1,.36,1); }
+.ac5-head { transform-box: view-box; transform-origin: 146px 36px; transition: filter .25s ease; }
+.ac5-beam { transition: opacity .48s cubic-bezier(.16,.86,.22,1); }
+.ac5-steam-1 { animation: ac5-steam 2.8s ease-out infinite; }
+.ac5-steam-2 { animation: ac5-steam 2.8s ease-out 1.3s infinite; }
+.ac5-mote-1  { animation: ac5-mote 3.4s ease-in-out infinite; }
+.ac5-mote-2  { animation: ac5-mote 4.1s ease-in-out .9s infinite; }
+.ac5-mote-3  { animation: ac5-mote 3.7s ease-in-out 1.8s infinite; }
+.ac5-pilot   { transform-box: fill-box; transform-origin: center; animation: ac5-pilot 2s ease-in-out infinite; }
+.ac5-wave-on  { animation: ac5-wave-on .78s cubic-bezier(.16,.86,.22,1) forwards; }
+.ac5-wave-off { animation: ac5-wave-off .72s cubic-bezier(.16,.86,.22,1) forwards; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ac5-root, .ac5-root * { animation: none !important; transition: none !important; }
+}
 `;
 
-function useCss() {
+function useInjectCss() {
   useEffect(() => {
     if (document.getElementById(STYLE_ID)) return;
-    const el = document.createElement('style');
-    el.id = STYLE_ID;
-    el.textContent = CSS;
-    document.head.appendChild(el);
+    const style = document.createElement('style');
+    style.id = STYLE_ID;
+    style.textContent = CSS;
+    document.head.appendChild(style);
   }, []);
 }
 
+/* Sonido táctil de interruptor metálico sin archivos externos (Web Audio API) */
+function reproducirClicInterruptor(encendiendo) {
+  if (typeof window === 'undefined' || estaSilenciado()) return;
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(encendiendo ? 540 : 410, now);
+    osc.frequency.exponentialRampToValueAtTime(encendiendo ? 920 : 210, now + 0.055);
+    gain.gain.setValueAtTime(0.08, now);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.07);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.075);
+    setTimeout(() => { ctx.close().catch(() => { /* cierre silencioso de contexto de audio */ }); }, 140);
+  } catch { /* audio bloqueado por política del navegador */ }
+}
+
 export default function Acompanante({ lado = 'izquierda', alAbrir = null }) {
-  useCss();
+  useInjectCss();
   const navegar = useNavigate();
   const { theme, toggle } = useTheme();
   const { t, recargando } = useI18n();
-  const [tirando, setTirando] = useState(false);
-  /* Mientras la aplicación está en su primera carga, el acompañante lo dice.
-     Antes ese mensaje lo llevaba la pantalla de carga junto a un robot grande
-     en el centro; ahora esa pantalla enseña el logo y el personaje —que ya
-     estaba aquí— es quien acompaña la espera. */
-  const [cargando, setCargando] = useState(false);
-  useEffect(() => alCambiarCarga(setCargando), []);
 
+  const [tirando, setTirando] = useState(false);
+  const [onda, setOnda] = useState(null); // null | 'on' | 'off'
+  const [cargando, setCargando] = useState(false);
   const [dormido, setDormido] = useState(false);
-  const [encima, setEncima]   = useState(false);
-  const temporizadores = useRef([]);
+  const [hoverBot, setHoverBot] = useState(false);
+  const [hoverLampara, setHoverLampara] = useState(false);
+
+  const timers = useRef([]);
   const sueno = useRef(null);
 
+  /* Luz encendida = tema claro Cristal A; luz apagada = tema oscuro */
   const encendida = theme === 'light';
 
-  useEffect(() => () => temporizadores.current.forEach(clearTimeout), []);
+  useEffect(() => alCambiarCarga(setCargando), []);
+  useEffect(() => () => timers.current.forEach(clearTimeout), []);
 
-  /* Se duerme tras un rato sin señales de vida y despierta con el primer
-     movimiento. No es un adorno: da a entender que hay alguien ahí que
-     responde, en vez de un dibujo tecleando en bucle para siempre — que a los
-     dos minutos se lee como un GIF pegado en la esquina. */
   useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
-    const INACTIVIDAD = 50000;
+    if (typeof window === 'undefined') return undefined;
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return undefined;
     const rearmar = () => {
       setDormido(false);
       clearTimeout(sueno.current);
-      sueno.current = setTimeout(() => setDormido(true), INACTIVIDAD);
+      sueno.current = setTimeout(() => setDormido(true), 50000);
     };
     rearmar();
-    const eventos = ['pointermove', 'keydown', 'scroll', 'pointerdown'];
-    eventos.forEach(e => window.addEventListener(e, rearmar, { passive: true }));
+    const evs = ['pointermove', 'keydown', 'scroll', 'pointerdown'];
+    evs.forEach((e) => window.addEventListener(e, rearmar, { passive: true }));
     return () => {
       clearTimeout(sueno.current);
-      eventos.forEach(e => window.removeEventListener(e, rearmar));
+      evs.forEach((e) => window.removeEventListener(e, rearmar));
     };
   }, []);
 
-  function jalarCordon() {
+  const activarLampara = () => {
     if (tirando) return;
+    const vaAEncender = !encendida;
     setTirando(true);
-    // el tema cambia a mitad del tirón, cuando la cuerda llega abajo
-    temporizadores.current.push(setTimeout(toggle, 320));
-    temporizadores.current.push(setTimeout(() => setTirando(false), 1160));
-  }
+    setOnda(vaAEncender ? 'on' : 'off');
+    reproducirClicInterruptor(vaAEncender);
 
-  /* Orden de prioridad, de lo más inmediato a lo más pasivo: lo que el
-     usuario acaba de hacer con la mano manda sobre todo lo demás. */
+    timers.current.push(setTimeout(() => toggle(), 210));
+    timers.current.push(setTimeout(() => setOnda(null), 820));
+    timers.current.push(setTimeout(() => setTirando(false), 1020));
+  };
+
   const mood = tirando ? 'cordon'
     : (recargando || cargando) ? 'recargando'
-    : encima ? 'atento'
+    : hoverBot ? 'atento'
     : dormido ? 'durmiendo'
     : 'thinking';
 
+  const etiquetaLampara = encendida
+    ? t('Apagar luz (modo oscuro)')
+    : t('Encender luz (Cristal A claro)');
+
   return (
-    <div
-      className={`ac-raiz ${tirando ? 'ac-tirando' : ''} hidden lg:block fixed z-40 select-none pointer-events-none`}
-      /* Pegado al borde, sin margen: así la mesa hace de remate de la
-         pantalla en vez de flotar sobre ella con un hueco debajo. */
-      style={{ [lado === 'derecha' ? 'right' : 'left']: 0, bottom: 0, width: ANCHO, height: ALTO }}
-    >
-      {/* Lo que dice mientras se carga. Va por ENCIMA del alto del escritorio
-          (`bottom: ALTO`) para no taparle la cara, y sin `pointer-events` como
-          el resto: es un aviso, no un control.
-          `whitespace-nowrap` no: el texto traducido al inglés es más largo y
-          aquí el ancho es el del mueble, así que se deja envolver. */}
-      {cargando && (
-        <div className="absolute left-1 right-0 animate-[fadeUp_0.35s_ease_both]"
-             style={{ bottom: ALTO - 12 }}>
-          <p className="text-[10px] leading-tight text-text-3 bg-surface/85 backdrop-blur
-                        border border-border/60 rounded-lg px-2 py-1.5">
-            {t('Poniéndote en línea…')}
-          </p>
-        </div>
+    <>
+      {/* Onda radial de luz al encender/apagar la linterna */}
+      {onda && typeof document !== 'undefined' && createPortal(
+        <div className="fixed inset-0 z-[9990] pointer-events-none overflow-hidden" aria-hidden="true">
+          <div
+            className={onda === 'on' ? 'ac5-wave-on' : 'ac5-wave-off'}
+            style={{
+              position: 'absolute',
+              [lado === 'derecha' ? 'right' : 'left']: '88px',
+              bottom: '84px',
+              width: '120vmax',
+              height: '120vmax',
+              marginLeft: lado === 'derecha' ? 0 : '-60vmax',
+              marginRight: lado === 'derecha' ? '-60vmax' : 0,
+              marginBottom: '-60vmax',
+              borderRadius: '9999px',
+              background: onda === 'on'
+                ? 'radial-gradient(circle, rgba(255,219,101,0.75) 0%, rgba(255,244,204,0.45) 40%, rgba(246,246,247,0) 70%)'
+                : 'radial-gradient(circle, rgba(18,16,11,0.82) 0%, rgba(20,20,23,0.45) 45%, rgba(18,16,11,0) 72%)',
+            }}
+          />
+        </div>,
+        document.body,
       )}
 
-      <svg
-        viewBox={`0 0 ${ANCHO} ${ALTO}`} width={ANCHO} height={ALTO}
-        className="absolute inset-0 overflow-visible"
-        role="img"
-        aria-label={t('El asistente de GESTEK en su escritorio')}
+      <div
+        className={`ac5-root ${tirando ? 'ac5-pulling' : ''} hidden lg:block fixed z-40 select-none pointer-events-none`}
+        style={{
+          [lado === 'derecha' ? 'right' : 'left']: 6,
+          bottom: 0,
+          width: W,
+          height: H,
+        }}
+        data-testid="gestbot-escritorio"
       >
-        <defs>
-          <linearGradient id="ac-pantallaLampara" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%"   stopColor="#E9D485" />
-            <stop offset="45%"  stopColor={LATON} />
-            <stop offset="100%" stopColor="#8A6E19" />
-          </linearGradient>
-          <radialGradient id="ac-bombillo" cx="50%" cy="35%" r="65%">
-            <stop offset="0%"   stopColor="#FFF6D6" />
-            <stop offset="60%"  stopColor="#FFE08A" />
-            <stop offset="100%" stopColor="#E0B12B" />
-          </radialGradient>
-          <linearGradient id="ac-luz" x1="0.5" y1="0" x2="0.35" y2="1">
-            <stop offset="0%"   stopColor="#FFE9A8" stopOpacity="0.45" />
-            <stop offset="60%"  stopColor="#FFE9A8" stopOpacity="0.11" />
-            <stop offset="100%" stopColor="#FFE9A8" stopOpacity="0" />
-          </linearGradient>
-          <linearGradient id="ac-mesa" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%"   stopColor="#3A414E" />
-            <stop offset="100%" stopColor="#232935" />
-          </linearGradient>
-        </defs>
+        {/* Aviso de carga o pista interactiva al pasar el mouse por la lámpara */}
+        {(cargando || hoverLampara) && (
+          <div
+            className="absolute left-3 right-2 animate-[fadeUp_0.25s_ease_both]"
+            style={{ bottom: H - 6 }}
+          >
+            <div className="inline-flex items-center gap-2 rounded-2xl cristal-glass px-3.5 py-2 text-[13px] font-semibold text-text-1 shadow-md">
+              <span
+                className={`h-2.5 w-2.5 rounded-full ${encendida ? 'bg-[#FFDB65]' : 'bg-[#14644E]'}`}
+                aria-hidden="true"
+              />
+              <span>{cargando ? t('Poniéndote en línea…') : etiquetaLampara}</span>
+            </div>
+          </div>
+        )}
 
-        {/* ── El haz cae de la boca de la pantalla sobre el bot y la mesa ── */}
-        <path
-          className="ac-cono"
-          d={`M${BOCA_IZQ[0]} ${BOCA_IZQ[1]} L${BOCA_DER[0]} ${BOCA_DER[1]} L131 ${MESA_Y} L19 ${MESA_Y} Z`}
-          fill="url(#ac-luz)"
-          opacity={encendida ? 1 : 0}
-        />
+        {/* ── Escena SVG completa (escritorio + taza + lámpara articulada + cono de luz) ── */}
+        <svg
+          viewBox={`0 0 ${W} ${H}`}
+          width={W}
+          height={H}
+          className="absolute inset-0 overflow-visible"
+          role="img"
+          aria-label={t('GestBot en su escritorio con lámpara interactiva de tema')}
+        >
+          <defs>
+            <linearGradient id="ac5-brass" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#FFE89E" />
+              <stop offset="48%" stopColor="#D6AD3A" />
+              <stop offset="100%" stopColor="#8F6E14" />
+            </linearGradient>
+            <linearGradient id="ac5-arm" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stopColor="#4F5666" />
+              <stop offset="50%" stopColor="#353B47" />
+              <stop offset="100%" stopColor="#232730" />
+            </linearGradient>
+            <radialGradient id="ac5-bulb-on" cx="50%" cy="35%" r="65%">
+              <stop offset="0%" stopColor="#FFFFFF" />
+              <stop offset="45%" stopColor="#FFF0B3" />
+              <stop offset="100%" stopColor="#FFDB65" />
+            </radialGradient>
+            <linearGradient id="ac5-beam-grad" x1="0.55" y1="0" x2="0.35" y2="1">
+              <stop offset="0%" stopColor="#FFE68C" stopOpacity="0.62" />
+              <stop offset="50%" stopColor="#FFDB65" stopOpacity="0.22" />
+              <stop offset="100%" stopColor="#FFDB65" stopOpacity="0.02" />
+            </linearGradient>
+            <linearGradient id="ac5-desk-top" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor={encendida ? '#424652' : '#2C303A'} />
+              <stop offset="100%" stopColor={encendida ? '#272A33' : '#191C22'} />
+            </linearGradient>
+            <radialGradient id="ac5-spot" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stopColor="#FFDB65" stopOpacity="0.42" />
+              <stop offset="100%" stopColor="#FFDB65" stopOpacity="0" />
+            </radialGradient>
+          </defs>
 
-        {/* ── La lámpara ─────────────────────────────────────────────
-             Orden de dibujo: primero brazo y poste, luego la pantalla,
-             y el interruptor de último para que quede por encima. */}
-        <g className="ac-lampara">
-          {/* Base: ancha y con peso. Un pie estrecho hace que una lámpara
-              parezca un alambre clavado en la mesa. */}
-          <ellipse cx="210" cy={MESA_Y - 1} rx="24" ry="6.2" fill="#2A303B" />
-          <ellipse cx="210" cy={MESA_Y - 4} rx="24" ry="6.2" fill="url(#ac-pantallaLampara)" opacity="0.85" />
-          <ellipse cx="210" cy={MESA_Y - 7} rx="13" ry="3.4" fill="#3A414E" />
+          {/* Haz volumétrico de la linterna sobre GestBot y el escritorio */}
+          <g className="ac5-beam" opacity={encendida ? 1 : 0}>
+            <path
+              d={`M112 58 L144 74 L168 ${MESA_Y} L14 ${MESA_Y} Z`}
+              fill="url(#ac5-beam-grad)"
+            />
+            {/* Motas de luz flotando en el haz */}
+            <circle cx="88" cy="96" r="1.8" fill="#FFF4C2" className="ac5-mote-1" />
+            <circle cx="118" cy="112" r="1.4" fill="#FFE89E" className="ac5-mote-2" />
+            <circle cx="64" cy="124" r="1.6" fill="#FFF4C2" className="ac5-mote-3" />
+          </g>
 
-          {/* Brazo ARTICULADO, y aquí está el cambio que importa.
+          {/* Sombra bajo el escritorio */}
+          <ellipse cx="118" cy="189" rx="108" ry="4" fill="#000000" opacity={encendida ? 0.16 : 0.45} />
 
-              Antes era una sola curva suave del poste a la pantalla, y una
-              curva suave no lee como una lámpara: lee como un cable. Lo que
-              hace reconocible a una lámpara de escritorio es el codo — dos
-              tramos rectos con una bisagra visible, la silueta de flexo de
-              toda la vida.
+          {/* Patas del escritorio */}
+          <rect x="20" y={MESA_Y + 12} width="8" height="28" rx="3" fill="#1F222A" />
+          <rect x="206" y={MESA_Y + 12} width="8" height="28" rx="3" fill="#1F222A" />
+          <rect x="28" y={MESA_Y + 20} width="178" height="4" rx="2" fill="#181A20" opacity="0.7" />
 
-              El codo va en el punto más alto para que la pantalla quede
-              colgando por debajo, que es como cuelgan. Y el antebrazo sigue
-              pasando por el interruptor (109, ~19), que va montado sobre él. */}
-          <path d={`M210 ${MESA_Y - 7} L210 92`} stroke="#4A5260" strokeWidth="5.5" strokeLinecap="round" />
-          <circle cx="210" cy="92" r="5.5" fill={LATON} />
-          <circle cx="210" cy="92" r="2.2" fill="#2A303B" opacity="0.55" />
+          {/* Tablero del escritorio (100% visible dentro del lienzo) */}
+          <rect x="6" y={MESA_Y} width={W - 12} height="11" rx="5" fill="url(#ac5-desk-top)" />
+          <rect x="10" y={MESA_Y + 1} width={W - 20} height="1.5" rx="1" fill="#FFFFFF" opacity={encendida ? 0.25 : 0.08} />
+          <rect x="8" y={MESA_Y + 10} width={W - 16} height="4" rx="2" fill="#14161B" />
 
-          {/* brazo alto: del hombro al codo */}
-          <path d="M210 92 L165 14" stroke="#4A5260" strokeWidth="5" strokeLinecap="round" />
-          {/* bisagra del codo */}
-          <circle cx="165" cy="14" r="5" fill={LATON} />
-          <circle cx="165" cy="14" r="2" fill="#2A303B" opacity="0.55" />
-          {/* antebrazo: del codo a la punta de la pantalla */}
-          <path d={`M165 14 L${APEX_X} ${APEX_Y}`}
-                stroke="#4A5260" strokeWidth="5" fill="none" strokeLinecap="round" />
-          {/* rótula donde engancha la pantalla */}
-          <circle cx={APEX_X} cy={APEX_Y} r="4" fill={LATON} />
-
-          {/* pantalla cónica. Cuelga del final del brazo y se abre hacia
-              abajo-izquierda, sobre el bot. Su punto más a la derecha es el
-              ápice: de ahí para allá no hay pantalla. */}
-          <path d={`M${APEX_X} ${APEX_Y} L${BOCA_IZQ[0]} ${BOCA_IZQ[1]} L${BOCA_DER[0]} ${BOCA_DER[1]} Z`}
-                fill="url(#ac-pantallaLampara)" />
-          {/* El borde de la boca como elipse y no como línea: es lo que
-              convierte un triángulo plano en un cono con volumen. Va ANTES del
-              bombillo para que éste quede asomando por delante.
-
-              Centro y giro salen de la propia boca (63,40)→(91,52), así que si
-              se mueve la pantalla el aro la sigue. Su extremo derecho queda en
-              x≈91: dentro de APEX_X, que es la regla de esta figura. */}
-          <ellipse cx="77" cy="46" rx="15.2" ry="4.6"
-                   transform="rotate(23.2 77 46)"
-                   fill="#241F12" stroke="#8A6E19" strokeWidth="2.2" />
-
-          {/* bombillo, asomando por la boca */}
-          <circle
-            cx={BOMBILLO[0]} cy={BOMBILLO[1]} r="5.5"
-            fill={encendida ? 'url(#ac-bombillo)' : '#3A3526'}
-            style={{ transition: 'fill .45s ease' }}
-          />
+          {/* Reflejo cálido de la luz sobre el tablero */}
           {encendida && (
-            <circle cx={BOMBILLO[0]} cy={BOMBILLO[1]} r="11" fill="#FFE9A8" opacity="0.3">
-              <animate attributeName="opacity" values="0.22;0.4;0.22" dur="3.2s" repeatCount="indefinite" />
-            </circle>
+            <ellipse cx="92" cy={MESA_Y + 3} rx="64" ry="4.5" fill="url(#ac5-spot)" />
           )}
 
-          {/* La caja del interruptor, montada SOBRE EL BRAZO y a la derecha
-              del ápice. Aquí es donde estaba el fallo: antes caía dentro del
-              cono, y como se pinta después de la pantalla, aparecía encima
-              de ella pegada al bombillo. */}
-          <rect x={SW_X - 4.5} y={SW_Y} width="9" height={SW_ALTO} rx="2.5"
-                fill="#3A414E" stroke={LATON} strokeWidth="1" strokeOpacity="0.7" />
-          <line x1={SW_X - 2} y1={SW_Y + 4} x2={SW_X + 2} y2={SW_Y + 4}
-                stroke={LATON_CLARO} strokeWidth="1.2" strokeLinecap="round" opacity="0.8" />
-        </g>
+          {/* Nota adhesiva amarilla sobre el escritorio */}
+          <path d={`M147 ${MESA_Y + 1} L162 ${MESA_Y + 1} L164 ${MESA_Y + 6} L145 ${MESA_Y + 6} Z`} fill="#FFDB65" opacity={encendida ? 0.95 : 0.45} />
 
-        {/* ── El cordón: cae a plomo del interruptor hasta la mano ── */}
-        <g className="ac-cordon">
-          <line x1={SW_X} y1={SW_Y + SW_ALTO} x2={SW_X} y2={MANO_Y - 4}
-                stroke="#6B6355" strokeWidth="1.7" strokeLinecap="round" />
-          <circle cx={SW_X} cy={MANO_Y} r="4" fill={LATON} />
-        </g>
+          {/* Taza de café humeante sobre el escritorio */}
+          <g transform={`translate(121, ${MESA_Y - 17})`}>
+            <path d="M4 -3 C3 -8 8 -10 7 -15" fill="none" stroke={encendida ? '#9A9EA8' : '#E9D485'} strokeWidth="1.4" strokeLinecap="round" className="ac5-steam-1" />
+            <path d="M10 -2 C11 -7 7 -10 9 -15" fill="none" stroke={encendida ? '#9A9EA8' : '#E9D485'} strokeWidth="1.3" strokeLinecap="round" className="ac5-steam-2" />
+            <rect x="0" y="0" width="15" height="17" rx="3.5" fill={encendida ? '#FFFFFF' : '#323642'} stroke="#D6AD3A" strokeWidth="1.2" />
+            <path d="M15 4 C20 4 20 12 15 12" fill="none" stroke="#D6AD3A" strokeWidth="1.8" strokeLinecap="round" />
+            <rect x="2" y="2" width="11" height="3" rx="1.5" fill="#6B4423" />
+          </g>
 
-        {/* zona de clic del cordón — invisible y generosa */}
-        <rect
-          className="pointer-events-auto cursor-pointer"
-          x={SW_X - 15} y={SW_Y} width="30" height={MANO_Y - SW_Y + 8}
-          fill="transparent"
-          onClick={jalarCordon}
-        >
-          <title>{encendida ? t('Cambiar a modo oscuro') : t('Cambiar a modo claro')}</title>
-        </rect>
+          {/* ── LÁMPARA / LINTERNA ARTICULADA SOBRE EL ESCRITORIO ── */}
+          <g>
+            {/* Base pesada sobre el escritorio */}
+            <ellipse cx="194" cy={MESA_Y} rx="23" ry="5.5" fill="#1A1D24" />
+            <path d={`M175 ${MESA_Y - 1} C178 ${MESA_Y - 9} 210 ${MESA_Y - 9} 213 ${MESA_Y - 1} Z`} fill="url(#ac5-brass)" />
+            <rect x="188" y={MESA_Y - 13} width="12" height="7" rx="3" fill="#2A2F3A" stroke="#D6AD3A" strokeWidth="1" />
 
-        {/* ── El escritorio, por encima de las patas del bot ── */}
-        <rect x="0" y={MESA_Y} width={ANCHO} height="7" rx="2" fill="url(#ac-mesa)" />
-        <rect x="0" y={MESA_Y + 7} width={ANCHO} height="3" fill="#12161C" opacity="0.5" />
-      </svg>
+            {/* Brazo inferior de doble barra (estilo flexo arquitectónico) */}
+            <line x1="192" y1={MESA_Y - 12} x2="210" y2="86" stroke="url(#ac5-arm)" strokeWidth="4.2" strokeLinecap="round" />
+            <line x1="198" y1={MESA_Y - 12} x2="215" y2="88" stroke="#2D323E" strokeWidth="2.2" strokeLinecap="round" />
 
-      {/* ── El bot, tecleando en su portátil sobre la mesa ── */}
-      {alAbrir === false ? (
-        <div
-          className="pointer-events-none absolute"
-          style={{ left: BOT_X, top: BOT_Y, width: BOT, height: BOT * (150 / 140) }}
-        >
-          <Criatura mood={mood} size={BOT} seguirCursor />
-        </div>
-      ) : (
-        <button
-          type="button"
-          onClick={() => (alAbrir ? alAbrir() : navegar('/gestbot'))}
-          onPointerEnter={() => setEncima(true)}
-          onPointerLeave={() => setEncima(false)}
-          onFocus={() => setEncima(true)}
-          onBlur={() => setEncima(false)}
-          aria-label={t('Abrir Gestbot')}
-          title={t('Abrir Gestbot')}
-          className="pointer-events-auto absolute cursor-pointer bg-transparent border-0 p-0"
-          style={{ left: BOT_X, top: BOT_Y, width: BOT, height: BOT * (150 / 140) }}
-        >
-          <Criatura mood={mood} size={BOT} seguirCursor />
-        </button>
-      )}
+            {/* Resorte mecánico decorativo en el codo */}
+            <path d="M203 114 L211 108 L205 103 L212 97" fill="none" stroke="#D6AD3A" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" opacity="0.85" />
 
-    </div>
+            {/* Articulación del codo */}
+            <circle cx="212" cy="86" r="6.2" fill="url(#ac5-brass)" />
+            <circle cx="212" cy="86" r="2.5" fill="#20232B" />
+
+            {/* Brazo superior hacia la cabeza de la lámpara */}
+            <line x1="212" y1="86" x2="146" y2="36" stroke="url(#ac5-arm)" strokeWidth="4.8" strokeLinecap="round" />
+
+            {/* Cadena interruptora — cuelga limpia a la derecha (x=162), jamás pisa el foco */}
+            <g className="ac5-chain">
+              <circle cx="164" cy="50" r="3" fill="#D6AD3A" />
+              <line x1="164" y1="53" x2="164" y2="100" stroke={encendida ? '#7C7466' : '#C9A227'} strokeWidth="1.8" strokeDasharray="3 2" strokeLinecap="round" />
+              {/* Tirador de latón (bellota táctil) */}
+              <rect x="159.5" y="100" width="9" height="12" rx="4.5" fill="url(#ac5-brass)" stroke="#20232B" strokeWidth="1" />
+              {!encendida && (
+                <circle cx="164" cy="106" r="2.2" fill="#FFF3B8" className="ac5-pilot" />
+              )}
+            </g>
+
+            {/* Cabeza de la linterna/lámpara con rebote físico */}
+            <g className="ac5-head" style={{ filter: hoverLampara ? 'drop-shadow(0 0 8px rgba(255,219,101,0.55))' : 'none' }}>
+              {/* Rótula superior */}
+              <circle cx="146" cy="36" r="4.8" fill="url(#ac5-brass)" />
+              {/* Botón superior táctil de la linterna */}
+              <rect x="139" y="25" width="9" height="6" rx="2.5" transform="rotate(-32 143 28)" fill={encendida ? '#14644E' : '#FFDB65'} stroke="#141417" strokeWidth="1" />
+              {/* Cilindro trasero y pantalla cónica */}
+              <path d="M148 34 L138 43 L112 58 L144 74 L152 46 Z" fill="url(#ac5-brass)" stroke="#72560E" strokeWidth="1.1" strokeLinejoin="round" />
+              {/* Aro de boca con volumen 3D */}
+              <ellipse cx="128" cy="66" rx="18" ry="5.5" transform="rotate(26.5 128 66)" fill={encendida ? '#3B2F0E' : '#181A20'} stroke="#8F6E14" strokeWidth="2" />
+              {/* Bombillo / lente de linterna */}
+              <circle
+                cx="128"
+                cy="65"
+                r="6.2"
+                fill={encendida ? 'url(#ac5-bulb-on)' : '#383C47'}
+                style={{ transition: 'fill .35s ease' }}
+              />
+              {encendida && (
+                <circle cx="128" cy="65" r="13" fill="#FFDB65" opacity="0.34">
+                  <animate attributeName="opacity" values="0.22;0.42;0.22" dur="3s" repeatCount="indefinite" />
+                </circle>
+              )}
+            </g>
+
+            {/* Amplia zona táctil interactiva sobre toda la cabeza y la cadena de la lámpara */}
+            <g
+              role="button"
+              tabIndex={0}
+              aria-label={etiquetaLampara}
+              onClick={activarLampara}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  activarLampara();
+                }
+              }}
+              onPointerEnter={() => setHoverLampara(true)}
+              onPointerLeave={() => setHoverLampara(false)}
+              className="pointer-events-auto cursor-pointer focus:outline-none"
+            >
+              <rect x="106" y="22" width="76" height="96" rx="16" fill="transparent" />
+              <title>{etiquetaLampara}</title>
+            </g>
+          </g>
+        </svg>
+
+        {/* ── GestBot sentado detrás del escritorio ── */}
+        {alAbrir === false ? (
+          <div
+            className="pointer-events-none absolute"
+            style={{ left: BOT_X, top: BOT_Y, width: BOT_SIZE, height: BOT_SIZE * (150 / 140) }}
+          >
+            <Criatura mood={mood} size={BOT_SIZE} seguirCursor />
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={() => (alAbrir ? alAbrir() : navegar('/gestbot'))}
+            onPointerEnter={() => setHoverBot(true)}
+            onPointerLeave={() => setHoverBot(false)}
+            onFocus={() => setHoverBot(true)}
+            onBlur={() => setHoverBot(false)}
+            aria-label={t('Abrir Gestbot')}
+            title={t('Abrir Gestbot')}
+            className="pointer-events-auto absolute cursor-pointer bg-transparent border-0 p-0"
+            style={{ left: BOT_X, top: BOT_Y, width: BOT_SIZE, height: BOT_SIZE * (150 / 140) }}
+          >
+            <Criatura mood={mood} size={BOT_SIZE} seguirCursor />
+          </button>
+        )}
+      </div>
+    </>
   );
 }

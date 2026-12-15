@@ -169,10 +169,10 @@
 
   html {
     color-scheme: light; scroll-behavior: smooth;
-    font-size: 16.5px; /* sube base ~3% */
+    font-size: 17px; /* tipografía cómoda y legible Cristal A */
   }
   html.dark { color-scheme: dark; }
-  @media (min-width: 1024px) { html { font-size: 17px; } }
+  @media (min-width: 1024px) { html { font-size: 18px; } }
 
   body {
     @apply bg-bg text-text-1 font-sans antialiased text-base;

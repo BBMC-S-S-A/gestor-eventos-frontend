@@ -1,12 +1,22 @@
 import { Link, useLocation } from 'react-router-dom';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, lazy, Suspense } from 'react';
 import { VideoDemo } from './landing/Secciones.jsx';
 import CadenaCasos from './landing/CadenaCasos.jsx';
 import FranjaConfianza from './landing/FranjaConfianza.jsx';
 import VideoBot from './landing/VideoBot.jsx';
 import { Laptop, Telefono } from './landing/MarcoDispositivo.jsx';
 import FigurasFondo from './landing/FigurasFondo.jsx';
+import ForjaCadenaQR from '../../components/cristal/ForjaCadenaQR.jsx';
+import GLoader from '../../components/ui/GLoader.jsx';
 import { useI18n } from '../../context/I18nContext.jsx';
+
+const VisorRecinto3D = lazy(() => import('../../features/mapa/VisorRecinto3D.jsx'));
+const CAMARAS_LANDING = [
+  { id: 'cam-arena',  nombre: 'Palco Arena Central',        pos: [0, 4.4, 5.2],     target: [0, 2.3, -6.2] },
+  { id: 'cam-stand',  nombre: 'Stand B12 · Expositores',    pos: [-5.8, 3.6, 3.8],  target: [-10.5, 1.4, -1.6] },
+  { id: 'cam-pos',    nombre: 'Plazoleta Gastronómica POS', pos: [3.2, 4.2, 5.5],   target: [10.4, 1.5, -0.5] },
+  { id: 'cam-puerta', nombre: 'Puerta Norte (Ingreso)',     pos: [-6.0, 3.4, 14.5], target: [-6.0, 2.0, 4.0] },
+];
 
 /* Inicio corto: portada, confianza, problema, casos, cómo funciona,
    producto, video, precio y preguntas. El detalle vive en Producto,
@@ -52,6 +62,7 @@ export default function LandingHomePage() {
     <>
       <Hero />
       <FranjaConfianza />
+      <Vitrina3DLanding />
       <EcosistemaCristal />
       <Problema />
       <VideoBot />
@@ -91,18 +102,20 @@ function Hero() {
           </p>
           <div className="mt-7 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3">
             <Link to="/cotizar"
-              className="cristal-press w-full sm:w-auto px-8 py-4 rounded-2xl text-base font-semibold text-[#141417] bg-[#FFDB65] shadow-sm hover:brightness-105 transition-all">
+              className="cristal-press whitespace-nowrap w-full sm:w-auto px-7 py-3.5 rounded-2xl text-base font-bold text-[#141417] bg-[#FFDB65] shadow-sm hover:brightness-105 transition-all">
               {t('Cotiza tu evento')}
             </Link>
             <Link to="/register"
-              className="cristal-press w-full sm:w-auto px-8 py-4 rounded-2xl text-base font-semibold text-white bg-[#141417] hover:opacity-90 transition-all">
+              className="cristal-press whitespace-nowrap w-full sm:w-auto px-7 py-3.5 rounded-2xl text-base font-semibold text-white bg-[#141417] hover:opacity-90 transition-all">
               {t('Empieza gratis')}
             </Link>
-            <Link to="/recuperar-compra"
-              className="cristal-press w-full sm:w-auto px-6 py-4 rounded-2xl text-sm font-medium text-text-2 hover:text-text-1 border border-border-2 bg-surface transition-all">
-              {t('Recuperar mis boletas')}
-            </Link>
           </div>
+          <p className="mt-4 text-sm text-text-2">
+            {t('¿Ya compraste tu boleta?')}{' '}
+            <Link to="/recuperar-compra" className="font-semibold text-text-1 underline underline-offset-4 hover:opacity-80">
+              {t('Recuperar mis boletas')} →
+            </Link>
+          </p>
         </div>
 
         <div className={`relative ${aparece(visible)}`} style={{ transitionDelay: '150ms' }}>
@@ -114,6 +127,62 @@ function Hero() {
             </div>
           </div>
         </div>
+      </div>
+    </section>
+  );
+}
+
+/* ─────────── 2A · VITRINA 3D INTERACTIVA (RECINTO .GLB + FORJA CADENA 3D) ─────────── */
+function Vitrina3DLanding() {
+  const [vista, setVista] = useState('recinto');
+  return (
+    <section className="px-5 sm:px-8 py-10 sm:py-16">
+      <div className="max-w-6xl mx-auto cristal-surface p-6 sm:p-8 space-y-5">
+        <div className="flex items-end justify-between gap-4 flex-wrap">
+          <div className="max-w-2xl">
+            <span className="inline-block rounded-full bg-[#FFDB65]/40 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-[#141417]">
+              Experiencia 3D interactiva · Cristal A
+            </span>
+            <h2 className="mt-2 text-2xl sm:text-4xl font-bold font-display tracking-tight text-text-1">
+              Recorre el recinto en 3D y forja tu pase QR
+            </h2>
+            <p className="mt-2 text-base text-text-2">
+              Arrastra los modelos reales en 3D: inspecciona la vista desde cada tribuna o prueba la forja metálica de boletas con sonido.
+            </p>
+          </div>
+          <div className="inline-flex rounded-2xl border border-border-1 bg-surface-2/60 p-1 gap-1">
+            <button
+              type="button"
+              onClick={() => setVista('recinto')}
+              className={`cristal-press rounded-xl px-4 py-2 text-sm font-bold ${
+                vista === 'recinto' ? 'bg-[#FFDB65] text-[#141417]' : 'text-text-2 hover:text-text-1'
+              }`}
+            >
+              Recinto 3D (.glb)
+            </button>
+            <button
+              type="button"
+              onClick={() => setVista('cadena')}
+              className={`cristal-press rounded-xl px-4 py-2 text-sm font-bold ${
+                vista === 'cadena' ? 'bg-[#FFDB65] text-[#141417]' : 'text-text-2 hover:text-text-1'
+              }`}
+            >
+              Forja Cadena 3D → QR
+            </button>
+          </div>
+        </div>
+
+        {vista === 'recinto' ? (
+          <Suspense fallback={<div className="py-12"><GLoader message="Cargando recinto 3D…" /></div>}>
+            <VisorRecinto3D modeloUrl="/modelos/recinto-sofa-2026.glb" camaras={CAMARAS_LANDING} />
+          </Suspense>
+        ) : (
+          <ForjaCadenaQR
+            codigo="MESA-04"
+            modoRapidoInicial={false}
+            altura3D={300}
+          />
+        )}
       </div>
     </section>
   );

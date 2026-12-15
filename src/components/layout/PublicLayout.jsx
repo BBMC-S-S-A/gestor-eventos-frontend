@@ -6,6 +6,7 @@ import Volver from '../ui/Volver.jsx';
 import PublicNavbar from './PublicNavbar.jsx';
 import PublicFooter from './PublicFooter.jsx';
 import BotonConfiguracion from '../ui/BotonConfiguracion.jsx';
+import Acompanante from '../agente/Acompanante.jsx';
 import { MarcaAguaEvento } from '../public/MarcaAgua.jsx';
 import MarcoTemaEvento from '../public/MarcoTemaEvento.jsx';
 
@@ -85,9 +86,8 @@ export default function PublicLayout() {
           tema, y aquí la boleta (que no tiene evento en la dirección). */}
       {esPaginaTicket && <MarcaAguaEvento pathname={pathname} />}
 
-      {/* El acompañante se fue al panel: en la landing distraía sin aportar,
-          y su sitio natural es donde de verdad puede ayudar a trabajar.
-          Aquí queda solo la configuración, abajo a la derecha. */}
+      {/* GestBot en su escritorio con lámpara interactiva de tema + configuración */}
+      {!esMarcaBlanca && <Acompanante lado="izquierda" />}
       {!esMarcaBlanca && <BotonConfiguracion />}
     </div>
   );

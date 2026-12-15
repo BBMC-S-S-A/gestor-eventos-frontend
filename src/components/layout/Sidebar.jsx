@@ -88,7 +88,7 @@ export default function Sidebar({ mobile = false, onClose }) {
 
   return (
     <aside
-      className={`${mobile ? 'w-full' : compacto ? 'w-[70px]' : 'w-[223px]'} h-full flex-shrink-0
+      className={`${mobile ? 'w-full' : compacto ? 'w-[74px]' : 'w-[244px]'} h-full flex-shrink-0
                   bg-sidebar text-slate-300 flex flex-col transition-[width] duration-300 ease-out`}
       data-cristal="sidebar"
     >
@@ -136,8 +136,8 @@ export default function Sidebar({ mobile = false, onClose }) {
           to="/eventos/nuevo"
           onClick={mobile ? onClose : undefined}
           title={t('Crear evento')}
-          className={`cristal-press flex items-center justify-center gap-2 h-12 rounded-2xl bg-[#FFDB65] text-[#141417] font-semibold text-[14px] shadow-sm hover:brightness-105 ${
-            compacto ? 'w-12 mx-auto px-0' : 'w-full px-3.5'
+          className={`cristal-press flex items-center justify-center gap-2 h-12 rounded-2xl bg-[#FFDB65] text-[#141417] font-bold text-sm shadow-sm hover:brightness-105 ${
+            compacto ? 'w-12 mx-auto px-0' : 'w-full px-4'
           }`}
         >
           <span className="text-lg leading-none font-bold">+</span>
@@ -151,7 +151,7 @@ export default function Sidebar({ mobile = false, onClose }) {
       {/* ── Navegación principal ── */}
       <nav className="flex-1 overflow-y-auto no-scrollbar px-2.5 py-3 space-y-1">
         {!compacto && (
-          <p className="px-3 pb-1.5 text-[12px] font-semibold uppercase tracking-wider text-slate-400">
+          <p className="px-3 pb-1.5 text-xs font-semibold uppercase tracking-wider text-slate-400">
             {t('Principal')}
           </p>
         )}
@@ -162,10 +162,10 @@ export default function Sidebar({ mobile = false, onClose }) {
             title={compacto ? t(label) : undefined}
             onClick={mobile ? onClose : undefined}
             className={({ isActive }) =>
-              `cristal-press flex items-center ${compacto ? 'justify-center px-0' : 'gap-3 px-3'} py-2.5 rounded-2xl text-[14px] font-medium transition-colors
+              `cristal-press flex items-center ${compacto ? 'justify-center px-0' : 'gap-3 px-3.5'} py-2.5 rounded-2xl text-[15px] font-medium transition-colors
                ${isActive
-                 ? 'bg-[#FFDB65] text-[#141417] font-semibold'
-                 : 'text-slate-300 hover:text-white hover:bg-sidebar-2'}`
+                 ? 'bg-[#FFDB65] text-[#141417] font-bold'
+                 : 'text-slate-200 hover:text-white hover:bg-sidebar-2'}`
             }
           >
             <Icon className="w-[18px] h-[18px] flex-shrink-0" />
