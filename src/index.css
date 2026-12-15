@@ -156,7 +156,13 @@
 
   html {
     color-scheme: light; scroll-behavior: smooth;
-    font-size: 16px; /* Cristal A oficial: 16px base, H1 48–64px, caption 14px */
+    font-size: 16px; /* Cristal A oficial: base cómoda 16–17.5px según monitor */
+  }
+  @media (min-width: 1024px) {
+    html { font-size: 17px; }
+  }
+  @media (min-width: 1536px) {
+    html { font-size: 17.5px; }
   }
   html.dark { color-scheme: dark; }
 
@@ -766,7 +772,11 @@ html.dark .bg-primary.text-white { color: rgb(var(--color-on-primary)); }
    («EVENTO ACTIVO», «ADMINISTRANDO»). Se suben aquí de una vez; el paso a
    12 px se hace pantalla por pantalla en sus lotes, porque ahí sí cambia
    la maquetación. */
-.text-\[9px\], .text-\[10px\] { font-size: 11px; }
+/* Escala de legibilidad Cristal A: evita textos microscópicos en monitores de alta densidad. */
+.text-\[9px\], .text-\[10px\] { font-size: 12px; line-height: 1.35; }
+.text-\[11px\] { font-size: 13px; line-height: 1.4; }
+.text-xs { font-size: 0.84rem; line-height: 1.45; }
+.text-sm { font-size: 0.94rem; line-height: 1.5; }
 
 /* ── Objetivos táctiles de 44 px (UI-10) ─────────────────────────────────
    Sólo con dedo (`pointer: coarse`): con ratón la densidad se queda como

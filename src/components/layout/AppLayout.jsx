@@ -4,7 +4,6 @@ import { useState, useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import Sidebar from './Sidebar.jsx';
 import TopBar from './TopBar.jsx';
-import Acompanante from '../agente/Acompanante.jsx';
 import MobileBottomNav from '../ui/MobileBottomNav.jsx';
 import { GLOBAL_NAV_ITEMS, GLOBAL_MOBILE_BAR } from '../../app/navigation.config.js';
 import { useAuth } from '../../context/AuthContext.jsx';
@@ -69,8 +68,8 @@ export default function AppLayout() {
         }`}
       >
         <TopBar onMenu={() => setOpen(o => !o)} />
-        <main className="relative flex-1 px-4 sm:px-7 lg:px-9 pb-10 cristal-has-bottom-nav">
-          <div key={pathname} className="cristal-route-enter max-w-[1340px] mx-auto">
+        <main className="relative flex-1 px-4 sm:px-6 lg:px-8 pb-12 cristal-has-bottom-nav">
+          <div key={pathname} className="cristal-route-enter w-full max-w-[1920px] mx-auto">
             <Outlet />
           </div>
         </main>
@@ -82,9 +81,6 @@ export default function AppLayout() {
         activeId={GLOBAL_NAV_ITEMS.find((i) => pathname === i.to || pathname.startsWith(`${i.to}/`))?.id || null}
         onMore={() => setOpen((o) => !o)}
       />
-
-      {/* GestBot en su escritorio con lámpara interactiva en la esquina inferior derecha (sin pisar el riel izquierdo) */}
-      <Acompanante lado="derecha" />
     </div>
   );
 }

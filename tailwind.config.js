@@ -1,5 +1,6 @@
 /** @type {import('tailwindcss').Config} */
 export default {
+  darkMode: 'class',
   content: ['./index.html', './src/**/*.{js,jsx}'],
   /* Los tonos de estado se componen en tiempo de ejecución (`estado-${tono}`
      en StatusBadge y ErrorState): el escáner de clases no los ve y los

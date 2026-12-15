@@ -134,42 +134,60 @@ export default function CommandPalette() {
   if (!token || !open) return null;
 
   return (
-    <div className="fixed inset-0 z-[10000] flex items-start justify-center pt-[12vh] px-4">
-      <div className="absolute inset-0 bg-black/40 backdrop-blur-[2px]" onClick={() => setOpen(false)} />
-      <div className="relative z-10 w-full max-w-xl rounded-3xl cristal-glass overflow-hidden">
-        <div className="flex items-center gap-2 px-4 border-b border-border">
-          <svg className="w-4 h-4 text-text-3 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" /></svg>
+    <div className="fixed inset-0 z-[10000] flex items-start justify-center pt-[10vh] px-4">
+      <div className="absolute inset-0 bg-[#111218]/45 backdrop-blur-sm" onClick={() => setOpen(false)} />
+      <div className="relative z-10 w-full max-w-2xl rounded-[26px] bg-surface/96 dark:bg-[#1B1C22]/96 backdrop-blur-2xl border border-border-2 shadow-2xl overflow-hidden gk-drop-panel">
+        <div className="flex items-center gap-3 px-5 border-b border-border">
+          <svg className="w-5 h-5 text-text-2 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" /></svg>
           <input
             ref={inputRef}
             value={q}
             onChange={e => setQ(e.target.value)}
             onKeyDown={onKeyDown}
-            placeholder="Buscar secciones, eventos, acciones…"
-            className="flex-1 bg-transparent py-3.5 text-sm text-text-1 placeholder:text-text-3 focus:outline-none"
+            placeholder="Buscar secciones, eventos, perspectivas o acciones…"
+            className="flex-1 bg-transparent py-4 text-[16px] text-text-1 placeholder:text-text-3 focus:outline-none"
           />
-          <kbd className="text-[10px] font-mono text-text-3 border border-border rounded px-1.5 py-0.5 flex-shrink-0">esc</kbd>
+          <kbd className="text-[12px] font-mono text-text-2 bg-surface-2 border border-border rounded-lg px-2 py-1 flex-shrink-0">ESC</kbd>
         </div>
 
-        <div ref={listRef} className="max-h-[52vh] overflow-y-auto py-1.5">
+        <div ref={listRef} className="max-h-[56vh] overflow-y-auto py-2 px-2 space-y-0.5">
           {filtrados.length === 0 ? (
-            <p className="px-4 py-8 text-center text-sm text-text-3">Sin resultados para “{q}”.</p>
+            <p className="px-4 py-10 text-center text-[15px] text-text-2">Sin resultados para “{q}”.</p>
           ) : filtrados.map((c, i) => (
             <button
               key={`${c.tipo}-${c.label}-${i}`}
               data-idx={i}
               onMouseEnter={() => setIdx(i)}
               onClick={() => ejecutar(c)}
-              className={`w-full flex items-center gap-3 px-4 py-2.5 text-left transition-colors ${i === idx ? 'bg-accent/10' : 'hover:bg-surface-2'}`}
+              className={`w-full flex items-center gap-3.5 px-3.5 py-3 rounded-[15px] text-left transition-all ${
+                i === idx
+                  ? 'bg-[#FFF3CC] dark:bg-[#FFDB65]/15 text-text-1 shadow-sm'
+                  : 'hover:bg-surface-2/80 text-text-2'
+              }`}
             >
-              <span className={`text-[10px] font-mono uppercase tracking-wide px-1.5 py-0.5 rounded flex-shrink-0 ${i === idx ? 'bg-accent/20 text-accent-light' : 'bg-surface-2 text-text-3'}`}>{c.tipo}</span>
-              <span className={`text-sm truncate ${i === idx ? 'text-text-1 font-medium' : 'text-text-2'}`}>{c.label}</span>
+              <span className={`text-[12px] font-semibold uppercase tracking-wide px-2.5 py-0.5 rounded-full flex-shrink-0 ${
+                i === idx
+                  ? 'bg-[#141417] text-[#FFDB65] dark:bg-[#FFDB65] dark:text-[#141417]'
+                  : 'bg-surface-2 text-text-2'
+              }`}>
+                {c.tipo}
+              </span>
+              <span className={`text-[15px] truncate ${i === idx ? 'text-text-1 font-semibold' : 'text-text-1/90 font-medium'}`}>
+                {c.label}
+              </span>
             </button>
           ))}
         </div>
 
-        <div className="flex items-center justify-between px-4 py-2 border-t border-border text-[11px] text-text-3">
-          <span className="flex items-center gap-1.5"><kbd className="font-mono border border-border rounded px-1">↑↓</kbd> navegar <kbd className="font-mono border border-border rounded px-1 ml-1">↵</kbd> abrir</span>
-          <span className="flex items-center gap-1"><kbd className="font-mono border border-border rounded px-1">⌘</kbd><kbd className="font-mono border border-border rounded px-1">K</kbd></span>
+        <div className="flex items-center justify-between px-5 py-3 border-t border-border bg-surface-2/50 text-[13px] text-text-2">
+          <span className="flex items-center gap-2">
+            <kbd className="font-mono bg-surface border border-border rounded px-1.5 py-0.5 text-[12px]">↑↓</kbd> navegar
+            <kbd className="font-mono bg-surface border border-border rounded px-1.5 py-0.5 text-[12px] ml-2">↵</kbd> abrir
+          </span>
+          <span className="flex items-center gap-1">
+            <kbd className="font-mono bg-surface border border-border rounded px-1.5 py-0.5 text-[12px]">Ctrl</kbd>
+            <kbd className="font-mono bg-surface border border-border rounded px-1.5 py-0.5 text-[12px]">K</kbd>
+          </span>
         </div>
       </div>
     </div>

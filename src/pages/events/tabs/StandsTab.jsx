@@ -158,6 +158,30 @@ function StandsEditor({ evento, gestiona }) {
   const [editando, setEditando] = useState(null);   // null | 'nuevo' | <id>
   const [form, setForm] = useState(null);
   const [saving, setSaving] = useState(false);
+  const [destelloIA, setDestelloIA] = useState(false);
+
+  /* Escuchar auto-relleno desde GestBot contextual (PDF o chat) */
+  useEffect(() => {
+    const onAutofill = (e) => {
+      const detail = e?.detail;
+      if (!detail || detail.contexto !== 'stand' || !detail.campos) return;
+      const c = detail.campos;
+      setEditando((prev) => prev || 'nuevo');
+      setForm((prev) => ({
+        nombre: c.nombre || prev?.nombre || '',
+        stand: c.stand || prev?.stand || '',
+        zona_id: prev?.zona_id || '',
+        descripcion: c.descripcion || prev?.descripcion || '',
+        logo_url: c.logo_url || prev?.logo_url || '',
+        sitio_web: c.sitio_web || prev?.sitio_web || '',
+        galeria: prev?.galeria || [],
+      }));
+      setDestelloIA(true);
+      setTimeout(() => setDestelloIA(false), 1200);
+    };
+    window.addEventListener('gestbot:autofill', onAutofill);
+    return () => window.removeEventListener('gestbot:autofill', onAutofill);
+  }, []);
 
   /* Las zonas del plano, para poder ubicar el stand (0088). */
   const zonasEvento = useMemo(() => zonasDelEvento(evento), [evento]);
@@ -237,7 +261,21 @@ function StandsEditor({ evento, gestiona }) {
           <strong className="text-text-2"> mapa</strong> del evento.
         </p>
         {editando === null && (
-          <button onClick={abrirNuevo} className="btn-primary btn-sm flex-shrink-0">+ Agregar stand</button>
+          <div className="flex items-center gap-2 flex-wrap">
+            <button
+              type="button"
+              onClick={() => {
+                abrirNuevo();
+                window.dispatchEvent(new CustomEvent('gestbot:abrir', {
+                  detail: { contexto: 'stand', seccion: 'Zonas del evento · Nuevo stand' },
+                }));
+              }}
+              className="gk-btn !py-2 !px-4 !min-h-[40px] !text-[14px]"
+            >
+              ✦ Rellenar con GestBot / PDF
+            </button>
+            <button onClick={abrirNuevo} className="btn-primary btn-sm flex-shrink-0">+ Agregar stand</button>
+          </div>
         )}
       </div>
 
@@ -256,10 +294,21 @@ function StandsEditor({ evento, gestiona }) {
 
       {/* Formulario de alta/edición */}
       {editando !== null && form && (
-        <div className="rounded-3xl border-2 border-primary/30 bg-primary/5 p-5 space-y-4">
-          <div className="flex items-center justify-between">
-            <p className="text-sm font-semibold text-text-1">{editando === 'nuevo' ? 'Nuevo stand' : 'Editar stand'}</p>
-            <button onClick={cerrar} className="text-text-3 hover:text-text-1 text-sm">✕</button>
+        <div className={`rounded-3xl border-2 border-primary/30 bg-primary/5 p-5 space-y-4 transition-all ${destelloIA ? 'gk-autofill-flash' : ''}`}>
+          <div className="flex items-center justify-between gap-2 flex-wrap">
+            <p className="text-base font-semibold text-text-1">{editando === 'nuevo' ? 'Nuevo stand' : 'Editar stand'}</p>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => window.dispatchEvent(new CustomEvent('gestbot:abrir', {
+                  detail: { contexto: 'stand', seccion: 'Zonas del evento · Formulario de stand' },
+                }))}
+                className="rounded-full bg-[#FFF3CE] dark:bg-[#FFDB65]/20 border border-[#D6A526]/40 px-3.5 py-1.5 text-[13px] font-semibold text-[#715912] dark:text-[#FFE48A] hover:brightness-95 transition-all"
+              >
+                ✦ Arrastrar PDF / Rellenar con GestBot
+              </button>
+              <button onClick={cerrar} className="text-text-3 hover:text-text-1 text-base px-1">✕</button>
+            </div>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-[1fr_180px] gap-3">
             <div className="field">

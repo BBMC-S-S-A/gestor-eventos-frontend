@@ -543,12 +543,121 @@ h1.gk-h1 {
   font-style: italic;
 }
 
+/* ── Ítems de navegación del riel lateral (contraste alto garantizado en claro y oscuro) ── */
+.gk-rail-item {
+  position: relative;
+  color: #464854;
+  transition: background-color 180ms var(--cristal-bezier), color 180ms ease, transform 180ms var(--cristal-bezier), box-shadow 200ms ease;
+}
+.gk-rail-item:hover {
+  background-color: rgba(255, 255, 255, 0.72);
+  color: #141417;
+}
+.gk-rail-item-active {
+  background-color: #FFFFFF;
+  color: #141417 !important;
+  font-weight: 600;
+  box-shadow: 0 3px 12px rgba(20, 20, 28, 0.09), 0 0 0 1px rgba(20, 20, 23, 0.07);
+}
+.gk-rail-item-active::before {
+  content: '';
+  position: absolute;
+  left: 3px;
+  top: 10px;
+  bottom: 10px;
+  width: 3px;
+  border-radius: 999px;
+  background: #D6A526;
+}
+.dark .gk-rail-item {
+  color: #B6B9C6;
+}
+.dark .gk-rail-item:hover {
+  background-color: rgba(255, 255, 255, 0.09);
+  color: #FFFFFF;
+}
+.dark .gk-rail-item-active {
+  background-color: rgba(255, 219, 101, 0.16);
+  color: #FFE79A !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 219, 101, 0.28);
+}
+
+/* ── Menús expandibles al pasar el cursor (igual que el riel lateral) ── */
+.gk-hover-pill {
+  transition: max-width 320ms var(--cristal-bezier), padding 260ms var(--cristal-bezier), background-color 180ms ease, box-shadow 220ms ease, transform 180ms var(--cristal-bezier);
+}
+.gk-hover-pill:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(20, 20, 28, 0.09);
+}
+.dark .gk-hover-pill:hover {
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+/* ── Acordeón fluido de expansión vertical (eslabones de Vida del evento, detalles) ── */
+.gk-accordion-grid {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 340ms var(--cristal-bezier), opacity 240ms ease;
+}
+.gk-accordion-grid[data-open="true"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.gk-accordion-grid > div {
+  overflow: hidden;
+}
+
+/* ── Micro-animaciones de estado (Aceptación, Error, Carga, Auto-relleno IA) ── */
+@keyframes gkCheckDraw {
+  from { stroke-dashoffset: 32; opacity: 0.4; }
+  to   { stroke-dashoffset: 0; opacity: 1; }
+}
+@keyframes gkPopRing {
+  0%   { transform: scale(0.65); opacity: 0; }
+  55%  { transform: scale(1.08); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes gkErrorShake {
+  0%, 100% { transform: translateX(0); }
+  18%      { transform: translateX(-6px); }
+  36%      { transform: translateX(6px); }
+  54%      { transform: translateX(-4px); }
+  72%      { transform: translateX(3px); }
+}
+@keyframes gkToastProgress {
+  from { transform: scaleX(1); }
+  to   { transform: scaleX(0); }
+}
+@keyframes gkAutofillGlow {
+  0%   { box-shadow: 0 0 0 0 rgba(255, 219, 101, 0.7); background-color: rgba(255, 219, 101, 0.22); }
+  100% { box-shadow: 0 0 0 12px rgba(255, 219, 101, 0); background-color: transparent; }
+}
+@keyframes gkSlideOverIn {
+  from { opacity: 0; transform: translateX(32px) scale(0.985); }
+  to   { opacity: 1; transform: none; }
+}
+.gk-check-path {
+  stroke-dasharray: 32;
+  stroke-dashoffset: 0;
+  animation: gkCheckDraw 420ms var(--cristal-bezier) both;
+}
+.gk-pop-ring { animation: gkPopRing 420ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+.gk-error-shake { animation: gkErrorShake 440ms ease-in-out both; }
+.gk-autofill-flash { animation: gkAutofillGlow 1.15s ease-out both; }
+.gk-slide-over { animation: gkSlideOverIn 320ms var(--cristal-bezier) both; }
+
 @media (prefers-reduced-motion: reduce) {
   .cristal-route-enter,
   .cristal-press,
   .gk-drop-panel,
   .gk-unfold,
-  .gk-unfold * {
+  .gk-unfold *,
+  .gk-check-path,
+  .gk-pop-ring,
+  .gk-error-shake,
+  .gk-slide-over {
     animation: none !important;
     transition: none !important;
   }

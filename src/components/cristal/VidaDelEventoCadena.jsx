@@ -100,6 +100,7 @@ export default function VidaDelEventoCadena({
 
   const [overrides, setOverrides] = useState({});
   const [activoIdx, setActivoIdx] = useState(2);
+  const [detalleAbierto, setDetalleAbierto] = useState(true);
   const [silencio, setSilencio] = useState(estaSilenciado);
   const [modalUnion, setModalUnion] = useState(false);
   const [posiciones, setPosiciones] = useState([]);
@@ -261,109 +262,169 @@ export default function VidaDelEventoCadena({
           </button>
         </div>
 
-        {/* Cinta de los 6 eslabones metálicos 3D */}
+        {/* Cinta de los 6 eslabones metálicos 3D — sin bordes ni recuadros atravesando el metal */}
         <div className="overflow-x-auto no-scrollbar -mx-2 px-2 my-3">
-          <div className="relative min-w-[820px] h-[225px] sm:h-[252px]">
+          <div className="relative min-w-[820px] h-[248px] sm:h-[272px]">
             <canvas
               ref={canvasRef}
               aria-hidden="true"
-              className="w-full h-[calc(100%-70px)] block pointer-events-none"
-              style={{ filter: 'drop-shadow(0 9px 7px rgba(0,0,0,0.55))' }}
+              className="w-full h-[calc(100%-78px)] block pointer-events-none"
+              style={{ filter: 'drop-shadow(0 12px 10px rgba(0,0,0,0.55))' }}
             />
             {estadosLista.map((item, idx) => {
               const pos = posiciones[idx];
               const leftPct = pos ? `${pos.pct}%` : `${((idx + 0.5) / 6) * 100}%`;
               const widthPct = pos ? `${Math.max(pos.widthPct, 14)}%` : '16%';
-              const isSelected = idx === activoIdx;
+              const isSelected = detalleAbierto && idx === activoIdx;
               return (
                 <button
                   key={item.id}
                   type="button"
                   aria-pressed={isSelected}
-                  onClick={() => setActivoIdx(idx)}
+                  onClick={() => {
+                    if (detalleAbierto && activoIdx === idx) {
+                      setDetalleAbierto(false);
+                    } else {
+                      setActivoIdx(idx);
+                      setDetalleAbierto(true);
+                    }
+                  }}
                   style={{ left: leftPct, width: widthPct, transform: 'translateX(-50%)' }}
-                  className={`absolute bottom-0 h-full flex flex-col items-center justify-end pb-2.5 rounded-[16px] text-white transition-all cursor-pointer ${
-                    isSelected
-                      ? 'bg-gradient-to-b from-transparent via-white/[0.03] to-white/[0.11] shadow-[inset_0_-2px_0_#F6CE72]'
-                      : 'hover:bg-gradient-to-b hover:from-transparent hover:to-white/[0.08]'
-                  }`}
+                  className="group absolute inset-y-0 flex flex-col items-center justify-end pb-1.5 border-0 bg-transparent outline-none focus:outline-none focus-visible:outline-none cursor-pointer"
                 >
-                  <b className="flex items-center gap-1.5 text-[15px] font-semibold tracking-[-0.02em] whitespace-nowrap">
-                    <LinkNodeIcon id={item.id} />
-                    {item.nombre}
-                  </b>
-                  <small className={`text-[13px] mt-0.5 ${item.listo ? 'text-[#FFDE94]' : 'text-[#CED7E5]'}`}>
-                    {item.listo ? 'Listo' : 'Pendiente'}
-                  </small>
+                  {/* Halo luminoso suave bajo el eslabón activo (sin cortar el metal) */}
+                  <span
+                    aria-hidden="true"
+                    className={`pointer-events-none absolute bottom-[58px] w-24 h-6 rounded-full blur-xl transition-opacity duration-300 ${
+                      isSelected ? 'opacity-70 bg-[#FFDB65]' : 'opacity-0 group-hover:opacity-30 bg-[#FFDB65]'
+                    }`}
+                  />
+                  {/* Etiqueta píldora debajo del eslabón */}
+                  <span
+                    className={`relative flex flex-col items-center px-3.5 py-2 rounded-[16px] transition-all duration-300 ${
+                      isSelected
+                        ? 'bg-white/[0.12] border border-[#FFDC86]/65 shadow-[0_8px_22px_rgba(0,0,0,0.35)] -translate-y-0.5'
+                        : 'border border-transparent hover:bg-white/[0.06] group-focus-visible:border-[#FFDC86]/50'
+                    }`}
+                  >
+                    <b className="flex items-center gap-1.5 text-[15px] font-semibold tracking-[-0.015em] text-white whitespace-nowrap">
+                      <LinkNodeIcon id={item.id} />
+                      {item.nombre}
+                    </b>
+                    <small className={`text-[13px] mt-0.5 font-medium ${item.listo ? 'text-[#FFDE94]' : 'text-[#CED7E5]'}`}>
+                      {item.listo ? 'Listo' : 'Pendiente'}
+                    </small>
+                    {isSelected && (
+                      <span
+                        aria-hidden="true"
+                        className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-2.5 h-2.5 rotate-45 bg-[#1B2230] border-r border-b border-[#FFDC86]/65"
+                      />
+                    )}
+                  </span>
                 </button>
               );
             })}
           </div>
         </div>
 
-        {/* Barra de detalle en vidrio oscuro del eslabón seleccionado */}
-        <div className="rounded-[20px] bg-white/[0.06] border border-white/[0.14] px-5 py-4 flex items-center justify-between gap-4 flex-wrap">
-          <div className="flex items-center gap-3.5 min-w-[200px] flex-1">
-            <span className="text-[#FFDC89] shrink-0">
-              <LinkNodeIcon id={seleccionado.id} large />
-            </span>
-            <div className="min-w-0">
-              <strong className="block text-[18px] font-semibold text-white">{seleccionado.nombre}</strong>
-              <small className="block text-[14px] text-[#D8E1EF] mt-0.5">
-                {seleccionado.resumen || seleccionado.desc}
-              </small>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2.5 flex-wrap">
-            <button
-              type="button"
-              onClick={() => setModalUnion(true)}
-              className="cristal-press rounded-full border border-white/25 bg-white/10 hover:bg-white/20 px-4 py-2.5 text-[14px] font-semibold text-white"
+        {/* Panel desplegable fluido que se extiende hacia abajo al hacer clic en un eslabón */}
+        <div className="gk-accordion-grid" data-open={detalleAbierto ? 'true' : 'false'}>
+          <div>
+            <div
+              key={seleccionado.id}
+              className="mt-2 rounded-[22px] bg-white/[0.07] border border-white/[0.15] px-5 py-4 flex items-center justify-between gap-4 flex-wrap animate-[fadeUp_0.28s_cubic-bezier(0.16,1,0.3,1)_both]"
             >
-              Ver unión 3D
-            </button>
-
-            {seleccionado.id === 'boleteria' && onVerBoletas && (
-              <button
-                type="button"
-                onClick={onVerBoletas}
-                className="cristal-press rounded-full border border-white/25 bg-white/10 hover:bg-white/20 px-4 py-2.5 text-[14px] font-semibold text-white"
-              >
-                Mis boletas
-              </button>
-            )}
-
-            {(interactivoDemo || !onConfigurar || !seleccionado.listo) && (
-              <button
-                type="button"
-                onClick={() => forjarEslabon(activoIdx)}
-                className="cristal-press rounded-full border border-[#FFDC86]/50 bg-[#FFDC86]/15 hover:bg-[#FFDC86]/25 px-4 py-2.5 text-[14px] font-semibold text-[#FFDC86]"
-              >
-                {seleccionado.listo ? 'Marcar pendiente' : 'Forjar y unir eslabón'}
-              </button>
-            )}
-
-            {onConfigurar && (
-              <button
-                type="button"
-                onClick={() => onConfigurar(seleccionado)}
-                className="cristal-press rounded-full bg-[#FFDC86] hover:brightness-105 px-5 py-2.5 text-[14px] font-bold text-[#1B1712]"
-              >
-                Configurar
-              </button>
-            )}
-          </div>
-
-          {seleccionado.id === 'boleteria' && ticketTypes.length > 0 && (
-            <div className="w-full flex flex-wrap gap-2 pt-2 border-t border-white/10">
-              {ticketTypes.map((tt) => (
-                <span key={tt.id || tt.nombre} className="rounded-[10px] bg-white/10 px-3 py-1.5 text-[13px] text-white">
-                  {tt.nombre} · ${Number(tt.precio || 0).toLocaleString('es-CO')} · {tt.cupo || tt.capacidad || 0} cupos
+              <div className="flex items-center gap-3.5 min-w-[220px] flex-1">
+                <span className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 ${
+                  seleccionado.listo
+                    ? 'bg-[#FFDC86]/18 text-[#FFDC86] border border-[#FFDC86]/35'
+                    : 'bg-white/10 text-[#CED7E5] border border-white/15'
+                }`}>
+                  <LinkNodeIcon id={seleccionado.id} large />
                 </span>
-              ))}
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2.5 flex-wrap">
+                    <strong className="text-[18px] font-semibold text-white">{seleccionado.nombre}</strong>
+                    <span className={`text-[12px] font-semibold px-2.5 py-0.5 rounded-full ${
+                      seleccionado.listo
+                        ? 'bg-[#14644E]/45 text-[#9FF2D3] border border-[#39D38C]/35'
+                        : 'bg-white/10 text-[#D8E1EF] border border-white/15'
+                    }`}>
+                      {seleccionado.listo ? 'Eslabón conectado' : 'Por configurar'}
+                    </span>
+                  </div>
+                  <small className="block text-[15px] text-[#E2E8F4] mt-1">
+                    {seleccionado.resumen || seleccionado.desc}
+                  </small>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2.5 flex-wrap">
+                <button
+                  type="button"
+                  onClick={() => {
+                    window.dispatchEvent(new CustomEvent('gestbot:abrir', {
+                      detail: {
+                        seccion: seleccionado.nombre,
+                        promptSugerido: `Ayúdame a configurar o mejorar el eslabón "${seleccionado.nombre}" de ${evento?.titulo || 'mi evento'}.`,
+                      },
+                    }));
+                  }}
+                  className="cristal-press rounded-full border border-[#FFDC86]/40 bg-[#FFDC86]/12 hover:bg-[#FFDC86]/22 px-4 py-2.5 text-[14px] font-semibold text-[#FFE59B]"
+                >
+                  ✦ Rellenar con GestBot
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setModalUnion(true)}
+                  className="cristal-press rounded-full border border-white/25 bg-white/10 hover:bg-white/20 px-4 py-2.5 text-[14px] font-semibold text-white"
+                >
+                  Ver unión 3D
+                </button>
+
+                {seleccionado.id === 'boleteria' && onVerBoletas && (
+                  <button
+                    type="button"
+                    onClick={onVerBoletas}
+                    className="cristal-press rounded-full border border-white/25 bg-white/10 hover:bg-white/20 px-4 py-2.5 text-[14px] font-semibold text-white"
+                  >
+                    Mis boletas
+                  </button>
+                )}
+
+                {(interactivoDemo || !onConfigurar || !seleccionado.listo) && (
+                  <button
+                    type="button"
+                    onClick={() => forjarEslabon(activoIdx)}
+                    className="cristal-press rounded-full border border-[#FFDC86]/50 bg-[#FFDC86]/15 hover:bg-[#FFDC86]/25 px-4 py-2.5 text-[14px] font-semibold text-[#FFDC86]"
+                  >
+                    {seleccionado.listo ? 'Marcar pendiente' : 'Forjar y unir eslabón'}
+                  </button>
+                )}
+
+                {onConfigurar && (
+                  <button
+                    type="button"
+                    onClick={() => onConfigurar(seleccionado)}
+                    className="cristal-press rounded-full bg-[#FFDC86] hover:brightness-105 px-5 py-2.5 text-[14px] font-bold text-[#1B1712]"
+                  >
+                    Configurar
+                  </button>
+                )}
+              </div>
+
+              {seleccionado.id === 'boleteria' && ticketTypes.length > 0 && (
+                <div className="w-full flex flex-wrap gap-2 pt-3 border-t border-white/10">
+                  {ticketTypes.map((tt) => (
+                    <span key={tt.id || tt.nombre} className="rounded-full bg-white/10 border border-white/10 px-3.5 py-1.5 text-[13.5px] text-white">
+                      {tt.nombre} · ${Number(tt.precio || 0).toLocaleString('es-CO')} · {tt.cupo || tt.capacidad || 0} cupos
+                    </span>
+                  ))}
+                </div>
+              )}
             </div>
-          )}
+          </div>
         </div>
       </section>
 

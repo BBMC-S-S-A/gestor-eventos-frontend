@@ -9,6 +9,7 @@ import GLoader from '../../../components/ui/GLoader.jsx';
 import BarraProgreso from '../../../components/ui/BarraProgreso.jsx';
 import { torneosApi } from '../../../api/torneos.js';
 import CrearTorneo from './torneo/TorneoCrear.jsx';
+import { TicketDesignCard, TicketDesignStudioModal } from '../../../components/cristal/TicketDesignCard.jsx';
 
 /* Tab Tickets — tipos de boleta del evento. Minimalista Apple. */
 
@@ -17,6 +18,7 @@ export default function TicketsTab({ evento }) {
   const [loading, setLoading] = useState(true);
   const [creating, setCreating] = useState(false);
   const [editing,  setEditing]  = useState(null);
+  const [disenando, setDisenando] = useState(null);
   const { success, error: toastErr } = useToast();
 
   const reload = async () => {
@@ -64,6 +66,30 @@ export default function TicketsTab({ evento }) {
     } catch (e) { toastErr(e.message); }
   };
 
+  const guardarDiseno = async (ticketId, diseno) => {
+    try {
+      await ticketsApi.editar(evento.id, ticketId, { diseno });
+      setTickets((prev) => prev.map((x) => (x.id === ticketId ? { ...x, diseno } : x)));
+      success('Diseño de boleta actualizado.');
+    } catch (e) { toastErr(e.response?.data?.error || e.message); }
+  };
+
+  /* Escuchar auto-diseño / auto-relleno desde GestBot contextual o MCP */
+  useEffect(() => {
+    const onAutofill = async (e) => {
+      const detail = e?.detail;
+      if (!detail || !['boleta', 'diseno_boleta'].includes(detail.contexto) || !detail.campos) return;
+      const objetivoId = detail.ticketId || tickets[0]?.id;
+      if (detail.campos.diseno && objetivoId && (detail.contexto === 'diseno_boleta' || !creating)) {
+        await guardarDiseno(objetivoId, detail.campos.diseno);
+      } else if (detail.contexto === 'boleta') {
+        setCreating(true);
+      }
+    };
+    window.addEventListener('gestbot:autofill', onAutofill);
+    return () => window.removeEventListener('gestbot:autofill', onAutofill);
+  }, [tickets, creating]);
+
   if (loading) return (
     <GLoader message="Cargando tickets..." />
   );
@@ -77,10 +103,24 @@ export default function TicketsTab({ evento }) {
             Define las boletas que vendes. Precios, cupos, Early Bird, zonas de acceso.
           </p>
         </div>
-        <button onClick={() => setCreating(v => !v)} className="btn-gradient btn-sm">
-          <PlusIcon className="w-3.5 h-3.5" />
-          Nuevo ticket
-        </button>
+        <div className="flex items-center gap-2.5 flex-wrap">
+          <button
+            type="button"
+            onClick={() => window.dispatchEvent(new CustomEvent('gestbot:abrir', {
+              detail: {
+                contexto: 'boleta',
+                seccion: 'Entradas y dinero · Boletas y diseño',
+              },
+            }))}
+            className="gk-btn !py-2 !px-4 !min-h-[40px] !text-[14px]"
+          >
+            ✦ Diseñar / crear con GestBot
+          </button>
+          <button onClick={() => setCreating(v => !v)} className="btn-gradient btn-sm">
+            <PlusIcon className="w-3.5 h-3.5" />
+            Nuevo ticket
+          </button>
+        </div>
       </div>
 
       {creating && (
@@ -97,11 +137,12 @@ export default function TicketsTab({ evento }) {
       ) : (
         /* `grid-cols-1` en la base: sin él la columna del teléfono se
            ensanchaba hasta el nombre más largo y el borrar quedaba fuera. */
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 xl:gap-4">
           {tickets.map(t => (
             <TicketCard
               key={t.id}
               slug={evento.slug}
+              eventoTitulo={evento.titulo}
               ticket={t}
               isEditing={editing === t.id}
               onStartEdit={() => setEditing(t.id)}
@@ -110,17 +151,26 @@ export default function TicketsTab({ evento }) {
               onAccesoGuardado={reload}
               onDelete={() => onBorrar(t)}
               onToggleActivo={() => toggleActivo(t)}
+              onEditDesign={() => setDisenando(t)}
             />
           ))}
         </div>
       )}
+
+      <TicketDesignStudioModal
+        abierto={Boolean(disenando)}
+        ticket={disenando}
+        eventoTitulo={evento.titulo}
+        onClose={() => setDisenando(null)}
+        onGuardar={guardarDiseno}
+      />
     </div>
   );
 }
 
 /* ─────────── Card individual ─────────── */
 
-function TicketCard({ ticket, slug, isEditing, onStartEdit, onCancelEdit, onSave, onDelete, onToggleActivo, onAccesoGuardado }) {
+function TicketCard({ ticket, slug, eventoTitulo, isEditing, onStartEdit, onCancelEdit, onSave, onDelete, onToggleActivo, onAccesoGuardado, onEditDesign }) {
   if (isEditing) {
     return (
       <div className="sm:col-span-2">
@@ -156,10 +206,41 @@ function TicketCard({ ticket, slug, isEditing, onStartEdit, onCancelEdit, onSave
   const deActividades = ticket.sesiones || [];
 
   return (
-    <div className={`min-w-0 rounded-3xl border bg-surface/40 p-5 group transition-all hover:border-border-2
-      ${ticket.activo ? 'border-border' : 'border-border/40 opacity-60'}
+    <div className={`min-w-0 rounded-3xl border bg-surface p-5 group transition-all hover:border-border-2 shadow-card space-y-4
+      ${ticket.activo ? 'border-border' : 'border-border/40 opacity-65'}
     `}>
-      <div className="flex items-start justify-between gap-3 mb-3">
+      {/* Diseño visual real de la boleta (editable manualmente o vía GestBot/MCP) */}
+      <TicketDesignCard ticket={ticket} eventoTitulo={eventoTitulo} compacto />
+
+      <div className="flex items-center justify-between gap-2 flex-wrap">
+        <div className="flex items-center gap-2 flex-wrap">
+          <button
+            type="button"
+            onClick={onEditDesign}
+            className="rounded-full bg-surface-2 hover:bg-surface-3 border border-border px-3.5 py-1.5 text-[13.5px] font-semibold text-text-1 transition-colors"
+          >
+            Editar diseño
+          </button>
+          <button
+            type="button"
+            onClick={() => window.dispatchEvent(new CustomEvent('gestbot:abrir', {
+              detail: {
+                contexto: 'diseno_boleta',
+                ticketId: ticket.id,
+                ticketNombre: ticket.nombre,
+                seccion: `Diseño de boleta · ${ticket.nombre}`,
+                promptSugerido: `Cambia el diseño de la boleta "${ticket.nombre}" a estilo oscuro elegante con metal oro.`,
+              },
+            }))}
+            className="rounded-full bg-[#FFF3CE] dark:bg-[#FFDB65]/18 border border-[#D6A526]/40 px-3.5 py-1.5 text-[13.5px] font-semibold text-[#715912] dark:text-[#FFE48A] hover:brightness-95 transition-all"
+          >
+            ✦ IA / MCP
+          </button>
+        </div>
+        <span className="text-[12.5px] text-text-3 font-medium">Editable manual y MCP</span>
+      </div>
+
+      <div className="flex items-start justify-between gap-3">
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2">
             <h3 className="text-lg font-semibold text-text-1 truncate">{ticket.nombre}</h3>

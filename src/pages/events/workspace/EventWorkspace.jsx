@@ -11,10 +11,8 @@ import ErrorBoundary from '../../../components/ui/ErrorBoundary.jsx';
 import GestekMark from '../../../components/layout/GestekMark.jsx';
 import TopBar from '../../../components/layout/TopBar.jsx';
 import MobileBottomNav from '../../../components/ui/MobileBottomNav.jsx';
-import PerspectiveSwitcher from '../../../components/ui/PerspectiveSwitcher.jsx';
 import {
   PERSPECTIVAS_EVENTO,
-  perspectivasDisponibles,
   guardarUltimaPerspectiva,
   filtrarTabsPorModalidad,
 } from '../../../app/navigation.config.js';
@@ -22,7 +20,6 @@ import { useI18n } from '../../../context/I18nContext.jsx';
 
 import ResumenSection from './ResumenSection.jsx';
 import CasoExitoSection, { esSoporteDelEvento } from './CasoExitoSection.jsx';
-import GestbotSidebar from '../../../components/agente/GestbotSidebar.jsx';
 
 /* Carga diferida (lazy) por sección: divide el chunk de 1 MB de EventWorkspace
    en módulos bajo demanda para arranque rápido en móvil. */
@@ -526,11 +523,6 @@ export default function EventWorkspace() {
     catch (e) { toastErr(e.response?.data?.error || e.message); setWorking(false); }
   };
 
-  const perspectivas = useMemo(
-    () => perspectivasDisponibles({ soyOwner: mandaTodo, permisos }),
-    [mandaTodo, permisos],
-  );
-
   const cambiarPerspectiva = useCallback((nueva) => {
     if (!evento) return;
     guardarUltimaPerspectiva(evento.id, nueva);
@@ -602,56 +594,74 @@ export default function EventWorkspace() {
         Organizador
       </div>
 
-      {/* Secciones del evento */}
+      {/* Secciones del evento agrupadas en 3 bloques claros con alto contraste */}
       <nav className="flex-1 overflow-y-auto no-scrollbar space-y-1 py-0.5">
-        {secciones.map(s => {
+        {secciones.map((s, idx) => {
           const act = s.id === seccion?.id;
           const Icon = s.icon;
+          const grupoHeader = idx === 0 ? 'Diseño y ventas'
+            : s.id === 'actividades' ? 'Experiencia'
+            : s.id === 'equipo' ? 'Operación'
+            : null;
           return (
-            <button
-              key={s.id}
-              type="button"
-              title={t(s.label)}
-              onClick={() => irA(s.id)}
-              className={`w-full flex items-center gap-3.5 px-3 py-2.5 min-h-[43px] rounded-[15px] text-[14px] transition-all text-left
-                          ${act
-                            ? 'bg-surface text-text-1 font-semibold shadow-[0_2px_8px_rgba(0,0,0,0.07)] dark:bg-white/15 dark:text-white'
-                            : 'text-text-2 font-medium hover:bg-surface/65 hover:text-text-1 dark:hover:bg-white/10'}`}
-            >
-              <Icon className="w-[19px] h-[19px] shrink-0" />
-              <span className="gk-rail-text truncate">{t(s.label)}</span>
-            </button>
+            <div key={s.id}>
+              {grupoHeader && (
+                <div className="gk-rail-text px-3 pt-2.5 pb-1 text-[11.5px] font-bold uppercase tracking-[0.09em] text-text-3">
+                  {grupoHeader}
+                </div>
+              )}
+              <button
+                type="button"
+                title={t(s.label)}
+                onClick={() => irA(s.id)}
+                className={`gk-rail-item w-full flex items-center gap-3.5 px-3 py-2.5 min-h-[44px] rounded-[15px] text-[15px] font-medium text-left ${
+                  act ? 'gk-rail-item-active' : ''
+                }`}
+              >
+                <Icon className="w-[20px] h-[20px] shrink-0" />
+                <span className="gk-rail-text truncate">{t(s.label)}</span>
+              </button>
+            </div>
           );
         })}
 
-        <div className="gk-rail-text px-3 pt-3 pb-1 text-[11px] font-bold uppercase tracking-[0.09em] text-text-3">
+        <div className="gk-rail-text px-3 pt-3 pb-1 text-[11.5px] font-bold uppercase tracking-[0.09em] text-text-3">
           Mi espacio
         </div>
-        <Link to="/inicio" className="w-full flex items-center gap-3.5 px-3 py-2.5 min-h-[42px] rounded-[15px] text-[14px] font-medium text-text-2 hover:bg-surface/65 hover:text-text-1 transition-all">
-          <HomeIcon className="w-[19px] h-[19px] shrink-0" />
+        <Link to="/inicio" className="gk-rail-item w-full flex items-center gap-3.5 px-3 py-2.5 min-h-[43px] rounded-[15px] text-[15px] font-medium">
+          <HomeIcon className="w-[20px] h-[20px] shrink-0" />
           <span className="gk-rail-text truncate">Dashboard</span>
         </Link>
-        <Link to="/modulos" className="w-full flex items-center gap-3.5 px-3 py-2.5 min-h-[42px] rounded-[15px] text-[14px] font-medium text-text-2 hover:bg-surface/65 hover:text-text-1 transition-all">
-          <SparkIcon className="w-[19px] h-[19px] shrink-0" />
+        <Link to="/modulos" className="gk-rail-item w-full flex items-center gap-3.5 px-3 py-2.5 min-h-[43px] rounded-[15px] text-[15px] font-medium">
+          <SparkIcon className="w-[20px] h-[20px] shrink-0" />
           <span className="gk-rail-text truncate">Todos los módulos</span>
         </Link>
-        <Link to="/eventos" className="w-full flex items-center gap-3.5 px-3 py-2.5 min-h-[42px] rounded-[15px] text-[14px] font-medium text-text-2 hover:bg-surface/65 hover:text-text-1 transition-all">
-          <TicketIcon className="w-[19px] h-[19px] shrink-0" />
+        <Link to="/eventos" className="gk-rail-item w-full flex items-center gap-3.5 px-3 py-2.5 min-h-[43px] rounded-[15px] text-[15px] font-medium">
+          <TicketIcon className="w-[20px] h-[20px] shrink-0" />
           <span className="gk-rail-text truncate">Mis eventos</span>
         </Link>
       </nav>
 
-      {/* Pie: fijar menú */}
+      {/* Pie: soporte + fijar menú */}
       <div className="pt-2 mt-2 border-t border-border space-y-1">
+        <button
+          type="button"
+          onClick={() => window.dispatchEvent(new CustomEvent('gestek:abrir-soporte', { detail: { asunto: `Soporte · ${evento.titulo}` } }))}
+          title="Buzón de soporte y solicitudes"
+          className="gk-rail-item w-full flex items-center gap-3.5 px-3 py-2.5 min-h-[43px] rounded-[14px] text-[14.5px] font-medium"
+        >
+          <ChatIcon className="w-[20px] h-[20px] shrink-0" />
+          <span className="gk-rail-text">Soporte</span>
+        </button>
         {!esMovil && (
           <button
             type="button"
             onClick={toggleRailPin}
             aria-pressed={railPinned}
             title={railPinned ? 'Contraer menú' : 'Fijar menú'}
-            className="w-full flex items-center gap-3.5 px-3 py-2.5 min-h-[42px] rounded-[14px] text-[14px] font-medium text-text-2 hover:bg-surface/70 hover:text-text-1 transition-colors"
+            className="gk-rail-item w-full flex items-center gap-3.5 px-3 py-2.5 min-h-[43px] rounded-[14px] text-[14.5px] font-medium"
           >
-            <svg className="w-[19px] h-[19px] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.7}><rect x="3" y="3" width="18" height="18" rx="3" /><path d="M9 3v18" /></svg>
+            <svg className="w-[20px] h-[20px] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.7}><rect x="3" y="3" width="18" height="18" rx="3" /><path d="M9 3v18" /></svg>
             <span className="gk-rail-text">{railPinned ? 'Contraer menú' : 'Fijar menú'}</span>
           </button>
         )}
@@ -685,8 +695,8 @@ export default function EventWorkspace() {
 
       <div className={`min-h-screen flex flex-col transition-[margin-left] duration-300 ease-out ${railPinned ? 'lg:ml-[258px]' : 'lg:ml-[92px]'}`}>
         <TopBar onMenu={() => setDrawer(true)} eventoContexto={evento} perspectivaActual="admin" />
-        <main className="relative flex-1 px-4 sm:px-7 lg:px-9 pb-10">
-          <div className="relative z-10 w-full max-w-[1340px] mx-auto space-y-6 cristal-has-bottom-nav">
+        <main className="relative flex-1 px-4 sm:px-6 lg:px-8 pb-14">
+          <div className="relative z-10 w-full max-w-[1920px] mx-auto space-y-6 cristal-has-bottom-nav">
 
             {/* Lo que se está viendo salió de una copia guardada.
                 Se dice arriba del todo y con la hora: quien está en la puerta
@@ -726,24 +736,28 @@ export default function EventWorkspace() {
                   {seccion?.id === 'resumen' ? evento.titulo : (seccion?.label ? t(seccion.label) : evento.titulo)}
                 </h1>
               </div>
-              <div className="flex items-center gap-2 flex-wrap">
+              <div className="flex items-center gap-2.5 flex-wrap">
+                <button
+                  type="button"
+                  onClick={() => window.dispatchEvent(new CustomEvent('gestbot:abrir', {
+                    detail: {
+                      seccion: `${seccion?.label || 'Evento'} · ${tabActivo?.label || 'Resumen'}`,
+                    },
+                  }))}
+                  className="gk-btn gk-btn-gold !py-2 !px-4 !min-h-[40px] !text-[14px]"
+                >
+                  ✦ GestBot IA
+                </button>
                 {evento.page_json?.modulos && (
                   <button
                     type="button"
                     onClick={() => setMostrarTodosModulos((v) => !v)}
-                    className="btn-secondary btn-sm"
+                    className="gk-btn !py-2 !px-4 !min-h-[40px] !text-[14px]"
                   >
                     {mostrarTodosModulos ? 'Vista por modalidad' : 'Todos los módulos'}
                   </button>
                 )}
-                <PerspectiveSwitcher
-                  actual="admin"
-                  disponibles={perspectivas}
-                  slug={evento.slug}
-                  onChange={cambiarPerspectiva}
-                  onCopyLink={(_url, p) => success(`Enlace directo de ${p.label} copiado`)}
-                />
-                <a href={`/explorar/${evento.slug}`} target="_blank" rel="noreferrer" className="btn-secondary btn-sm">
+                <a href={`/explorar/${evento.slug}`} target="_blank" rel="noreferrer" className="gk-btn !py-2 !px-4 !min-h-[40px] !text-[14px]">
                   <EyeIcon className="w-4 h-4" /> Ver sitio público
                 </a>
                 {/* Publicar va con `publicar_evento`, no con ser el dueño.
@@ -758,18 +772,20 @@ export default function EventWorkspace() {
               </div>
             </header>
 
-            {/* Sub-tabs de la sección */}
+            {/* Sub-tabs de la sección en píldoras Cristal A limpias y legibles */}
             {seccion && seccion.tabs.length > 1 && (
-              <div className="flex gap-1 overflow-x-auto no-scrollbar border-b border-border -mx-4 px-4 sm:mx-0 sm:px-0">
+              <div className="flex gap-1.5 overflow-x-auto no-scrollbar pb-2 border-b border-border -mx-4 px-4 sm:mx-0 sm:px-0">
                 {seccion.tabs.map(tab => (
                   <button
                     key={tab.id}
                     onClick={() => irA(seccion.id, tab.id)}
-                    className={`relative shrink-0 whitespace-nowrap px-4 py-2.5 text-[14px] font-medium transition-colors
-                                ${tabActivo?.id === tab.id ? 'text-text-1' : 'text-text-3 hover:text-text-2'}`}
+                    className={`relative shrink-0 whitespace-nowrap px-4 py-2 rounded-full text-[15px] font-medium transition-all ${
+                      tabActivo?.id === tab.id
+                        ? 'bg-[#141417] text-white dark:bg-[#FFDB65] dark:text-[#141417] font-semibold shadow-sm'
+                        : 'text-text-2 hover:text-text-1 hover:bg-surface-2/80'
+                    }`}
                   >
                     {t(tab.label)}
-                    {tabActivo?.id === tab.id && <span className="absolute inset-x-3 -bottom-px h-0.5 rounded-full bg-accent" />}
                   </button>
                 ))}
               </div>

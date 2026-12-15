@@ -9,6 +9,8 @@ import PublicLayout from './components/layout/PublicLayout.jsx';
 import AppLayout from './components/layout/AppLayout.jsx';
 import CommandPalette from './components/layout/CommandPalette.jsx';
 import EstudioEstiloModal from './components/cristal/EstudioEstiloModal.jsx';
+import GestBotContextualDrawer from './components/agente/GestBotContextualDrawer.jsx';
+import SoporteModal from './components/soporte/SoporteModal.jsx';
 import ErrorBoundary from './components/ui/ErrorBoundary.jsx';
 import LandingHomePage from './pages/public/LandingHomePage.jsx';
 import AuthPage from './pages/AuthPage.jsx';
@@ -243,6 +245,8 @@ export default function App() {
           </ErrorBoundary>
           <CommandPalette />
           <EstudioEstiloModal />
+          <GestBotContextualDrawer />
+          <SoporteModal />
           <ConfirmHost />
         </AuthProvider>
       </ToastProvider>
