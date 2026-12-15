@@ -11,6 +11,7 @@ import { gastronomiaApi } from '../../api/gastronomia.js';
 import { useSondeo } from '../../hooks/useSondeo.js';
 import { useToast } from '../../context/ToastContext.jsx';
 import GLoader from '../../components/ui/GLoader.jsx';
+import { descargarCsv } from '../../lib/exportarCsv.js';
 
 const cop = (n) => `$${Number(n || 0).toLocaleString('es-CO')}`;
 
@@ -479,7 +480,35 @@ export default function CocinaPosWorkspace({ evento, vista = 'tablero' }) {
 
           {/* Arqueo diario separado de inscripción */}
           <div className="cristal-surface p-5 space-y-3">
-            <h2 className="text-lg font-bold">Arqueo y cierre diario</h2>
+            <div className="flex items-center justify-between gap-2 flex-wrap">
+              <h2 className="text-lg font-bold">Arqueo y cierre diario</h2>
+              {arqueo?.resumen && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const r = arqueo.resumen;
+                    const filas = [
+                      { concepto: 'Ventas netas del local', valor: Number(r.ventas_netas_cop || 0), detalle: localActual.nombre },
+                      { concepto: 'Pedidos por app', valor: Number(r.por_canal?.app || 0), detalle: 'Canal app' },
+                      { concepto: 'Ventas en mostrador', valor: Number(r.por_canal?.mostrador || 0), detalle: 'Canal mostrador' },
+                      { concepto: 'Cobros en efectivo', valor: Number(r.por_medio?.efectivo || 0), detalle: 'Medio efectivo' },
+                      { concepto: 'Cobros por datáfono', valor: Number(r.por_medio?.datafono || 0), detalle: 'Medio datáfono' },
+                      { concepto: 'Cobros pasarela local (Wompi/MP)', valor: Number(r.por_medio?.wompi || 0) + Number(r.por_medio?.mercadopago || 0), detalle: 'Dinero directo al local' },
+                      { concepto: 'Tarifa inscripción punto (aparte)', valor: Number(r.inscripcion?.tarifa_cop || 0), detalle: r.inscripcion?.pagada ? 'Pagada' : 'Pendiente' },
+                    ];
+                    descargarCsv(`arqueo-${evento.slug}-${localActual.punto_codigo || 'local'}.csv`, [
+                      { key: 'concepto', label: 'Concepto' },
+                      { key: 'valor', label: 'Valor COP' },
+                      { key: 'detalle', label: 'Detalle' },
+                    ], filas);
+                    success('Arqueo diario exportado en CSV.');
+                  }}
+                  className="btn-secondary btn-sm"
+                >
+                  Exportar CSV
+                </button>
+              )}
+            </div>
             {arqueo?.resumen ? (
               <div className="space-y-2.5 text-[14px]">
                 <div className="flex justify-between font-bold text-[18px]">

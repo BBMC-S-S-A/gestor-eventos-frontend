@@ -5,6 +5,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { operacionApi } from '../../api/operacion.js';
 import { useToast } from '../../context/ToastContext.jsx';
 import GLoader from '../../components/ui/GLoader.jsx';
+import { descargarCsv } from '../../lib/exportarCsv.js';
 
 export default function OperacionStaffSection({ evento }) {
   const { success, error } = useToast();
@@ -97,6 +98,36 @@ export default function OperacionStaffSection({ evento }) {
     }
   };
 
+  const exportarCierreCsv = () => {
+    const filas = [
+      ...(activos || []).map((a) => ({
+        tipo: 'Activo',
+        codigo: a.serial || a.codigo_serie || '',
+        nombre: a.nombre,
+        sector: a.sector || '',
+        estado: a.estado,
+        detalle: a.custodio_nombre ? `Custodio: ${a.custodio_nombre}` : (a.nota_novedad || 'En bodega'),
+      })),
+      ...(suministros || []).map((s) => ({
+        tipo: 'Suministro',
+        codigo: s.unidad || 'lote',
+        nombre: s.nombre,
+        sector: s.sector || '',
+        estado: Number(s.cantidad_entregada || 0) >= Number(s.cantidad_total || 0) ? 'completado' : 'abierto',
+        detalle: `${s.cantidad_entregada || 0} / ${s.cantidad_total || 0} ${s.unidad || ''}`,
+      })),
+    ];
+    descargarCsv(`cierre-operacion-${evento.slug || evento.id}.csv`, [
+      { key: 'tipo', label: 'Tipo' },
+      { key: 'codigo', label: 'Serial / Unidad' },
+      { key: 'nombre', label: 'Nombre' },
+      { key: 'sector', label: 'Sector' },
+      { key: 'estado', label: 'Estado' },
+      { key: 'detalle', label: 'Detalle / Custodio' },
+    ], filas);
+    success('Reporte de cierre operativo exportado en CSV.');
+  };
+
   if (activos === null) return <GLoader message="Cargando operación de campo…" />;
 
   return (
@@ -116,6 +147,13 @@ export default function OperacionStaffSection({ evento }) {
               Activos registrados: <b>{cierre.total_activos}</b> · Sin devolver: <b>{cierre.activos_sin_devolver}</b> · Con novedad: <b>{cierre.activos_con_novedad}</b> · Lotes de suministro abiertos: <b>{cierre.suministros_abiertos}</b>
             </p>
           </div>
+          <button
+            type="button"
+            onClick={exportarCierreCsv}
+            className="btn-secondary btn-sm"
+          >
+            Exportar cierre CSV
+          </button>
         </div>
       )}
 

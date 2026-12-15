@@ -1,6 +1,7 @@
 /* Gestbot — sección dedicada. */
 
 import { useState, useRef, useEffect, useCallback } from 'react';
+import { Link } from 'react-router-dom';
 import Icono from '../../components/ui/Iconos.jsx';
 import Criatura from '../../components/agente/Criatura.jsx';
 import MonitorGestbot from '../../components/agente/MonitorGestbot.jsx';
@@ -19,11 +20,15 @@ const SALUDO = {
   content: '¡Hola! Soy Gestbot. Puedo crear y publicar eventos, armar boletas, ver ventas, gestionar tu equipo y hasta leer un PDF o fotos para armar el evento. ¿En qué trabajamos?',
 };
 const SUGERENCIAS = [
-  '¿Qué eventos tengo?',
-  'Crea un evento llamado "Demo" para el próximo viernes 7pm',
-  'Analiza este PDF y crea el evento',
-  'Muéstrame mis recordatorios',
+  '¿Qué eventos tengo y en qué estado están?',
+  'Resume el arqueo POS y pedidos de mi plazoleta gastronómica',
+  'Revisa la custodia de activos y pendientes de cierre operativo',
+  'Prepara un borrador de acta arbitral para la final del torneo',
+  'Ayúdame a configurar el mapa dual 2D y modelo 3D .glb del recinto',
+  'Publicar mi evento y activar recuperación de compra CU10',
 ];
+const PATRON_SENSIBLE = /\b(publicar|eliminar|borrar|anular|reembols|marcar.*pagad|cerrar\s+caja|despublicar)\b/i;
+const PASOS_CONTROL = ['Leer', 'Preparar', 'Validar', 'Aprobar'];
 const FASES = [
   'Interpretando la información…',
   'Desarrollando el modelo…',
@@ -51,6 +56,8 @@ function cargarConvs() {
 export default function GestbotPage() {
   const [disponible, setDisp]   = useState(null);
   const [provider, setProvider] = useState(null);
+  const [llavePropia, setLlavePropia] = useState(false);
+  const [pendienteAprobar, setPendienteAprobar] = useState(null);
   const [convs, setConvs]       = useState(cargarConvs);
   const [activa, setActiva]     = useState(() => cargarConvs()[0].id);
   const [input, setInput]       = useState('');
@@ -69,8 +76,12 @@ export default function GestbotPage() {
 
   useEffect(() => {
     agenteApi.estado()
-      .then(r => { setDisp(!!r.disponible); setProvider(r.provider || null); })
-      .catch(() => setDisp(false));
+      .then(r => {
+        setDisp(!!r.disponible);
+        setProvider(r.provider || null);
+        setLlavePropia(Boolean(r.llave_propia));
+      })
+      .catch(() => { /* si no responde el estado, se muestra el acceso a configurar llave BYO */ setDisp(false); });
   }, []);
 
   useEffect(() => {
@@ -91,9 +102,17 @@ export default function GestbotPage() {
     setConvs(cs => cs.map(c => c.id === id ? { ...c, ...(typeof patch === 'function' ? patch(c) : patch) } : c));
   }, []);
 
-  const enviar = useCallback(async (texto) => {
+  const enviar = useCallback(async (texto, { aprobado = false } = {}) => {
     const msg = (texto ?? input).trim();
     if ((!msg && adjuntos.length === 0) || cargando) return;
+    if (!aprobado && PATRON_SENSIBLE.test(msg)) {
+      setPendienteAprobar({
+        texto: msg,
+        resumen: 'Esta orden puede publicar, modificar estados o ejecutar un cierre con efecto inmediato.',
+      });
+      return;
+    }
+    setPendienteAprobar(null);
     setInput('');
     setForm(null);
     const archivos = adjuntos.map(a => ({ nombre: a.nombre, tipo: a.tipo, datos: a.datos }));
@@ -181,11 +200,18 @@ export default function GestbotPage() {
 
   if (disponible === false) {
     return (
-      <div className="max-w-xl mx-auto mt-10 text-center space-y-4">
-        <div className="flex justify-center"><Criatura mood="error" size={150} /></div>
-        <h1 className="text-2xl font-display font-bold text-text-1">Gestbot no está activo</h1>
-        <p className="text-text-2">Falta una API key de IA (Groq o Gemini son gratis). Define
-          <code className="text-primary"> GROQ_API_KEY</code> en el <code>.env</code> y reinicia el backend.</p>
+      <div className="max-w-xl mx-auto mt-10 text-center space-y-4 cristal-surface p-8">
+        <div className="flex justify-center"><Criatura mood="error" size={140} /></div>
+        <h1 className="text-2xl font-display font-bold text-text-1">Conecta tu llave IA para usar Gestbot</h1>
+        <p className="text-sm text-text-2">
+          Gestbot funciona con tu propia llave (Anthropic Claude, Groq o Gemini) desde <strong>Ajustes → Conexiones</strong> sin exponer claves globales del servidor.
+        </p>
+        <div className="flex items-center justify-center gap-2.5 pt-2 flex-wrap">
+          <Link to="/ajustes" className="cristal-touch cristal-press rounded-2xl bg-[#FFDB65] text-[#141417] px-5 py-2.5 text-sm font-bold">
+            Conectar mi llave IA (BYO)
+          </Link>
+          <Link to="/inicio" className="btn-secondary btn-sm">Volver al panel</Link>
+        </div>
       </div>
     );
   }
@@ -229,6 +255,19 @@ export default function GestbotPage() {
             <p className={`text-sm font-medium ${cargando ? 'text-primary-light' : mood === 'error' ? 'text-danger' : mood === 'happy' ? 'text-success' : 'text-text-2'}`}>
               {estadoTxt}
             </p>
+            <div className="mt-1.5 flex items-center gap-1.5 flex-wrap">
+              {PASOS_CONTROL.map((paso, idx) => (
+                <span key={paso} className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium ${
+                  pendienteAprobar && idx === 3
+                    ? 'bg-[#FFDB65] text-[#141417] font-bold'
+                    : cargando && idx === 1
+                      ? 'bg-[#141417] text-white'
+                      : 'bg-surface-2 text-text-2 border border-border'
+                }`}>
+                  {idx + 1}. {paso}
+                </span>
+              ))}
+            </div>
             {cargando && (
               <div className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5">
                 {FASES.map((f, i) => (
@@ -239,9 +278,20 @@ export default function GestbotPage() {
               </div>
             )}
           </div>
-          {provider && (
-            <span className="relative text-[10px] uppercase tracking-widest text-text-3 border border-border rounded-full px-2.5 py-1">{provider}</span>
-          )}
+          <div className="relative flex flex-col items-end gap-1.5 shrink-0">
+            {provider && (
+              <span className={`text-[11px] font-semibold rounded-full px-3 py-1 border ${
+                llavePropia
+                  ? 'bg-[#14644E]/15 border-[#14644E]/35 text-[#14644E]'
+                  : 'bg-surface-2 border-border text-text-2'
+              }`}>
+                {llavePropia ? `Tu llave IA (BYO) · ${provider}` : `Motor ${provider}`}
+              </span>
+            )}
+            <Link to="/ajustes" className="text-[11px] text-text-2 hover:text-text-1 underline">
+              {llavePropia ? 'Gestionar llave BYO' : 'Conectar llave propia'}
+            </Link>
+          </div>
 
           {/* #40 · La segunda pantalla, la que sí mira al usuario. La del bot
               se ve por detrás y no enseña nada; ésta lleva idioma y tema, que
@@ -297,6 +347,35 @@ export default function GestbotPage() {
 
           {formActivo && !cargando && (
             <FormAgente form={formActivo} onSubmit={enviarFormulario} onCancel={() => setForm(null)} />
+          )}
+
+          {pendienteAprobar && !cargando && (
+            <div className="cristal-surface border-2 border-[#FFDB65] p-4 space-y-3 animate-scale-in">
+              <div className="flex items-center justify-between gap-2">
+                <span className="rounded-full bg-[#FFDB65] text-[#141417] px-2.5 py-0.5 text-[11px] font-bold">
+                  Paso 4 · Aprobar acción sensible
+                </span>
+                <span className="text-[11px] text-text-2">Sin tu confirmación no se aplica ningún cambio</span>
+              </div>
+              <p className="text-sm font-semibold text-text-1">«{pendienteAprobar.texto}»</p>
+              <p className="text-xs text-text-2">{pendienteAprobar.resumen}</p>
+              <div className="flex items-center gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() => enviar(pendienteAprobar.texto, { aprobado: true })}
+                  className="cristal-touch cristal-press rounded-2xl bg-[#14644E] text-white px-4 py-2 text-xs font-bold"
+                >
+                  Aprobar y ejecutar
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPendienteAprobar(null)}
+                  className="rounded-2xl border border-border px-4 py-2 text-xs font-semibold text-text-2 hover:text-text-1"
+                >
+                  Cancelar
+                </button>
+              </div>
+            </div>
           )}
 
           {mensajes.length === 1 && !cargando && !formActivo && (

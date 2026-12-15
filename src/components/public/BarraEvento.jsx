@@ -117,6 +117,19 @@ export default function BarraEvento({ actual, evento: eventoProp = null }) {
               </Link>
             );
           })}
+          <Link
+            to={`/explorar/${slug}/gastronomia`}
+            aria-current={actual === 'gastronomia' ? 'page' : undefined}
+            className="cristal-press inline-flex items-center gap-1.5 rounded-2xl border border-border-1 bg-surface px-3.5 py-1.5 text-[13px] font-semibold text-text-1 hover:bg-surface-2"
+          >
+            Plazoleta POS
+          </Link>
+          <Link
+            to={`/e/${slug}`}
+            className="cristal-press inline-flex items-center gap-1.5 rounded-2xl bg-[#FFDB65] px-3.5 py-1.5 text-[13px] font-bold text-[#141417]"
+          >
+            App Visitante
+          </Link>
         </nav>
       )}
     </header>

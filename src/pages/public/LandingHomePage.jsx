@@ -52,6 +52,7 @@ export default function LandingHomePage() {
     <>
       <Hero />
       <FranjaConfianza />
+      <EcosistemaCristal />
       <Problema />
       <VideoBot />
       <CadenaCasos />
@@ -76,23 +77,30 @@ function Hero() {
       }} />
       <div ref={ref} className="relative max-w-6xl mx-auto grid lg:grid-cols-[1fr_1.05fr] gap-10 lg:gap-14 items-center">
         <div className={`text-center lg:text-left ${aparece(visible)}`}>
-          <p className="text-xs sm:text-sm text-primary font-semibold tracking-[0.3em] uppercase">GESTEK</p>
-          <h1 className="mt-4 text-4xl sm:text-5xl lg:text-6xl font-bold font-display tracking-tight leading-[1.05]">
-            <span className="bg-gradient-to-br from-text-1 via-primary-light to-accent-light bg-clip-text text-transparent">
+          <p className="inline-flex items-center gap-2 rounded-full cristal-glass px-3.5 py-1 text-xs font-semibold tracking-wider uppercase text-text-1">
+            <span className="h-2 w-2 rounded-full bg-[#FFDB65]" />
+            GESTEK · Cristal A
+          </p>
+          <h1 className="mt-4 text-4xl sm:text-5xl lg:text-6xl font-bold font-display tracking-tight leading-[1.04]">
+            <span className="text-text-1">
               {t('La infraestructura de software para tu evento')}
             </span>
           </h1>
           <p className="mt-5 text-lg sm:text-xl text-text-2 leading-relaxed max-w-xl mx-auto lg:mx-0">
-            {t('Boletería, registro, puerta, agenda y equipo en un solo lugar.')}
+            {t('Boletería, puerta offline, mapa 2D/3D, plazoleta POS, torneos, expositores y GestBot en una sola cuenta.')}
           </p>
           <div className="mt-7 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3">
             <Link to="/cotizar"
-              className="w-full sm:w-auto px-8 py-4 rounded-full text-base font-semibold text-[#15171C] bg-gradient-primary shadow-glow hover:scale-[1.02] active:scale-[0.98] transition-all">
+              className="cristal-press w-full sm:w-auto px-8 py-4 rounded-2xl text-base font-semibold text-[#141417] bg-[#FFDB65] shadow-sm hover:brightness-105 transition-all">
               {t('Cotiza tu evento')}
             </Link>
             <Link to="/register"
-              className="w-full sm:w-auto px-8 py-4 rounded-full text-base font-medium text-text-1 border border-border-2 hover:bg-surface-2 hover:border-text-3 transition-all">
+              className="cristal-press w-full sm:w-auto px-8 py-4 rounded-2xl text-base font-semibold text-white bg-[#141417] hover:opacity-90 transition-all">
               {t('Empieza gratis')}
+            </Link>
+            <Link to="/recuperar-compra"
+              className="cristal-press w-full sm:w-auto px-6 py-4 rounded-2xl text-sm font-medium text-text-2 hover:text-text-1 border border-border-2 bg-surface transition-all">
+              {t('Recuperar mis boletas')}
             </Link>
           </div>
         </div>
@@ -105,6 +113,47 @@ function Hero() {
               <Telefono nombre="puerta-cel" alt={t('Control de ingreso en el celular')} />
             </div>
           </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ─────────── 2B · 6 PERSPECTIVAS CRISTAL A ─────────── */
+const PERSPECTIVAS_LANDING = [
+  { t: 'Producción / Admin', d: 'Panel modular filtrado por modalidad del evento, boletería unificada Wompi/MP y cierre.' },
+  { t: 'Puerta y Aforo offline', d: 'Escáner QR móvil-first con cola local y reconciliación de conflictos sin perder ingresos.' },
+  { t: 'Gastronomía y POS', d: 'Plazoleta por local con pasarela propia, tablero de cocina en vivo, QR de canje único y arqueo.' },
+  { t: 'Torneos y Jurado', d: 'Llaves, actas arbitrales versionadas, premios con comprobante y pantalla Arena en vivo.' },
+  { t: 'Expositor / Stand', d: 'Ficha autogestionada, citas B2B anti-cruce, escarapela por campo y exportación de leads.' },
+  { t: 'Visitante 2D / 3D', d: 'Pase con Forja Cadena QR, mapa interactivo 2D/3D con rutas en dispositivo y pasaporte.' },
+];
+
+function EcosistemaCristal() {
+  const { t } = useI18n();
+  return (
+    <section className="px-5 sm:px-8 py-10 sm:py-16">
+      <div className="max-w-6xl mx-auto space-y-6">
+        <div className="flex items-end justify-between gap-4 flex-wrap">
+          <div className="max-w-2xl">
+            <span className="inline-block rounded-full bg-[#FFDB65]/40 px-3 py-1 text-xs font-semibold text-[#141417]">
+              {t('Una cuenta · 6 perspectivas')}
+            </span>
+            <h2 className="mt-2 text-2xl sm:text-4xl font-bold font-display tracking-tight text-text-1">
+              {t('Cada rol ve exactamente lo que necesita operar')}
+            </h2>
+          </div>
+          <Link to="/explorar" className="cristal-press rounded-2xl border border-border-2 bg-surface px-5 py-2.5 text-sm font-semibold text-text-1">
+            {t('Explorar eventos')} →
+          </Link>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {PERSPECTIVAS_LANDING.map((item) => (
+            <div key={item.t} className="cristal-surface p-5 space-y-1.5">
+              <h3 className="text-base font-bold text-text-1">{t(item.t)}</h3>
+              <p className="text-sm text-text-2 leading-relaxed">{t(item.d)}</p>
+            </div>
+          ))}
         </div>
       </div>
     </section>

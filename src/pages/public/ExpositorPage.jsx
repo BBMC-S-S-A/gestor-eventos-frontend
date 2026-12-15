@@ -10,6 +10,7 @@ import Icono from '../../components/ui/Iconos.jsx';
 import Spinner from '../../components/ui/Spinner.jsx';
 import Volver from '../../components/ui/Volver.jsx';
 import { mensajePublico } from '../../lib/mensajeDeError.js';
+import { descargarCsv } from '../../lib/exportarCsv.js';
 
 /* Página pública /expositor/:codigo
    La empresa que compró una boleta-Stand edita su propia ficha con el código
@@ -108,10 +109,17 @@ export default function ExpositorPage() {
 
   return (
     <section className="px-5 py-10 max-w-2xl mx-auto animate-[fadeUp_0.4s_ease_both]">
-      <div className="mb-5">
-        <p className="text-xs uppercase tracking-widest text-text-3 font-semibold mb-1">Tu stand en {ev.titulo}</p>
-        <h1 className="text-2xl sm:text-3xl font-bold font-display tracking-tight text-text-1">{f.nombre || 'Tu expositor'}</h1>
-        <p className="text-sm text-text-2 mt-1">Gestiona tu ficha, da puntos a los asistentes y entrega tus premios.</p>
+      <div className="mb-5 flex items-start justify-between gap-3 flex-wrap">
+        <div>
+          <p className="text-xs uppercase tracking-widest text-text-3 font-semibold mb-1">Tu stand en {ev.titulo}</p>
+          <h1 className="text-2xl sm:text-3xl font-bold font-display tracking-tight text-text-1">{f.nombre || 'Tu expositor'}</h1>
+          <p className="text-sm text-text-2 mt-1">Gestiona tu ficha, da puntos a los asistentes y entrega tus premios.</p>
+        </div>
+        {ev.slug && (
+          <Link to={`/e/${ev.slug}/stand`} className="cristal-touch inline-flex items-center rounded-2xl border border-border-1 bg-surface px-3.5 py-2 text-xs font-semibold text-text-1 hover:bg-surface-2">
+            Espacio completo de Stand ↗
+          </Link>
+        )}
       </div>
 
       <div className="flex items-center gap-1 bg-surface-2 border border-border rounded-xl p-1 mb-6 w-fit">
@@ -320,9 +328,23 @@ function ContactosTab({ codigo }) {
 
   return (
     <div className="space-y-3">
-      <p className="text-xs text-text-3">
-        {contactos.length} {contactos.length === 1 ? 'persona' : 'personas'} pasaron por tu stand.
-      </p>
+      <div className="flex items-center justify-between gap-2 flex-wrap">
+        <p className="text-xs text-text-3">
+          {contactos.length} {contactos.length === 1 ? 'persona' : 'personas'} pasaron por tu stand.
+        </p>
+        <button
+          type="button"
+          onClick={() => descargarCsv(`contactos-stand-${codigo}.csv`, [
+            { key: 'nombre', label: 'Nombre' },
+            { key: 'codigo', label: 'Código pase' },
+            { key: 'veces', label: 'Visitas' },
+            { key: 'ultima', label: 'Última visita' },
+          ], contactos)}
+          className="btn-secondary btn-sm"
+        >
+          Exportar CSV
+        </button>
+      </div>
       <ul className="rounded-2xl border border-border bg-surface/40 divide-y divide-border overflow-hidden">
         {contactos.map((c, i) => (
           <li key={c.codigo || i} className="px-4 py-3 flex items-center justify-between gap-3">

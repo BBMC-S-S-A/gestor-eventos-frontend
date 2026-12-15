@@ -46,9 +46,17 @@ export default function MisBoletasPage() {
 
   return (
     <div className="space-y-6 animate-[fadeUp_0.4s_ease_both]">
-      <div>
-        <h1 className="text-3xl sm:text-4xl font-bold font-display text-text-1 tracking-tight">Mis boletas</h1>
-        <p className="text-base text-text-2 mt-1">{boletas.length} boleta{boletas.length !== 1 ? 's' : ''} en total</p>
+      <div className="flex items-end justify-between gap-3 flex-wrap">
+        <div>
+          <h1 className="text-3xl sm:text-4xl font-bold font-display text-text-1 tracking-tight">Mis boletas</h1>
+          <p className="text-base text-text-2 mt-1">{boletas.length} boleta{boletas.length !== 1 ? 's' : ''} en total</p>
+        </div>
+        <Link
+          to="/recuperar-compra"
+          className="cristal-press rounded-2xl border border-border-2 bg-surface px-4 py-2.5 text-sm font-semibold text-text-1 hover:bg-surface-2"
+        >
+          ¿Compraste sin cuenta? Recuperar compra
+        </Link>
       </div>
 
       {boletas.length === 0 ? (

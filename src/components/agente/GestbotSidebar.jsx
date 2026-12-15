@@ -113,18 +113,18 @@ export default function GestbotSidebar({ evento }) {
   return (
     <Link
       to={destino}
-      className="group block rounded-2xl bg-sidebar-2 border border-white/5 p-3 hover:border-accent/40 transition-colors"
+      className="group block rounded-2xl bg-surface-2 border border-border p-3 hover:border-border-2 transition-colors"
       title="Abrir Gestbot"
     >
       {aviso && (
         <div
           key={aviso.id}
-          className="relative mb-2 rounded-xl bg-sidebar-3 border border-white/5 px-3 py-2
+          className="relative mb-2 rounded-xl bg-surface border border-border px-3 py-2
                      animate-[fadeUp_0.45s_cubic-bezier(0.16,1,0.3,1)_both]"
         >
-          <p className="text-[12px] text-slate-200 leading-snug">{aviso.texto}</p>
+          <p className="text-[12px] text-text-1 leading-snug">{aviso.texto}</p>
           {/* El pico del bocadillo, apuntando al bot */}
-          <span className="absolute -bottom-1.5 left-5 w-3 h-3 rotate-45 bg-sidebar-3 border-r border-b border-white/5" />
+          <span className="absolute -bottom-1.5 left-5 w-3 h-3 rotate-45 bg-surface border-r border-b border-border" />
         </div>
       )}
 
@@ -132,7 +132,7 @@ export default function GestbotSidebar({ evento }) {
         <div className="flex-shrink-0 -my-1">
           <Criatura size={44} mood={aviso ? 'talking' : 'happy'} />
         </div>
-        <p className="text-[12.5px] text-slate-400 group-hover:text-white transition-colors leading-tight">
+        <p className="text-[12.5px] text-text-2 group-hover:text-text-1 font-medium transition-colors leading-tight">
           {aviso ? 'Hablar con Gestbot' : 'Gestbot está pendiente de este evento'}
         </p>
       </div>

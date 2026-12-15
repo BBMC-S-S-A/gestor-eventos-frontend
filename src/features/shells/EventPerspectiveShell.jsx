@@ -28,6 +28,7 @@ const AcreditacionSection = lazy(() => import('../../pages/events/workspace/asis
 const CocinaPosWorkspace  = lazy(() => import('../gastronomia/CocinaPosWorkspace.jsx'));
 const JuradoArenaWorkspace = lazy(() => import('../torneos/JuradoArenaWorkspace.jsx'));
 const StandShellWorkspace  = lazy(() => import('../expositores/StandShellWorkspace.jsx'));
+const ColaOfflinePanel     = lazy(() => import('../puerta/ColaOfflinePanel.jsx'));
 
 export default function EventPerspectiveShell({ perspectiva = 'puerta' }) {
   const { slug } = useParams();
@@ -170,17 +171,7 @@ export default function EventPerspectiveShell({ perspectiva = 'puerta' }) {
                   {vista === 'escaner' && <CheckinTab evento={evento} />}
                   {vista === 'aforo' && <AforoSection evento={evento} />}
                   {vista === 'acreditacion' && <AcreditacionSection evento={evento} />}
-                  {vista === 'offline' && (
-                    <div className="cristal-surface p-6 space-y-3">
-                      <h2 className="text-lg font-bold">Cola sin conexión y reconciliación</h2>
-                      <p className="text-sm text-text-2">
-                        Los escaneos tomados sin señal se guardan con <code className="text-xs">operation_id</code> en el dispositivo y se sincronizan contra <code className="text-xs">/eventos/{evento.id}/acceso/sincronizar</code> en orden de secuencia. Los duplicados en dos puertas quedan marcados como conflicto 409 para revisión del jefe de puerta.
-                      </p>
-                      <button type="button" onClick={() => setVista('escaner')} className="btn-primary">
-                        Volver al escáner
-                      </button>
-                    </div>
-                  )}
+                  {vista === 'offline' && <ColaOfflinePanel evento={evento} />}
                 </>
               )}
 

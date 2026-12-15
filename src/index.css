@@ -6,102 +6,59 @@
 
 @layer base {
   :root {
-    --radius: 0.75rem;
-    --sidebar-w: 264px;
+    --radius: 1rem;
+    --sidebar-w: 223px;
 
-    /* La curva con la que se mueve todo lo que responde a un dedo.
-       Sale rapido y frena al final: es como se siente que la pantalla te hizo
-       caso, en vez de que algo tarda. El `ease` del navegador arranca lento,
-       que es justo lo contrario. */
-    --curva-tacto: cubic-bezier(0.2, 0.8, 0.3, 1);
+    /* Curva oficial Cristal A (dic 2026) */
+    --curva-tacto: cubic-bezier(0.16, 0.86, 0.22, 1);
 
-    /* ── Paleta modo CLARO (por defecto) ───────────────────────────
-       Cada color base como "canal R G B" (sin paréntesis), para que
-       Tailwind pueda combinarlo con modificadores de opacidad como
-       bg-primary/10, border-border-2, etc.
-       El modo oscuro se activa con la clase "dark" en <html>. */
-    /* ── DÍA · blancos cálidos, nada de gris azulado ── */
-    /* Bajados un punto respecto al primer día: el anterior (#F4F1E9 de fondo
-       sobre #FBFAF7 de tarjeta) deslumbraba en pantalla grande y, con solo 7
-       puntos entre uno y otro, las tarjetas casi no se despegaban del fondo.
-       Ahora hay 10 puntos de diferencia y el conjunto es papel, no folio
-       recién blanqueado. Sigue siendo cálido: el rojo por delante del azul. */
-    --color-bg         : 235 231 220;  /* #EBE7DC */
-    --color-surface     : 246 243 236;  /* #F6F3EC */
-    --color-surface-2   : 228 223 209;  /* #E4DFD1 */
-    --color-surface-3   : 214 206 186;  /* #D6CEBA */
-    --color-border-rgb  : 33 30 24;
-    --color-text-1      : 21 23 28;     /* #15171C */
-    --color-text-2      : 85 83 77;     /* #55534D */
-    /* #65615A. Era #807B70: 3,41:1 sobre `bg` y 3,16:1 sobre `surface-2`, y
-       con él van casi todas las etiquetas pequeñas. Ahora pasa AA (4,5:1) en
-       los tres fondos: 4,98 en bg, 5,5 en surface y 4,62 en surface-2. */
-    --color-text-3      : 101 97 90;
+    /* ── Paleta oficial CRISTAL A (modo CLARO) ─────────────────────────
+       Fondo #F6F6F7, superficie #FFFFFF, tinta #141417, secundario #626269,
+       oro identidad #FFDB65, autorizado #14644E, incidencia #9D3432.
+       Todos los pares de texto pasan WCAG AA ≥ 4,5:1. */
+    --color-bg         : 246 246 247;  /* #F6F6F7 */
+    --color-surface     : 255 255 255;  /* #FFFFFF */
+    --color-surface-2   : 236 236 240;  /* #ECECF0 */
+    --color-surface-3   : 224 224 230;  /* #E0E0E6 */
+    --color-border-rgb  : 20 20 23;
+    --color-text-1      : 20 20 23;     /* #141417 */
+    --color-text-2      : 72 72 80;     /* #484850 */
+    --color-text-3      : 98 98 105;    /* #626269 — 5,18:1 en surface-2 */
 
-    /* ── Sidebar · la noche identitaria ─────────────────────────────
-       Era EXACTAMENTE la misma en los dos modos (#12100B). En la noche eso
-       está bien: es el fondo de la casa. Sobre papel (#EBE7DC) es un tablón
-       casi negro pegado al lado de la pantalla, y eso es lo que el equipo
-       describió como "demasiado negro en modo claro" (#43).
+    /* Sidebar Cristal A (tinta profunda #141417) */
+    --color-sidebar     : 20 20 23;     /* #141417 */
+    --color-sidebar-2   : 34 34 40;     /* #222228 */
+    --color-sidebar-3   : 48 48 56;     /* #303038 */
 
-       No se abandona la identidad: sigue siendo noche cálida, con el rojo por
-       delante del azul y el mismo latón encima. Sólo se sube tres escalones,
-       lo justo para que se lea como madera oscura y no como un agujero. El
-       texto claro que va encima mantiene 11:1 de contraste, así que no se
-       pierde nada por el camino. En modo oscuro se queda como estaba. */
-    --color-sidebar     : 36 31 22;   /* #241F16 */
-    --color-sidebar-2   : 51 44 32;   /* #332C20 — hover/superficie interna */
-    --color-sidebar-3   : 69 60 43;   /* #453C2B — activo */
+    --color-topbar      : 255 255 255;  /* #FFFFFF */
+    --color-topbar-line : 20 20 23;
+    --topbar-line-alpha : 0.08;
 
-    /* ── Barra superior del panel ───────────────────────────────────
-       Token propio y no `surface` a secas: en la noche esos dos colores se
-       tocan y la barra desaparecía (#42). Ver el bloque de modo oscuro. */
-    --color-topbar      : 246 243 236; /* #F6F3EC — papel, sobre el fondo más apagado */
-    --color-topbar-line : 33 30 24;    /* mismo filo que el resto en día */
-    --topbar-line-alpha : 0.10;
-
-    /* ── Latón · el acento de marca. En día se oscurece para que
-       tenga contraste sobre los fondos claros. ── */
-    --color-primary       : 125 99 22;    /* #7D6316 — oscurecido dos veces: la
-                                             primera para que el texto blanco
-                                             encima pasara 4.5:1, la segunda
-                                             porque al bajar el fondo el latón
-                                             como TEXTO se quedaba en 3.93:1.
-                                             Ahora pasa 4.63:1 en los dos usos */
-    --color-primary-dark  : 107 85 20;    /* #6B5514 */
-    --color-primary-light : 165 129 26;   /* #A5811A */
-    --color-accent         : 201 162 39;  /* #C9A227 */
-    --color-accent-dark    : 138 110 25;  /* #8A6E19 */
-    --color-accent-light   : 165 129 26;  /* #A5811A */
-    --color-success        : 15 138 87;
-    --color-success-light  : 30 163 105;
-    --color-warning         : 190 106 26;  /* naranja tostado, lejos del latón */
+    /* Oro identidad Cristal A (#FFDB65) y primarios AA */
+    --color-primary       : 113 89 18;    /* #715912 — AA con blanco */
+    --color-primary-dark  : 94 74 14;
+    --color-primary-light : 165 129 26;
+    --color-accent         : 255 219 101; /* #FFDB65 — oro Cristal A */
+    --color-accent-dark    : 201 162 39;
+    --color-accent-light   : 255 230 140;
+    --color-success        : 20 100 78;   /* #14644E — autorizado Cristal A */
+    --color-success-light  : 28 134 104;
+    --color-warning         : 190 106 26;
     --color-warning-light   : 216 132 45;
-    --color-danger          : 190 55 48;
-    --color-danger-light    : 214 79 70;
+    --color-danger          : 157 52 50;  /* #9D3432 — incidencia Cristal A */
+    --color-danger-light    : 190 68 64;
 
-    /* ── Texto sobre color y texto dorado ─────────────────────────────
-       El latón (#C9A227) es un relleno, no una tinta: como texto sobre papel
-       daba 2,18:1, y el blanco encima de él 2,42:1. Tailwind lee estos tokens
-       sólo para `text-accent`, `text-accent-light` y `text-primary-light`
-       (ver `textColor` en tailwind.config.js), así que `bg-accent` sigue
-       igual y los 200 textos dorados pasan AA sin tocar ninguna pantalla. */
-    --color-accent-text        : 113 89 18;  /* #715912 — 5,0:1 en surface-2 */
+    --color-accent-text        : 113 89 18;
     --color-accent-light-text  : 113 89 18;
     --color-primary-light-text : 113 89 18;
-    --color-on-accent          : 21 23 28;   /* #15171C sobre latón: 7,4:1 */
-    --color-on-primary         : 255 255 255;/* blanco sobre #7D6316: 5,7:1 */
+    --color-on-accent          : 20 20 23;   /* #141417 sobre #FFDB65: 13,7:1 */
+    --color-on-primary         : 255 255 255;
 
-    /* Estados y marca como TEXTO (UI-04). Los rellenos (`bg-success`,
-       `bg-danger`, `bg-primary`…) siguen con su color; estos sólo los leen
-       las utilidades `text-*` (ver `textColor` en tailwind.config.js). Con los
-       de relleno, «Pagado» o «pendiente» quedaban entre 3,0 y 4,3:1. Medidos
-       en tests/sistemaVisual.test.mjs: ≥ 4,5:1 sobre bg, surface y surface-2. */
-    --color-success-text       : 12 112 70;  /* #0C7046 — 4,61 en surface-2 */
-    --color-warning-text       : 144 81 20;  /* #905114 — 4,68 en surface-2 */
-    --color-danger-text        : 177 51 45;  /* #B1332D — 4,67 en surface-2 */
-    --color-danger-light-text  : 167 62 55;  /* #A73E37 — 4,66 en surface-2 */
-    --color-primary-text       : 119 94 21;  /* #775E15 — 4,64 en surface-2 */
+    --color-success-text       : 20 100 78;  /* #14644E */
+    --color-warning-text       : 144 81 20;
+    --color-danger-text        : 157 52 50;  /* #9D3432 */
+    --color-danger-light-text  : 157 52 50;
+    --color-primary-text       : 113 89 18;
 
     /* ── Estados ──────────────────────────────────────────────────────
        Un único juego para badges, avisos y chips: info, progreso, ok,

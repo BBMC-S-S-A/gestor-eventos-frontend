@@ -9,6 +9,7 @@ import WalletCard from '../../components/public/WalletCard.jsx';
 import { disenoDeEntrada } from '../../lib/paletaEscarapela.js';
 import EscarapelaImprimible, { ESTILOS_DE_IMPRESION } from '../../components/public/EscarapelaImprimible.jsx';
 import Instrucciones from '../../components/public/Instrucciones.jsx';
+import ForjaCadenaQR from '../../components/cristal/ForjaCadenaQR.jsx';
 import GLoader from '../../components/ui/GLoader.jsx';
 import CampoFormulario, { primerFallo } from '../../components/ui/CampoFormulario.jsx';
 import { googleCalendarUrl } from '../../lib/calendario.js';
@@ -267,12 +268,29 @@ export default function MiTicketPage() {
         </p>
       </div>
 
-      {/* QR principal */}
-      <div className="order-[-2] sm:order-none mt-6 sm:mt-8 flex flex-col items-center">
-        <div className="bg-white rounded-3xl p-5 inline-block">
-          <QRCodeSVG value={qrValue} size={220} level="M" includeMargin={false} />
-        </div>
-        <p className="font-mono text-2xl font-bold text-text-1 tabular-nums tracking-widest mt-4">{ticket.codigo}</p>
+      {/* QR principal con Forja Cadena QR Cristal A (audio silenciable + modo rápido en puerta) */}
+      <div className="order-[-2] sm:order-none mt-6 sm:mt-8 w-full max-w-md mx-auto flex flex-col items-center">
+        <ForjaCadenaQR
+          codigo={ticket.codigo}
+          modoRapidoInicial={true}
+          eslabones={[
+            { id: 'registro', label: 'Registro', listo: true },
+            { id: 'pago', label: ticket.estado === 'pagado' || ticket.estado === 'usado' ? 'Pagada' : 'Apartada', listo: ticket.estado !== 'emitido' },
+            { id: 'pase', label: 'Pase QR', listo: true },
+            { id: 'puerta', label: ticket.estado === 'usado' ? 'Ingresó' : 'Puerta', listo: ticket.estado === 'usado' },
+          ]}
+          qrRender={<QRCodeSVG value={qrValue} size={220} level="M" includeMargin={false} />}
+        />
+        {ticket.evento?.slug && (
+          <div className="mt-3 flex justify-center gap-2 flex-wrap">
+            <Link to={`/e/${ticket.evento.slug}`} className="cristal-press rounded-2xl bg-[#FFDB65] text-[#141417] px-4 py-2 text-[13px] font-bold">
+              Abrir App del evento
+            </Link>
+            <Link to={`/explorar/${ticket.evento.slug}/mapa`} className="cristal-press rounded-2xl border border-border-1 bg-surface px-4 py-2 text-[13px] font-semibold text-text-1">
+              Mapa 2D / 3D
+            </Link>
+          </div>
+        )}
         {/* Aquí había un cuarto botón, «Descargar el QR como imagen». Con las
             otras tres arriba eran CUATRO acciones en la misma página para el
             mismo objeto. El QR suelto sigue estando —es lo que se reenvía por

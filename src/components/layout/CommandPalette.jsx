@@ -3,6 +3,7 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { eventosApi } from '../../api/eventos.js';
 import { DESTINOS_ACCESO, SECCIONES_EVENTO } from '../../hooks/useAccesosDirectos.js';
+import { GLOBAL_NAV_ITEMS, LISTA_PERSPECTIVAS } from '../../app/navigation.config.js';
 
 /* ──────────────────────────────────────────────────────────────────
    Paleta de comandos ⌘K — saltar a cualquier parte de GESTEK con el
@@ -57,24 +58,53 @@ export default function CommandPalette() {
     return () => clearTimeout(t);
   }, [open]); // eslint-disable-line
 
-  /* Construye la lista de comandos según el contexto */
+  /* Construye la lista de comandos desde el manifiesto único navigation.config.js */
   const comandos = useMemo(() => {
     const cmds = [];
-    // Navegación global
-    for (const d of DESTINOS_ACCESO) cmds.push({ tipo: 'Ir a', label: d.label, kw: d.kw, run: () => navigate(d.to) });
-    cmds.push({ tipo: 'Acción', label: 'Crear evento', kw: 'nuevo evento', run: () => navigate('/eventos/nuevo') });
-    cmds.push({ tipo: 'Acción', label: 'Explorar vacantes', kw: 'empleo trabajo', run: () => navigate('/vacantes') });
+    const vistos = new Set();
+    const agregar = (cmd) => {
+      const k = `${cmd.tipo}:${cmd.label}`;
+      if (vistos.has(k)) return;
+      vistos.add(k);
+      cmds.push(cmd);
+    };
 
-    // Secciones del evento activo
+    for (const g of GLOBAL_NAV_ITEMS) {
+      agregar({ tipo: 'Ir a', label: g.label, kw: `${g.id} ${g.to}`, run: () => navigate(g.to) });
+    }
+    for (const d of DESTINOS_ACCESO) {
+      agregar({ tipo: 'Ir a', label: d.label, kw: d.kw, run: () => navigate(d.to) });
+    }
+    agregar({ tipo: 'Acción', label: 'Crear evento', kw: 'nuevo evento crear', run: () => navigate('/eventos/nuevo') });
+    agregar({ tipo: 'Acción', label: 'Explorar vacantes', kw: 'empleo trabajo talento', run: () => navigate('/app/explorar?ver=vacantes') });
+    agregar({ tipo: 'Acción', label: 'Recuperar compra (CU10)', kw: 'boletas perdidas recuperar correo', run: () => navigate('/recuperar-compra') });
+    agregar({ tipo: 'Ir a', label: 'Notificaciones', kw: 'avisos alertas campana', run: () => navigate('/notificaciones') });
+    agregar({ tipo: 'Ir a', label: 'Recompensas', kw: 'puntos sellos premios', run: () => navigate('/recompensas') });
+
+    // Secciones y 6 perspectivas del evento activo
+    const evActivo = (eventos || []).find((e) => String(e.id) === String(eventoId)) || null;
     if (eventoId) {
+      if (evActivo?.slug) {
+        for (const p of LISTA_PERSPECTIVAS) {
+          agregar({
+            tipo: 'Perspectiva',
+            label: `${p.label} · ${evActivo.titulo}`,
+            kw: `${p.id} ${p.descripcion} puerta cocina jurado stand visitante`,
+            run: () => navigate(p.id === 'admin' ? `/eventos/${eventoId}` : p.rutaDirecta(evActivo.slug)),
+          });
+        }
+      }
       for (const s of SECCIONES_EVENTO) {
-        cmds.push({ tipo: 'Sección', label: s.label, kw: s.kw, run: () => navigate(`/eventos/${eventoId}${s.q}`) });
+        agregar({ tipo: 'Sección', label: s.label, kw: s.kw, run: () => navigate(`/eventos/${eventoId}${s.q}`) });
       }
     }
 
-    // Ir a un evento concreto
+    // Ir a un evento concreto (y sus accesos rápidos)
     for (const ev of eventos || []) {
-      cmds.push({ tipo: 'Evento', label: ev.titulo, kw: 'abrir evento workspace', run: () => navigate(`/eventos/${ev.id}`) });
+      agregar({ tipo: 'Evento', label: ev.titulo, kw: 'abrir evento workspace', run: () => navigate(`/eventos/${ev.id}`) });
+      if (ev.slug) {
+        agregar({ tipo: 'App', label: `Experiencia visitante · ${ev.titulo}`, kw: 'visitante mapa 3d pase qr', run: () => navigate(`/e/${ev.slug}`) });
+      }
     }
     return cmds;
   }, [eventoId, eventos, navigate]);
@@ -106,7 +136,7 @@ export default function CommandPalette() {
   return (
     <div className="fixed inset-0 z-[10000] flex items-start justify-center pt-[12vh] px-4">
       <div className="absolute inset-0 bg-black/40 backdrop-blur-[2px]" onClick={() => setOpen(false)} />
-      <div className="relative z-10 w-full max-w-xl rounded-2xl border border-border bg-bg shadow-2xl overflow-hidden">
+      <div className="relative z-10 w-full max-w-xl rounded-3xl cristal-glass overflow-hidden">
         <div className="flex items-center gap-2 px-4 border-b border-border">
           <svg className="w-4 h-4 text-text-3 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" /></svg>
           <input

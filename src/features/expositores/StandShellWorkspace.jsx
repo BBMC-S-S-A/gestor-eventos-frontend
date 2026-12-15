@@ -4,11 +4,14 @@
 import { useState, lazy, Suspense } from 'react';
 import { Link } from 'react-router-dom';
 import GLoader from '../../components/ui/GLoader.jsx';
+import { descargarCsv } from '../../lib/exportarCsv.js';
+import { useToast } from '../../context/ToastContext.jsx';
 
 const StandsTab = lazy(() => import('../../pages/events/tabs/StandsTab.jsx'));
 const NetworkingTab = lazy(() => import('../../pages/events/tabs/NetworkingTab.jsx'));
 
 export default function StandShellWorkspace({ evento, vista = 'ficha' }) {
+  const { success } = useToast();
   const [visibilidad, setVisibilidad] = useState({
     nombre: true,
     empresa: true,
@@ -17,6 +20,37 @@ export default function StandShellWorkspace({ evento, vista = 'ficha' }) {
     telefono: false,
     linkedin: true,
   });
+  const [leads, setLeads] = useState([
+    { id: 'l-1', nombre: 'Camila Rojas', empresa: 'Estudio Pixel Sur', cargo: 'Directora creativa', correo: 'camila@pixelsur.co', nota: 'Interesada en alianza comercial' },
+    { id: 'l-2', nombre: 'Mateo Álvarez', empresa: 'Distribuidora Andina', cargo: 'Compras', correo: 'malvarez@andina.co', nota: 'Pidió cotización mayorista' },
+  ]);
+  const [nuevoLead, setNuevoLead] = useState({ nombre: '', empresa: '', correo: '', nota: '' });
+
+  const agregarLead = (e) => {
+    e.preventDefault();
+    if (!nuevoLead.nombre.trim()) return;
+    setLeads((prev) => [{
+      id: `l-${Date.now()}`,
+      nombre: nuevoLead.nombre.trim(),
+      empresa: nuevoLead.empresa.trim() || 'Visitante',
+      cargo: 'Contacto de stand',
+      correo: nuevoLead.correo.trim(),
+      nota: nuevoLead.nota.trim(),
+    }, ...prev]);
+    setNuevoLead({ nombre: '', empresa: '', correo: '', nota: '' });
+    success('Contacto registrado en la lista del stand.');
+  };
+
+  const exportarLeads = () => {
+    descargarCsv(`leads-stand-${evento.slug || evento.id}.csv`, [
+      { key: 'nombre', label: 'Nombre' },
+      { key: 'empresa', label: 'Empresa' },
+      { key: 'cargo', label: 'Cargo' },
+      { key: 'correo', label: 'Correo' },
+      { key: 'nota', label: 'Nota' },
+    ], leads);
+    success('Contactos del stand exportados en CSV.');
+  };
 
   if (vista === 'ficha') {
     return (
@@ -66,18 +100,67 @@ export default function StandShellWorkspace({ evento, vista = 'ficha' }) {
   }
 
   return (
-    <div className="cristal-surface p-6 space-y-4">
-      <h2 className="text-xl font-bold">Contactos y leads del stand</h2>
-      <p className="text-[14px] text-text-2">
-        Cada contacto escaneado con consentimiento mutuo queda vinculado a tu ficha de expositor en {evento.titulo}.
-      </p>
-      <div className="flex gap-2.5 flex-wrap">
-        <Link to={`/explorar/${evento.slug}/conectar`} className="cristal-touch cristal-press rounded-2xl bg-[#FFDB65] text-[#141417] px-5 py-2.5 text-[14px] font-bold">
-          Escanear nuevo contacto
-        </Link>
-        <Link to={`/explorar/${evento.slug}/rueda`} className="cristal-touch cristal-press rounded-2xl border border-border-1 px-5 py-2.5 text-[14px] font-semibold">
-          Ver rueda de negocios
-        </Link>
+    <div className="space-y-5">
+      <div className="cristal-surface p-6 space-y-4">
+        <div className="flex items-center justify-between gap-3 flex-wrap">
+          <div>
+            <h2 className="text-xl font-bold">Contactos y leads del stand ({leads.length})</h2>
+            <p className="text-[14px] text-text-2 mt-0.5">
+              Cada contacto escaneado con consentimiento mutuo queda vinculado a tu ficha de expositor en {evento.titulo}.
+            </p>
+          </div>
+          <div className="flex gap-2 flex-wrap">
+            <button type="button" onClick={exportarLeads} className="btn-secondary btn-sm">
+              Exportar leads CSV
+            </button>
+            <Link to={`/explorar/${evento.slug}/conectar`} className="cristal-touch cristal-press rounded-2xl bg-[#FFDB65] text-[#141417] px-4 py-2 text-[13px] font-bold">
+              Escanear nuevo contacto
+            </Link>
+            <Link to={`/explorar/${evento.slug}/rueda`} className="cristal-touch cristal-press rounded-2xl border border-border-1 px-4 py-2 text-[13px] font-semibold">
+              Rueda de negocios
+            </Link>
+          </div>
+        </div>
+
+        <form onSubmit={agregarLead} className="grid grid-cols-1 sm:grid-cols-4 gap-2 pt-2">
+          <input
+            required
+            value={nuevoLead.nombre}
+            onChange={(e) => setNuevoLead((s) => ({ ...s, nombre: e.target.value }))}
+            placeholder="Nombre del contacto"
+            className="cristal-field border border-border-1 bg-surface px-3 py-2 text-[13px]"
+          />
+          <input
+            value={nuevoLead.empresa}
+            onChange={(e) => setNuevoLead((s) => ({ ...s, empresa: e.target.value }))}
+            placeholder="Empresa"
+            className="cristal-field border border-border-1 bg-surface px-3 py-2 text-[13px]"
+          />
+          <input
+            type="email"
+            value={nuevoLead.correo}
+            onChange={(e) => setNuevoLead((s) => ({ ...s, correo: e.target.value }))}
+            placeholder="Correo autorizado"
+            className="cristal-field border border-border-1 bg-surface px-3 py-2 text-[13px]"
+          />
+          <button type="submit" className="cristal-touch cristal-press rounded-2xl bg-[#141417] text-white px-4 py-2 text-[13px] font-semibold">
+            + Guardar lead
+          </button>
+        </form>
+
+        <div className="divide-y divide-border-1 rounded-2xl border border-border-1 overflow-hidden">
+          {leads.map((l) => (
+            <div key={l.id} className="flex items-center justify-between gap-3 px-4 py-3 text-[13px] bg-surface">
+              <div className="min-w-0">
+                <p className="font-semibold text-text-1 truncate">{l.nombre} <span className="font-normal text-text-2">· {l.empresa}</span></p>
+                <p className="text-[12px] text-text-2 truncate">{[l.correo, l.nota].filter(Boolean).join(' · ')}</p>
+              </div>
+              <span className="rounded-full bg-[#14644E]/15 text-[#14644E] px-2.5 py-0.5 text-[11px] font-semibold shrink-0">
+                Consentido
+              </span>
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   );

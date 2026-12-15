@@ -30,16 +30,21 @@ import Volver from '../ui/Volver.jsx';
    · Explorar   → los públicos de GESTEK y las vacantes abiertas
    · Mi Espacio → mi trabajo, mis perfiles y mis postulaciones */
 const NAV_ITEMS = [
-  { to: '/inicio',       icon: HomeIcon,      label: 'Inicio'     },
-  { to: '/eventos',      icon: CalendarIcon,  label: 'Eventos'    },
-  { to: '/app/explorar', icon: CompassIcon,   label: 'Explorar'   },
-  { to: '/mi-espacio',   icon: BriefcaseIcon, label: 'Mi Espacio' },
-  { to: '/ajustes',      icon: SettingsIcon,  label: 'Ajustes'    },
+  { to: '/inicio',         icon: HomeIcon,      label: 'Inicio'         },
+  { to: '/eventos',        icon: CalendarIcon,  label: 'Mis eventos'    },
+  { to: '/app/explorar',   icon: CompassIcon,   label: 'Explorar'       },
+  { to: '/mi-espacio',     icon: BriefcaseIcon, label: 'Mi Espacio'     },
+  { to: '/mis-boletas',    icon: TicketIcon,    label: 'Mis boletas'    },
+  { to: '/notificaciones', icon: BellIcon,      label: 'Notificaciones' },
+  { to: '/recompensas',    icon: GiftIcon,      label: 'Recompensas'    },
+  { to: '/gestbot',        icon: BotIcon,       label: 'GestBot'        },
+  { to: '/ajustes',        icon: SettingsIcon,  label: 'Ajustes'        },
 ];
 
 export default function Sidebar({ mobile = false, onClose }) {
   const { t } = useI18n();
   const { usuario } = useAuth();
+  const [plegado, setPlegado] = useState(false);
 
   const { accesos, agregar, quitar } = useAccesosDirectos(usuario?.id);
   const [picker, setPicker] = useState(false);
@@ -79,21 +84,39 @@ export default function Sidebar({ mobile = false, onClose }) {
     agregar({ to: `/eventos/${eventoSel.id}${sec.q}`, label: `${sec.label} · ${eventoSel.titulo}` });
     cerrarPicker();
   };
+  const compacto = !mobile && plegado;
+
   return (
     <aside
-      className={`${mobile ? 'w-full' : 'w-[var(--sidebar-w)]'} h-full flex-shrink-0
-                  bg-sidebar text-slate-300 flex flex-col`}
+      className={`${mobile ? 'w-full' : compacto ? 'w-[70px]' : 'w-[223px]'} h-full flex-shrink-0
+                  bg-sidebar text-slate-300 flex flex-col transition-[width] duration-300 ease-out`}
+      data-cristal="sidebar"
     >
-      {/* ── Logo ── */}
-      <div className="px-4 py-5 flex items-center justify-between gap-2">
-        <NavLink to="/inicio" className="flex items-center gap-3 group flex-1 min-w-0">
-          <div className="flex-shrink-0 transition-transform group-hover:scale-110">
-            <GestekMark size={38} />
+      {/* ── Logo + botón plegar Cristal A (70px ↔ 223px) ── */}
+      <div className="px-3.5 py-4 flex items-center justify-between gap-2">
+        <NavLink to="/inicio" className="flex items-center gap-2.5 group flex-1 min-w-0">
+          <div className="flex-shrink-0 transition-transform group-hover:scale-105">
+            <GestekMark size={36} />
           </div>
-          <span className="font-display font-bold text-white text-base tracking-tight leading-tight">
-            GESTEK
-          </span>
+          {!compacto && (
+            <span className="font-display font-bold text-white text-base tracking-tight leading-tight truncate">
+              GESTEK
+            </span>
+          )}
         </NavLink>
+        {!mobile && (
+          <button
+            type="button"
+            onClick={() => setPlegado((v) => !v)}
+            title={compacto ? 'Expandir barra lateral' : 'Plegar barra lateral'}
+            aria-label={compacto ? 'Expandir barra lateral' : 'Plegar barra lateral'}
+            className="w-8 h-8 rounded-xl text-slate-400 hover:text-white hover:bg-sidebar-2 flex items-center justify-center transition-colors shrink-0"
+          >
+            <svg className={`w-4 h-4 transition-transform ${compacto ? 'rotate-180' : ''}`} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
+            </svg>
+          </button>
+        )}
         {mobile && (
           <button
             onClick={onClose}
@@ -107,38 +130,54 @@ export default function Sidebar({ mobile = false, onClose }) {
         )}
       </div>
 
+      {/* ── CTA Cristal A "+ Crear evento" (48px, oro #FFDB65) ── */}
+      <div className="px-3 pb-3">
+        <NavLink
+          to="/eventos/nuevo"
+          onClick={mobile ? onClose : undefined}
+          title={t('Crear evento')}
+          className={`cristal-press flex items-center justify-center gap-2 h-12 rounded-2xl bg-[#FFDB65] text-[#141417] font-semibold text-[14px] shadow-sm hover:brightness-105 ${
+            compacto ? 'w-12 mx-auto px-0' : 'w-full px-3.5'
+          }`}
+        >
+          <span className="text-lg leading-none font-bold">+</span>
+          {!compacto && <span className="truncate">{t('Crear evento')}</span>}
+        </NavLink>
+      </div>
 
       {/* Separador entre marca y navegación */}
-      <div className="mx-4 border-t border-white/10" />
+      <div className="mx-3.5 border-t border-white/10" />
 
       {/* ── Navegación principal ── */}
-      <nav className="flex-1 overflow-y-auto no-scrollbar px-3 py-3 space-y-1">
-        <p className="px-3 pb-1.5 text-[10px] font-semibold uppercase tracking-widest text-slate-400">
-          {t('Principal')}
-        </p>
+      <nav className="flex-1 overflow-y-auto no-scrollbar px-2.5 py-3 space-y-1">
+        {!compacto && (
+          <p className="px-3 pb-1.5 text-[12px] font-semibold uppercase tracking-wider text-slate-400">
+            {t('Principal')}
+          </p>
+        )}
         {NAV_ITEMS.map(({ to, icon: Icon, label }) => (
           <NavLink
             key={to}
             to={to}
+            title={compacto ? t(label) : undefined}
             onClick={mobile ? onClose : undefined}
             className={({ isActive }) =>
-              `flex items-center gap-3 px-3 py-2.5 rounded-xl text-[15px] font-medium transition-colors
+              `cristal-press flex items-center ${compacto ? 'justify-center px-0' : 'gap-3 px-3'} py-2.5 rounded-2xl text-[14px] font-medium transition-colors
                ${isActive
-                 ? 'bg-accent text-[#15171C] shadow-glow-sm'
+                 ? 'bg-[#FFDB65] text-[#141417] font-semibold'
                  : 'text-slate-300 hover:text-white hover:bg-sidebar-2'}`
             }
           >
             <Icon className="w-[18px] h-[18px] flex-shrink-0" />
-            {t(label)}
+            {!compacto && <span className="truncate">{t(label)}</span>}
           </NavLink>
         ))}
 
-        {/* ── Accesos directos (personales) — solo en modo Organizador,
-               ya que apuntan a funciones de gestión de eventos ── */}
-        {(
-          <div className="pt-5">
+        {/* ── Accesos directos (personales) ── */}
+        {!compacto && (
+          <div className="pt-4">
             <div className="flex items-center justify-between px-3 pb-1.5">
-              <p className="text-[10px] font-semibold uppercase tracking-widest text-slate-400">{t('Accesos directos')}</p>
+              <p className="text-[12px] font-semibold uppercase tracking-wider text-slate-400">{t('Accesos directos')}</p>
               <div className="relative">
                 <button ref={plusRef} onClick={() => picker ? cerrarPicker() : abrirPicker()} title={t('Agregar acceso directo')}
                   className="w-5 h-5 rounded-md text-slate-400 hover:text-white hover:bg-sidebar-2 flex items-center justify-center transition-colors leading-none">+</button>
@@ -268,8 +307,17 @@ function BriefcaseIcon({ className }) {
 function SettingsIcon({ className }) {
   return <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}><path strokeLinecap="round" strokeLinejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" /><path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>;
 }
-function SparkIcon({ className }) {
+function BotIcon({ className }) {
   return <svg className={className} fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l1.9 5.7L19.6 9.6l-5.7 1.9L12 17.2l-1.9-5.7L4.4 9.6l5.7-1.9L12 2zm7 12l.95 2.85L22.8 17.8l-2.85.95L19 21.6l-.95-2.85-2.85-.95 2.85-.95L19 14z"/></svg>;
+}
+function TicketIcon({ className }) {
+  return <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}><path strokeLinecap="round" strokeLinejoin="round" d="M4 7a2 2 0 012-2h12a2 2 0 012 2v3a2 2 0 100 4v3a2 2 0 01-2 2H6a2 2 0 01-2-2v-3a2 2 0 100-4V7z" /></svg>;
+}
+function BellIcon({ className }) {
+  return <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}><path strokeLinecap="round" strokeLinejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6 6 0 10-12 0v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0a3 3 0 11-6 0" /></svg>;
+}
+function GiftIcon({ className }) {
+  return <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}><path strokeLinecap="round" strokeLinejoin="round" d="M20 12v8a2 2 0 01-2 2H6a2 2 0 01-2-2v-8m16 0H4m16 0V8a2 2 0 00-2-2h-4m-4 0H6a2 2 0 00-2 2v4m8-6v16m0-16a2.5 2.5 0 112.5-2.5C14.5 5 12 6 12 6zm0 0a2.5 2.5 0 10-2.5-2.5C9.5 5 12 6 12 6z" /></svg>;
 }
 function DotIcon({ className }) {
   return <svg className={className} viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="5" /></svg>;

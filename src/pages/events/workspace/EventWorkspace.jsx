@@ -16,6 +16,7 @@ import {
   PERSPECTIVAS_EVENTO,
   perspectivasDisponibles,
   guardarUltimaPerspectiva,
+  filtrarTabsPorModalidad,
 } from '../../../app/navigation.config.js';
 import { useI18n } from '../../../context/I18nContext.jsx';
 
@@ -364,6 +365,7 @@ export default function EventWorkspace() {
   const [miRolId, setMiRolId] = useState(null);
   const [working, setWorking]   = useState(false);
   const [drawer, setDrawer]     = useState(false);
+  const [mostrarTodosModulos, setMostrarTodosModulos] = useState(false);
   const [broadcastOpen, setBroadcastOpen] = useState(false);
   const [anunciosVersion, setAnunciosVersion] = useState(0);
 
@@ -475,26 +477,20 @@ export default function EventWorkspace() {
         ...s,
         /* `tab` y no `t`: `t` es la funcion de traduccion en este archivo, y
            usarla como nombre de la pestaña la tapaba. */
-        tabs: s.tabs
-          .filter(tab => puedeVer(tab.perm, soyOwner, permisos))
-          .filter(tab => tab.id !== 'networking' || permiteNetworking),
+        tabs: filtrarTabsPorModalidad(
+          s.tabs
+            .filter(tab => puedeVer(tab.perm, soyOwner, permisos))
+            .filter(tab => tab.id !== 'networking' || permiteNetworking),
+          evento,
+          mostrarTodosModulos,
+        ),
       }))
       .filter(s => s.tabs.length > 0)
-      /* Sin conexión, SÓLO el control de ingreso.
-       *
-       * Es lo único que sabe trabajar sin servidor: guarda los escaneos y los
-       * manda al volver la red. Todo lo demás vive de peticiones, y ofrecerlo
-       * desde una copia guardada enseñaría listas vacías —clientes, tareas,
-       * agenda— que se leen como «no hay nadie» y «no hay nada». Eso es peor
-       * que no ofrecerlo: es contestar mal a la pregunta.
-       *
-       * Se hace aquí, sobre el menú ya filtrado por permisos, para que sin red
-       * nadie vea de pronto una pestaña que con red no le tocaba. */
       .map(s => (sinConexion
         ? { ...s, tabs: s.tabs.filter(tab => tab.id === 'checkin') }
         : s))
       .filter(s => s.tabs.length > 0);
-  }, [evento, soyOwner, permisos, sinConexion]);
+  }, [evento, soyOwner, permisos, sinConexion, mostrarTodosModulos]);
 
   const seccion   = secciones.find(s => s.id === seccionId) || secciones[0];
   const tabActivo = seccion?.tabs.find(t => t.id === tabId) || seccion?.tabs[0];
@@ -680,6 +676,15 @@ export default function EventWorkspace() {
                 <h1 className="text-xl sm:text-2xl font-bold font-display text-text-1 tracking-tight">{seccion?.label ? t(seccion.label) : ''}</h1>
               </div>
               <div className="flex items-center gap-2 flex-wrap">
+                {evento.page_json?.modulos && (
+                  <button
+                    type="button"
+                    onClick={() => setMostrarTodosModulos((v) => !v)}
+                    className="btn-secondary btn-sm"
+                  >
+                    {mostrarTodosModulos ? 'Vista por modalidad' : 'Todos los módulos'}
+                  </button>
+                )}
                 <PerspectiveSwitcher
                   actual="admin"
                   disponibles={perspectivas}

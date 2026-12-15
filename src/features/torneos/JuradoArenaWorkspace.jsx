@@ -6,6 +6,7 @@ import { useState, useEffect, useCallback, lazy, Suspense } from 'react';
 import { operacionApi } from '../../api/operacion.js';
 import { useToast } from '../../context/ToastContext.jsx';
 import GLoader from '../../components/ui/GLoader.jsx';
+import { descargarCsv } from '../../lib/exportarCsv.js';
 
 const TorneoTab = lazy(() => import('../../pages/events/tabs/TorneoTab.jsx'));
 
@@ -118,7 +119,33 @@ export default function JuradoArenaWorkspace({ evento, vista = 'llaves' }) {
         </form>
 
         <div className="cristal-surface p-5 space-y-3">
-          <h2 className="text-lg font-bold">Historial de actas y premios ({actas.length})</h2>
+          <div className="flex items-center justify-between gap-2 flex-wrap">
+            <h2 className="text-lg font-bold">Historial de actas y premios ({actas.length})</h2>
+            {actas.length > 0 && (
+              <button
+                type="button"
+                onClick={() => {
+                  descargarCsv(`actas-torneo-${evento.slug || evento.id}.csv`, [
+                    { key: 'partido_id', label: 'Partido' },
+                    { key: 'version', label: 'Versión' },
+                    { key: 'equipo_a', label: 'Equipo A' },
+                    { key: 'marcador_a', label: 'Marcador A' },
+                    { key: 'marcador_b', label: 'Marcador B' },
+                    { key: 'equipo_b', label: 'Equipo B' },
+                    { key: 'ganador', label: 'Ganador' },
+                    { key: 'estado', label: 'Estado' },
+                    { key: 'premio_descripcion', label: 'Premio' },
+                    { key: 'premio_comprobante', label: 'Comprobante' },
+                    { key: 'reclamo_motivo', label: 'Reclamo' },
+                  ], actas);
+                  success('Actas arbitrales exportadas en CSV.');
+                }}
+                className="btn-secondary btn-sm"
+              >
+                Exportar actas CSV
+              </button>
+            )}
+          </div>
           {actas.length === 0 ? (
             <p className="text-[13px] text-text-2 py-4 text-center">Todavía no hay actas firmadas en este evento.</p>
           ) : actas.map((a) => (
