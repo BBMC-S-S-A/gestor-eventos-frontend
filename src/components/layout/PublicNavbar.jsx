@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import logoG from '../../assets/logo-g.svg';
 import { useI18n } from '../../context/I18nContext.jsx';
+import { useDesignStyle } from '../../context/DesignStyleContext.jsx';
 
 /* Las etiquetas se guardan en español: son las claves del diccionario, y
    t() las traduce en el render. */
@@ -16,6 +17,7 @@ const NAV_LINKS = [
 
 export default function PublicNavbar() {
   const { t } = useI18n();
+  const { openStyleModal } = useDesignStyle();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [spinKey, setSpinKey] = useState(0);
@@ -78,8 +80,20 @@ export default function PublicNavbar() {
           ))}
         </ul>
 
-        {/* Right side: auth */}
+        {/* Right side: estilo + auth */}
         <div className="hidden md:flex items-center gap-2 flex-shrink-0">
+          <button
+            type="button"
+            onClick={openStyleModal}
+            data-testid="public-estilo-btn"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-border bg-surface/80 text-sm font-medium text-text-1 hover:bg-surface-2 transition-colors"
+            title="Cambiar entre Cristal, Ranura y Editorial"
+          >
+            <svg className="w-4 h-4 text-text-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round">
+              <path d="M3 7h7m4 0h7M3 17h11m4 0h3" /><circle cx="12" cy="7" r="2.2" /><circle cx="16" cy="17" r="2.2" />
+            </svg>
+            Estilo
+          </button>
           <Link to="/login" className="whitespace-nowrap px-3 py-2.5 text-sm xl:text-base text-text-2 hover:text-text-1 transition-colors rounded-full">
             {t('Iniciar sesión')}
           </Link>
@@ -91,7 +105,7 @@ export default function PublicNavbar() {
           </Link>
           <Link
             to="/cotizar"
-            className="whitespace-nowrap px-4 xl:px-5 py-2.5 text-sm xl:text-base font-semibold text-[#15171C] bg-gradient-primary rounded-full transition-all shadow-glow-sm hover:shadow-glow"
+            className="gk-btn gk-btn-primary !min-h-[40px] !py-2 !px-4 xl:!px-5 !text-sm xl:!text-base"
           >
             {t('Cotiza tu evento')}
           </Link>

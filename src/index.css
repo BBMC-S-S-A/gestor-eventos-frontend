@@ -96,35 +96,22 @@
        que rojo: era el gris azulado de siempre con dorado encima, y por eso
        no se sentía "latón y noche" sino "lo de antes, en dorado". Estas
        tienen el rojo por delante del azul, como el propio latón. */
-    --color-bg         : 18 16 11;    /* #12100B */
-    --color-surface     : 27 24 17;    /* #1B1811 */
-    --color-surface-2   : 37 33 24;    /* #252118 */
-    --color-surface-3   : 51 45 34;    /* #332D22 */
-    --color-border-rgb  : 255 244 214; /* el filo también tira a cálido */
-    --color-text-1      : 245 240 230; /* #F5F0E6 */
-    --color-text-2      : 173 165 149; /* #ADA595 */
-    /* #928B7B. El #7D7668 de antes daba 3,93:1 sobre surface y 3,56:1
-       sobre surface-2. Sigue por debajo de text-2 para no perder jerarquía. */
-    --color-text-3      : 146 139 123;
+    --color-bg         : 17 17 20;    /* #111114 — Cristal A noche */
+    --color-surface     : 26 26 31;    /* #1A1A1F */
+    --color-surface-2   : 36 36 43;    /* #24242B */
+    --color-surface-3   : 49 49 58;    /* #31313A */
+    --color-border-rgb  : 255 255 255;
+    --color-text-1      : 245 245 247; /* #F5F5F7 */
+    --color-text-2      : 180 182 192; /* #B4B6C0 */
+    --color-text-3      : 145 148 160; /* #9194A0 */
 
-    /* En la noche el sidebar SÍ es el fondo de la casa: vuelve a ser el mismo
-       #12100B del `bg`, que es lo que le daba continuidad. */
-    --color-sidebar     : 18 16 11;   /* #12100B */
-    --color-sidebar-2   : 33 29 21;
-    --color-sidebar-3   : 48 42 31;
+    --color-sidebar     : 20 20 25;
+    --color-sidebar-2   : 32 32 40;
+    --color-sidebar-3   : 46 46 56;
 
-    /* ── #42 · La barra superior se perdía ──────────────────────────
-       Iba en `surface` (#1B1811) sobre un fondo de `bg` (#12100B): nueve
-       puntos de diferencia y un filo al 7%. De noche eso no es una barra, es
-       la misma superficie con una raya encima, y al hacer scroll el contenido
-       parecía pasar por debajo de nada.
-
-       Se sube al escalón siguiente (#2B261B, por encima de surface-2) y el
-       filo pasa del 7% al 18%. Ahora hay 25 puntos de separación con el
-       fondo: se lee como un plano aparte sin dejar de ser noche. */
-    --color-topbar      : 43 38 27;    /* #2B261B */
-    --color-topbar-line : 255 244 214; /* filo cálido, como el resto de la noche */
-    --topbar-line-alpha : 0.18;
+    --color-topbar      : 22 22 27;
+    --color-topbar-line : 255 255 255;
+    --topbar-line-alpha : 0.10;
 
     /* Sobre la noche el latón puede ir a pleno brillo */
     --color-primary       : 224 177 43;   /* #E0B12B */
@@ -169,27 +156,21 @@
 
   html {
     color-scheme: light; scroll-behavior: smooth;
-    font-size: 17px; /* tipografía cómoda y legible Cristal A */
+    font-size: 16px; /* Cristal A oficial: 16px base, H1 48–64px, caption 14px */
   }
   html.dark { color-scheme: dark; }
-  @media (min-width: 1024px) { html { font-size: 18px; } }
 
   body {
     @apply bg-bg text-text-1 font-sans antialiased text-base;
+    font-family: var(--gk-body);
+    letter-spacing: -0.015em;
     overflow-x: clip; /* los paneles fijos fuera de pantalla no deben crear scroll horizontal */
-    background-image:
-      radial-gradient(ellipse 60% 40% at 50% -10%, rgba(201,162,39,0.07), transparent 60%),
-      radial-gradient(ellipse 50% 35% at 100% 100%, rgba(165,129,26,0.05), transparent 70%);
-
   }
 
-  /* En modo oscuro la rejilla clara casi no se ve — versión con trazo
-     blanco sutil y glows un poco más presentes. */
   html.dark body {
     background-image:
-      radial-gradient(ellipse 60% 40% at 50% -10%, rgba(224,177,43,0.10), transparent 60%),
-      radial-gradient(ellipse 50% 35% at 100% 100%, rgba(201,162,39,0.07), transparent 70%);
-
+      radial-gradient(ellipse 60% 40% at 50% -10%, rgba(255,219,101,0.08), transparent 60%),
+      radial-gradient(ellipse 50% 35% at 100% 100%, rgba(201,162,39,0.05), transparent 70%);
   }
 
   * { box-sizing: border-box; }

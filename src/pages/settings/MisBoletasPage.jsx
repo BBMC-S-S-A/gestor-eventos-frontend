@@ -48,15 +48,18 @@ export default function MisBoletasPage() {
     <div className="space-y-6 animate-[fadeUp_0.4s_ease_both]">
       <div className="flex items-end justify-between gap-3 flex-wrap">
         <div>
-          <h1 className="text-3xl sm:text-4xl font-bold font-display text-text-1 tracking-tight">Mis boletas</h1>
-          <p className="text-base text-text-2 mt-1">{boletas.length} boleta{boletas.length !== 1 ? 's' : ''} en total</p>
+          <p className="gk-kicker">Mi espacio / Compras</p>
+          <h1 className="gk-h1 text-text-1 mt-1">Mis boletas</h1>
+          <p className="text-[16px] text-text-2 mt-1">{boletas.length} boleta{boletas.length !== 1 ? 's' : ''} en total</p>
         </div>
-        <Link
-          to="/recuperar-compra"
-          className="cristal-press rounded-2xl border border-border-2 bg-surface px-4 py-2.5 text-sm font-semibold text-text-1 hover:bg-surface-2"
-        >
-          ¿Compraste sin cuenta? Recuperar compra
-        </Link>
+        <div className="flex items-center gap-2.5 flex-wrap">
+          <Link to="/mi-cadena" className="gk-btn gk-btn-primary">
+            Ver mi cadena 3D
+          </Link>
+          <Link to="/recuperar-compra" className="gk-btn">
+            Vincular compra
+          </Link>
+        </div>
       </div>
 
       {boletas.length === 0 ? (
@@ -137,12 +140,20 @@ export default function MisBoletasPage() {
                     </button>
                   )}
 
-                  <Link
-                    to={`/mi-ticket/${b.codigo}`}
-                    className="text-center text-xs text-text-3 hover:text-primary-light transition-colors"
-                  >
-                    Ver boleta completa →
-                  </Link>
+                  <div className="flex items-center justify-between gap-2 pt-1">
+                    <Link
+                      to="/mi-cadena"
+                      className="text-[14px] font-semibold text-text-1 hover:underline"
+                    >
+                      Ver mi cadena 3D
+                    </Link>
+                    <Link
+                      to={`/mi-ticket/${b.codigo}`}
+                      className="text-[14px] text-text-2 hover:text-text-1 transition-colors"
+                    >
+                      Boleta completa →
+                    </Link>
+                  </div>
                 </div>
               </div>
             );

@@ -272,14 +272,13 @@ export default function MiTicketPage() {
       <div className="order-[-2] sm:order-none mt-6 sm:mt-8 w-full max-w-md mx-auto flex flex-col items-center">
         <ForjaCadenaQR
           codigo={ticket.codigo}
+          qrValue={qrValue}
+          titular={ticket.guest_nombre || 'Titular del pase'}
+          tipoPase={ticket.tipo?.nombre || 'Pase general'}
+          eventoNombre={ticket.evento?.titulo?.split('—')[0]?.trim() || 'Evento'}
           modoRapidoInicial={true}
-          eslabones={[
-            { id: 'registro', label: 'Registro', listo: true },
-            { id: 'pago', label: ticket.estado === 'pagado' || ticket.estado === 'usado' ? 'Pagada' : 'Apartada', listo: ticket.estado !== 'emitido' },
-            { id: 'pase', label: 'Pase QR', listo: true },
-            { id: 'puerta', label: ticket.estado === 'usado' ? 'Ingresó' : 'Puerta', listo: ticket.estado === 'usado' },
-          ]}
-          qrRender={<QRCodeSVG value={qrValue} size={220} level="M" includeMargin={false} />}
+          mostrarComparador={false}
+          altura3D={320}
         />
         {ticket.evento?.slug && (
           <div className="mt-3 flex justify-center gap-2 flex-wrap">

@@ -1,12 +1,14 @@
-/* src/components/agente/Acompanante.jsx — GestBot en su escritorio con lámpara/linterna articulada.
+/* src/components/agente/Acompanante.jsx — GestBot en su escritorio con lámpara arquitectónica (desde cero).
  *
- * Reconstruido desde cero:
- *   - Escritorio completo dentro del lienzo (superficie, patas, taza de café con vapor, nota y reflejo)
- *   - GestBot sentado detrás del escritorio siguiendo el cursor y reaccionando al encender/apagar
- *   - Lámpara/linterna articulada de latón con brazo de doble barra, rótulas, interruptor de cadena
- *     y botón superior, completamente separada del cono de luz
- *   - Al hacer clic en la lámpara o su cadena: clic mecánico suave (Web Audio), rebote físico del
- *     brazo y la cadena, onda de luz radial en toda la pantalla y transición Claro ↔ Oscuro */
+ * Rediseñado completamente para Cristal A:
+ *   - Ubicado limpiamente en la esquina inferior derecha sin estorbar la barra lateral flotante
+ *   - Escritorio moderno con superficie satinada, portátil con el nudo Gestek y taza humeante
+ *   - Lámpara flexo articulada de latón con brazo de doble varilla, pantalla cónica y cordón táctil
+ *   - Al hacer clic en la lámpara o en el cordón:
+ *       · Tirón elástico del cordón + cabeceo físico de la pantalla + clic mecánico (Web Audio)
+ *       · Onda radial luminosa/nocturna sobre la ventana y cambio fluido Claro ↔ Oscuro
+ *       · En modo oscuro, el haz cálido volumétrico ilumina a GestBot en su escritorio
+ *   - Al hacer clic en GestBot: abre /gestbot. Incluye botón discreto para minimizar a píldora. */
 
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -17,74 +19,72 @@ import { useI18n } from '../../context/I18nContext.jsx';
 import { alCambiarCarga } from '../../lib/cargaGlobal.js';
 import { estaSilenciado } from '../../lib/cristalA.js';
 
-const W = 236;
-const H = 192;
-const MESA_Y = 152;
-const BOT_SIZE = 90;
-const BOT_X = 22;
+const W = 252;
+const H = 200;
+const MESA_Y = 158;
+const BOT_SIZE = 92;
+const BOT_X = 24;
 const BOT_Y = 66;
 
-const STYLE_ID = 'gestek-acompanante-v5';
+const STYLE_ID = 'gestek-acompanante-v6';
+const MIN_KEY = 'gestek-gestbot-minimizado';
+
 const CSS = `
-@keyframes ac5-enter {
-  from { opacity: 0; transform: translateY(22px) scale(.94); }
+@keyframes gk6-enter {
+  from { opacity: 0; transform: translateY(20px) scale(.95); }
   to   { opacity: 1; transform: none; }
 }
-@keyframes ac5-chain-pull {
+@keyframes gk6-cord {
   0%   { transform: translateY(0); }
-  22%  { transform: translateY(13px); }
-  46%  { transform: translateY(-3px); }
+  20%  { transform: translateY(14px); }
+  45%  { transform: translateY(-3px); }
   68%  { transform: translateY(5px); }
   85%  { transform: translateY(-1px); }
   100% { transform: translateY(0); }
 }
-@keyframes ac5-lamp-nod {
+@keyframes gk6-nod {
   0%   { transform: rotate(0deg); }
-  24%  { transform: rotate(-6deg); }
-  54%  { transform: rotate(3deg); }
-  78%  { transform: rotate(-1.5deg); }
+  22%  { transform: rotate(-7deg); }
+  52%  { transform: rotate(3.5deg); }
+  76%  { transform: rotate(-1.5deg); }
   100% { transform: rotate(0deg); }
 }
-@keyframes ac5-steam {
-  0%   { opacity: 0; transform: translateY(4px) scaleX(.9); }
+@keyframes gk6-arm {
+  0%   { transform: rotate(0deg); }
+  25%  { transform: rotate(-2.2deg); }
+  55%  { transform: rotate(1.1deg); }
+  100% { transform: rotate(0deg); }
+}
+@keyframes gk6-steam {
+  0%   { opacity: 0; transform: translateY(3px) scaleX(.9); }
   35%  { opacity: .65; }
   100% { opacity: 0; transform: translateY(-14px) scaleX(1.15); }
 }
-@keyframes ac5-mote {
-  0%, 100% { opacity: .15; transform: translate(0, 0); }
-  50%      { opacity: .85; transform: translate(-4px, 7px); }
+@keyframes gk6-mote {
+  0%, 100% { opacity: .2; transform: translate(0, 0); }
+  50%      { opacity: .9; transform: translate(-4px, 7px); }
 }
-@keyframes ac5-pilot {
-  0%, 100% { opacity: .45; transform: scale(.9); }
-  50%      { opacity: 1; transform: scale(1.25); }
+@keyframes gk6-wave {
+  0%   { opacity: .58; transform: scale(.03); }
+  55%  { opacity: .34; }
+  100% { opacity: 0; transform: scale(2.85); }
 }
-@keyframes ac5-wave-on {
-  0%   { opacity: .55; transform: scale(.04); }
-  55%  { opacity: .38; }
-  100% { opacity: 0; transform: scale(2.8); }
-}
-@keyframes ac5-wave-off {
-  0%   { opacity: .5; transform: scale(.04); }
-  60%  { opacity: .35; }
-  100% { opacity: 0; transform: scale(2.6); }
-}
-
-.ac5-root { animation: ac5-enter .55s cubic-bezier(.16,.86,.22,1) both; }
-.ac5-pulling .ac5-chain { animation: ac5-chain-pull .95s cubic-bezier(.22,1,.36,1); }
-.ac5-pulling .ac5-head  { animation: ac5-lamp-nod 1.05s cubic-bezier(.22,1,.36,1); }
-.ac5-head { transform-box: view-box; transform-origin: 146px 36px; transition: filter .25s ease; }
-.ac5-beam { transition: opacity .48s cubic-bezier(.16,.86,.22,1); }
-.ac5-steam-1 { animation: ac5-steam 2.8s ease-out infinite; }
-.ac5-steam-2 { animation: ac5-steam 2.8s ease-out 1.3s infinite; }
-.ac5-mote-1  { animation: ac5-mote 3.4s ease-in-out infinite; }
-.ac5-mote-2  { animation: ac5-mote 4.1s ease-in-out .9s infinite; }
-.ac5-mote-3  { animation: ac5-mote 3.7s ease-in-out 1.8s infinite; }
-.ac5-pilot   { transform-box: fill-box; transform-origin: center; animation: ac5-pilot 2s ease-in-out infinite; }
-.ac5-wave-on  { animation: ac5-wave-on .78s cubic-bezier(.16,.86,.22,1) forwards; }
-.ac5-wave-off { animation: ac5-wave-off .72s cubic-bezier(.16,.86,.22,1) forwards; }
+.gk6-root { animation: gk6-enter .5s cubic-bezier(.16,.86,.22,1) both; }
+.gk6-pull .gk6-cord { animation: gk6-cord .88s cubic-bezier(.22,1,.36,1); }
+.gk6-pull .gk6-head { animation: gk6-nod .98s cubic-bezier(.22,1,.36,1); }
+.gk6-pull .gk6-arm  { animation: gk6-arm .95s cubic-bezier(.22,1,.36,1); }
+.gk6-head { transform-box: view-box; transform-origin: 158px 42px; transition: filter .25s ease; }
+.gk6-arm  { transform-box: view-box; transform-origin: 204px 154px; }
+.gk6-beam { transition: opacity .45s cubic-bezier(.16,.86,.22,1); }
+.gk6-s1   { animation: gk6-steam 2.8s ease-out infinite; }
+.gk6-s2   { animation: gk6-steam 2.8s ease-out 1.25s infinite; }
+.gk6-m1   { animation: gk6-mote 3.2s ease-in-out infinite; }
+.gk6-m2   { animation: gk6-mote 4.0s ease-in-out .9s infinite; }
+.gk6-m3   { animation: gk6-mote 3.6s ease-in-out 1.7s infinite; }
+.gk6-wave { animation: gk6-wave .76s cubic-bezier(.16,.86,.22,1) forwards; }
 
 @media (prefers-reduced-motion: reduce) {
-  .ac5-root, .ac5-root * { animation: none !important; transition: none !important; }
+  .gk6-root, .gk6-root * { animation: none !important; transition: none !important; }
 }
 `;
 
@@ -98,8 +98,7 @@ function useInjectCss() {
   }, []);
 }
 
-/* Sonido táctil de interruptor metálico sin archivos externos (Web Audio API) */
-function reproducirClicInterruptor(encendiendo) {
+function reproducirClicLampara(vaAClaro) {
   if (typeof window === 'undefined' || estaSilenciado()) return;
   if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
   try {
@@ -110,36 +109,42 @@ function reproducirClicInterruptor(encendiendo) {
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.type = 'triangle';
-    osc.frequency.setValueAtTime(encendiendo ? 540 : 410, now);
-    osc.frequency.exponentialRampToValueAtTime(encendiendo ? 920 : 210, now + 0.055);
+    osc.frequency.setValueAtTime(vaAClaro ? 520 : 420, now);
+    osc.frequency.exponentialRampToValueAtTime(vaAClaro ? 960 : 220, now + 0.055);
     gain.gain.setValueAtTime(0.08, now);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.07);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.075);
     osc.connect(gain);
     gain.connect(ctx.destination);
     osc.start(now);
-    osc.stop(now + 0.075);
-    setTimeout(() => { ctx.close().catch(() => { /* cierre silencioso de contexto de audio */ }); }, 140);
-  } catch { /* audio bloqueado por política del navegador */ }
+    osc.stop(now + 0.08);
+    // El contexto de audio efímero puede cerrarse solo al suspender la pestaña
+    setTimeout(() => { ctx.close().catch(() => {}); }, 150);
+  } catch { /* audio bloqueado */ }
 }
 
-export default function Acompanante({ lado = 'izquierda', alAbrir = null }) {
+export default function Acompanante({ lado = 'derecha', alAbrir = null }) {
   useInjectCss();
   const navegar = useNavigate();
   const { theme, toggle } = useTheme();
   const { t, recargando } = useI18n();
 
   const [tirando, setTirando] = useState(false);
-  const [onda, setOnda] = useState(null); // null | 'on' | 'off'
+  const [onda, setOnda] = useState(null); // null | 'light' | 'dark'
   const [cargando, setCargando] = useState(false);
   const [dormido, setDormido] = useState(false);
   const [hoverBot, setHoverBot] = useState(false);
   const [hoverLampara, setHoverLampara] = useState(false);
+  const [minimizado, setMinimizado] = useState(() => {
+    try { return localStorage.getItem(MIN_KEY) === '1'; } catch { return false; }
+  });
 
   const timers = useRef([]);
   const sueno = useRef(null);
 
-  /* Luz encendida = tema claro Cristal A; luz apagada = tema oscuro */
-  const encendida = theme === 'light';
+  const esOscuro = theme === 'dark';
+  /* En modo oscuro el cono de luz cálida destaca al máximo sobre el escritorio;
+     en modo claro se ve un brillo suave ambiental y al pulsar cambia a modo oscuro. */
+  const hazVisible = esOscuro;
 
   useEffect(() => alCambiarCarga(setCargando), []);
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
@@ -150,7 +155,7 @@ export default function Acompanante({ lado = 'izquierda', alAbrir = null }) {
     const rearmar = () => {
       setDormido(false);
       clearTimeout(sueno.current);
-      sueno.current = setTimeout(() => setDormido(true), 50000);
+      sueno.current = setTimeout(() => setDormido(true), 55000);
     };
     rearmar();
     const evs = ['pointermove', 'keydown', 'scroll', 'pointerdown'];
@@ -161,16 +166,21 @@ export default function Acompanante({ lado = 'izquierda', alAbrir = null }) {
     };
   }, []);
 
+  const alternarMinimizado = (val) => {
+    setMinimizado(val);
+    try { localStorage.setItem(MIN_KEY, val ? '1' : '0'); } catch { /* noop */ }
+  };
+
   const activarLampara = () => {
     if (tirando) return;
-    const vaAEncender = !encendida;
+    const vaAClaro = esOscuro;
     setTirando(true);
-    setOnda(vaAEncender ? 'on' : 'off');
-    reproducirClicInterruptor(vaAEncender);
+    setOnda(vaAClaro ? 'light' : 'dark');
+    reproducirClicLampara(vaAClaro);
 
-    timers.current.push(setTimeout(() => toggle(), 210));
-    timers.current.push(setTimeout(() => setOnda(null), 820));
-    timers.current.push(setTimeout(() => setTirando(false), 1020));
+    timers.current.push(setTimeout(() => toggle(), 190));
+    timers.current.push(setTimeout(() => setOnda(null), 780));
+    timers.current.push(setTimeout(() => setTirando(false), 960));
   };
 
   const mood = tirando ? 'cordon'
@@ -179,30 +189,60 @@ export default function Acompanante({ lado = 'izquierda', alAbrir = null }) {
     : dormido ? 'durmiendo'
     : 'thinking';
 
-  const etiquetaLampara = encendida
-    ? t('Apagar luz (modo oscuro)')
-    : t('Encender luz (Cristal A claro)');
+  const etiquetaLampara = esOscuro
+    ? t('Encender sala (modo claro)')
+    : t('Apagar sala (modo oscuro con lámpara)');
+
+  const posStyle = lado === 'izquierda' ? { left: 16 } : { right: 16 };
+
+  if (minimizado) {
+    return (
+      <div
+        className="hidden lg:flex fixed bottom-4 z-40 items-center gap-2"
+        style={posStyle}
+        data-testid="gestbot-minimizado"
+      >
+        <button
+          type="button"
+          onClick={() => alternarMinimizado(false)}
+          className="cristal-glass cristal-press inline-flex items-center gap-2.5 rounded-full px-4 py-2 text-[14px] font-semibold text-text-1"
+        >
+          <span className="w-2.5 h-2.5 rounded-full bg-[#FFDB65]" />
+          GestBot
+        </button>
+        <button
+          type="button"
+          onClick={activarLampara}
+          title={etiquetaLampara}
+          aria-label={etiquetaLampara}
+          className="cristal-glass cristal-press w-10 h-10 rounded-full flex items-center justify-center text-text-1"
+        >
+          {esOscuro ? '☀' : '☾'}
+        </button>
+      </div>
+    );
+  }
 
   return (
     <>
-      {/* Onda radial de luz al encender/apagar la linterna */}
+      {/* Onda radial de transición de luz/noche al accionar la linterna */}
       {onda && typeof document !== 'undefined' && createPortal(
         <div className="fixed inset-0 z-[9990] pointer-events-none overflow-hidden" aria-hidden="true">
           <div
-            className={onda === 'on' ? 'ac5-wave-on' : 'ac5-wave-off'}
+            className="gk6-wave"
             style={{
               position: 'absolute',
-              [lado === 'derecha' ? 'right' : 'left']: '88px',
-              bottom: '84px',
-              width: '120vmax',
-              height: '120vmax',
-              marginLeft: lado === 'derecha' ? 0 : '-60vmax',
-              marginRight: lado === 'derecha' ? '-60vmax' : 0,
-              marginBottom: '-60vmax',
+              [lado === 'izquierda' ? 'left' : 'right']: '110px',
+              bottom: '110px',
+              width: '125vmax',
+              height: '125vmax',
+              marginLeft: lado === 'izquierda' ? '-62.5vmax' : 0,
+              marginRight: lado === 'izquierda' ? 0 : '-62.5vmax',
+              marginBottom: '-62.5vmax',
               borderRadius: '9999px',
-              background: onda === 'on'
-                ? 'radial-gradient(circle, rgba(255,219,101,0.75) 0%, rgba(255,244,204,0.45) 40%, rgba(246,246,247,0) 70%)'
-                : 'radial-gradient(circle, rgba(18,16,11,0.82) 0%, rgba(20,20,23,0.45) 45%, rgba(18,16,11,0) 72%)',
+              background: onda === 'light'
+                ? 'radial-gradient(circle, rgba(255,232,148,0.82) 0%, rgba(255,248,224,0.48) 38%, rgba(246,246,247,0) 70%)'
+                : 'radial-gradient(circle, rgba(17,17,22,0.86) 0%, rgba(20,22,30,0.48) 44%, rgba(17,17,22,0) 72%)',
             }}
           />
         </div>,
@@ -210,32 +250,41 @@ export default function Acompanante({ lado = 'izquierda', alAbrir = null }) {
       )}
 
       <div
-        className={`ac5-root ${tirando ? 'ac5-pulling' : ''} hidden lg:block fixed z-40 select-none pointer-events-none`}
-        style={{
-          [lado === 'derecha' ? 'right' : 'left']: 6,
-          bottom: 0,
-          width: W,
-          height: H,
-        }}
+        className={`gk6-root ${tirando ? 'gk6-pull' : ''} hidden lg:block fixed bottom-0 z-40 select-none pointer-events-none group/desk`}
+        style={{ ...posStyle, width: W, height: H }}
         data-testid="gestbot-escritorio"
       >
-        {/* Aviso de carga o pista interactiva al pasar el mouse por la lámpara */}
-        {(cargando || hoverLampara) && (
-          <div
-            className="absolute left-3 right-2 animate-[fadeUp_0.25s_ease_both]"
-            style={{ bottom: H - 6 }}
-          >
-            <div className="inline-flex items-center gap-2 rounded-2xl cristal-glass px-3.5 py-2 text-[13px] font-semibold text-text-1 shadow-md">
+        {/* Botón sutil para minimizar el escritorio al pasar el cursor */}
+        <button
+          type="button"
+          onClick={() => alternarMinimizado(true)}
+          title="Minimizar escritorio de GestBot"
+          aria-label="Minimizar escritorio de GestBot"
+          className="pointer-events-auto opacity-0 group-hover/desk:opacity-100 focus:opacity-100 transition-opacity absolute right-1 top-2 w-7 h-7 rounded-full cristal-glass text-[13px] font-bold text-text-2 hover:text-text-1 flex items-center justify-center z-20"
+        >
+          –
+        </button>
+
+        {/* Tooltip flotante de cristal sobre la lámpara o estado */}
+        {(cargando || hoverLampara || hoverBot) && (
+          <div className="absolute left-2 right-8 bottom-[194px] flex justify-end animate-fade-in">
+            <div className="inline-flex items-center gap-2 rounded-full cristal-glass px-3.5 py-1.5 text-[13px] font-semibold text-text-1">
               <span
-                className={`h-2.5 w-2.5 rounded-full ${encendida ? 'bg-[#FFDB65]' : 'bg-[#14644E]'}`}
+                className={`h-2.5 w-2.5 rounded-full ${esOscuro ? 'bg-[#FFDB65]' : 'bg-[#14644E]'}`}
                 aria-hidden="true"
               />
-              <span>{cargando ? t('Poniéndote en línea…') : etiquetaLampara}</span>
+              <span>
+                {cargando
+                  ? t('Conectando…')
+                  : hoverLampara
+                    ? etiquetaLampara
+                    : t('Abrir GestBot')}
+              </span>
             </div>
           </div>
         )}
 
-        {/* ── Escena SVG completa (escritorio + taza + lámpara articulada + cono de luz) ── */}
+        {/* Escena SVG arquitectónica (escritorio + taza + lámpara flexo + haz de luz) */}
         <svg
           viewBox={`0 0 ${W} ${H}`}
           width={W}
@@ -244,139 +293,167 @@ export default function Acompanante({ lado = 'izquierda', alAbrir = null }) {
           aria-hidden="true"
         >
           <defs>
-            <linearGradient id="ac5-brass" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stopColor="#FFE89E" />
-              <stop offset="48%" stopColor="#D6AD3A" />
-              <stop offset="100%" stopColor="#8F6E14" />
+            <linearGradient id="gk6-brass" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#FFF0B8" />
+              <stop offset="45%" stopColor="#E0B642" />
+              <stop offset="100%" stopColor="#8E6A12" />
             </linearGradient>
-            <linearGradient id="ac5-arm" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stopColor="#4F5666" />
-              <stop offset="50%" stopColor="#353B47" />
-              <stop offset="100%" stopColor="#232730" />
+            <linearGradient id="gk6-arm-grad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stopColor="#586070" />
+              <stop offset="50%" stopColor="#343A46" />
+              <stop offset="100%" stopColor="#1D2129" />
             </linearGradient>
-            <radialGradient id="ac5-bulb-on" cx="50%" cy="35%" r="65%">
+            <linearGradient id="gk6-shade" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor={esOscuro ? '#3A3E4A' : '#2C303A'} />
+              <stop offset="65%" stopColor="#191C24" />
+              <stop offset="100%" stopColor="#101218" />
+            </linearGradient>
+            <radialGradient id="gk6-bulb" cx="50%" cy="35%" r="65%">
               <stop offset="0%" stopColor="#FFFFFF" />
-              <stop offset="45%" stopColor="#FFF0B3" />
+              <stop offset="48%" stopColor="#FFF2BF" />
               <stop offset="100%" stopColor="#FFDB65" />
             </radialGradient>
-            <linearGradient id="ac5-beam-grad" x1="0.55" y1="0" x2="0.35" y2="1">
+            <linearGradient id="gk6-beam" x1="0.58" y1="0" x2="0.32" y2="1">
               <stop offset="0%" stopColor="#FFE68C" stopOpacity="0.62" />
-              <stop offset="50%" stopColor="#FFDB65" stopOpacity="0.22" />
-              <stop offset="100%" stopColor="#FFDB65" stopOpacity="0.02" />
+              <stop offset="52%" stopColor="#FFDB65" stopOpacity="0.20" />
+              <stop offset="100%" stopColor="#FFDB65" stopOpacity="0.01" />
             </linearGradient>
-            <linearGradient id="ac5-desk-top" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor={encendida ? '#424652' : '#2C303A'} />
-              <stop offset="100%" stopColor={encendida ? '#272A33' : '#191C22'} />
+            <linearGradient id="gk6-desk-top" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor={esOscuro ? '#363A46' : '#E7E7EC'} />
+              <stop offset="100%" stopColor={esOscuro ? '#1F222B' : '#D4D4DC'} />
             </linearGradient>
-            <radialGradient id="ac5-spot" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stopColor="#FFDB65" stopOpacity="0.42" />
+            <radialGradient id="gk6-spot" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stopColor="#FFDB65" stopOpacity="0.48" />
               <stop offset="100%" stopColor="#FFDB65" stopOpacity="0" />
             </radialGradient>
           </defs>
 
-          {/* Haz volumétrico de la linterna sobre GestBot y el escritorio */}
-          <g className="ac5-beam" opacity={encendida ? 1 : 0}>
-            <path
-              d={`M112 58 L144 74 L168 ${MESA_Y} L14 ${MESA_Y} Z`}
-              fill="url(#ac5-beam-grad)"
-            />
-            {/* Motas de luz flotando en el haz */}
-            <circle cx="88" cy="96" r="1.8" fill="#FFF4C2" className="ac5-mote-1" />
-            <circle cx="118" cy="112" r="1.4" fill="#FFE89E" className="ac5-mote-2" />
-            <circle cx="64" cy="124" r="1.6" fill="#FFF4C2" className="ac5-mote-3" />
+          {/* Cono volumétrico de la linterna sobre GestBot (intenso en modo oscuro, halo sutil en claro) */}
+          <g className="gk6-beam" opacity={hazVisible ? 1 : (hoverLampara ? 0.35 : 0.1)}>
+            <path d={`M122 66 L154 84 L178 ${MESA_Y} L12 ${MESA_Y} Z`} fill="url(#gk6-beam)" />
+            {hazVisible && (
+              <>
+                <circle cx="92" cy="100" r="1.9" fill="#FFF4C2" className="gk6-m1" />
+                <circle cx="122" cy="118" r="1.5" fill="#FFE89E" className="gk6-m2" />
+                <circle cx="66" cy="130" r="1.6" fill="#FFF4C2" className="gk6-m3" />
+              </>
+            )}
           </g>
 
           {/* Sombra bajo el escritorio */}
-          <ellipse cx="118" cy="189" rx="108" ry="4" fill="#000000" opacity={encendida ? 0.16 : 0.45} />
+          <ellipse cx="126" cy="196" rx="116" ry="4.5" fill="#000000" opacity={esOscuro ? 0.5 : 0.14} />
 
-          {/* Patas del escritorio */}
-          <rect x="20" y={MESA_Y + 12} width="8" height="28" rx="3" fill="#1F222A" />
-          <rect x="206" y={MESA_Y + 12} width="8" height="28" rx="3" fill="#1F222A" />
-          <rect x="28" y={MESA_Y + 20} width="178" height="4" rx="2" fill="#181A20" opacity="0.7" />
+          {/* Patas estilizadas del escritorio */}
+          <rect x="22" y={MESA_Y + 11} width="8" height="30" rx="3" fill={esOscuro ? '#1E212A' : '#8E919C'} />
+          <rect x="222" y={MESA_Y + 11} width="8" height="30" rx="3" fill={esOscuro ? '#1E212A' : '#8E919C'} />
+          <rect x="30" y={MESA_Y + 21} width="192" height="3.5" rx="2" fill={esOscuro ? '#171920' : '#B6B9C4'} opacity="0.7" />
 
-          {/* Tablero del escritorio (100% visible dentro del lienzo) */}
-          <rect x="6" y={MESA_Y} width={W - 12} height="11" rx="5" fill="url(#ac5-desk-top)" />
-          <rect x="10" y={MESA_Y + 1} width={W - 20} height="1.5" rx="1" fill="#FFFFFF" opacity={encendida ? 0.25 : 0.08} />
-          <rect x="8" y={MESA_Y + 10} width={W - 16} height="4" rx="2" fill="#14161B" />
+          {/* Tablero del escritorio Cristal A */}
+          <rect x="8" y={MESA_Y} width={W - 16} height="11" rx="5.5" fill="url(#gk6-desk-top)" stroke={esOscuro ? '#494E5E' : '#FFFFFF'} strokeWidth="1" />
+          <rect x="10" y={MESA_Y + 10} width={W - 20} height="3.5" rx="2" fill={esOscuro ? '#13151B' : '#B9BCC7'} />
 
-          {/* Reflejo cálido de la luz sobre el tablero */}
-          {encendida && (
-            <ellipse cx="92" cy={MESA_Y + 3} rx="64" ry="4.5" fill="url(#ac5-spot)" />
+          {/* Reflejo cálido de la luz en el escritorio */}
+          {hazVisible && (
+            <ellipse cx="98" cy={MESA_Y + 4} rx="68" ry="5" fill="url(#gk6-spot)" />
           )}
 
-          {/* Nota adhesiva amarilla sobre el escritorio */}
-          <path d={`M147 ${MESA_Y + 1} L162 ${MESA_Y + 1} L164 ${MESA_Y + 6} L145 ${MESA_Y + 6} Z`} fill="#FFDB65" opacity={encendida ? 0.95 : 0.45} />
-
-          {/* Taza de café humeante sobre el escritorio */}
-          <g transform={`translate(121, ${MESA_Y - 17})`}>
-            <path d="M4 -3 C3 -8 8 -10 7 -15" fill="none" stroke={encendida ? '#9A9EA8' : '#E9D485'} strokeWidth="1.4" strokeLinecap="round" className="ac5-steam-1" />
-            <path d="M10 -2 C11 -7 7 -10 9 -15" fill="none" stroke={encendida ? '#9A9EA8' : '#E9D485'} strokeWidth="1.3" strokeLinecap="round" className="ac5-steam-2" />
-            <rect x="0" y="0" width="15" height="17" rx="3.5" fill={encendida ? '#FFFFFF' : '#323642'} stroke="#D6AD3A" strokeWidth="1.2" />
+          {/* Taza cerámica con vapor suave */}
+          <g transform={`translate(132, ${MESA_Y - 17})`}>
+            <path d="M4 -3 C3 -8 8 -10 7 -15" fill="none" stroke={esOscuro ? '#FFE291' : '#8A8D98'} strokeWidth="1.4" strokeLinecap="round" className="gk6-s1" />
+            <path d="M10 -2 C11 -7 7 -10 9 -15" fill="none" stroke={esOscuro ? '#FFE291' : '#8A8D98'} strokeWidth="1.3" strokeLinecap="round" className="gk6-s2" />
+            <rect x="0" y="0" width="15" height="17" rx="4" fill={esOscuro ? '#2A2E39' : '#FFFFFF'} stroke="#D6AD3A" strokeWidth="1.3" />
             <path d="M15 4 C20 4 20 12 15 12" fill="none" stroke="#D6AD3A" strokeWidth="1.8" strokeLinecap="round" />
-            <rect x="2" y="2" width="11" height="3" rx="1.5" fill="#6B4423" />
+            <rect x="2.5" y="2.5" width="10" height="3" rx="1.5" fill="#6B4423" />
           </g>
 
-          {/* ── LÁMPARA / LINTERNA ARTICULADA SOBRE EL ESCRITORIO ── */}
-          <g>
-            {/* Base pesada sobre el escritorio */}
-            <ellipse cx="194" cy={MESA_Y} rx="23" ry="5.5" fill="#1A1D24" />
-            <path d={`M175 ${MESA_Y - 1} C178 ${MESA_Y - 9} 210 ${MESA_Y - 9} 213 ${MESA_Y - 1} Z`} fill="url(#ac5-brass)" />
-            <rect x="188" y={MESA_Y - 13} width="12" height="7" rx="3" fill="#2A2F3A" stroke="#D6AD3A" strokeWidth="1" />
+          {/* ── LÁMPARA ARQUITECTÓNICA DE LATÓN ── */}
+          <g className="gk6-arm">
+            {/* Base pesada sobre el borde derecho del escritorio */}
+            <ellipse cx="206" cy={MESA_Y} rx="22" ry="5" fill="#181B22" />
+            <path d={`M188 ${MESA_Y - 1} C191 ${MESA_Y - 9} 221 ${MESA_Y - 9} 224 ${MESA_Y - 1} Z`} fill="url(#gk6-brass)" />
+            <rect x="200" y={MESA_Y - 13} width="12" height="7" rx="3" fill="#232732" stroke="#D6AD3A" strokeWidth="1" />
 
-            {/* Brazo inferior de doble barra (estilo flexo arquitectónico) */}
-            <line x1="192" y1={MESA_Y - 12} x2="210" y2="86" stroke="url(#ac5-arm)" strokeWidth="4.2" strokeLinecap="round" />
-            <line x1="198" y1={MESA_Y - 12} x2="215" y2="88" stroke="#2D323E" strokeWidth="2.2" strokeLinecap="round" />
+            {/* Doble brazo inferior */}
+            <line x1="204" y1={MESA_Y - 12} x2="222" y2="92" stroke="url(#gk6-arm-grad)" strokeWidth="4.4" strokeLinecap="round" />
+            <line x1="210" y1={MESA_Y - 12} x2="227" y2="94" stroke="#262A36" strokeWidth="2.2" strokeLinecap="round" />
 
-            {/* Resorte mecánico decorativo en el codo */}
-            <path d="M203 114 L211 108 L205 103 L212 97" fill="none" stroke="#D6AD3A" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" opacity="0.85" />
+            {/* Codo metálico */}
+            <circle cx="224" cy="92" r="6.4" fill="url(#gk6-brass)" />
+            <circle cx="224" cy="92" r="2.6" fill="#1B1E26" />
 
-            {/* Articulación del codo */}
-            <circle cx="212" cy="86" r="6.2" fill="url(#ac5-brass)" />
-            <circle cx="212" cy="86" r="2.5" fill="#20232B" />
+            {/* Brazo superior */}
+            <line x1="224" y1="92" x2="158" y2="42" stroke="url(#gk6-arm-grad)" strokeWidth="4.8" strokeLinecap="round" />
 
-            {/* Brazo superior hacia la cabeza de la lámpara */}
-            <line x1="212" y1="86" x2="146" y2="36" stroke="url(#ac5-arm)" strokeWidth="4.8" strokeLinecap="round" />
-
-            {/* Cadena interruptora — cuelga limpia a la derecha (x=162), jamás pisa el foco */}
-            <g className="ac5-chain">
-              <circle cx="164" cy="50" r="3" fill="#D6AD3A" />
-              <line x1="164" y1="53" x2="164" y2="100" stroke={encendida ? '#7C7466' : '#C9A227'} strokeWidth="1.8" strokeDasharray="3 2" strokeLinecap="round" />
-              {/* Tirador de latón (bellota táctil) */}
-              <rect x="159.5" y="100" width="9" height="12" rx="4.5" fill="url(#ac5-brass)" stroke="#20232B" strokeWidth="1" />
-              {!encendida && (
-                <circle cx="164" cy="106" r="2.2" fill="#FFF3B8" className="ac5-pilot" />
-              )}
-            </g>
-
-            {/* Cabeza de la linterna/lámpara con rebote físico */}
-            <g className="ac5-head" style={{ filter: hoverLampara ? 'drop-shadow(0 0 8px rgba(255,219,101,0.55))' : 'none' }}>
-              {/* Rótula superior */}
-              <circle cx="146" cy="36" r="4.8" fill="url(#ac5-brass)" />
-              {/* Botón superior táctil de la linterna */}
-              <rect x="139" y="25" width="9" height="6" rx="2.5" transform="rotate(-32 143 28)" fill={encendida ? '#14644E' : '#FFDB65'} stroke="#141417" strokeWidth="1" />
-              {/* Cilindro trasero y pantalla cónica */}
-              <path d="M148 34 L138 43 L112 58 L144 74 L152 46 Z" fill="url(#ac5-brass)" stroke="#72560E" strokeWidth="1.1" strokeLinejoin="round" />
-              {/* Aro de boca con volumen 3D */}
-              <ellipse cx="128" cy="66" rx="18" ry="5.5" transform="rotate(26.5 128 66)" fill={encendida ? '#3B2F0E' : '#181A20'} stroke="#8F6E14" strokeWidth="2" />
-              {/* Bombillo / lente de linterna */}
-              <circle
-                cx="128"
-                cy="65"
-                r="6.2"
-                fill={encendida ? 'url(#ac5-bulb-on)' : '#383C47'}
-                style={{ transition: 'fill .35s ease' }}
+            {/* Cordón tirador de latón — limpio y separado del foco */}
+            <g className="gk6-cord">
+              <circle cx="174" cy="56" r="2.8" fill="#E0B642" />
+              <line
+                x1="174"
+                y1="59"
+                x2="174"
+                y2="108"
+                stroke={esOscuro ? '#E5BC4B' : '#7A7E8A'}
+                strokeWidth="1.8"
+                strokeDasharray="3 2.2"
+                strokeLinecap="round"
               />
-              {encendida && (
-                <circle cx="128" cy="65" r="13" fill="#FFDB65" opacity="0.34">
-                  <animate attributeName="opacity" values="0.22;0.42;0.22" dur="3s" repeatCount="indefinite" />
-                </circle>
-              )}
+              <rect
+                x="169"
+                y="108"
+                width="10"
+                height="13"
+                rx="5"
+                fill="url(#gk6-brass)"
+                stroke="#1E212B"
+                strokeWidth="1"
+              />
             </g>
 
+            {/* Cabeza / pantalla cónica de la lámpara */}
+            <g
+              className="gk6-head"
+              style={{
+                filter: hoverLampara
+                  ? 'drop-shadow(0 0 10px rgba(255,219,101,0.65))'
+                  : esOscuro
+                    ? 'drop-shadow(0 0 6px rgba(255,219,101,0.3))'
+                    : 'none',
+              }}
+            >
+              {/* Rótula de latón */}
+              <circle cx="158" cy="42" r="5" fill="url(#gk6-brass)" />
+              {/* Capuchón trasero de latón */}
+              <path d="M161 40 L150 49 L158 56 L166 47 Z" fill="url(#gk6-brass)" />
+              {/* Pantalla cónica oscura con filo dorado */}
+              <path
+                d="M150 49 L122 66 L154 84 L161 54 Z"
+                fill="url(#gk6-shade)"
+                stroke="#C9A227"
+                strokeWidth="1.2"
+                strokeLinejoin="round"
+              />
+              {/* Boca interior + bombillo */}
+              <ellipse
+                cx="138"
+                cy="75"
+                rx="18.5"
+                ry="5.6"
+                transform="rotate(29 138 75)"
+                fill={esOscuro ? '#443510' : '#252932'}
+                stroke="#D6AD3A"
+                strokeWidth="1.8"
+              />
+              <circle
+                cx="138"
+                cy="74"
+                r="6.2"
+                fill={esOscuro || hoverLampara ? 'url(#gk6-bulb)' : '#525766'}
+              />
+            </g>
           </g>
         </svg>
 
-        {/* Botón nativo accesible sobre la cabeza y cadena de la lámpara/linterna */}
+        {/* Área táctil accesible sobre la lámpara y su cordón */}
         <button
           type="button"
           onClick={activarLampara}
@@ -386,17 +463,18 @@ export default function Acompanante({ lado = 'izquierda', alAbrir = null }) {
           onBlur={() => setHoverLampara(false)}
           aria-label={etiquetaLampara}
           title={etiquetaLampara}
+          data-testid="gestbot-lampara-btn"
           className="pointer-events-auto absolute cursor-pointer rounded-2xl bg-transparent border-0 p-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFDB65]"
-          style={{ left: 106, top: 22, width: 78, height: 98 }}
+          style={{ left: 116, top: 30, width: 78, height: 102 }}
         />
 
-        {/* ── GestBot sentado detrás del escritorio ── */}
+        {/* GestBot sentado en su escritorio */}
         {alAbrir === false ? (
           <div
             className="pointer-events-none absolute"
             style={{ left: BOT_X, top: BOT_Y, width: BOT_SIZE, height: BOT_SIZE * (150 / 140) }}
           >
-            <Criatura mood={mood} size={BOT_SIZE} seguirCursor />
+            <Criatura mood={mood} size={BOT_SIZE} seguirCursor sinAura />
           </div>
         ) : (
           <button
@@ -406,12 +484,12 @@ export default function Acompanante({ lado = 'izquierda', alAbrir = null }) {
             onPointerLeave={() => setHoverBot(false)}
             onFocus={() => setHoverBot(true)}
             onBlur={() => setHoverBot(false)}
-            aria-label={t('Abrir Gestbot')}
-            title={t('Abrir Gestbot')}
+            aria-label={t('Abrir GestBot')}
+            title={t('Abrir GestBot')}
             className="pointer-events-auto absolute cursor-pointer bg-transparent border-0 p-0"
             style={{ left: BOT_X, top: BOT_Y, width: BOT_SIZE, height: BOT_SIZE * (150 / 140) }}
           >
-            <Criatura mood={mood} size={BOT_SIZE} seguirCursor />
+            <Criatura mood={mood} size={BOT_SIZE} seguirCursor sinAura />
           </button>
         )}
       </div>

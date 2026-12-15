@@ -1,38 +1,57 @@
+/* src/pages/inicio/InicioPage.jsx — Dashboard personal Cristal A (CU01 / CU02 / CU04 / Navegacion.gif).
+ *
+ * Estructura fiel a la propuesta:
+ *   1. Cabecera abierta con `Hola, {nombre}` (tipografía Apple Display) + píldora "Mi cadena"
+ *      + botón circular desplegable "+" → "+ Crear evento" (CU02)
+ *   2. Bento superior: Tarjeta fotográfica del evento activo ("En curso" + Gestionar / Ver feria)
+ *      + hoja blanca 2×2 con los 4 indicadores grandes
+ *   3. Escenario interactivo 3D en 3 pestañas:
+ *        · Vida del evento (6 eslabones metálicos 3D con forja y sonido real)
+ *        · Mi cadena 3D → QR (13 eslabones WebGL2 Oro/Plata/Cobre)
+ *        · Recinto 3D (.glb) con cámaras desde silla
+ *   4. Dos hojas inferiores: Próximas actividades y Accesos rápidos + widgets personalizables */
+
 import { useEffect, useState, lazy, Suspense } from 'react';
-import { Link } from 'react-router-dom';
-import { QRCodeSVG } from 'qrcode.react';
+import { Link, useNavigate } from 'react-router-dom';
 import PantallaCarga from '../../components/ui/PantallaCarga.jsx';
-import ForjaCadenaQR from '../../components/cristal/ForjaCadenaQR.jsx';
+import VidaDelEventoCadena from '../../components/cristal/VidaDelEventoCadena.jsx';
+import MiCadena3D from '../../components/cristal/MiCadena3D.jsx';
+import BotonCrearDesplegable from '../../components/cristal/BotonCrearDesplegable.jsx';
 import GLoader from '../../components/ui/GLoader.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useI18n } from '../../context/I18nContext.jsx';
+import { useDesignStyle } from '../../context/DesignStyleContext.jsx';
 import VistaColaborador from '../../components/inicio/VistaColaborador.jsx';
 import { EspacioDataProvider } from '../../components/widgets/espacio/EspacioData.jsx';
-import { useWidgets } from '../../hooks/useWidgets.js';
+import { useWidgets, WIDGETS_META } from '../../hooks/useWidgets.js';
 import { InicioDataProvider, useInicioData } from '../../components/inicio/InicioDataContext.jsx';
-import QuickActions from '../../components/inicio/QuickActions.jsx';
 import WidgetGrid from '../../components/widgets/WidgetGrid.jsx';
 import WidgetShell from '../../components/widgets/WidgetShell.jsx';
 import PersonalizarPanel from '../../components/widgets/PersonalizarPanel.jsx';
-import { WIDGETS_META } from '../../hooks/useWidgets.js';
 
-import EventosActivosWidget  from '../../components/widgets/items/EventosActivosWidget.jsx';
-import MiTrabajoWidget       from '../../components/widgets/items/MiTrabajoWidget.jsx';
-import CalendarioWidget      from '../../components/widgets/items/CalendarioWidget.jsx';
-import ActividadWidget       from '../../components/widgets/items/ActividadWidget.jsx';
-import GestbotWidget         from '../../components/widgets/items/GestbotWidget.jsx';
-import VentasWidget          from '../../components/widgets/items/VentasWidget.jsx';
-import MensajesWidget        from '../../components/widgets/items/MensajesWidget.jsx';
-import RecordatoriosWidget   from '../../components/widgets/items/RecordatoriosWidget.jsx';
-import NotificacionesWidget  from '../../components/widgets/items/NotificacionesWidget.jsx';
+import EventosActivosWidget from '../../components/widgets/items/EventosActivosWidget.jsx';
+import MiTrabajoWidget from '../../components/widgets/items/MiTrabajoWidget.jsx';
+import CalendarioWidget from '../../components/widgets/items/CalendarioWidget.jsx';
+import ActividadWidget from '../../components/widgets/items/ActividadWidget.jsx';
+import GestbotWidget from '../../components/widgets/items/GestbotWidget.jsx';
+import VentasWidget from '../../components/widgets/items/VentasWidget.jsx';
+import MensajesWidget from '../../components/widgets/items/MensajesWidget.jsx';
+import RecordatoriosWidget from '../../components/widgets/items/RecordatoriosWidget.jsx';
+import NotificacionesWidget from '../../components/widgets/items/NotificacionesWidget.jsx';
 
 const VisorRecinto3D = lazy(() => import('../../features/mapa/VisorRecinto3D.jsx'));
 
 const CAMARAS_DEMO_3D = [
-  { id: 'cam-arena',  nombre: 'Palco Arena Central',        pos: [0, 4.4, 5.2],    target: [0, 2.3, -6.2] },
-  { id: 'cam-stand',  nombre: 'Stand B12 · Expositores',    pos: [-5.8, 3.6, 3.8], target: [-10.5, 1.4, -1.6] },
-  { id: 'cam-pos',    nombre: 'Plazoleta Gastronómica POS', pos: [3.2, 4.2, 5.5],  target: [10.4, 1.5, -0.5] },
-  { id: 'cam-puerta', nombre: 'Puerta Norte (Ingreso)',     pos: [-6.0, 3.4, 14.5],target: [-6.0, 2.0, 4.0] },
+  { id: 'cam-arena',  nombre: 'Palco Arena Central',        pos: [0, 4.4, 5.2],     target: [0, 2.3, -6.2] },
+  { id: 'cam-stand',  nombre: 'Stand B12 · Expositores',    pos: [-5.8, 3.6, 3.8],  target: [-10.5, 1.4, -1.6] },
+  { id: 'cam-pos',    nombre: 'Plazoleta Gastronómica POS', pos: [3.2, 4.2, 5.5],   target: [10.4, 1.5, -0.5] },
+  { id: 'cam-puerta', nombre: 'Puerta Norte (Ingreso)',     pos: [-6.0, 3.4, 14.5], target: [-6.0, 2.0, 4.0] },
+];
+
+const ACTIVIDADES_DEMO = [
+  { id: 'robots', hora: '11:30', titulo: 'Robots que dibujan', lugar: 'Órbita Lab · Stand B12', img: '/destacados/festech/03-ibague-robot-publico.webp' },
+  { id: 'tinta',  hora: '13:00', titulo: 'De la viñeta al escenario', lugar: 'Galería gráfica · A04', img: '/destacados/festech/06-espinal-feria-stands.webp' },
+  { id: 'final',  hora: '15:00', titulo: 'Final de la Copa Pixel', lugar: 'Arena Pixel · Escenario C07', img: '/destacados/festech/04-ibague-torneo-gamer.webp' },
 ];
 
 const COMPONENTES = {
@@ -47,10 +66,6 @@ const COMPONENTES = {
   'notificaciones': NotificacionesWidget,
 };
 
-/* ──────────────────────────────────────────────────────────────────
-   Inicio — centro de operaciones (Rework Fase 1)
-   Todo el contenido son widgets configurables por usuario.
-   ────────────────────────────────────────────────────────────────── */
 export default function InicioPage() {
   return (
     <InicioDataProvider>
@@ -60,78 +75,78 @@ export default function InicioPage() {
 }
 
 function InicioContent() {
+  const navigate = useNavigate();
   const { usuario } = useAuth();
   const { t, lang } = useI18n();
+  const { openStyleModal } = useDesignStyle();
   const VISTA_KEY = `gestek-inicio-vista:${usuario?.id || 'anon'}`;
-  const [vistaRol, setVistaRol] = useState(() => { try { return localStorage.getItem(VISTA_KEY) || 'organizador'; } catch { return 'organizador'; } });
-  const cambiarVista = (v) => { setVistaRol(v); try { localStorage.setItem(VISTA_KEY, v); } catch { /* noop */ } };
+  const [vistaRol, setVistaRol] = useState(() => {
+    try { return localStorage.getItem(VISTA_KEY) || 'organizador'; } catch { return 'organizador'; }
+  });
+  const cambiarVista = (v) => {
+    setVistaRol(v);
+    try { localStorage.setItem(VISTA_KEY, v); } catch { /* noop */ }
+  };
+
   const { layout, visibles, toggle, setSize, mover, reset } = useWidgets('inicio', WIDGETS_META);
   const [panelOpen, setPanelOpen] = useState(false);
-  const [tab3D, setTab3D] = useState('recinto'); // 'recinto' | 'cadena'
+  const [tab3D, setTab3D] = useState('vida'); // 'vida' | 'cadena' | 'recinto'
   const { eventos, notifs, solicitudes, loading } = useInicioData();
 
-  /* Sólo la PRIMERA carga enseña la pantalla del bot. Las recargas silenciosas
-     —volver a la pestaña, refrescar datos— dejan lo que ya está en pantalla:
-     sustituir contenido bueno por una animación hace que la aplicación parezca
-     más lenta de lo que es. */
   const [yaCargo, setYaCargo] = useState(false);
   useEffect(() => { if (!loading) setYaCargo(true); }, [loading]);
   const primeraCarga = loading && !yaCargo;
 
-  const hora   = new Date().getHours();
-  const saludo = hora < 12 ? t('Buenos días') : hora < 18 ? t('Buenas tardes') : t('Buenas noches');
   const nombre = usuario?.nombre?.split(' ')[0] || t('Usuario');
+  const activos = eventos.filter((e) => ['publicado', 'en_curso'].includes(e.estado)).length;
+  const vendidos = eventos.reduce((s, e) => s + (e.aforo_vendido || 0), 0);
+  const pendientes = solicitudes.filter((s) => s.estado === 'pendiente' || s.estado === 'abierta').length;
+  const sinLeer = notifs.filter((n) => !n.leida).length;
 
-  const activos    = eventos.filter(e => ['publicado', 'en_curso'].includes(e.estado)).length;
-  const vendidos   = eventos.reduce((s, e) => s + (e.aforo_vendido || 0), 0);
-  const pendientes = solicitudes.filter(s => s.estado === 'pendiente' || s.estado === 'abierta').length;
-  const sinLeer    = notifs.filter(n => !n.leida).length;
-
-  const eventoPrincipal = eventos.find((e) => e.estado === 'publicado') || eventos[0] || null;
+  const eventoPrincipal = eventos.find((e) => ['publicado', 'en_curso'].includes(e.estado)) || eventos[0] || null;
+  const coverEvento = eventoPrincipal?.cover_url || '/destacados/festech/01-ibague-latidos-de-futuro.webp';
   const modelo3d = eventoPrincipal?.page_json?.mapa?.modelo_3d_url || '/modelos/recinto-sofa-2026.glb';
   const camaras3d = Array.isArray(eventoPrincipal?.page_json?.mapa?.camaras_sillas) && eventoPrincipal.page_json.mapa.camaras_sillas.length > 0
     ? eventoPrincipal.page_json.mapa.camaras_sillas
     : CAMARAS_DEMO_3D;
 
   return (
-    <div className="space-y-8 animate-[fadeUp_0.4s_ease_both] max-w-7xl mx-auto">
-      {/* Saludo + acciones */}
-      <header className="flex items-start justify-between gap-4 flex-wrap">
+    <div className="space-y-7 py-2">
+      {/* Cabecera estilo Apple / Cristal A (CU01 + CU02) */}
+      <header className="flex items-end justify-between gap-4 flex-wrap">
         <div>
-          <span className="inline-flex items-center gap-2 rounded-full bg-[#FFDB65]/40 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-[#141417]">
-            GESTEK · Cristal A
-          </span>
-          <h1 className="mt-2 text-3xl sm:text-4xl font-bold font-display text-text-1 tracking-tight">
-            {saludo}, {nombre}
+          <p className="gk-kicker">Mi espacio · Panel en vivo</p>
+          <h1 className="gk-h1 text-text-1 mt-1">
+            Hola, {nombre}
           </h1>
-          <p className="text-base text-text-2 mt-1.5">
-            {loading ? t('Cargando tu actividad…')
-              : t('Tienes {a}, {b} y {c} sin leer.', {
-                  a: plural(activos,    t('{n} evento activo'),      t('{n} eventos activos')),
-                  b: plural(pendientes, t('{n} pendiente'),          t('{n} pendientes')),
-                  c: plural(sinLeer,    t('{n} notificación'),       t('{n} notificaciones')),
-                })}
-          </p>
         </div>
-        <div className="flex items-center gap-2 flex-wrap">
-          {/* Vista: lo que administro vs. donde colaboro */}
-          <div className="flex rounded-xl border border-border bg-surface overflow-hidden">
+
+        <div className="flex items-center gap-2.5 flex-wrap">
+          <div className="inline-flex rounded-full bg-surface border border-border p-1">
             {[['organizador', t('Organizador')], ['colaborador', t('Colaborador')]].map(([v, label]) => (
               <button
                 key={v}
+                type="button"
                 onClick={() => cambiarVista(v)}
-                className={`px-3.5 h-10 text-sm font-medium transition-colors
-                            ${vistaRol === v ? 'bg-accent text-[#15171C]' : 'text-text-2 hover:text-text-1 hover:bg-surface-2'}`}
+                className={`px-3.5 py-1.5 rounded-full text-[14px] font-semibold transition-all ${
+                  vistaRol === v
+                    ? 'bg-[#151518] text-white dark:bg-[#FFDB65] dark:text-[#141417]'
+                    : 'text-text-2 hover:text-text-1'
+                }`}
               >
                 {label}
               </button>
             ))}
           </div>
-          <button onClick={() => setPanelOpen(true)} className="btn-secondary">
-            <SlidersIcon className="w-4 h-4" />
-            <span className="hidden sm:inline">{t('Personalizar')}</span>
-          </button>
-          <QuickActions />
+
+          <Link to="/mi-cadena" className="gk-btn">
+            <svg className="w-[18px] h-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round">
+              <path d="M3 8a2 2 0 012-2h14a2 2 0 012 2v2.5a2 2 0 000 3V16a2 2 0 01-2 2H5a2 2 0 01-2-2v-2.5a2 2 0 000-3V8zM15 6v2m0 3v2m0 3v2" />
+            </svg>
+            Mi cadena
+          </Link>
+
+          <BotonCrearDesplegable to="/eventos/nuevo" label={t('Crear evento')} />
         </div>
       </header>
 
@@ -139,169 +154,283 @@ function InicioContent() {
         <EspacioDataProvider>
           <VistaColaborador />
         </EspacioDataProvider>
-      ) : (<>
+      ) : primeraCarga ? (
+        <PantallaCarga />
+      ) : (
+        <>
+          {/* Franja oscura rápida a Gastronomía / Plazoleta (CU04.jpg) */}
+          {eventoPrincipal && (
+            <div className="rounded-[20px] bg-[#202126] text-white px-5 py-3.5 flex items-center justify-between gap-3 flex-wrap shadow-sm">
+              <span className="text-[15px] font-medium flex items-center gap-2.5">
+                <span className="text-[#FFDB65]">●</span>
+                {eventoPrincipal.titulo.split('—')[0].trim()} · Plazoleta gastronómica y 6 perspectivas activas
+              </span>
+              <div className="flex items-center gap-2 flex-wrap">
+                <Link
+                  to={`/explorar/${eventoPrincipal.slug}/gastronomia`}
+                  className="rounded-full bg-white text-[#141417] px-4 py-2 text-[14px] font-semibold hover:brightness-95 transition"
+                >
+                  Ver locales
+                </Link>
+                <Link
+                  to={`/eventos/${eventoPrincipal.id}`}
+                  className="rounded-full bg-white/12 text-white border border-white/25 px-4 py-2 text-[14px] font-semibold hover:bg-white/20 transition"
+                >
+                  Abrir panel
+                </Link>
+              </div>
+            </div>
+          )}
 
-      {primeraCarga ? <PantallaCarga /> : (<>
-      {/* KPIs rápidos */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <Kpi label={t('Eventos activos')}       valor={loading ? '—' : activos} />
-        <Kpi label={t('Boletas vendidas')}      valor={loading ? '—' : vendidos.toLocaleString(lang === 'en' ? 'en-US' : 'es-CO')} />
-        <Kpi label={t('Pendientes de trabajo')} valor={loading ? '—' : pendientes} />
-        <Kpi label={t('Notificaciones')}        valor={loading ? '—' : sinLeer} />
-      </div>
-
-      {/* Vitrina Cristal A: Accesos a 6 Perspectivas + Recinto 3D y Forja Cadena 3D en vivo */}
-      <section className="cristal-surface p-6 space-y-5">
-        <div className="flex items-start justify-between gap-4 flex-wrap">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-wider text-text-2">
-              {eventoPrincipal ? eventoPrincipal.titulo : 'Espacio interactivo 3D · Cristal A'}
-            </p>
-            <h2 className="mt-1 text-2xl font-bold font-display text-text-1 tracking-tight">
-              Propuesta 3D en vivo y 6 perspectivas operativas
-            </h2>
-            <p className="mt-1 text-sm text-text-2">
-              Explora el recinto 3D real, forja la cadena metálica a QR o salta directo a cualquier estación del evento.
-            </p>
-          </div>
-          <div className="inline-flex rounded-2xl border border-border-1 bg-surface-2/60 p-1 gap-1">
-            <button
-              type="button"
-              onClick={() => setTab3D('recinto')}
-              className={`cristal-press rounded-xl px-4 py-2 text-sm font-bold ${
-                tab3D === 'recinto' ? 'bg-[#FFDB65] text-[#141417]' : 'text-text-2 hover:text-text-1'
-              }`}
+          {/* BENTO ROW 1: Tarjeta fotográfica del evento + Hoja 2×2 de métricas */}
+          <div className="grid grid-cols-1 lg:grid-cols-[1.42fr_1fr] gap-5">
+            <article
+              className="relative min-h-[280px] rounded-[24px] overflow-hidden flex flex-col items-start justify-between p-6 sm:p-7 text-white isolation-auto shadow-sm"
+              style={{
+                backgroundImage: `linear-gradient(90deg, rgba(18,14,32,0.74), rgba(19,13,23,0.18) 92%), linear-gradient(0deg, rgba(21,20,33,0.75), transparent 62%), url("${coverEvento}")`,
+                backgroundSize: 'cover',
+                backgroundPosition: '68% center',
+              }}
             >
-              Recinto 3D (.glb)
-            </button>
-            <button
-              type="button"
-              onClick={() => setTab3D('cadena')}
-              className={`cristal-press rounded-xl px-4 py-2 text-sm font-bold ${
-                tab3D === 'cadena' ? 'bg-[#FFDB65] text-[#141417]' : 'text-text-2 hover:text-text-1'
-              }`}
-            >
-              Forja Cadena 3D → QR
-            </button>
+              <span className="inline-flex items-center gap-2 rounded-full bg-white/15 backdrop-blur-xl border border-white/30 px-3.5 py-1.5 text-[13px] font-semibold">
+                <i className="w-2 h-2 rounded-full bg-[#9CF5B9]" />
+                {eventoPrincipal?.estado === 'borrador' ? 'Borrador' : 'En curso'}
+              </span>
+
+              <div className="space-y-2 max-w-xl">
+                <h2 className="gk-display text-[34px] sm:text-[44px] leading-none text-white">
+                  {eventoPrincipal?.titulo?.split('—')[0]?.trim() || 'Tu próximo evento'}
+                </h2>
+                <p className="text-[16px] text-white/90 font-medium">
+                  {eventoPrincipal?.location_nombre || 'Corferias · Bogotá'}
+                </p>
+                <div className="flex items-center gap-2.5 flex-wrap pt-2">
+                  <Link
+                    to={eventoPrincipal ? `/eventos/${eventoPrincipal.id}` : '/eventos/nuevo'}
+                    className="gk-btn gk-btn-primary !min-h-[42px]"
+                  >
+                    {eventoPrincipal ? 'Gestionar evento' : 'Crear primer evento'}
+                  </Link>
+                  {eventoPrincipal?.slug && (
+                    <Link
+                      to={`/e/${eventoPrincipal.slug}`}
+                      className="gk-btn !min-h-[42px] !text-white !border-white/40"
+                      style={{
+                        background: 'linear-gradient(125deg, rgba(255,255,255,0.28), rgba(255,255,255,0.10))',
+                        backdropFilter: 'blur(20px)',
+                      }}
+                    >
+                      Ver feria
+                    </Link>
+                  )}
+                </div>
+              </div>
+            </article>
+
+            {/* Hoja 2×2 de indicadores con divisores 1px (idéntica a Navegacion.gif) */}
+            <div className="gk-sheet overflow-hidden grid grid-cols-2">
+              {[
+                { val: loading ? '—' : activos, label: t('Eventos activos'), to: '/eventos' },
+                { val: loading ? '—' : vendidos.toLocaleString(lang === 'en' ? 'en-US' : 'es-CO'), label: t('Boletas vendidas'), to: eventoPrincipal ? `/eventos/${eventoPrincipal.id}?s=comercial&t=boletas` : '/eventos' },
+                { val: loading ? '—' : pendientes, label: t('Tareas pendientes'), to: eventoPrincipal ? `/eventos/${eventoPrincipal.id}?s=equipo&t=tareas` : '/mi-espacio' },
+                { val: loading ? '—' : sinLeer, label: t('Avisos de equipo'), to: '/notificaciones' },
+              ].map((m, idx) => (
+                <button
+                  key={m.label}
+                  type="button"
+                  onClick={() => navigate(m.to)}
+                  className={`p-6 text-left flex flex-col justify-center gap-2 hover:bg-surface-2/50 transition-colors ${
+                    idx % 2 === 0 ? 'border-r border-border' : ''
+                  } ${idx < 2 ? 'border-b border-border' : ''}`}
+                >
+                  <span className="gk-display text-[40px] sm:text-[44px] leading-none text-text-1 tabular-nums">
+                    {m.val}
+                  </span>
+                  <small className="text-[14px] text-text-2 font-medium">{m.label}</small>
+                </button>
+              ))}
+            </div>
           </div>
-        </div>
 
-        {/* 6 perspectivas del evento activo */}
-        {eventoPrincipal && (
-          <div className="flex flex-wrap gap-2">
-            {[
-              { label: 'Panel Admin', to: `/eventos/${eventoPrincipal.id}`, accent: true },
-              { label: 'Puerta Offline', to: `/e/${eventoPrincipal.slug}/puerta` },
-              { label: 'Cocina y POS', to: `/e/${eventoPrincipal.slug}/cocina` },
-              { label: 'Jurado y Actas', to: `/e/${eventoPrincipal.slug}/jurado` },
-              { label: 'Expositor / Stand', to: `/e/${eventoPrincipal.slug}/stand` },
-              { label: 'App Visitante', to: `/e/${eventoPrincipal.slug}` },
-              { label: 'Mapa Dual 2D/3D', to: `/explorar/${eventoPrincipal.slug}/mapa` },
-              { label: 'Plazoleta POS', to: `/explorar/${eventoPrincipal.slug}/gastronomia` },
-            ].map((item) => (
-              <Link
-                key={item.to}
-                to={item.to}
-                className={`cristal-press rounded-2xl px-4 py-2 text-sm font-semibold transition-all ${
-                  item.accent
-                    ? 'bg-[#141417] text-white'
-                    : 'border border-border-1 bg-surface text-text-1 hover:bg-surface-2'
-                }`}
-              >
-                {item.label}
-              </Link>
-            ))}
+          {/* BENTO ROW 2: Motor 3D real — Vida del evento (6 eslabones) · Mi cadena 3D → QR · Recinto 3D */}
+          <section className="space-y-4">
+            <div className="flex items-end justify-between gap-4 flex-wrap">
+              <div>
+                <p className="gk-kicker">Motores 3D de Gestek · Cristal A</p>
+                <h2 className="gk-display text-[26px] sm:text-[32px] text-text-1 mt-0.5">
+                  {tab3D === 'vida'
+                    ? 'Ciclo de vida del evento en 6 eslabones 3D'
+                    : tab3D === 'cadena'
+                      ? 'Mi cadena metálica 3D → Código QR'
+                      : 'Recinto interactivo en 3D (.glb)'}
+                </h2>
+              </div>
+
+              <div className="inline-flex rounded-full bg-surface border border-border p-1 gap-1 flex-wrap">
+                {[
+                  { id: 'vida', label: 'Vida del evento (6 eslabones)' },
+                  { id: 'cadena', label: 'Mi cadena 3D → QR' },
+                  { id: 'recinto', label: 'Recinto 3D (.glb)' },
+                ].map((tab) => (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setTab3D(tab.id)}
+                    className={`rounded-full px-4 py-2 text-[14px] font-semibold transition-all ${
+                      tab3D === tab.id
+                        ? 'bg-[#151518] text-white dark:bg-[#FFDB65] dark:text-[#141417]'
+                        : 'text-text-2 hover:text-text-1'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {tab3D === 'vida' && (
+              <VidaDelEventoCadena
+                evento={eventoPrincipal}
+                interactivoDemo
+                onVerBoletas={() => navigate('/mis-boletas')}
+                onConfigurar={(eslabon) => {
+                  if (eventoPrincipal?.id) {
+                    navigate(`/eventos/${eventoPrincipal.id}?s=${eslabon.s}&t=${eslabon.t}`);
+                  } else {
+                    navigate('/eventos/nuevo');
+                  }
+                }}
+              />
+            )}
+
+            {tab3D === 'cadena' && (
+              <MiCadena3D
+                mostrarComparador
+                altura={390}
+                onProbarPuerta={() => navigate(eventoPrincipal?.slug ? `/e/${eventoPrincipal.slug}/puerta` : '/eventos')}
+              />
+            )}
+
+            {tab3D === 'recinto' && (
+              <div className="gk-sheet p-5">
+                <Suspense fallback={<div className="py-12"><GLoader message="Cargando recinto 3D…" /></div>}>
+                  <VisorRecinto3D modeloUrl={modelo3d} camaras={camaras3d} />
+                </Suspense>
+              </div>
+            )}
+          </section>
+
+          {/* BENTO ROW 3: Próximas actividades + Accesos rápidos (idéntico a Navegacion.gif) */}
+          <div className="grid grid-cols-1 lg:grid-cols-[1.42fr_1fr] gap-5">
+            <section className="gk-sheet p-6">
+              <div className="flex items-center justify-between gap-2 mb-3">
+                <h2 className="gk-display text-[23px] text-text-1">Próximas actividades</h2>
+                <Link
+                  to={eventoPrincipal ? `/eventos/${eventoPrincipal.id}?s=actividades&t=calendario` : '/app/explorar'}
+                  className="text-[14px] font-medium text-text-2 hover:text-text-1 hover:underline"
+                >
+                  Ver agenda
+                </Link>
+              </div>
+
+              <div className="divide-y divide-border">
+                {ACTIVIDADES_DEMO.map((act) => (
+                  <button
+                    key={act.id}
+                    type="button"
+                    onClick={() => navigate(eventoPrincipal ? `/e/${eventoPrincipal.slug}` : '/app/explorar')}
+                    className="w-full py-3.5 flex items-center gap-4 text-left hover:bg-surface-2/40 rounded-xl px-2 -mx-2 transition-colors"
+                  >
+                    <img
+                      src={act.img}
+                      alt=""
+                      className="w-[62px] h-[50px] rounded-[12px] object-cover shrink-0"
+                    />
+                    <div className="flex-1 min-w-0">
+                      <strong className="block text-[16px] font-semibold text-text-1 truncate">{act.titulo}</strong>
+                      <small className="block text-[14px] text-text-2 mt-0.5 truncate">{act.hora} · {act.lugar}</small>
+                    </div>
+                    <span className="text-text-2 shrink-0">→</span>
+                  </button>
+                ))}
+              </div>
+            </section>
+
+            <section className="gk-sheet p-6">
+              <div className="flex items-center justify-between gap-2 mb-3">
+                <h2 className="gk-display text-[23px] text-text-1">Accesos rápidos</h2>
+                <Link to="/modulos" className="text-[14px] font-medium text-text-2 hover:text-text-1 hover:underline">
+                  Todos
+                </Link>
+              </div>
+
+              <div className="divide-y divide-border">
+                {[
+                  { titulo: 'Mis boletas', desc: 'Pase de feria y cadena personal', to: '/mis-boletas' },
+                  { titulo: 'Crear boletas', desc: 'Precios, cupos y reglas', to: eventoPrincipal ? `/eventos/${eventoPrincipal.id}?s=comercial&t=boletas` : '/eventos' },
+                  { titulo: 'GestBot e IA', desc: 'Asistente integrado y conector MCP', to: '/gestbot' },
+                  { titulo: 'Personalizar estilo', desc: 'Cambiar entre Cristal, Ranura y Editorial', onClick: openStyleModal },
+                ].map((ac) => (
+                  <button
+                    key={ac.titulo}
+                    type="button"
+                    onClick={() => (ac.onClick ? ac.onClick() : navigate(ac.to))}
+                    className="w-full py-3.5 flex items-center gap-3.5 text-left hover:bg-surface-2/40 rounded-xl px-2 -mx-2 transition-colors"
+                  >
+                    <i className="w-2.5 h-2.5 rounded-full bg-[#E5B952] shrink-0" />
+                    <div className="flex-1 min-w-0">
+                      <strong className="block text-[15px] font-semibold text-text-1">{ac.titulo}</strong>
+                      <small className="block text-[13px] text-text-2 mt-0.5">{ac.desc}</small>
+                    </div>
+                    <span className="text-text-2 shrink-0">→</span>
+                  </button>
+                ))}
+              </div>
+            </section>
           </div>
-        )}
 
-        {/* Visor 3D activo */}
-        {tab3D === 'recinto' ? (
-          <Suspense fallback={<div className="py-12"><GLoader message="Cargando recinto 3D…" /></div>}>
-            <VisorRecinto3D modeloUrl={modelo3d} camaras={camaras3d} />
-          </Suspense>
-        ) : (
-          <ForjaCadenaQR
-            codigo="MESA-04"
-            modoRapidoInicial={false}
-            altura3D={290}
-            qrRender={<QRCodeSVG value="MESA-04|DEMO-VALIDO" size={200} level="M" includeMargin={false} />}
-            eslabones={[
-              { id: 'registro', label: 'Registro', listo: true },
-              { id: 'pago', label: 'Pagada', listo: true },
-              { id: 'pase', label: 'Pase QR', listo: true },
-              { id: 'puerta', label: 'Puerta', listo: false },
-            ]}
-          />
-        )}
-      </section>
-
-      {/* Widgets */}
-      <WidgetGrid visibles={visibles} onMove={mover}>
-        {visibles.map(id => {
-          const Comp = COMPONENTES[id];
-          const meta = WIDGETS_META.find(w => w.id === id);
-          if (!Comp || !meta) return null;
-          return (
-            <WidgetShell
-              key={id}
-              id={id}
-              titulo={t(meta.titulo)}
-              size={layout.config[id]?.size || meta.defaultSize}
-              onSize={(t) => setSize(id, t)}
-              onHide={() => toggle(id)}
-            >
-              <Comp />
-            </WidgetShell>
-          );
-        })}
-      </WidgetGrid>
-
-      {visibles.length === 0 && (
-        <div className="text-center py-16 rounded-3xl border border-dashed border-border-2">
-          <p className="text-text-2 mb-3">{t('Tu Inicio está vacío.')}</p>
-          <button onClick={() => setPanelOpen(true)} className="btn-primary">{t('Agregar widgets')}</button>
-        </div>
+          {/* Widgets personalizables de la cuenta */}
+          <div className="space-y-3 pt-2">
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="gk-display text-[22px] text-text-1">Tu espacio personalizado</h2>
+              <button type="button" onClick={() => setPanelOpen(true)} className="gk-btn !min-h-[38px] !py-1.5 !px-4 !text-[14px]">
+                Personalizar widgets
+              </button>
+            </div>
+            <WidgetGrid visibles={visibles} onMove={mover}>
+              {visibles.map((id) => {
+                const Comp = COMPONENTES[id];
+                const meta = WIDGETS_META.find((w) => w.id === id);
+                if (!Comp || !meta) return null;
+                return (
+                  <WidgetShell
+                    key={id}
+                    id={id}
+                    titulo={t(meta.titulo)}
+                    size={layout.config[id]?.size || meta.defaultSize}
+                    onSize={(sz) => setSize(id, sz)}
+                    onHide={() => toggle(id)}
+                    onMove={mover}
+                  >
+                    <Comp />
+                  </WidgetShell>
+                );
+              })}
+            </WidgetGrid>
+          </div>
+        </>
       )}
-      </>)}
-
-      </>)}
 
       <PersonalizarPanel
         open={panelOpen}
         onClose={() => setPanelOpen(false)}
-        layout={layout}
-        toggle={toggle}
-        setSize={setSize}
-        reset={reset}
+        metas={WIDGETS_META}
+        visibles={visibles}
+        config={layout.config}
+        onToggle={toggle}
+        onSize={setSize}
+        onReset={reset}
       />
     </div>
   );
-}
-
-/* Singular o plural según el número. El español y el inglés coinciden en la
-   regla (1 = singular), así que basta con elegir la frase y sustituir {n}. */
-function plural(n, singular, plural_) {
-  return (n === 1 ? singular : plural_).replace('{n}', n);
-}
-
-/* El número entra con un fundido en vez de sustituir al guion de golpe.
-
-   `key={valor}` es lo que lo hace posible: sin él React sólo cambia el texto
-   del mismo nodo y la animación no vuelve a dispararse. Con él, cada cifra
-   nueva es un elemento nuevo y entra sola — también cuando cambia después, no
-   sólo al cargar. */
-function Kpi({ label, valor }) {
-  return (
-    <div className="cristal-surface px-5 py-5">
-      <p key={String(valor)}
-         className="text-3xl sm:text-4xl font-bold font-display text-text-1 tabular-nums animate-[fadeIn_0.2s_cubic-bezier(0.16,1,0.3,1)_both]">
-        {valor}
-      </p>
-      <p className="text-sm font-medium text-text-2 mt-1">{label}</p>
-    </div>
-  );
-}
-
-function SlidersIcon({ className }) {
-  return <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}><path strokeLinecap="round" strokeLinejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" /></svg>;
 }

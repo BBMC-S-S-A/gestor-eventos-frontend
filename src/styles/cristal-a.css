@@ -1,15 +1,30 @@
-/* src/styles/cristal-a.css — Sistema visual Cristal A (diciembre 2026)
- * Superficies de vidrio solo en navegación/selectores/flotantes; datos y QR
- * siempre sobre superficie opaca. Fallback sólido garantizado. */
+/* src/styles/cristal-a.css — Sistema visual Gestek (Cristal A · Ranura B · Editorial C · dic 2026)
+ *
+ * Implementación fiel a `Gestek-Recorrido.html`, `Cristal-A.json` y el Manual (págs. 17–24):
+ *   - Tipografía editorial Apple/Sistema (-apple-system / Helvetica Neue / Segoe UI),
+ *     Bahnschrift técnico (`data-font=tech`) y Georgia editorial (`data-font=edit`)
+ *   - Material de controles seleccionable en vivo:
+ *       · `data-material=glass` (Cristal A): píldoras translúcidas con bisel especular
+ *       · `data-material=slot`  (Ranura B): botones rebajados en ranura interior
+ *       · `data-material=solid` (Sólido C): botones sólidos limpios
+ *   - Sidebar flotante de vidrio translúcido (70px ↔ 236px) en escritorio (≥ 901px)
+ *   - Botón desplegable circular "+" → "+ Crear evento" sin desplazar controles vecinos
+ *   - Barra flotante de vidrio en móvil (≤ 900px) */
 
 :root {
   --cristal-bg: #F6F6F7;
   --cristal-surface: #FFFFFF;
   --cristal-ink: #141417;
-  --cristal-secondary: #626269;
+  --cristal-secondary: #505462;
   --cristal-brand: #FFDB65;
   --cristal-success: #14644E;
   --cristal-error: #9D3432;
+
+  --gk-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", "Segoe UI", Arial, sans-serif;
+  --gk-body: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Arial, sans-serif;
+  --gk-weight: 600;
+  --gk-track: -0.055em;
+  --gk-btn-radius: 30px;
 
   --cristal-radius-field: 15px;
   --cristal-radius-surface: 24px;
@@ -21,48 +36,402 @@
   --cristal-picker-ms: 240ms;
 }
 
+:root[data-font="tech"] {
+  --gk-display: "Bahnschrift", "DIN Alternate", "Trebuchet MS", sans-serif;
+  --gk-weight: 500;
+  --gk-track: -0.032em;
+}
+
+:root[data-font="edit"] {
+  --gk-display: "Georgia", "Iowan Old Style", "Times New Roman", serif;
+  --gk-weight: 400;
+  --gk-track: -0.04em;
+}
+
+:root[data-material="solid"] {
+  --gk-btn-radius: 13px;
+}
+
+:root[data-material="slot"] {
+  --gk-btn-radius: 9px;
+}
+
 .dark {
-  --cristal-bg: #121215;
+  --cristal-bg: #111114;
   --cristal-surface: #1A1A1F;
-  --cristal-ink: #F4F4F6;
-  --cristal-secondary: #A1A1AA;
+  --cristal-ink: #F5F5F7;
+  --cristal-secondary: #A4A6B2;
 }
 
-/* Superficie de vidrio para barras, selectores de perspectiva y flotantes */
-.cristal-glass {
-  background-color: rgba(255, 255, 255, 0.94);
-  border: 1px solid rgba(20, 20, 23, 0.08);
-  box-shadow: 0 10px 30px -12px rgba(20, 20, 23, 0.16);
+/* ── Tipografía Apple Display (H1 48–64px escritorio, 34–38px móvil) ── */
+.gk-display,
+h1.gk-h1 {
+  font-family: var(--gk-display);
+  font-weight: var(--gk-weight);
+  letter-spacing: var(--gk-track);
+  line-height: 1.04;
 }
 
-.dark .cristal-glass {
-  background-color: rgba(24, 24, 29, 0.92);
-  border: 1px solid rgba(255, 255, 255, 0.10);
-  box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.48);
+h1.gk-h1 {
+  font-size: clamp(34px, 4.1vw, 58px);
 }
 
-@supports (backdrop-filter: blur(20px)) {
-  .cristal-glass {
-    background-color: rgba(255, 255, 255, 0.78);
-    backdrop-filter: blur(20px) saturate(1.25);
-    -webkit-backdrop-filter: blur(20px) saturate(1.25);
-  }
-  .dark .cristal-glass {
-    background-color: rgba(24, 24, 29, 0.76);
-  }
+:root[data-font="edit"] .gk-display,
+:root[data-font="edit"] h1.gk-h1 {
+  font-style: italic;
 }
 
-.cristal-surface {
+.gk-kicker {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.015em;
+  color: var(--cristal-secondary);
+}
+
+.gk-eyebrow {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.11em;
+  color: var(--cristal-secondary);
+}
+
+/* ── Superficies Cristal A (tarjetas blancas limpias con radio 24px) ── */
+.cristal-surface,
+.gk-sheet {
   background-color: var(--cristal-surface);
   color: var(--cristal-ink);
   border-radius: var(--cristal-radius-surface);
-  border: 1px solid rgba(20, 20, 23, 0.08);
+  border: 1px solid rgba(20, 20, 23, 0.07);
+  box-shadow: 0 3px 14px rgba(20, 20, 28, 0.03);
 }
 
-.dark .cristal-surface {
+.dark .cristal-surface,
+.dark .gk-sheet {
   border-color: rgba(255, 255, 255, 0.09);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
 }
 
+/* ── Vidrio translúcido (navegación, selectores y flotantes) ── */
+.cristal-glass {
+  background-color: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  box-shadow: 0 8px 28px rgba(17, 17, 26, 0.12), 0 0 0 1px rgba(20, 20, 23, 0.06);
+}
+
+.dark .cristal-glass {
+  background-color: rgba(26, 26, 32, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.52);
+}
+
+@supports (backdrop-filter: blur(22px)) {
+  .cristal-glass {
+    background-color: rgba(255, 255, 255, 0.78);
+    backdrop-filter: blur(24px) saturate(1.4);
+    -webkit-backdrop-filter: blur(24px) saturate(1.4);
+  }
+  .dark .cristal-glass {
+    background-color: rgba(26, 26, 32, 0.76);
+  }
+}
+
+/* ── Botones adaptables a Cristal / Ranura / Sólido ── */
+.gk-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 20px;
+  border-radius: var(--gk-btn-radius);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  background: #FFFFFF;
+  color: #141417;
+  border: 1px solid #DFDFE4;
+  cursor: pointer;
+  transition: box-shadow 0.2s ease, transform 0.18s var(--cristal-bezier), background 0.2s ease, border-color 0.2s ease;
+  user-select: none;
+}
+
+.dark .gk-btn {
+  background: #23232A;
+  color: #F5F5F7;
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+.gk-btn:hover:not(:disabled) {
+  transform: translateY(-1.5px);
+}
+
+.gk-btn:active:not(:disabled) {
+  transform: scale(0.965);
+}
+
+.gk-btn:disabled {
+  opacity: 0.52;
+  cursor: not-allowed;
+}
+
+.gk-btn-primary {
+  background: #151518;
+  color: #FFFFFF;
+  border-color: transparent;
+}
+
+.dark .gk-btn-primary {
+  background: #FFDB65;
+  color: #141417;
+}
+
+.gk-btn-gold {
+  background: #FFDB65;
+  color: #141417;
+  border-color: transparent;
+}
+
+/* Material: CRISTAL (glass) */
+:root[data-material="glass"] .gk-btn:not(.gk-btn-primary):not(.gk-btn-gold) {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.86), rgba(255, 255, 255, 0.45));
+  backdrop-filter: blur(22px) saturate(1.35);
+  -webkit-backdrop-filter: blur(22px) saturate(1.35);
+  box-shadow: inset 0 1px 1px #FFFFFF, 0 3px 10px rgba(45, 43, 51, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  outline: 1px solid rgba(66, 66, 80, 0.08);
+}
+
+.dark[data-material="glass"] .gk-btn:not(.gk-btn-primary):not(.gk-btn-gold) {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.06));
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.22), 0 4px 14px rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  outline: none;
+  color: #F5F5F7;
+}
+
+:root[data-material="glass"] .gk-btn-primary {
+  background: linear-gradient(150deg, rgba(56, 56, 62, 0.92), rgba(17, 17, 20, 0.98));
+  backdrop-filter: blur(20px);
+  box-shadow: 0 4px 14px rgba(23, 25, 31, 0.16), inset 0 1px 1px rgba(255, 255, 255, 0.34);
+}
+
+.dark[data-material="glass"] .gk-btn-primary {
+  background: linear-gradient(150deg, #FFE48A, #F2C94C);
+  color: #141417;
+  box-shadow: 0 6px 18px rgba(255, 219, 101, 0.24), inset 0 1px 1px rgba(255, 255, 255, 0.65);
+}
+
+/* Material: RANURA (slot) — controles en relieve interior tipo hardware */
+:root[data-material="slot"] .gk-btn:not(.gk-btn-primary):not(.gk-btn-gold),
+:root[data-material="slot"] .btn-secondary {
+  border-radius: 9px;
+  background: #E6E6EB;
+  border-color: #DCDCE2;
+  color: #1A1A20;
+  box-shadow: inset 0 2px 4px rgba(21, 21, 28, 0.14), inset 0 -1px 0 #FFFFFF;
+}
+
+.dark[data-material="slot"] .gk-btn:not(.gk-btn-primary):not(.gk-btn-gold),
+.dark[data-material="slot"] .btn-secondary {
+  border-radius: 9px;
+  background: #1C1C22;
+  border-color: rgba(255, 255, 255, 0.08);
+  color: #F5F5F7;
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.65), inset 0 -1px 0 rgba(255, 255, 255, 0.12);
+}
+
+:root[data-material="slot"] .gk-btn-primary,
+:root[data-material="slot"] .btn-primary {
+  border-radius: 9px;
+  background: #242429;
+  color: #FFFFFF;
+  box-shadow: inset 0 2px 4px rgba(10, 10, 14, 0.58), inset 0 -1px 1px rgba(255, 255, 255, 0.22);
+}
+
+.dark[data-material="slot"] .gk-btn-primary,
+.dark[data-material="slot"] .btn-primary {
+  border-radius: 9px;
+  background: #FFDB65;
+  color: #141417;
+  box-shadow: inset 0 2px 4px rgba(110, 76, 8, 0.35), inset 0 -1px 1px rgba(255, 255, 255, 0.6);
+}
+
+/* También reflejar el radio del material en las clases .btn-* existentes */
+:root[data-material="glass"] .btn-primary,
+:root[data-material="glass"] .btn-secondary,
+:root[data-material="glass"] .btn-gradient {
+  border-radius: 30px;
+}
+
+:root[data-material="glass"] .btn-secondary {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.82), rgba(255, 255, 255, 0.45));
+  backdrop-filter: blur(20px) saturate(1.3);
+  border-color: rgba(255, 255, 255, 0.85);
+  box-shadow: inset 0 1px 1px #FFFFFF, 0 2px 8px rgba(20, 20, 28, 0.07);
+}
+
+.dark[data-material="glass"] .btn-secondary {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.05));
+  border-color: rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.16);
+}
+
+/* ── Botón desplegable circular "+" → "+ Crear evento" (CU02 / Boton-crear.gif) ── */
+.gk-unfold {
+  position: relative;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0;
+  overflow: hidden;
+  padding: 0 13px;
+  height: 48px;
+  min-width: 48px;
+  border-radius: 30px;
+  background: linear-gradient(145deg, #414147, #141416);
+  color: #FFFFFF;
+  border: 0;
+  box-shadow: 0 4px 12px rgba(17, 17, 22, 0.16), inset 0 1px 1px rgba(255, 255, 255, 0.32);
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: transform 0.2s ease, box-shadow 0.25s ease;
+}
+
+.dark .gk-unfold {
+  background: linear-gradient(145deg, #FFE694, #E8BE42);
+  color: #141417;
+  box-shadow: 0 6px 18px rgba(255, 219, 101, 0.25), inset 0 1px 1px rgba(255, 255, 255, 0.6);
+}
+
+.gk-unfold .gk-unfold-icon {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  transition: transform 0.4s var(--cristal-bezier);
+}
+
+.gk-unfold .gk-unfold-label {
+  white-space: nowrap;
+  max-width: 0;
+  opacity: 0;
+  overflow: hidden;
+  transform: translateX(9px);
+  transition: max-width 0.38s cubic-bezier(0.22, 0.8, 0.23, 1), opacity 0.15s ease, margin 0.35s ease, transform 0.35s ease;
+}
+
+.gk-unfold:is(:hover, :focus-visible) .gk-unfold-label {
+  max-width: 165px;
+  opacity: 1;
+  margin: 0 10px 0 6px;
+  transform: none;
+  transition-delay: 0s, 0.08s, 0s, 0s;
+}
+
+.gk-unfold:is(:hover, :focus-visible) {
+  box-shadow: 0 7px 22px rgba(21, 21, 27, 0.22), inset 0 1px 1px rgba(255, 255, 255, 0.5);
+}
+
+.gk-unfold:is(:hover, :focus-visible) .gk-unfold-icon {
+  transform: rotate(90deg);
+}
+
+.gk-unfold:active {
+  transform: scale(0.955);
+}
+
+@media (max-width: 760px), (hover: none), (pointer: coarse) {
+  .gk-unfold .gk-unfold-label {
+    max-width: 165px;
+    opacity: 1;
+    margin: 0 9px 0 4px;
+    transform: none;
+  }
+}
+
+/* ── Sidebar flotante de cristal (CU03 / Navegacion.gif: 70px ↔ 236px) ── */
+.gk-rail-shell {
+  width: 70px;
+  background: rgba(237, 237, 242, 0.88);
+  backdrop-filter: blur(30px) saturate(1.4);
+  -webkit-backdrop-filter: blur(30px) saturate(1.4);
+  border-radius: 26px;
+  border: 1px solid rgba(255, 255, 255, 0.94);
+  box-shadow: 0 4px 20px rgba(20, 20, 25, 0.06), 0 0 0 1px rgba(20, 20, 25, 0.05);
+  transition: width 0.32s cubic-bezier(0.18, 0.84, 0.24, 1), box-shadow 0.3s ease;
+  overflow-x: hidden;
+  scrollbar-width: none;
+}
+
+.dark .gk-rail-shell {
+  background: rgba(26, 26, 32, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+}
+
+.gk-rail-shell::-webkit-scrollbar {
+  display: none;
+}
+
+.gk-rail-shell:is(:hover, :has(:focus-visible)),
+.gk-rail-shell.gk-rail-pinned {
+  width: 236px;
+  box-shadow: 0 16px 46px rgba(21, 19, 30, 0.14), 0 0 0 1px rgba(20, 20, 25, 0.06);
+}
+
+.dark .gk-rail-shell:is(:hover, :has(:focus-visible)),
+.dark .gk-rail-shell.gk-rail-pinned {
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.62), 0 0 0 1px rgba(255, 255, 255, 0.12);
+}
+
+.gk-rail-text {
+  opacity: 0;
+  transform: translateX(-7px);
+  transition: opacity 0.13s ease, transform 0.23s ease;
+  white-space: nowrap;
+}
+
+.gk-rail-shell:is(:hover, :has(:focus-visible)) .gk-rail-text,
+.gk-rail-shell.gk-rail-pinned .gk-rail-text,
+.gk-rail-mobile .gk-rail-text {
+  opacity: 1;
+  transform: none;
+  transition-delay: 0.06s;
+}
+
+/* ── Transiciones de pantalla según data-motion ── */
+@keyframes gkRouteSlide {
+  from { opacity: 0.08; transform: translateX(-22px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes gkRouteDepth {
+  from { opacity: 0.08; transform: scale(0.97) translateY(10px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes gkRouteFade {
+  from { opacity: 0.1; transform: translateY(6px); }
+  to   { opacity: 1; transform: none; }
+}
+
+:root[data-motion="slide"] .cristal-route-enter {
+  animation: gkRouteSlide 410ms var(--cristal-bezier) both;
+}
+:root[data-motion="depth"] .cristal-route-enter {
+  animation: gkRouteDepth 340ms var(--cristal-bezier) both;
+}
+:root[data-motion="fade"] .cristal-route-enter {
+  animation: gkRouteFade 300ms ease-out both;
+}
+:root[data-motion="quiet"] .cristal-route-enter,
+:root[data-motion="quiet"] * {
+  animation: none !important;
+  transition: none !important;
+}
+
+/* ── Campo y controles táctiles ── */
 .cristal-field {
   border-radius: var(--cristal-radius-field);
   min-height: var(--cristal-touch-min);
@@ -76,36 +445,25 @@
 .cristal-press {
   transition: transform var(--cristal-press-ms) var(--cristal-bezier),
               background-color 180ms ease,
-              border-color 180ms ease;
+              border-color 180ms ease,
+              box-shadow 180ms ease;
 }
 
 .cristal-press:active {
   transform: scale(0.965);
 }
 
-@keyframes cristalRouteIn {
-  from {
-    opacity: 0;
-    transform: translateY(16px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.cristal-route-enter {
-  animation: cristalRouteIn var(--cristal-route-ms) var(--cristal-bezier) both;
-}
-
-/* Barra inferior fija en móvil (≤ 900px según Cristal-A.json) */
+/* ── Barra flotante de vidrio en móvil (≤ 900px) ── */
 .cristal-bottom-nav {
   position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: max(10px, env(safe-area-inset-bottom));
   z-index: 45;
-  padding-bottom: max(0.35rem, env(safe-area-inset-bottom));
+  width: max-content;
+  min-width: min(325px, 95vw);
+  max-width: 96vw;
+  border-radius: 24px;
 }
 
 @media (min-width: 901px) {
@@ -114,20 +472,84 @@
   }
 }
 
-/* Espacio inferior seguro para que la barra móvil nunca tape contenido */
 @media (max-width: 900px) {
   .cristal-has-bottom-nav {
-    padding-bottom: calc(5.75rem + env(safe-area-inset-bottom)) !important;
+    padding-bottom: calc(6.25rem + env(safe-area-inset-bottom)) !important;
   }
+}
+
+/* ── Dropdown animado de cristal (CU04) ── */
+@keyframes gkDropIn {
+  from { opacity: 0; transform: scaleY(0.86) translateY(-7px); }
+  to   { opacity: 1; transform: none; }
+}
+
+.gk-drop-panel {
+  transform-origin: top center;
+  animation: gkDropIn 240ms cubic-bezier(0.17, 0.89, 0.3, 1) both;
+}
+
+/* ── Escenario oscuro de la Forja Vida del evento (OR01 / CU12) ── */
+.gk-forge-stage {
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  border-radius: 30px;
+  padding: 26px 28px 24px;
+  background:
+    radial-gradient(ellipse at 18% 55%, #303745 0%, transparent 53%),
+    radial-gradient(ellipse at 96% 0%, #222e41, transparent 56%),
+    linear-gradient(125deg, #161c26, #0d121d);
+  color: #FFFFFF;
+  box-shadow: 0 16px 38px rgba(17, 23, 41, 0.14), inset 0 1px 1px rgba(255, 255, 255, 0.22);
+}
+
+.gk-forge-stage::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  background: repeating-radial-gradient(ellipse 600px 350px at 10% 100%, transparent 0 26px, rgba(255, 255, 255, 0.03) 27px, transparent 28px 55px);
+  mask-image: linear-gradient(to right, #000, transparent 77%);
+}
+
+/* ── Escenario oscuro de Mi cadena 3D → QR (VI03 / VI04) ── */
+.gk-chain-stage {
+  border-radius: 26px;
+  overflow: hidden;
+  color: #FDFDFF;
+  background: radial-gradient(ellipse at 50% 38%, #4d4845, #202027 48%, #16161b 82%);
+  box-shadow: 0 16px 40px rgba(15, 15, 22, 0.16), inset 0 1px 1px rgba(255, 255, 255, 0.16);
+}
+
+/* ── Tarjetas de muestra de presets (Estudio de estilo) ── */
+.gk-preset-card[data-preset-font="system"] .gk-preset-title {
+  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  font-weight: 600;
+  letter-spacing: -0.06em;
+  font-style: normal;
+}
+.gk-preset-card[data-preset-font="tech"] .gk-preset-title {
+  font-family: "Bahnschrift", "DIN Alternate", "Trebuchet MS", sans-serif;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  font-style: normal;
+}
+.gk-preset-card[data-preset-font="edit"] .gk-preset-title {
+  font-family: "Georgia", "Iowan Old Style", serif;
+  font-weight: 400;
+  letter-spacing: -0.04em;
+  font-style: italic;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .cristal-route-enter,
-  .cristal-press {
+  .cristal-press,
+  .gk-drop-panel,
+  .gk-unfold,
+  .gk-unfold * {
     animation: none !important;
     transition: none !important;
-  }
-  .cristal-press:active {
-    transform: none !important;
   }
 }

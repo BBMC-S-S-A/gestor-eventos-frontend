@@ -8,6 +8,7 @@ import { pantallaInicial } from './lib/prefs.js';
 import PublicLayout from './components/layout/PublicLayout.jsx';
 import AppLayout from './components/layout/AppLayout.jsx';
 import CommandPalette from './components/layout/CommandPalette.jsx';
+import EstudioEstiloModal from './components/cristal/EstudioEstiloModal.jsx';
 import ErrorBoundary from './components/ui/ErrorBoundary.jsx';
 import LandingHomePage from './pages/public/LandingHomePage.jsx';
 import AuthPage from './pages/AuthPage.jsx';
@@ -64,6 +65,9 @@ const RecuperarCompraPage = lazy(() => import('./pages/public/RecuperarCompraPag
 const EventPerspectiveShell = lazy(() => import('./features/shells/EventPerspectiveShell.jsx'));
 const ExperienciaVisitantePage = lazy(() => import('./features/visitante/ExperienciaVisitantePage.jsx'));
 const PlazoletaPublicaPage = lazy(() => import('./features/gastronomia/PlazoletaPublicaPage.jsx'));
+const MiCadenaPage = lazy(() => import('./pages/cadena/MiCadenaPage.jsx'));
+const TodosModulosPage = lazy(() => import('./pages/modulos/TodosModulosPage.jsx'));
+const EstilosPage = lazy(() => import('./pages/estilos/EstilosPage.jsx'));
 // Muestra interna del sistema visual (L1-A). Sólo en `npm run dev`: en el
 // build `import.meta.env.DEV` es false y Vite elimina la ruta y el archivo.
 const MuestraUiPage      = import.meta.env.DEV ? lazy(() => import('./pages/dev/MuestraUiPage.jsx')) : null;
@@ -172,8 +176,9 @@ export default function App() {
                 {/* El capitán de un equipo, con el código de su boleta de
                     inscripción. Mismo patrón que el expositor. */}
                 <Route path="/equipo/:codigo"     element={<EquipoTorneoPage />} />
-                  <Route path="/faq"               element={<FAQPage />} />
+                <Route path="/faq"               element={<FAQPage />} />
                 <Route path="/cotizar"           element={<CotizarPage />} />
+                <Route path="/estilos"           element={<EstilosPage />} />
                 <Route path="/privacidad"        element={<PrivacidadPage />} />
                 <Route path="/terminos"          element={<TerminosPage />} />
               </Route>
@@ -218,6 +223,9 @@ export default function App() {
                 <Route path="/app/explorar"       element={<ExplorarPage />} />
                 <Route path="/app/explorar/:slug" element={<EventoPublicoPage />} />
                 <Route path="/mis-boletas"        element={<MisBoletasPage />} />
+                <Route path="/mi-cadena"          element={<MiCadenaPage />} />
+                <Route path="/modulos"            element={<TodosModulosPage />} />
+                <Route path="/app/estilos"        element={<EstilosPage />} />
                 <Route path="/gestbot"            element={<GestbotPage />} />
                 <Route path="/chat"               element={<ChatHubPage />} />
                 <Route path="/notificaciones"     element={<NotificacionesPage />} />
@@ -234,6 +242,7 @@ export default function App() {
           </Suspense>
           </ErrorBoundary>
           <CommandPalette />
+          <EstudioEstiloModal />
           <ConfirmHost />
         </AuthProvider>
       </ToastProvider>

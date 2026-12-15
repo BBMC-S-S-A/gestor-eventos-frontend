@@ -87,7 +87,7 @@ export default function PublicLayout() {
       {esPaginaTicket && <MarcaAguaEvento pathname={pathname} />}
 
       {/* GestBot en su escritorio con lámpara interactiva de tema + configuración */}
-      {!esMarcaBlanca && <Acompanante lado="izquierda" />}
+      {!esMarcaBlanca && <Acompanante lado="derecha" />}
       {!esMarcaBlanca && <BotonConfiguracion />}
     </div>
   );

@@ -7,6 +7,7 @@ import { equipoApi } from '../../../api/equipo.js';
 import { useAuth } from '../../../context/AuthContext.jsx';
 import { useI18n } from '../../../context/I18nContext.jsx';
 import { useAsistenciaEnVivo } from '../../../hooks/useAsistenciaEnVivo.js';
+import VidaDelEventoCadena from '../../../components/cristal/VidaDelEventoCadena.jsx';
 
 /* ──────────────────────────────────────────────────────────────────
    Resumen del evento — Rework Fase 3 (según PDF)
@@ -122,33 +123,33 @@ export default function ResumenSection({ evento, soyOwner, onEditar, onAnuncio, 
   const irATareas = () => setSearchParams({ s: 'organizacion', t: 'tareas' });
 
   return (
-    <div className="space-y-5">
-      {/* ── Banner con identidad del evento ── */}
-      <div className="relative h-40 sm:h-52 rounded-3xl overflow-hidden border border-border">
-        {evento.cover_url ? (
-          <img src={evento.cover_url} alt="" className="absolute inset-0 w-full h-full object-cover" />
-        ) : (
-          <div className="absolute inset-0 bg-gradient-to-br from-accent/30 via-primary/20 to-transparent" />
-        )}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/25 to-transparent" />
-        <div className="absolute bottom-0 inset-x-0 p-5 flex items-end justify-between gap-3 flex-wrap">
-          <div className="min-w-0">
-            <h2 className="text-xl sm:text-2xl font-bold font-display text-white tracking-tight truncate">{evento.titulo}</h2>
-            <p className="text-sm text-white/70 truncate">
-              {evento.fecha_inicio ? new Date(evento.fecha_inicio).toLocaleDateString(lang === 'en' ? 'en-US' : 'es-CO', { day: 'numeric', month: 'long' }) : t('Sin fecha')}
-              {evento.location_nombre ? ` · ${evento.location_nombre}` : ''}
-            </p>
-          </div>
-          {diasRestantes !== null && diasRestantes >= 0 && (
-            <span className="px-3 py-1.5 rounded-full bg-white/15 backdrop-blur text-white text-xs font-semibold">
-              {diasRestantes === 0 ? '¡Es hoy!' : `Faltan ${diasRestantes} día${diasRestantes !== 1 ? 's' : ''}`}
-            </span>
-          )}
-        </div>
+    <div className="space-y-6">
+      {/* ── OR01 / CU12 · Vida del evento (Cadena metálica 3D de 6 eslabones + Unión 3D con sonido) ── */}
+      <VidaDelEventoCadena
+        evento={evento}
+        sesionesCount={sesiones.length}
+        onConfigurar={(eslabon) => setSearchParams({ s: eslabon.s, t: eslabon.t })}
+        onVerBoletas={() => setSearchParams({ s: 'comercial', t: 'boletas' })}
+      />
+
+      {/* ── Franja rápida de Gastronomía (fiel a OR01.jpg) ── */}
+      <div className="rounded-[20px] bg-[#202126] text-white px-5 py-3.5 flex items-center justify-between gap-3 flex-wrap">
+        <span className="text-[15px] font-medium flex items-center gap-2.5">
+          <span className="text-[#FFDB65]">●</span>
+          Gastronomía y plazoleta POS · Locales y cocina en vivo
+        </span>
+        <button
+          type="button"
+          onClick={() => setSearchParams({ s: 'zonas', t: 'gastronomia' })}
+          className="rounded-full bg-white text-[#141417] px-4 py-2 text-[14px] font-semibold hover:brightness-95 transition"
+        >
+          Gestionar plazoleta
+        </button>
       </div>
 
-      {/* ── KPIs ── */}
-      <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
+      {/* ── Operación de la jornada (KPIs grandes legibles Cristal A) ── */}
+      <h2 className="gk-display text-[26px] text-text-1 pt-1">Operación de la jornada</h2>
+      <div className="grid grid-cols-2 lg:grid-cols-5 gap-3.5">
         <Kpi label={t('Boletas vendidas')} valor={vendidas.toLocaleString(lang === 'en' ? 'en-US' : 'es-CO')} />
         <Kpi label={t('Aforo')} valor={pct !== null ? `${pct}%` : t('Sin tope')} sub={evento.aforo_total ? `${vendidas} / ${evento.aforo_total}` : null} />
         <Kpi label={t('En el evento ahora')} valor={ingresados ?? 0} />
@@ -334,11 +335,11 @@ export default function ResumenSection({ evento, soyOwner, onEditar, onAnuncio, 
 
 function Kpi({ label, valor, sub, alerta }) {
   return (
-    <div className="rounded-2xl border border-border bg-surface/60 px-4 py-3.5">
-      <p className="text-xl font-bold font-display text-text-1 tabular-nums capitalize">{valor}</p>
-      <p className="text-[11px] text-text-3 mt-0.5">{label}</p>
-      {sub && <p className="text-[10px] text-text-3">{sub}</p>}
-      {alerta && <p className="text-[10px] text-danger font-medium mt-0.5">{alerta}</p>}
+    <div className="gk-sheet px-5 py-4">
+      <p className="text-[12px] font-bold uppercase tracking-[0.08em] text-text-2">{label}</p>
+      <p className="gk-display text-[34px] text-text-1 tabular-nums capitalize mt-1.5 leading-none">{valor}</p>
+      {sub && <p className="text-[13px] text-text-2 mt-1.5">{sub}</p>}
+      {alerta && <p className="text-[13px] text-danger font-semibold mt-1">{alerta}</p>}
     </div>
   );
 }

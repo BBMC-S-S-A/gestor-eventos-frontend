@@ -365,6 +365,16 @@ export default function EventWorkspace() {
   const [miRolId, setMiRolId] = useState(null);
   const [working, setWorking]   = useState(false);
   const [drawer, setDrawer]     = useState(false);
+  const [railPinned, setRailPinned] = useState(() => {
+    try { return localStorage.getItem('gestek-rail-pinned') === '1'; } catch { return false; }
+  });
+  const toggleRailPin = () => {
+    setRailPinned((v) => {
+      const next = !v;
+      try { localStorage.setItem('gestek-rail-pinned', next ? '1' : '0'); } catch { /* noop */ }
+      return next;
+    });
+  };
   const [mostrarTodosModulos, setMostrarTodosModulos] = useState(false);
   const [broadcastOpen, setBroadcastOpen] = useState(false);
   const [anunciosVersion, setAnunciosVersion] = useState(0);
@@ -548,61 +558,103 @@ export default function EventWorkspace() {
      etiqueta más larga —«Rueda de negocios» pasa a «Business matchmaking» al
      traducir— ensancha la columna en vez de desbordarla. Con `w-[264px]` y el
      `whitespace-nowrap` de las pestañas, el texto se salía del panel. */
-  const sidebar = (
-    <aside className="w-[264px] min-w-[264px] max-w-[320px] h-full flex-shrink-0 bg-sidebar text-slate-300 flex flex-col">
-      {/* Logo → volver a la app */}
-      <div className="px-4 pt-5 pb-3 flex items-center gap-3">
-        <NavLink to="/inicio" className="flex items-center gap-2.5 group">
-          <GestekMark size={30} />
-          <span className="font-display font-bold text-white text-sm tracking-tight">GESTEK</span>
-        </NavLink>
-      </div>
-
-      {/* Contexto del evento */}
-      <div className="mx-3 mb-2 rounded-2xl bg-sidebar-2 border border-white/5 p-3.5">
-        <p className="text-[9px] font-semibold uppercase tracking-widest text-slate-400 mb-1.5">Evento activo</p>
-        <p className="text-sm font-semibold text-white leading-snug line-clamp-2">{evento.titulo}</p>
-        <div className="flex flex-col items-start gap-1.5 mt-2.5">
-          <EstadoBadge estado={evento.estado} />
-          <span className={`text-[9px] font-semibold uppercase tracking-widest px-2 py-1 rounded-md
-                            ${soyOwner ? 'bg-accent/20 text-accent-light' : 'bg-primary/20 text-primary-light'}`}>
-            {rolLabel}
+  const renderSidebar = (esMovil = false) => (
+    <aside
+      className={
+        esMovil
+          ? 'gk-rail-mobile h-full w-full bg-surface/95 backdrop-blur-2xl border-r border-border-2 flex flex-col p-4 overflow-y-auto'
+          : `gk-rail-shell ${railPinned ? 'gk-rail-pinned' : ''} h-full flex flex-col px-2.5 py-3.5`
+      }
+    >
+      {/* Logo → volver al dashboard */}
+      <div className="flex items-center justify-between gap-2 px-1.5 pb-3">
+        <NavLink to="/inicio" className="flex items-center gap-3.5 min-w-0 h-11">
+          <div className="w-8 h-8 flex items-center justify-center shrink-0">
+            <GestekMark size={32} />
+          </div>
+          <span className="gk-rail-text gk-display font-bold text-[22px] tracking-[-0.06em] text-text-1">
+            Gestek
           </span>
-        </div>
+        </NavLink>
+        {esMovil && (
+          <button type="button" onClick={() => setDrawer(false)} aria-label="Cerrar"
+            className="w-9 h-9 rounded-full bg-surface-2 flex items-center justify-center text-text-1 text-lg">×</button>
+        )}
       </div>
 
-      {/* Secciones */}
-      <nav className="flex-1 overflow-y-auto no-scrollbar px-3 py-1 space-y-0.5">
+      {/* Evento activo */}
+      <div className="flex items-center gap-3 p-1.5 rounded-[16px] border border-border bg-surface/80 mb-2 min-h-[46px]">
+        <span
+          className="w-9 h-9 rounded-[11px] shrink-0 bg-cover bg-center border border-black/5"
+          style={{
+            backgroundImage: `url("${evento.cover_url || '/destacados/festech/01-ibague-latidos-de-futuro.webp'}")`,
+          }}
+        />
+        <span className="gk-rail-text min-w-0 flex-1 overflow-hidden">
+          <strong className="block text-[14px] font-semibold text-text-1 truncate leading-tight">
+            {evento.titulo}
+          </strong>
+          <small className="block text-[12px] text-text-2 truncate">{rolLabel}</small>
+        </span>
+      </div>
+
+      <div className="gk-rail-text px-3 pt-2 pb-1 text-[11px] font-bold uppercase tracking-[0.09em] text-text-3">
+        Organizador
+      </div>
+
+      {/* Secciones del evento */}
+      <nav className="flex-1 overflow-y-auto no-scrollbar space-y-1 py-0.5">
         {secciones.map(s => {
           const act = s.id === seccion?.id;
           const Icon = s.icon;
           return (
             <button
               key={s.id}
+              type="button"
+              title={t(s.label)}
               onClick={() => irA(s.id)}
-              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[14px] font-medium transition-colors text-left
-                          ${act ? 'bg-accent text-white shadow-glow-sm' : 'text-slate-300 hover:text-white hover:bg-sidebar-2'}`}
+              className={`w-full flex items-center gap-3.5 px-3 py-2.5 min-h-[43px] rounded-[15px] text-[14px] transition-all text-left
+                          ${act
+                            ? 'bg-surface text-text-1 font-semibold shadow-[0_2px_8px_rgba(0,0,0,0.07)] dark:bg-white/15 dark:text-white'
+                            : 'text-text-2 font-medium hover:bg-surface/65 hover:text-text-1 dark:hover:bg-white/10'}`}
             >
-              <Icon className="w-[17px] h-[17px] flex-shrink-0" />
-              {t(s.label)}
+              <Icon className="w-[19px] h-[19px] shrink-0" />
+              <span className="gk-rail-text truncate">{t(s.label)}</span>
             </button>
           );
         })}
+
+        <div className="gk-rail-text px-3 pt-3 pb-1 text-[11px] font-bold uppercase tracking-[0.09em] text-text-3">
+          Mi espacio
+        </div>
+        <Link to="/inicio" className="w-full flex items-center gap-3.5 px-3 py-2.5 min-h-[42px] rounded-[15px] text-[14px] font-medium text-text-2 hover:bg-surface/65 hover:text-text-1 transition-all">
+          <HomeIcon className="w-[19px] h-[19px] shrink-0" />
+          <span className="gk-rail-text truncate">Dashboard</span>
+        </Link>
+        <Link to="/modulos" className="w-full flex items-center gap-3.5 px-3 py-2.5 min-h-[42px] rounded-[15px] text-[14px] font-medium text-text-2 hover:bg-surface/65 hover:text-text-1 transition-all">
+          <SparkIcon className="w-[19px] h-[19px] shrink-0" />
+          <span className="gk-rail-text truncate">Todos los módulos</span>
+        </Link>
+        <Link to="/eventos" className="w-full flex items-center gap-3.5 px-3 py-2.5 min-h-[42px] rounded-[15px] text-[14px] font-medium text-text-2 hover:bg-surface/65 hover:text-text-1 transition-all">
+          <TicketIcon className="w-[19px] h-[19px] shrink-0" />
+          <span className="gk-rail-text truncate">Mis eventos</span>
+        </Link>
       </nav>
 
-      {/* Gestbot + salir */}
-      <div className="p-3 space-y-2">
-        <GestbotSidebar evento={evento} />
-        {/* «Salir del evento» decía lo que dejas y no a dónde vas, que es lo
-            que hace falta saber para decidir si pulsarlo. Y era la tercera
-            salida al mismo sitio, junto con la flecha de la cabecera —que ya no
-            está— y el selector de eventos del menú. */}
-        <Link to="/eventos" className="flex items-center gap-2 px-3 py-2.5 rounded-xl text-[13px] text-slate-400 hover:text-white hover:bg-sidebar-2 transition-colors">
-          {/* Sin flecha. La salida ya dice a dónde va, y una flecha delante de
-              un destino con nombre no añade nada: sugiere «atrás», que es
-              justamente lo que esto NO hace. */}
-          Mis eventos
-        </Link>
+      {/* Pie: fijar menú */}
+      <div className="pt-2 mt-2 border-t border-border space-y-1">
+        {!esMovil && (
+          <button
+            type="button"
+            onClick={toggleRailPin}
+            aria-pressed={railPinned}
+            title={railPinned ? 'Contraer menú' : 'Fijar menú'}
+            className="w-full flex items-center gap-3.5 px-3 py-2.5 min-h-[42px] rounded-[14px] text-[14px] font-medium text-text-2 hover:bg-surface/70 hover:text-text-1 transition-colors"
+          >
+            <svg className="w-[19px] h-[19px] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.7}><rect x="3" y="3" width="18" height="18" rx="3" /><path d="M9 3v18" /></svg>
+            <span className="gk-rail-text">{railPinned ? 'Contraer menú' : 'Fijar menú'}</span>
+          </button>
+        )}
       </div>
     </aside>
   );
@@ -617,22 +669,24 @@ export default function EventWorkspace() {
       setPerspectiva={cambiarPerspectiva}
       reload={reload}
     >
-    <div className="flex h-screen bg-bg overflow-hidden">
-      {/* Sidebar desktop */}
-      <div className="hidden lg:flex">{sidebar}</div>
+    <div className="min-h-screen bg-bg text-text-1">
+      {/* Sidebar flotante de cristal en escritorio */}
+      <div className="hidden lg:block fixed left-[10px] top-[11px] bottom-[11px] z-40">
+        {renderSidebar(false)}
+      </div>
 
       {/* Drawer mobile */}
-      <div className={`lg:hidden fixed inset-0 z-40 transition-opacity ${drawer ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'}`}>
-        <div className="absolute inset-0 bg-bg/70 backdrop-blur-md" onClick={() => setDrawer(false)} />
-        <div className={`absolute top-0 left-0 h-full w-[280px] max-w-[85vw] transform transition-transform duration-300 ${drawer ? 'translate-x-0' : '-translate-x-full'}`}>
-          {sidebar}
+      <div className={`lg:hidden fixed inset-0 z-50 transition-opacity ${drawer ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'}`}>
+        <div className="absolute inset-0 bg-[#141421]/45 backdrop-blur-sm" onClick={() => setDrawer(false)} />
+        <div className={`absolute top-0 left-0 h-full w-[272px] max-w-[85vw] transform transition-transform duration-300 ${drawer ? 'translate-x-0' : '-translate-x-full'}`}>
+          {renderSidebar(true)}
         </div>
       </div>
 
-      <div className="flex flex-col flex-1 min-w-0 overflow-hidden">
-        <TopBar onMenu={() => setDrawer(true)} />
-        <main className="relative flex-1 overflow-y-auto overflow-x-hidden">
-          <div className="relative z-10 p-4 sm:p-6 w-full space-y-5 cristal-has-bottom-nav">
+      <div className={`min-h-screen flex flex-col transition-[margin-left] duration-300 ease-out ${railPinned ? 'lg:ml-[258px]' : 'lg:ml-[92px]'}`}>
+        <TopBar onMenu={() => setDrawer(true)} eventoContexto={evento} perspectivaActual="admin" />
+        <main className="relative flex-1 px-4 sm:px-7 lg:px-9 pb-10">
+          <div className="relative z-10 w-full max-w-[1340px] mx-auto space-y-6 cristal-has-bottom-nav">
 
             {/* Lo que se está viendo salió de una copia guardada.
                 Se dice arriba del todo y con la hora: quien está en la puerta
@@ -665,16 +719,12 @@ export default function EventWorkspace() {
                   es la salida. La misma idea que `Volver` —el texto es el
                   destino—, con la ventaja de que aquí además sitúa. */}
               <div className="min-w-0">
-                <nav aria-label="Dónde estás"
-                  className="text-xs mb-0.5 flex items-center gap-1.5 min-w-0">
-                  <Link to="/eventos"
-                    className="text-text-3 hover:text-text-1 transition-colors flex-shrink-0">
-                    Mis eventos
-                  </Link>
-                  <span className="text-text-3 flex-shrink-0" aria-hidden="true">›</span>
-                  <span className="text-text-2 truncate">{evento.titulo}</span>
-                </nav>
-                <h1 className="text-xl sm:text-2xl font-bold font-display text-text-1 tracking-tight">{seccion?.label ? t(seccion.label) : ''}</h1>
+                <p className="gk-eyebrow mb-1">
+                  Organizador / {seccion?.label ? t(seccion.label) : 'Resumen'}
+                </p>
+                <h1 className="gk-h1 text-text-1 truncate">
+                  {seccion?.id === 'resumen' ? evento.titulo : (seccion?.label ? t(seccion.label) : evento.titulo)}
+                </h1>
               </div>
               <div className="flex items-center gap-2 flex-wrap">
                 {evento.page_json?.modulos && (

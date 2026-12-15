@@ -6,10 +6,11 @@ import FranjaConfianza from './landing/FranjaConfianza.jsx';
 import VideoBot from './landing/VideoBot.jsx';
 import { Laptop, Telefono } from './landing/MarcoDispositivo.jsx';
 import FigurasFondo from './landing/FigurasFondo.jsx';
-import ForjaCadenaQR from '../../components/cristal/ForjaCadenaQR.jsx';
-import { QRCodeSVG } from 'qrcode.react';
+import VidaDelEventoCadena from '../../components/cristal/VidaDelEventoCadena.jsx';
+import MiCadena3D from '../../components/cristal/MiCadena3D.jsx';
 import GLoader from '../../components/ui/GLoader.jsx';
 import { useI18n } from '../../context/I18nContext.jsx';
+import { useDesignStyle, DESIGN_PRESETS } from '../../context/DesignStyleContext.jsx';
 
 const VisorRecinto3D = lazy(() => import('../../features/mapa/VisorRecinto3D.jsx'));
 const CAMARAS_LANDING = [
@@ -80,38 +81,65 @@ export default function LandingHomePage() {
 /* ─────────── 1 · PORTADA ─────────── */
 function Hero() {
   const { t } = useI18n();
+  const { design, applyPreset, openStyleModal } = useDesignStyle();
   const [ref, visible] = useReveal(0);
   return (
-    <section className="relative px-5 sm:px-8 pt-6 sm:pt-14 pb-8 sm:pb-20 overflow-hidden">
+    <section className="relative px-5 sm:px-8 pt-6 sm:pt-14 pb-8 sm:pb-16 overflow-hidden">
       <FigurasFondo />
-      <div className="absolute inset-x-0 top-0 h-[34rem] pointer-events-none" style={{
-        backgroundImage: 'radial-gradient(52rem 26rem at 50% 0%, rgba(224,177,43,0.14), transparent 68%)',
-      }} />
-      <div ref={ref} className="relative max-w-6xl mx-auto grid lg:grid-cols-[1fr_1.05fr] gap-10 lg:gap-14 items-center">
+      <div ref={ref} className="relative max-w-6xl mx-auto grid lg:grid-cols-[1.05fr_1fr] gap-10 lg:gap-14 items-center">
         <div className={`text-center lg:text-left ${aparece(visible)}`}>
-          <p className="inline-flex items-center gap-2 rounded-full cristal-glass px-3.5 py-1 text-xs font-semibold tracking-wider uppercase text-text-1">
+          <p className="inline-flex items-center gap-2 rounded-full cristal-glass px-4 py-1.5 text-[13px] font-semibold tracking-wider uppercase text-text-1">
             <span className="h-2 w-2 rounded-full bg-[#FFDB65]" />
-            GESTEK · Cristal A
+            GESTEK · Sistema Cristal A
           </p>
-          <h1 className="mt-4 text-4xl sm:text-5xl lg:text-6xl font-bold font-display tracking-tight leading-[1.04]">
-            <span className="text-text-1">
-              {t('La infraestructura de software para tu evento')}
-            </span>
+          <h1 className="gk-h1 mt-4 text-text-1">
+            {t('La infraestructura de software para tu evento')}
           </h1>
-          <p className="mt-5 text-lg sm:text-xl text-text-2 leading-relaxed max-w-xl mx-auto lg:mx-0">
-            {t('Boletería, puerta offline, mapa 2D/3D, plazoleta POS, torneos, expositores y GestBot en una sola cuenta.')}
+          <p className="mt-5 text-[18px] sm:text-[20px] text-text-2 leading-relaxed max-w-xl mx-auto lg:mx-0">
+            {t('Boletería, puerta offline, ciclo de vida 3D, cadena QR metálica, recinto .glb, plazoleta POS, torneos y GestBot en una sola cuenta.')}
           </p>
           <div className="mt-7 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3">
-            <Link to="/cotizar"
-              className="cristal-press whitespace-nowrap w-full sm:w-auto px-7 py-3.5 rounded-2xl text-base font-bold text-[#141417] bg-[#FFDB65] shadow-sm hover:brightness-105 transition-all">
+            <Link to="/cotizar" className="gk-btn gk-btn-gold w-full sm:w-auto !px-7 !py-3.5 !text-[16px]">
               {t('Cotiza tu evento')}
             </Link>
-            <Link to="/register"
-              className="cristal-press whitespace-nowrap w-full sm:w-auto px-7 py-3.5 rounded-2xl text-base font-semibold text-white bg-[#141417] hover:opacity-90 transition-all">
+            <Link to="/register" className="gk-btn gk-btn-primary w-full sm:w-auto !px-7 !py-3.5 !text-[16px]">
               {t('Empieza gratis')}
             </Link>
+            <Link to="/login" className="gk-btn w-full sm:w-auto !px-6 !py-3.5 !text-[16px]">
+              {t('Probar panel')}
+            </Link>
           </div>
-          <p className="mt-4 text-sm text-text-2">
+
+          {/* Selector instantáneo de dirección visual (Cristal / Ranura / Editorial) */}
+          <div className="mt-6 inline-flex items-center gap-1.5 rounded-full bg-surface border border-border p-1.5 flex-wrap justify-center">
+            <span className="px-2.5 text-[13px] font-semibold text-text-2">Interfaz:</span>
+            {DESIGN_PRESETS.map((p) => {
+              const active = design.material === p.material && design.font === p.font;
+              return (
+                <button
+                  key={p.id}
+                  type="button"
+                  onClick={() => applyPreset(p.id)}
+                  className={`rounded-full px-3.5 py-1.5 text-[13px] font-semibold transition-all ${
+                    active
+                      ? 'bg-[#151518] text-white dark:bg-[#FFDB65] dark:text-[#141417]'
+                      : 'text-text-2 hover:text-text-1 hover:bg-surface-2'
+                  }`}
+                >
+                  {p.id} · {p.nombre}
+                </button>
+              );
+            })}
+            <button
+              type="button"
+              onClick={openStyleModal}
+              className="rounded-full px-3 py-1.5 text-[13px] font-semibold text-text-2 hover:text-text-1 underline underline-offset-4"
+            >
+              Personalizar
+            </button>
+          </div>
+
+          <p className="mt-4 text-[15px] text-text-2">
             {t('¿Ya compraste tu boleta?')}{' '}
             <Link to="/recuperar-compra" className="font-semibold text-text-1 underline underline-offset-4 hover:opacity-80">
               {t('Recuperar mis boletas')} →
@@ -120,7 +148,6 @@ function Hero() {
         </div>
 
         <div className={`relative ${aparece(visible)}`} style={{ transitionDelay: '150ms' }}>
-          <div className="absolute -inset-4 bg-primary/10 blur-3xl rounded-full pointer-events-none" />
           <div className="relative pb-6 pr-[6%]">
             <Laptop nombre="boleteria-pc" alt={t('Panel de boletería de GESTEK con los tipos de boleta de un evento')} />
             <div className="absolute -bottom-0 right-0 w-[24%] z-10">
@@ -133,57 +160,58 @@ function Hero() {
   );
 }
 
-/* ─────────── 2A · VITRINA 3D INTERACTIVA (RECINTO .GLB + FORJA CADENA 3D) ─────────── */
+/* ─────────── 2A · VITRINA 3D REAL (VIDA DEL EVENTO + MI CADENA 3D → QR + RECINTO .GLB) ─────────── */
 function Vitrina3DLanding() {
-  const [vista, setVista] = useState('recinto');
+  const [vista, setVista] = useState('vida');
   return (
-    <section className="px-5 sm:px-8 py-10 sm:py-16">
-      <div className="max-w-6xl mx-auto cristal-surface p-6 sm:p-8 space-y-5">
+    <section className="px-5 sm:px-8 py-10 sm:py-16" data-testid="vitrina-3d-landing">
+      <div className="max-w-6xl mx-auto space-y-6">
         <div className="flex items-end justify-between gap-4 flex-wrap">
           <div className="max-w-2xl">
-            <span className="inline-block rounded-full bg-[#FFDB65]/40 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-[#141417]">
-              Experiencia 3D interactiva · Cristal A
-            </span>
-            <h2 className="mt-2 text-2xl sm:text-4xl font-bold font-display tracking-tight text-text-1">
-              Recorre el recinto en 3D y forja tu pase QR
+            <p className="gk-kicker">Propuesta 3D en vivo · Cristal A</p>
+            <h2 className="gk-display mt-1 text-[32px] sm:text-[44px] text-text-1 leading-tight">
+              Forja el ciclo de vida, transforma la cadena en QR y recorre el recinto 3D
             </h2>
-            <p className="mt-2 text-base text-text-2">
-              Arrastra los modelos reales en 3D: inspecciona la vista desde cada tribuna o prueba la forja metálica de boletas con sonido.
+            <p className="mt-2.5 text-[16px] text-text-2 leading-relaxed">
+              Toca un eslabón pendiente para soldarlo con sonido real, eleva la cámara de la cadena 3D hasta revelar el QR escaneable o explora el recinto .glb desde cada tribuna.
             </p>
           </div>
-          <div className="inline-flex rounded-2xl border border-border-1 bg-surface-2/60 p-1 gap-1">
-            <button
-              type="button"
-              onClick={() => setVista('recinto')}
-              className={`cristal-press rounded-xl px-4 py-2 text-sm font-bold ${
-                vista === 'recinto' ? 'bg-[#FFDB65] text-[#141417]' : 'text-text-2 hover:text-text-1'
-              }`}
-            >
-              Recinto 3D (.glb)
-            </button>
-            <button
-              type="button"
-              onClick={() => setVista('cadena')}
-              className={`cristal-press rounded-xl px-4 py-2 text-sm font-bold ${
-                vista === 'cadena' ? 'bg-[#FFDB65] text-[#141417]' : 'text-text-2 hover:text-text-1'
-              }`}
-            >
-              Forja Cadena 3D → QR
-            </button>
+          <div className="inline-flex rounded-full bg-surface border border-border p-1.5 gap-1 flex-wrap">
+            {[
+              { id: 'vida', label: 'Vida del evento (6 eslabones)' },
+              { id: 'cadena', label: 'Mi cadena 3D → QR' },
+              { id: 'recinto', label: 'Recinto 3D (.glb)' },
+            ].map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setVista(tab.id)}
+                className={`rounded-full px-4 py-2 text-[14px] font-semibold transition-all ${
+                  vista === tab.id
+                    ? 'bg-[#151518] text-white dark:bg-[#FFDB65] dark:text-[#141417]'
+                    : 'text-text-2 hover:text-text-1'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
           </div>
         </div>
 
-        {vista === 'recinto' ? (
-          <Suspense fallback={<div className="py-12"><GLoader message="Cargando recinto 3D…" /></div>}>
-            <VisorRecinto3D modeloUrl="/modelos/recinto-sofa-2026.glb" camaras={CAMARAS_LANDING} />
-          </Suspense>
-        ) : (
-          <ForjaCadenaQR
-            codigo="MESA-04"
-            modoRapidoInicial={false}
-            altura3D={300}
-            qrRender={<QRCodeSVG value="MESA-04|DEMO-VALIDO" size={200} level="M" includeMargin={false} />}
-          />
+        {vista === 'vida' && (
+          <VidaDelEventoCadena interactivoDemo />
+        )}
+
+        {vista === 'cadena' && (
+          <MiCadena3D mostrarComparador altura={410} />
+        )}
+
+        {vista === 'recinto' && (
+          <div className="gk-sheet p-5">
+            <Suspense fallback={<div className="py-12"><GLoader message="Cargando recinto 3D…" /></div>}>
+              <VisorRecinto3D modeloUrl="/modelos/recinto-sofa-2026.glb" camaras={CAMARAS_LANDING} />
+            </Suspense>
+          </div>
         )}
       </div>
     </section>
