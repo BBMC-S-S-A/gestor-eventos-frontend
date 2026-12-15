@@ -25,10 +25,9 @@ import {
 const CheckinTab          = lazy(() => import('../../pages/events/tabs/CheckinTab.jsx'));
 const AforoSection        = lazy(() => import('../../pages/events/workspace/asistentes/AforoSection.jsx'));
 const AcreditacionSection = lazy(() => import('../../pages/events/workspace/asistentes/AcreditacionSection.jsx'));
-const TorneoTab           = lazy(() => import('../../pages/events/tabs/TorneoTab.jsx'));
-const StandsTab           = lazy(() => import('../../pages/events/tabs/StandsTab.jsx'));
-const NetworkingTab       = lazy(() => import('../../pages/events/tabs/NetworkingTab.jsx'));
 const CocinaPosWorkspace  = lazy(() => import('../gastronomia/CocinaPosWorkspace.jsx'));
+const JuradoArenaWorkspace = lazy(() => import('../torneos/JuradoArenaWorkspace.jsx'));
+const StandShellWorkspace  = lazy(() => import('../expositores/StandShellWorkspace.jsx'));
 
 export default function EventPerspectiveShell({ perspectiva = 'puerta' }) {
   const { slug } = useParams();
@@ -186,29 +185,11 @@ export default function EventPerspectiveShell({ perspectiva = 'puerta' }) {
               )}
 
               {perspectiva === 'jurado' && (
-                <>
-                  {vista === 'arena' ? (
-                    <div className="cristal-surface p-6 space-y-3">
-                      <h2 className="text-lg font-bold">Vista pública Arena / Proyección</h2>
-                      <p className="text-sm text-text-2">Comparte la pantalla pública del torneo con marcador en vivo.</p>
-                      <a href={`/explorar/${evento.slug}/torneo`} target="_blank" rel="noreferrer" className="btn-primary inline-flex">
-                        Abrir Arena pública ↗
-                      </a>
-                    </div>
-                  ) : (
-                    <TorneoTab evento={evento} />
-                  )}
-                </>
+                <JuradoArenaWorkspace evento={evento} vista={vista} />
               )}
 
               {perspectiva === 'stand' && (
-                <>
-                  {vista === 'citas' ? (
-                    <NetworkingTab evento={evento} />
-                  ) : (
-                    <StandsTab evento={evento} />
-                  )}
-                </>
+                <StandShellWorkspace evento={evento} vista={vista} />
               )}
 
               {perspectiva === 'cocina' && (

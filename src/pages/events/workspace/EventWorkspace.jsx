@@ -68,6 +68,7 @@ const ChatTab                = lazy(() => import('../tabs/ChatTab.jsx'));
 const PlaceholderTab         = lazy(() => import('../tabs/PlaceholderTab.jsx'));
 const BroadcastModal         = lazy(() => import('../BroadcastModal.jsx'));
 const CocinaPosWorkspace     = lazy(() => import('../../../features/gastronomia/CocinaPosWorkspace.jsx'));
+const OperacionStaffSection  = lazy(() => import('../../../features/operacion/OperacionStaffSection.jsx'));
 import Volver from '../../../components/ui/Volver.jsx';
 import { guardarEvento, leerEvento } from '../../../lib/eventoEnCache.js';
 import { ruedaEncendida, topeValido, TOPE_MAX } from '../../../lib/ajustesRueda.js';
@@ -284,6 +285,7 @@ const SECCIONES = [
   { id: 'equipo', label: 'Equipo y tareas', icon: UsersIcon, tabs: [
     { id: 'equipo',      label: 'Equipo y roles', perm: ['gestionar_roles', 'invitar_staff', 'remover_miembros'] },
     { id: 'tareas',      label: 'Tareas',      perm: null },
+    { id: 'operacion',   label: 'Operación',   perm: ['gestionar_tareas', 'editar_evento'] },
     /* `PERMS_VACANTES` en el servidor es ['gestionar_vacantes','editar_evento']
        y aquí se pedía sólo el segundo: el permiso fino que creó la 0124 —para
        no tener que entregar el evento entero por publicar una vacante— se
@@ -807,6 +809,7 @@ function Contenido({ seccion, tab, evento, soyOwner, reload, permisos, onAnuncio
        rechazar, que es peor que no ofrecerlos. */
     case 'equipo/solicitudes' : return <SolicitudesTab evento={evento}
                                          puedeAtender={puedeVer('gestionar_solicitudes', soyOwner, permisos)} />;
+    case 'equipo/operacion'   : return <OperacionStaffSection evento={evento} />;
     /* La pestana se abre con `ver_documentos` —que la 0122 dio a TODOS los
        roles, porque antes no pedia nada— pero subir o quitar un documento
        guarda `page_json`, y eso pide `editar_evento`. Sin separarlo, cualquiera
