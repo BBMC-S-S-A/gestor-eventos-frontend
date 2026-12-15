@@ -62,6 +62,7 @@ const MiEspacioPage      = lazy(() => import('./pages/espacio/MiEspacioPage.jsx'
 const MisBoletasPage     = lazy(() => import('./pages/settings/MisBoletasPage.jsx'));
 const RecuperarCompraPage = lazy(() => import('./pages/public/RecuperarCompraPage.jsx'));
 const EventPerspectiveShell = lazy(() => import('./features/shells/EventPerspectiveShell.jsx'));
+const ExperienciaVisitantePage = lazy(() => import('./features/visitante/ExperienciaVisitantePage.jsx'));
 // Muestra interna del sistema visual (L1-A). Sólo en `npm run dev`: en el
 // build `import.meta.env.DEV` es false y Vite elimina la ruta y el archivo.
 const MuestraUiPage      = import.meta.env.DEV ? lazy(() => import('./pages/dev/MuestraUiPage.jsx')) : null;
@@ -200,7 +201,8 @@ export default function App() {
               <Route path="/e/:slug/cocina" element={<PrivateRoute><EventPerspectiveShell perspectiva="cocina" /></PrivateRoute>} />
               <Route path="/e/:slug/jurado" element={<PrivateRoute><EventPerspectiveShell perspectiva="jurado" /></PrivateRoute>} />
               <Route path="/e/:slug/stand"  element={<PrivateRoute><EventPerspectiveShell perspectiva="stand" /></PrivateRoute>} />
-              <Route path="/e/:slug"        element={<Navigate to="/explorar/:slug" replace />} />
+              <Route path="/e/:slug"        element={<ExperienciaVisitantePage />} />
+              <Route path="/explorar/:slug/app" element={<ExperienciaVisitantePage />} />
 
               <Route element={<PrivateRoute><AppLayout /></PrivateRoute>}>
                 <Route path="/inicio"             element={<InicioPage />} />

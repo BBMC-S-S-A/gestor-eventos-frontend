@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { eventosApi } from '../../api/eventos.js';
-import { BLOCKS } from '../events/editor/blocks.jsx';
 import GLoader from '../../components/ui/GLoader.jsx';
 import BarraEvento from '../../components/public/BarraEvento.jsx';
 import EventoNoEncontrado from '../../components/public/EventoNoEncontrado.jsx';
+import MapaDualRecinto from '../../features/mapa/MapaDualRecinto.jsx';
 
 /* GESTEK — El plano del evento, en público.
 
@@ -42,17 +42,13 @@ export default function MapaPublicoPage() {
   );
 
   const mapa = evento.page_json?.mapa;
-  /* El bloque trae sus propios títulos por defecto: servirlo con `data` vacía
-     lo dejaría sin encabezado y parecería roto. */
-  const bloque = BLOCKS.mapa_evento;
-  const data = { ...(bloque?.defaults || {}) };
-  const Preview = bloque?.Preview;
+  const tieneMapa = Boolean(mapa && (mapa.imagen_url || mapa.modelo_3d_url || (mapa.marcadores && mapa.marcadores.length > 0)));
 
   return (
-    <section className="px-5 py-10 max-w-4xl mx-auto animate-[fadeUp_0.4s_ease_both]">
+    <section className="px-5 py-10 max-w-4xl mx-auto cristal-route-enter">
       <BarraEvento actual="mapa" evento={evento} />
-      {mapa && Preview
-        ? <Preview data={data} evento={evento} />
+      {tieneMapa
+        ? <MapaDualRecinto mapa={mapa} tituloEvento={evento.titulo} />
         : (
           <div className="rounded-3xl border border-border bg-surface/40 px-6 py-16 text-center">
             <p className="text-sm text-text-3">Este evento todavía no publicó su mapa.</p>

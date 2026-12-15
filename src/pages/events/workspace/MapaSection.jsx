@@ -3,6 +3,7 @@ import { eventosApi } from '../../../api/eventos.js';
 import { networkingApi } from '../../../api/networking.js';
 import { agendaApi } from '../../../api/agenda.js';
 import { clientesApi } from '../../../api/clientes.js';
+import client from '../../../api/client.js';
 import { useToast } from '../../../context/ToastContext.jsx';
 import ImagePicker from '../../../components/ui/ImagePicker.jsx';
 import GLoader from '../../../components/ui/GLoader.jsx';
@@ -59,6 +60,9 @@ export default function MapaSection({ evento }) {
   const [expositores, setExpositores] = useState(null);
   const [sesiones, setSesiones] = useState([]);
   const [imagen, setImagen] = useState(evento.page_json?.mapa?.imagen_url || '');
+  const [modelo3dUrl, setModelo3dUrl] = useState(evento.page_json?.mapa?.modelo_3d_url || '');
+  const [camarasSillas, setCamarasSillas] = useState(() => Array.isArray(evento.page_json?.mapa?.camaras_sillas) ? evento.page_json.mapa.camaras_sillas : []);
+  const [subiendo3d, setSubiendo3d] = useState(false);
   const [marcadores, setMarcadores] = useState(() => normMarcadores(evento.page_json?.mapa?.marcadores));
   const [pestana, setPestana] = useState('expositor'); // expositor | sesion | punto | zona
   const [selK, setSelK] = useState(null);              // marcador seleccionado (para editar)
@@ -151,6 +155,42 @@ export default function MapaSection({ evento }) {
     drag.current = null;
   };
 
+  const subirModelo3d = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!/\.glb$/i.test(file.name)) {
+      error('El modelo 3D debe ser un archivo .glb (glTF binario).');
+      return;
+    }
+    setSubiendo3d(true);
+    try {
+      const buf = await file.arrayBuffer();
+      const res = await client.post('/archivos/modelos-3d', buf, {
+        headers: {
+          'Content-Type': 'model/gltf-binary',
+          'X-Nombre-Archivo': encodeURIComponent(file.name),
+        },
+      });
+      const url = res.data?.url || res.data?.archivo?.url;
+      if (url) {
+        setModelo3dUrl(url);
+        success('Modelo 3D (.glb) cargado. Recuerda guardar el mapa.');
+      }
+    } catch (err) {
+      error(err?.response?.data?.error || 'No se pudo subir el .glb (verifica ARCHIVOS_PROPIOS o pega una URL HTTPS).');
+    } finally {
+      setSubiendo3d(false);
+      e.target.value = '';
+    }
+  };
+
+  const agregarCamaraSilla = () => {
+    setCamarasSillas((prev) => [
+      ...prev,
+      { id: `cam_${Date.now()}`, label: `Silla ${prev.length + 1}`, pos: [0, 3, 10], target: [0, 1.5, 0] },
+    ]);
+  };
+
   const guardar = async () => {
     setSaving(true);
     try {
@@ -158,9 +198,17 @@ export default function MapaSection({ evento }) {
       /* Sólo `mapa`. Esta pantalla no es dueña de `zonas` ni de `accesos`: los
          coloca. Y el PATCH mezcla `page_json` por clave de primer nivel desde
          la 0064, así que mandar sólo la nuestra no toca las de nadie. */
-      const parche = { mapa: { imagen_url: imagen || '', marcadores: limpios, mostrar_aforo: mostrarAforo } };
+      const parche = {
+        mapa: {
+          imagen_url: imagen || '',
+          modelo_3d_url: modelo3dUrl.trim(),
+          camaras_sillas: camarasSillas,
+          marcadores: limpios,
+          mostrar_aforo: mostrarAforo,
+        },
+      };
       await eventosApi.update(evento.id, { page_json: parche });
-      success('Mapa guardado. Agrégalo a la landing con el bloque “Mapa del evento”.');
+      success('Mapa 2D/3D guardado.');
     } catch (e) { error(e.response?.data?.error || e.message); }
     finally { setSaving(false); }
   };
@@ -194,8 +242,55 @@ export default function MapaSection({ evento }) {
       <div className="card">
         <div className="card-body space-y-4">
           <div>
-            <label className="label">Plano del recinto</label>
+            <label className="label">Plano del recinto (2D)</label>
             <ImagePicker value={imagen} onChange={setImagen} ownerId={evento.id} placeholder="Sube una imagen del plano/mapa" />
+          </div>
+
+          <div className="rounded-2xl border border-border bg-surface-2/40 p-4 space-y-3">
+            <div className="flex items-center justify-between gap-2 flex-wrap">
+              <div>
+                <label className="label mb-0">Modelo 3D del recinto (.glb opcional)</label>
+                <p className="text-xs text-text-3">
+                  Sube un archivo .glb (máx. 25 MB) o pega su URL pública para habilitar el visor 3D y las vistas estimadas desde la silla.
+                </p>
+              </div>
+              <label className="btn-secondary btn-sm cursor-pointer">
+                {subiendo3d ? 'Subiendo .glb…' : 'Subir archivo .glb'}
+                <input type="file" accept=".glb,model/gltf-binary" onChange={subirModelo3d} className="hidden" disabled={subiendo3d} />
+              </label>
+            </div>
+            <input
+              type="url"
+              value={modelo3dUrl}
+              onChange={(e) => setModelo3dUrl(e.target.value)}
+              placeholder="https://…/recinto.glb o /archivos/modelos-3d/…"
+              className="input w-full text-sm"
+            />
+            {modelo3dUrl && (
+              <div className="space-y-2 pt-1">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-semibold text-text-2">Vistas estimadas desde silla ({camarasSillas.length})</span>
+                  <button type="button" onClick={agregarCamaraSilla} className="btn-secondary btn-sm">+ Añadir vista de silla</button>
+                </div>
+                {camarasSillas.map((cam, idx) => (
+                  <div key={cam.id || idx} className="flex items-center gap-2 flex-wrap">
+                    <input
+                      value={cam.label || ''}
+                      onChange={(e) => setCamarasSillas((arr) => arr.map((c, i) => (i === idx ? { ...c, label: e.target.value } : c)))}
+                      placeholder="Ej. Fila A · Silla 12"
+                      className="input flex-1 min-w-[160px] text-xs"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setCamarasSillas((arr) => arr.filter((_, i) => i !== idx))}
+                      className="btn-secondary btn-sm text-xs"
+                    >
+                      Quitar
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
 
           {/* En el panel el aforo se ve siempre; esto decide si además lo ve el

@@ -186,10 +186,13 @@ test('rendimiento: un rAF, un observer de entrada, nada pesado antes de estar ce
   assert.equal((sinComentarios(escena).match(/let raf/g) || []).length, 1);
 });
 
-test('sin dependencias 3D nuevas: CSS 3D', () => {
+test('CadenaCasos3D sigue siendo CSS 3D puro (three sólo vive perezoso en VisorRecinto3D)', () => {
   const pkg = JSON.parse(leer('package.json'));
   const deps = Object.keys({ ...pkg.dependencies, ...pkg.devDependencies }).join(' ');
-  assert.doesNotMatch(deps, /three|gsap|framer-motion|react-spring|lottie/);
+  assert.doesNotMatch(deps, /gsap|framer-motion|react-spring|lottie/);
+  for (const s of [cadena, pagina, escena]) {
+    assert.doesNotMatch(s, /from ['"]three/);
+  }
   assert.match(css, /transform-style: preserve-3d/);
   assert.match(css, /perspective: 1200px/);
 });
