@@ -85,12 +85,10 @@ test('la facturación va con los permisos de dinero', () => {
   assert.ok(f.perms.includes('ver_pagos'), 'la facturación dejó de pedir un permiso de dinero');
 });
 
-test('el calendario y los speakers no se abren en vacío', () => {
+test('el calendario y los encargados no se abren en vacío', () => {
   /* Su ruta pide `gestionar_agenda`, `editar_evento` o `checkin`. Con `null`,
      un rol de Finanzas abría el calendario y recibía un 403. */
-  for (const tab of ['calendario', 'speakers']) {
-    const t = PESTANAS.find(p => p.tab === tab);
-    assert.ok(Array.isArray(t.perms) && t.perms.includes('gestionar_agenda'),
-      `«${tab}» vuelve a abrirse para quien no puede leerla`);
-  }
+  const t = PESTANAS.find(p => p.tab === 'calendario');
+  assert.ok(Array.isArray(t.perms) && t.perms.includes('gestionar_agenda'),
+    '«calendario» vuelve a abrirse para quien no puede leerla');
 });

@@ -27,11 +27,10 @@ const AnaliticaReporteSection  = lazy(() => import('./AnaliticaReporteSection.js
 const TuPaginaEstudioSection   = lazy(() => import('./TuPaginaEstudioSection.jsx'));
 const BoletasBeneficiosSection = lazy(() => import('./comercial/BoletasBeneficiosSection.jsx'));
 const FinanzasCobrosSection    = lazy(() => import('./comercial/FinanzasCobrosSection.jsx'));
+const RecintoMapaAforoSection  = lazy(() => import('./espacio/RecintoMapaAforoSection.jsx'));
 const AnunciosSection          = lazy(() => import('./AnunciosSection.jsx'));
 const CheckoutSection          = lazy(() => import('./comercial/CheckoutSection.jsx'));
 const EmailsSection            = lazy(() => import('./comercial/EmailsSection.jsx'));
-const AccesosSection           = lazy(() => import('./asistentes/AccesosSection.jsx'));
-const AforoSection             = lazy(() => import('./asistentes/AforoSection.jsx'));
 const IngresosPorHoraSection   = lazy(() => import('./asistentes/IngresosPorHoraSection.jsx'));
 const AcreditacionSection      = lazy(() => import('./asistentes/AcreditacionSection.jsx'));
 const PreviosSection           = lazy(() => import('./asistentes/PreviosSection.jsx'));
@@ -45,15 +44,12 @@ const VacantesTab              = lazy(() => import('../tabs/VacantesTab.jsx'));
 const AutomatizacionesSection  = lazy(() => import('./AutomatizacionesSection.jsx'));
 const IntegracionesSection     = lazy(() => import('./IntegracionesSection.jsx'));
 const RankingTab               = lazy(() => import('../tabs/RankingTab.jsx'));
-const PlanoTab                 = lazy(() => import('../tabs/PlanoTab.jsx'));
 const ClientesTab              = lazy(() => import('../tabs/ClientesTab.jsx'));
-const CheckinTab             = lazy(() => import('../tabs/CheckinTab.jsx'));
-const AcreditadosTab         = lazy(() => import('../tabs/AcreditadosTab.jsx'));
-const NetworkingTab          = lazy(() => import('../tabs/NetworkingTab.jsx'));
-const TorneoTab              = lazy(() => import('../tabs/TorneoTab.jsx'));
-const MapaSection            = lazy(() => import('./MapaSection.jsx'));
-const ZonasSection           = lazy(() => import('./espacio/ZonasSection.jsx'));
-const ChatTab                = lazy(() => import('../tabs/ChatTab.jsx'));
+const CheckinTab               = lazy(() => import('../tabs/CheckinTab.jsx'));
+const AcreditadosTab           = lazy(() => import('../tabs/AcreditadosTab.jsx'));
+const NetworkingTab            = lazy(() => import('../tabs/NetworkingTab.jsx'));
+const TorneoTab                = lazy(() => import('../tabs/TorneoTab.jsx'));
+const ChatTab                  = lazy(() => import('../tabs/ChatTab.jsx'));
 const PlaceholderTab         = lazy(() => import('../tabs/PlaceholderTab.jsx'));
 const BroadcastModal         = lazy(() => import('../BroadcastModal.jsx'));
 const CocinaPosWorkspace     = lazy(() => import('../../../features/gastronomia/CocinaPosWorkspace.jsx'));
@@ -125,36 +121,19 @@ const SECCIONES = [
                                  podía tocarla).
        · Rueda de negocios     → `PERMS_EXPOSITORES`. Ésta era la peor: la abría
                                  cualquiera del equipo y contestaba 403. */
-    { id: 'calendario', label: 'Calendario',        perm: ['gestionar_agenda', 'editar_evento', 'checkin'] },
-    { id: 'torneos',    label: 'Torneos',           perm: ['gestionar_torneo', 'editar_evento'] },
-    { id: 'networking', label: 'Rueda de negocios', perm: ['gestionar_expositores', 'editar_evento'] },
-    { id: 'speakers',   label: 'Speakers',          perm: ['gestionar_agenda', 'editar_evento'] },
+    { id: 'calendario', label: 'Agenda y encargados', perm: ['gestionar_agenda', 'editar_evento', 'checkin'] },
+    { id: 'torneos',    label: 'Torneos',             perm: ['gestionar_torneo', 'editar_evento'] },
+    { id: 'networking', label: 'Rueda de negocios',   perm: ['gestionar_expositores', 'editar_evento'] },
     /* El ranking es la tabla de puntos que ya se enseña en la página pública:
        no esconde nada que no vea cualquiera con el enlace. */
-    { id: 'ranking',    label: 'Ranking',           perm: null },
+    { id: 'ranking',    label: 'Ranking en vivo',     perm: null },
   ]},
   /* Zonas del evento: DÓNDE pasa.
-     Una zona con su cupo, un stand con su sitio y una puerta por la que se
-     entra son sitios, no personas: estaban en Asistentes y por eso había que
-     salir del mapa para tocar la zona que se estaba mirando.
-     «Zonas de interés» va primero porque contesta «qué es esta zona»; el aforo
-     contesta «cómo va ahora mismo» y es donde se opera, de pie y con cola
-     delante — por eso lleva el permiso de check-in y no el del dueño. */
+     Centro unificado de recinto, mapa 2D/3D, concurrencia en vivo, puertas y puestos numerados. */
   { id: 'zonas', label: 'Zonas del evento', icon: PinIcon, tabs: [
-    /* `gestionar_zonas` abre las dos: quien dibuja el recinto crea las zonas
-       y las coloca en el plano sin necesitar el evento entero. */
-    { id: 'zonas',   label: 'Zonas de interés',   perm: ['gestionar_zonas', 'checkin'] },
-    { id: 'mapa',    label: 'Mapa del evento',    perm: ['gestionar_zonas', 'editar_evento'] },
-    { id: 'aforo',   label: 'Aforo por zonas',    perm: 'checkin' },
-    /* `gestionar_expositores` primero: es LA pantalla del rol «Coordinación de
-       expositores», y pidiendo sólo `checkin` ese rol no podía abrir su propia
-       herramienta — tenía el permiso del servidor y el menú se lo escondía.
-       `checkin` se queda porque en el evento los stands se operan de pie. */
-    { id: 'stands',  label: 'Stands',             perm: ['gestionar_expositores', 'checkin'] },
-    /* Era del dueño y de nadie más, y configurar puertas es trabajo de
-       logística. Con la 0122 se puede conceder. */
-    { id: 'accesos', label: 'Accesos e ingresos', perm: 'gestionar_accesos' },
-    { id: 'gastronomia', label: 'Gastronomía y POS', perm: ['gestionar_gastronomia', 'operar_pos'] },
+    { id: 'zonas',       label: 'Recinto, mapa y aforo', perm: ['gestionar_zonas', 'editar_evento', 'checkin', 'gestionar_accesos', 'gestionar_tickets'] },
+    { id: 'stands',      label: 'Stands y expositores',  perm: ['gestionar_expositores', 'checkin'] },
+    { id: 'gastronomia', label: 'Gastronomía y POS',     perm: ['gestionar_gastronomia', 'operar_pos'] },
   ]},
   /* Los permisos de aquí dicen lo que el SERVIDOR comprueba, no lo que suena
      bien. Antes no coincidían y el menú prometía de más:
@@ -178,7 +157,6 @@ const SECCIONES = [
     { id: 'boletas',  label: 'Boletas y beneficios', perm: ['gestionar_tickets', 'gestionar_descuentos'] },
     { id: 'checkout', label: 'Compra y formularios', perm: ['gestionar_tickets', 'editar_evento'] },
     { id: 'dinero',   label: 'Finanzas y cobros',    perm: ['ver_pagos', 'editar_evento'] },
-    { id: 'plano',    label: 'Plano de venta',       perm: 'gestionar_tickets' },
   ]},
   { id: 'asistentes', label: 'Asistentes', icon: TicketIcon, tabs: [
     { id: 'clientes',     label: 'Clientes',  perm: 'ver_clientes' },
@@ -349,22 +327,28 @@ export default function EventWorkspace() {
     /* Dinámicas y Organización → Espacio del evento → Actividades / Zonas */
     'dinamicas/torneo'       : ['actividades', 'torneos'],
     'dinamicas/networking'   : ['actividades', 'networking'],
-    'dinamicas/mapa'         : ['zonas', 'mapa'],
+    'dinamicas/mapa'         : ['zonas', 'zonas'],
     'organizacion/agenda'    : ['actividades', 'calendario'],
     'organizacion/ranking'   : ['actividades', 'ranking'],
-    'asistentes/aforo'       : ['zonas', 'aforo'],
+    'asistentes/aforo'       : ['zonas', 'zonas'],
     'asistentes/stands'      : ['zonas', 'stands'],
-    'asistentes/accesos'     : ['zonas', 'accesos'],
+    'asistentes/accesos'     : ['zonas', 'zonas'],
     /* Espacio del evento, partido en QUÉ pasa y DÓNDE pasa */
     'espacio/calendario'     : ['actividades', 'calendario'],
     'espacio/torneos'        : ['actividades', 'torneos'],
     'espacio/networking'     : ['actividades', 'networking'],
     'espacio/ranking'        : ['actividades', 'ranking'],
     'espacio/zonas'          : ['zonas', 'zonas'],
-    'espacio/mapa'           : ['zonas', 'mapa'],
-    'espacio/aforo'          : ['zonas', 'aforo'],
+    'espacio/mapa'           : ['zonas', 'zonas'],
+    'espacio/aforo'          : ['zonas', 'zonas'],
     'espacio/stands'         : ['zonas', 'stands'],
-    'espacio/accesos'        : ['zonas', 'accesos'],
+    'espacio/accesos'        : ['zonas', 'zonas'],
+    /* Consolidación Fase C: Speakers en Agenda y Mapa/Aforo/Accesos/Plano en Recinto */
+    'actividades/speakers'   : ['actividades', 'calendario'],
+    'zonas/mapa'             : ['zonas', 'zonas'],
+    'zonas/aforo'            : ['zonas', 'zonas'],
+    'zonas/accesos'          : ['zonas', 'zonas'],
+    'comercial/plano'        : ['zonas', 'zonas'],
     /* Event Experience → Tu página (estudio unificado) y correos a Mensajes */
     'experience/landing'     : ['pagina', 'landing'],
     'experience/publicacion' : ['pagina', 'landing'],
@@ -414,7 +398,12 @@ export default function EventWorkspace() {
     || (tBruto === 'derechos' ? 'derechos' : null)
     || (tBruto === 'promociones' ? 'promociones' : null)
     || (tBruto === 'pagos' ? 'pagos' : null)
-    || (tBruto === 'facturacion' ? 'facturacion' : null);
+    || (tBruto === 'facturacion' ? 'facturacion' : null)
+    || (tBruto === 'speakers' ? 'speakers' : null)
+    || (tBruto === 'mapa' ? 'mapa' : null)
+    || (tBruto === 'aforo' ? 'aforo' : null)
+    || (tBruto === 'accesos' ? 'accesos' : null)
+    || (tBruto === 'plano' ? 'plano' : null);
 
   useEffect(() => {
     setLoading(true);
@@ -959,21 +948,17 @@ function Contenido({ seccion, tab, evento, soyOwner, reload, permisos, onAnuncio
                                   puedeEditar={puedeVer('editar_evento', soyOwner, permisos)
                                     || puedeVer('gestionar_documentos', soyOwner, permisos)} />;
 
-    /* Espacio del evento: las cuatro vistas de lo mismo. */
-    case 'actividades/calendario'   : return <AgendaTab evento={evento} recargarEvento={reload} />;
-    case 'actividades/speakers'     : return <AgendaTab evento={evento} vistaFija="speakers" recargarEvento={reload} />;
+    /* Espacio del evento: Actividades y Zonas consolidadas. */
+    case 'actividades/calendario'   : return <AgendaTab evento={evento} vistaFija={subInicial === 'speakers' ? 'speakers' : null} recargarEvento={reload} />;
     case 'actividades/torneos'          : return <TorneoTab evento={evento} soyOwner={soyOwner} />;
     /* La rueda la operan los mismos permisos que la aceptan en el servidor
        (`PERMS_EXPOSITORES`), no la propiedad del evento. */
     case 'actividades/networking'       : return <NetworkingTab evento={evento} soyOwner={soyOwner}
                                             puedeGestionar={puedeVer('gestionar_expositores', soyOwner, permisos)
                                                          || puedeVer('editar_evento', soyOwner, permisos)} />;
-    case 'zonas/mapa'             : return <MapaSection evento={evento} />;
-    case 'zonas/accesos'          : return <AccesosSection evento={evento} />;
     case 'zonas/gastronomia'      : return <CocinaPosWorkspace evento={evento} />;
     case 'actividades/ranking'          : return <RankingTab evento={evento} />;
     case 'comercial/boletas'        : return <BoletasBeneficiosSection evento={evento} soyOwner={soyOwner} permisos={permisos} vistaInicial={subInicial} />;
-    case 'comercial/plano'          : return <PlanoTab evento={evento} recargarEvento={reload} />;
     case 'comercial/dinero'         : return <FinanzasCobrosSection evento={evento} reload={reload} soyOwner={soyOwner} permisos={permisos} vistaInicial={subInicial} />;
     case 'resumen/analytics'      : return <AnaliticaReporteSection evento={evento} soyOwner={soyOwner} permisos={permisos} vistaInicial={subInicial} />;
     /* Borrar boletas va aparte de atender: la pantalla lo recibe para no
@@ -984,16 +969,7 @@ function Contenido({ seccion, tab, evento, soyOwner, reload, permisos, onAnuncio
     case 'asistentes/checkin'       : return <CheckinTab evento={evento} miRolId={miRolId} miUserId={miUserId} permisos={permisos} soyOwner={soyOwner} />;
     case 'asistentes/acreditados'   : return <AcreditadosTab evento={evento} />;
     case 'asistentes/porhora'       : return <IngresosPorHoraSection evento={evento} />;
-    /* Esta pantalla toca tres cosas con tres permisos distintos (la zona, la
-       agenda y los stands), así que recibe la lista y decide ella: la regla de
-       cada acción vive junto a la acción. */
-    case 'zonas/zonas'            : return <ZonasSection evento={evento} soyOwner={soyOwner} permisos={permisos} reload={reload} />;
-    /* Limpiar un aforo iba contra `soyOwner`, o sea que quien lleva la
-       logistica veia el numero y no podia ponerlo a cero al terminar una
-       charla: tenia que llamar a quien creo el evento. Ahora va por permiso
-       —el de las puertas y las zonas, o el de atender—, igual que el servidor.
-       Se pasan las dos cosas: la pantalla se ve, y el boton depende. */
-    case 'zonas/aforo'            : return <AforoSection evento={evento} soyOwner={soyOwner}
+    case 'zonas/zonas'            : return <RecintoMapaAforoSection evento={evento} soyOwner={soyOwner} permisos={permisos} reload={reload} vistaInicial={subInicial}
                                       puedeLimpiar={puedeVer('gestionar_accesos', soyOwner, permisos)
                                                  || puedeVer('gestionar_clientes', soyOwner, permisos)} />;
     /* Dos poderes: llevar el directorio de stands es trabajo de cada dia

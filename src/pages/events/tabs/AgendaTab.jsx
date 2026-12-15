@@ -2,8 +2,11 @@ import { useEffect, useMemo, useState } from 'react';
 import { confirmDialog } from '../../../components/ui/Confirm.jsx';
 import { useAuth } from '../../../context/AuthContext.jsx';
 import { useToast } from '../../../context/ToastContext.jsx';
+import { useSearchParams } from 'react-router-dom';
 import { agendaApi } from '../../../api/agenda.js';
+import { eventosApi } from '../../../api/eventos.js';
 import { torneosApi } from '../../../api/torneos.js';
+import { ruedaEncendida } from '../../../lib/ajustesRueda.js';
 import GLoader from '../../../components/ui/GLoader.jsx';
 import { TIPO_DEFECTO, tipoEstilo, tiposDelEvento } from '../../../lib/espacio.js';
 import { ymdLocal as ymd } from '../../../lib/fechaLocal.js';
@@ -41,6 +44,9 @@ import SpeakersList, { SpeakerForm } from './agenda/AgendaSpeakers.jsx';
    conmutador sigue estando, que es lo que quiere quien ya está aquí dentro. */
 export default function AgendaTab({ evento, vistaFija = null, recargarEvento = null }) {
   const { usuario } = useAuth();
+  const [, setSearchParams] = useSearchParams();
+  const [cambiandoRueda, setCambiandoRueda] = useState(false);
+  const ruedaActiva = ruedaEncendida(evento);
   const [sessions, setSessions] = useState([]);
   /* `null` = no se pudieron leer (o todavia no llegaron). Se distingue de `[]`
      —«no hay ninguno»— porque la sub-vista de Speakers sólo tiene sentido en el
@@ -192,26 +198,40 @@ export default function AgendaTab({ evento, vistaFija = null, recargarEvento = n
 
   if (loading) return <GLoader message="Cargando el espacio del evento..." />;
 
+  const toggleRueda = async () => {
+    if (cambiandoRueda) return;
+    setCambiandoRueda(true);
+    try {
+      await eventosApi.update(evento.id, { networking_activo: !ruedaActiva });
+      await recargarEvento?.();
+      success(!ruedaActiva ? 'Rueda de negocios activada en Actividades.' : 'Rueda de negocios pausada.');
+    } catch (e) {
+      toastErr(e?.response?.data?.error || e.message);
+    } finally {
+      setCambiandoRueda(false);
+    }
+  };
+
   return (
     <div className="space-y-5">
       <div className="flex items-end justify-between flex-wrap gap-3">
         <div>
           <h2 className="text-2xl font-bold font-display text-text-1 tracking-tight">
-            {vistaFija === 'speakers' ? 'Speakers' : 'Actividades del evento'}
+            {vistaFija === 'speakers' ? 'Encargados' : 'Agenda y encargados'}
           </h2>
           <p className="text-sm text-text-2 mt-1">
             {vistaFija === 'speakers'
-              ? 'Quién habla en el evento. Se enganchan a cada actividad desde el Calendario.'
-              : 'Todo lo que pasa dentro: charlas, stands, competencias, shows… y sus speakers.'}
+              ? 'Ponentes, jueces y responsables de cada actividad del evento.'
+              : 'Programación completa de charlas, actividades en stands, torneos y sus encargados.'}
           </p>
         </div>
         <div className="flex items-center gap-2 flex-wrap">
           <div className={`items-center gap-1 bg-surface-2 border border-border rounded-xl p-1 ${vistaFija ? 'hidden' : 'flex'}`}>
-            {/* «Speakers» sólo si se pudieron leer: gestionarlos pide
+            {/* «Encargados» sólo si se pudieron leer: gestionarlos pide
                 `gestionar_agenda` o `editar_evento`, y quien entra con
                 `checkin` viene a mirar la agenda. Un botón que abre una lista
                 vacía por falta de permiso es peor que no tenerlo. */}
-            {[['sessions', 'Sesiones'], ...(puedeSpeakers ? [['speakers', 'Speakers']] : [])].map(([k, l]) => (
+            {[['sessions', 'Agenda'], ...(puedeSpeakers ? [['speakers', 'Encargados']] : [])].map(([k, l]) => (
               <button key={k} onClick={() => setView(k)}
                 className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all ${view === k ? 'bg-surface-3 text-text-1' : 'text-text-3 hover:text-text-2'}`}>
                 {l}
@@ -223,11 +243,42 @@ export default function AgendaTab({ evento, vistaFija = null, recargarEvento = n
           {puedeSpeakers && (
             <button onClick={() => openCreate()} className="btn-gradient btn-sm">
               <PlusIcon className="w-3.5 h-3.5" />
-              {view === 'sessions' ? 'Nuevo sub-evento' : 'Nuevo speaker'}
+              {view === 'sessions' ? 'Nueva actividad' : 'Nuevo encargado'}
             </button>
           )}
         </div>
       </div>
+
+      {/* Activación rápida de dinámicas dentro de Actividades (Rueda de negocios y Torneos) */}
+      {!vistaFija && puedeSpeakers && (
+        <div className="gk-sheet p-3.5 sm:p-4 flex items-center justify-between gap-3 flex-wrap">
+          <div className="flex items-center gap-2.5 flex-wrap">
+            <span className="text-[12px] font-bold uppercase tracking-wider text-text-3">Dinámicas activas</span>
+            <button
+              type="button"
+              disabled={cambiandoRueda}
+              onClick={toggleRueda}
+              className={`px-3.5 py-1.5 rounded-full text-[13px] font-semibold border transition-all ${
+                ruedaActiva
+                  ? 'bg-[#FFF3CE] text-[#141417] dark:bg-[#FFDB65]/20 dark:text-[#FFE99E] border-[#D6A526]'
+                  : 'bg-surface-2 text-text-2 border-border hover:text-text-1'
+              }`}
+            >
+              Rueda de negocios · {ruedaActiva ? 'Activa' : 'Apagada'}
+            </button>
+            <button
+              type="button"
+              onClick={() => setSearchParams({ s: 'actividades', t: 'torneos' })}
+              className="px-3.5 py-1.5 rounded-full text-[13px] font-semibold border bg-surface-2 text-text-2 border-border hover:text-text-1 transition-all"
+            >
+              Torneos · {torneos.length > 0 ? `${torneos.length} activo${torneos.length !== 1 ? 's' : ''}` : 'Configurar'}
+            </button>
+          </div>
+          <span className="text-[12.5px] text-text-3">
+            Puedes vincular cada actividad o torneo directamente a un stand o zona del recinto.
+          </span>
+        </div>
+      )}
 
       {/* Cronograma maestro — aviso de choques de horario por sala */}
       {view === 'sessions' && conflictos.length > 0 && (

@@ -45,7 +45,6 @@ const LO_QUE_PIDE_EL_SERVIDOR = {
   torneos    : ['gestionar_torneo', 'editar_evento'],              // PERMS_TORNEO
   networking : ['gestionar_expositores', 'editar_evento'],         // PERMS_EXPOSITORES
   boletas    : ['gestionar_tickets', 'gestionar_descuentos'],      // BoletasBeneficiosSection: PERMS_TICKETS + routes/promociones.js
-  plano      : ['gestionar_tickets'],                              // routes/espacios.js
   /* Dos cosas dentro con dueños distintos: el padrón pide `editar_evento`
      (PERMS_PADRON) y la lista de espera `gestionar_clientes` desde que dejó de
      ser del dueño. La pestaña se abre con cualquiera de los dos y
@@ -54,8 +53,6 @@ const LO_QUE_PIDE_EL_SERVIDOR = {
      aunque el servidor ya se la aceptara. */
   previos    : ['editar_evento', 'gestionar_clientes', 'gestionar_padron'], // PERMS_PADRON + routes/waitlist.js
   emails     : ['editar_pagina_publica', 'editar_evento'],         // PERMS_EDITAR
-  accesos    : ['gestionar_accesos'],
-  aforo      : ['checkin'],
   clientes   : ['ver_clientes'],
   vacantes   : ['editar_evento', 'gestionar_vacantes'],             // PERMS_VACANTES
   /* Los TRES permisos que dan algo dentro: `checkin` abre la etiquetadora (que

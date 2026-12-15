@@ -66,33 +66,33 @@
   - [x] Integrar exportación de facturación CSV y filtros por pasarela de pago
 
 ## Fase C · Zonas 3 y 4 Actividades, Recinto, Mapa con fuego y Stands QR
-- [ ] [Fase C] Fusionar Calendario y Speakers en Agenda y encargados renombrando Speakers a Encargados !alta @2027-01-04 #fase-c #zona-3 #frontend
-  - [ ] Renombrar etiquetas de Speakers a Encargados en interfaz y formularios
-  - [ ] Integrar ficha de encargados dentro de la programación de la agenda
-- [ ] [Fase C] Permitir vincular actividades, sub-eventos y torneos a cualquier Stand o Zona del recinto !alta @2027-01-05 #fase-c #zona-3 #frontend
-  - [ ] Añadir selector de Stand o Zona en los formularios de actividades y torneos
-  - [ ] Reflejar la ubicación vinculada en la agenda pública y en el mapa del recinto
-- [ ] [Fase C] Mover activación rápida de Rueda de negocios y Torneos directo a Actividades del evento !media @2027-01-06 #fase-c #zona-3 #frontend
-  - [ ] Colocar interruptores rápidos de Rueda de negocios y Torneos en Zona 3
-  - [ ] Sincronizar visibilidad de sus sub-vistas al activar o desactivar cada módulo
-- [ ] [Fase C] Actualizar Ranking en vivo con vistas Equipo y Staff, Torneos y Stands más visitados corrigiendo voseo !media @2027-01-07 #fase-c #zona-3 #frontend
-  - [ ] Incorporar las tres pestañas en vivo: Equipo y Staff, Torneos y Stands más visitados
-  - [ ] Corregir textos con voseo para mantener tono uniforme en español neutro
-- [ ] [Fase C] Unificar Zonas, Mapa 2D y 3D, Concurrencia en vivo, Puertas y Puestos numerados en Recinto, mapa y aforo !urgente @2027-01-09 #fase-c #zona-4 #frontend
-  - [ ] Consolidar gestión de zonas, puertas, mapa 2D/3D y puestos numerados en una pestaña
-  - [ ] Conectar panel de concurrencia en vivo sobre el plano del recinto
-- [ ] [Fase C] Limpiar textos con rayas y convertir enlaces btn-ghost en botones reales dentro de Puestos numerados !media @2027-01-09 #fase-c #zona-4 #frontend
-  - [ ] Reemplazar enlaces btn-ghost por elementos button accesibles con estilo Cristal A
-  - [ ] Depurar textos con rayas intermedias en estados y leyendas de asientos
-- [ ] [Fase C] Implementar QR descargable por Stand con ficha animada, registro automático de visita y personas en vivo !alta @2027-01-10 #fase-c #zona-4 #frontend
-  - [ ] Generar código QR imprimible y descargable por cada stand del evento
-  - [ ] Construir ficha pública animada del stand con contador de visitas y personas en vivo
-- [ ] [Fase C] Mostrar concurrencia exacta en el mapa público del visitante con animación de fuego en la zona más concurrida !alta @2027-01-11 #fase-c #zona-4 #frontend
-  - [ ] Pintar cifra exacta de afluencia por zona sobre el mapa público
-  - [ ] Activar indicador animado de fuego en la zona con mayor concurrencia actual
-- [ ] [Fase C] Adaptar Gastronomía y POS a dos escalas: Modo simple cafetería y Modo plazoleta completa ocultable !media @2027-01-12 #fase-c #zona-4 #frontend
-  - [ ] Implementar selector de escala entre cafetería simple y plazoleta multipunto
-  - [ ] Permitir ocultar el módulo completo cuando el evento no incluya gastronomía
+- [x] [Fase C] Fusionar Calendario y Speakers en Agenda y encargados renombrando Speakers a Encargados !alta @2027-01-04 #fase-c #zona-3 #frontend
+  - [x] Renombrar etiquetas de Speakers a Encargados en interfaz y formularios
+  - [x] Integrar ficha de encargados dentro de la programación de la agenda
+- [x] [Fase C] Permitir vincular actividades, sub-eventos y torneos a cualquier Stand o Zona del recinto !alta @2027-01-05 #fase-c #zona-3 #frontend
+  - [x] Añadir selector de Stand o Zona en los formularios de actividades y torneos
+  - [x] Reflejar la ubicación vinculada en la agenda pública y en el mapa del recinto
+- [x] [Fase C] Mover activación rápida de Rueda de negocios y Torneos directo a Actividades del evento !media @2027-01-06 #fase-c #zona-3 #frontend
+  - [x] Colocar interruptores rápidos de Rueda de negocios y Torneos en Zona 3
+  - [x] Sincronizar visibilidad de sus sub-vistas al activar o desactivar cada módulo
+- [x] [Fase C] Actualizar Ranking en vivo con vistas Equipo y Staff, Torneos y Stands más visitados corrigiendo voseo !media @2027-01-07 #fase-c #zona-3 #frontend
+  - [x] Incorporar las tres pestañas en vivo: Equipo y Staff, Torneos y Stands más visitados
+  - [x] Corregir textos con voseo para mantener tono uniforme en español neutro
+- [x] [Fase C] Unificar Zonas, Mapa 2D y 3D, Concurrencia en vivo, Puertas y Puestos numerados en Recinto, mapa y aforo !urgente @2027-01-09 #fase-c #zona-4 #frontend
+  - [x] Consolidar gestión de zonas, puertas, mapa 2D/3D y puestos numerados en una pestaña
+  - [x] Conectar panel de concurrencia en vivo sobre el plano del recinto
+- [x] [Fase C] Limpiar textos con rayas y convertir enlaces btn-ghost en botones reales dentro de Puestos numerados !media @2027-01-09 #fase-c #zona-4 #frontend
+  - [x] Reemplazar enlaces btn-ghost por elementos button accesibles con estilo Cristal A
+  - [x] Depurar textos con rayas intermedias en estados y leyendas de asientos
+- [x] [Fase C] Implementar QR descargable por Stand con ficha animada, registro automático de visita y personas en vivo !alta @2027-01-10 #fase-c #zona-4 #frontend
+  - [x] Generar código QR imprimible y descargable por cada stand del evento
+  - [x] Construir ficha pública animada del stand con contador de visitas y personas en vivo
+- [x] [Fase C] Mostrar concurrencia exacta en el mapa público del visitante con animación de fuego en la zona más concurrida !alta @2027-01-11 #fase-c #zona-4 #frontend
+  - [x] Pintar cifra exacta de afluencia por zona sobre el mapa público
+  - [x] Activar indicador animado de fuego en la zona con mayor concurrencia actual
+- [x] [Fase C] Adaptar Gastronomía y POS a dos escalas: Modo simple cafetería y Modo plazoleta completa ocultable !media @2027-01-12 #fase-c #zona-4 #frontend
+  - [x] Implementar selector de escala entre cafetería simple y plazoleta multipunto
+  - [x] Permitir ocultar el módulo completo cuando el evento no incluya gastronomía
 
 ## Fase D · Zona 5 Gestión de ingreso, Roles, Tarjeta QR sin login y NFC
 - [ ] [Fase D] Renombrar Asistentes a Gestión de ingreso y diferenciar vista de Administrador (tablero) frente a Staff (escáner) !urgente @2027-01-14 #fase-d #zona-5 #frontend

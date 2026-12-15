@@ -8,6 +8,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { gastronomiaApi } from '../../api/gastronomia.js';
+import { eventosApi } from '../../api/eventos.js';
 import { useSondeo } from '../../hooks/useSondeo.js';
 import { useToast } from '../../context/ToastContext.jsx';
 import GLoader from '../../components/ui/GLoader.jsx';
@@ -33,6 +34,23 @@ export default function CocinaPosWorkspace({ evento, vista = 'tablero' }) {
   const [mostradorCarrito, setMostradorCarrito] = useState({});
   const [efectivoRecibido, setEfectivoRecibido] = useState('');
   const [medioMostrador, setMedioMostrador] = useState('efectivo');
+  const [escalaGastro, setEscalaGastro] = useState(() => (
+    evento?.page_json?.escalaGastro === 'simple' ? 'simple' : 'plazoleta'
+  ));
+  const [guardandoEscala, setGuardandoEscala] = useState(false);
+
+  const cambiarEscala = async (nuevaEscala) => {
+    setEscalaGastro(nuevaEscala);
+    setGuardandoEscala(true);
+    try {
+      await eventosApi.update(evento.id, { page_json: { escalaGastro: nuevaEscala } });
+      success(nuevaEscala === 'simple' ? 'Gastronomía en modo simple (cafetería).' : 'Gastronomía en modo plazoleta completa.');
+    } catch {
+      /* en modo demo o si falla el guardado, mantiene la preferencia en pantalla */
+    } finally {
+      setGuardandoEscala(false);
+    }
+  };
 
   const cargarLocales = useCallback(async () => {
     try {
@@ -183,21 +201,45 @@ export default function CocinaPosWorkspace({ evento, vista = 'tablero' }) {
       {/* Selector de local o creación rápida del primero */}
       <div className="cristal-surface p-4 flex items-center justify-between gap-3 flex-wrap">
         <div className="flex items-center gap-2.5 flex-wrap">
-          <span className="text-[13px] font-semibold text-text-2">Local activo:</span>
-          {locales.length > 0 ? (
-            <select
-              value={localId}
-              onChange={(e) => setLocalId(e.target.value)}
-              className="cristal-field border border-border-1 bg-surface px-3 py-1.5 text-[14px] font-semibold"
-            >
-              {locales.map((l) => (
-                <option key={l.id} value={l.id}>
-                  {l.punto_codigo ? `[${l.punto_codigo}] ` : ''}{l.nombre} ({l.estado})
-                </option>
-              ))}
-            </select>
-          ) : (
-            <span className="text-[13px] text-text-2">Aún no hay locales en este evento.</span>
+          <div className="inline-flex items-center gap-1 rounded-full bg-surface-2 border border-border p-1">
+            {[
+              ['simple', 'Modo simple cafetería'],
+              ['plazoleta', 'Plazoleta completa'],
+            ].map(([k, l]) => (
+              <button
+                key={k}
+                type="button"
+                disabled={guardandoEscala}
+                onClick={() => cambiarEscala(k)}
+                className={`px-3 py-1 rounded-full text-[12.5px] font-semibold transition-all ${
+                  escalaGastro === k
+                    ? 'bg-[#141417] text-white dark:bg-[#FFDB65] dark:text-[#141417]'
+                    : 'text-text-2 hover:text-text-1'
+                }`}
+              >
+                {l}
+              </button>
+            ))}
+          </div>
+          {escalaGastro === 'plazoleta' && (
+            <>
+              <span className="text-[13px] font-semibold text-text-2">Local activo:</span>
+              {locales.length > 0 ? (
+                <select
+                  value={localId}
+                  onChange={(e) => setLocalId(e.target.value)}
+                  className="cristal-field border border-border-1 bg-surface px-3 py-1.5 text-[14px] font-semibold"
+                >
+                  {locales.map((l) => (
+                    <option key={l.id} value={l.id}>
+                      {l.punto_codigo ? `[${l.punto_codigo}] ` : ''}{l.nombre} ({l.estado})
+                    </option>
+                  ))}
+                </select>
+              ) : (
+                <span className="text-[13px] text-text-2">Aún no hay locales en este evento.</span>
+              )}
+            </>
           )}
         </div>
         {localActual && (

@@ -90,7 +90,7 @@ test('y las pestañas siguen dejando entrar a los mismos que el servidor', () =>
   const ws = leer('pages/events/workspace/EventWorkspace.jsx');
   assert.match(ws, /id: 'networking'.*perm: \['gestionar_expositores', 'editar_evento'\]/);
   assert.match(ws, /id: 'stands'.*perm: \['gestionar_expositores', 'checkin'\]/);
-  assert.match(ws, /id: 'aforo'.*perm: 'checkin'/);
+  assert.match(ws, /id: 'zonas'.*perm: \[[^\]]*'checkin'/);
 });
 
 test('las pantallas que GUARDAN no se ofrecen a quien sólo puede mirar', () => {
@@ -171,7 +171,7 @@ test('la agenda no se cae por lo que no se puede leer', () => {
   /* `null` = no se pudieron leer; `[]` = no hay. Son cosas distintas y la
      sub-vista sólo tiene sentido en la segunda. */
   assert.match(src, /const puedeSpeakers = speakers !== null;/);
-  assert.match(src, /puedeSpeakers \? \[\['speakers', 'Speakers'\]\] : \[\]/,
+  assert.match(src, /puedeSpeakers \? \[\['speakers', 'Encargados'\]\] : \[\]/,
     'se sigue ofreciendo una sub-vista que abre vacía por falta de permiso');
 });
 
