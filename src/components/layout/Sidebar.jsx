@@ -4,26 +4,54 @@
  * el pie de la barra aloja Buzón de soporte y Fijar menú. */
 
 import { useEffect, useState } from 'react';
-import { NavLink, Link } from 'react-router-dom';
+import { NavLink, Link, useLocation } from 'react-router-dom';
 import GestekMark from './GestekMark.jsx';
 import { useI18n } from '../../context/I18nContext.jsx';
 import { eventosApi } from '../../api/eventos.js';
 
-const NAV_ITEMS = [
-  { to: '/inicio',      icon: GridIcon,      label: 'Dashboard'         },
-  { to: '/eventos',     icon: CalendarIcon,  label: 'Mis eventos'       },
-  { to: '/app/explorar',icon: CompassIcon,   label: 'Explorar'          },
-  { to: '/mis-boletas', icon: TicketIcon,    label: 'Mis boletas'       },
-  { to: '/mi-cadena',   icon: ChainIcon,     label: 'Mi cadena'         },
-  { to: '/mi-espacio',  icon: BriefcaseIcon, label: 'Mi espacio'        },
-  { to: '/modulos',     icon: ModulesIcon,   label: 'Todos los módulos' },
-  { to: '/gestbot',     icon: SparkIcon,     label: 'GestBot'           },
-  { to: '/ajustes',     icon: SettingsIcon,  label: 'Ajustes e IA'      },
+const NAV_GRUPOS = [
+  {
+    id: 'principal',
+    label: 'Mi espacio',
+    items: [
+      { to: '/inicio',       icon: GridIcon,     label: 'Dashboard'   },
+      { to: '/eventos',      icon: CalendarIcon, label: 'Mis eventos' },
+      { to: '/app/explorar', icon: CompassIcon,  label: 'Explorar'    },
+      { to: '/mis-boletas',  icon: TicketIcon,   label: 'Mis boletas' },
+      { to: '/mi-cadena',    icon: ChainIcon,    label: 'Mi cadena'   },
+    ],
+  },
+  {
+    id: 'herramientas',
+    label: 'Herramientas',
+    items: [
+      { to: '/mi-espacio', icon: BriefcaseIcon, label: 'Mi trabajo'        },
+      { to: '/modulos',    icon: ModulesIcon,   label: 'Todos los módulos' },
+      { to: '/gestbot',    icon: SparkIcon,     label: 'GestBot'           },
+      { to: '/ajustes',    icon: SettingsIcon,  label: 'Ajustes e IA'      },
+    ],
+  },
 ];
 
 export default function Sidebar({ mobile = false, onClose, pinned = false, onTogglePin }) {
   const { t } = useI18n();
+  const { pathname } = useLocation();
   const [eventoActivo, setEventoActivo] = useState(null);
+  const [gruposAbiertos, setGruposAbiertos] = useState({
+    principal: true,
+    herramientas: true,
+  });
+
+  useEffect(() => {
+    const grupoRuta = NAV_GRUPOS.find((g) => g.items.some((it) => pathname.startsWith(it.to)));
+    if (grupoRuta) {
+      setGruposAbiertos((prev) => (prev[grupoRuta.id] ? prev : { ...prev, [grupoRuta.id]: true }));
+    }
+  }, [pathname]);
+
+  const toggleGrupo = (gid) => {
+    setGruposAbiertos((prev) => ({ ...prev, [gid]: !prev[gid] }));
+  };
 
   useEffect(() => {
     let vivo = true;
@@ -94,29 +122,62 @@ export default function Sidebar({ mobile = false, onClose, pinned = false, onTog
         </span>
       </Link>
 
-      {/* Etiqueta Mi espacio */}
-      <div className="gk-rail-text px-3 pt-2.5 pb-1 text-[11.5px] font-bold uppercase tracking-[0.09em] text-text-3">
-        Mi espacio
-      </div>
-
-      {/* Navegación principal con contraste alto garantizado */}
+      {/* Navegación principal en secciones desplegables */}
       <nav className="flex-1 overflow-y-auto no-scrollbar space-y-1 py-0.5" aria-label="Navegación principal">
-        {NAV_ITEMS.map(({ to, icon: Icon, label }) => (
-          <NavLink
-            key={to}
-            to={to}
-            title={t(label)}
-            onClick={mobile ? onClose : undefined}
-            className={({ isActive }) =>
-              `gk-rail-item flex items-center gap-3.5 px-3 py-2.5 min-h-[44px] rounded-[15px] text-[15px] font-medium ${
-                isActive ? 'gk-rail-item-active' : ''
-              }`
-            }
-          >
-            <Icon className="w-[20px] h-[20px] shrink-0" />
-            <span className="gk-rail-text truncate">{t(label)}</span>
-          </NavLink>
-        ))}
+        {NAV_GRUPOS.map((grupo) => {
+          const abierto = Boolean(gruposAbiertos[grupo.id]);
+          const tieneActivo = grupo.items.some((it) => pathname.startsWith(it.to));
+          return (
+            <div key={grupo.id} className="space-y-0.5">
+              <button
+                type="button"
+                onClick={() => toggleGrupo(grupo.id)}
+                aria-expanded={abierto}
+                className="gk-rail-group-btn text-text-2 hover:text-text-1"
+              >
+                <span className="gk-rail-text flex items-center gap-2 text-[12px] font-bold uppercase tracking-[0.08em] truncate">
+                  {tieneActivo && !abierto && (
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#D6A526] shrink-0" aria-hidden="true" />
+                  )}
+                  <span className="truncate">{t(grupo.label)}</span>
+                </span>
+                <svg
+                  className={`gk-rail-text w-3.5 h-3.5 shrink-0 text-text-3 transition-transform duration-200 ${abierto ? 'rotate-180' : ''}`}
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  strokeWidth={2}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M6 9l6 6 6-6" />
+                </svg>
+              </button>
+
+              <div className="gk-accordion-grid" data-open={abierto ? 'true' : 'false'}>
+                <div className="space-y-0.5 pt-0.5">
+                  {grupo.items.map(({ to, icon: Icon, label }) => (
+                    <NavLink
+                      key={to}
+                      to={to}
+                      title={t(label)}
+                      onClick={mobile ? onClose : undefined}
+                      className={({ isActive }) =>
+                        `gk-rail-item flex items-center gap-3.5 px-3 py-2.5 min-h-[44px] rounded-[15px] text-[15px] font-medium ${
+                          isActive ? 'gk-rail-item-active' : ''
+                        }`
+                      }
+                    >
+                      <Icon className="w-[20px] h-[20px] shrink-0" />
+                      <span className="gk-rail-text truncate">{t(label)}</span>
+                    </NavLink>
+                  ))}
+                </div>
+              </div>
+            </div>
+          );
+        })}
       </nav>
 
       {/* Pie limpio: Soporte + Fijar menú (sin duplicar el botón de Cuenta) */}

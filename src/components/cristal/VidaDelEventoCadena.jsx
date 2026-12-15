@@ -65,7 +65,7 @@ function derivarEslabonesDesdeEvento(evento, sesionesCount = 0) {
     },
     {
       listo: tienePagina,
-      resumen: tienePagina ? `/${evento.slug} · Portada lista` : '',
+      resumen: tienePagina ? `Portada activa · ${evento.slug}` : '',
     },
     {
       listo: tipos.length > 0,
@@ -73,7 +73,7 @@ function derivarEslabonesDesdeEvento(evento, sesionesCount = 0) {
     },
     {
       listo: tieneMapa,
-      resumen: tieneMapa ? `${evento.page_json?.mapa?.marcadores?.length || 5} puntos · Plano 2D + 3D .glb` : '',
+      resumen: tieneMapa ? `${evento.page_json?.mapa?.marcadores?.length || 5} puntos · Plano 2D y modelo 3D` : '',
     },
     {
       listo: sesionesCount > 0 || Boolean(evento.page_json?.modulos?.includes('agenda')),
@@ -88,7 +88,10 @@ function derivarEslabonesDesdeEvento(evento, sesionesCount = 0) {
 
 export default function VidaDelEventoCadena({
   evento = null,
+  sesiones = [],
   sesionesCount = 0,
+  vendidas = null,
+  ingresados = null,
   onConfigurar = null,
   onVerBoletas = null,
   interactivoDemo = false,
@@ -332,98 +335,101 @@ export default function VidaDelEventoCadena({
           <div>
             <div
               key={seleccionado.id}
-              className="mt-2 rounded-[22px] bg-white/[0.07] border border-white/[0.15] px-5 py-4 flex items-center justify-between gap-4 flex-wrap animate-[fadeUp_0.28s_cubic-bezier(0.16,1,0.3,1)_both]"
+              className="mt-2 rounded-[22px] bg-white/[0.07] border border-white/[0.15] px-5 py-4 space-y-4 animate-[fadeUp_0.28s_cubic-bezier(0.16,1,0.3,1)_both]"
             >
-              <div className="flex items-center gap-3.5 min-w-[220px] flex-1">
-                <span className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 ${
-                  seleccionado.listo
-                    ? 'bg-[#FFDC86]/18 text-[#FFDC86] border border-[#FFDC86]/35'
-                    : 'bg-white/10 text-[#CED7E5] border border-white/15'
-                }`}>
-                  <LinkNodeIcon id={seleccionado.id} large />
-                </span>
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2.5 flex-wrap">
-                    <strong className="text-[18px] font-semibold text-white">{seleccionado.nombre}</strong>
-                    <span className={`text-[12px] font-semibold px-2.5 py-0.5 rounded-full ${
-                      seleccionado.listo
-                        ? 'bg-[#14644E]/45 text-[#9FF2D3] border border-[#39D38C]/35'
-                        : 'bg-white/10 text-[#D8E1EF] border border-white/15'
-                    }`}>
-                      {seleccionado.listo ? 'Eslabón conectado' : 'Por configurar'}
-                    </span>
+              <div className="flex items-center justify-between gap-4 flex-wrap">
+                <div className="flex items-center gap-3.5 min-w-[220px] flex-1">
+                  <span className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 ${
+                    seleccionado.listo
+                      ? 'bg-[#FFDC86]/20 text-[#FFDC86] border border-[#FFDC86]/35'
+                      : 'bg-white/10 text-[#CED7E5] border border-white/15'
+                  }`}>
+                    <LinkNodeIcon id={seleccionado.id} large />
+                  </span>
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2.5 flex-wrap">
+                      <strong className="text-[18px] font-semibold text-white">{seleccionado.nombre}</strong>
+                      <span className={`text-[12px] font-semibold px-2.5 py-0.5 rounded-full ${
+                        seleccionado.listo
+                          ? 'bg-[#14644E]/45 text-[#9FF2D3] border border-[#39D38C]/35'
+                          : 'bg-white/10 text-[#D8E1EF] border border-white/15'
+                      }`}>
+                        {seleccionado.listo ? 'Eslabón conectado' : 'Por configurar'}
+                      </span>
+                    </div>
+                    <small className="block text-[15px] text-[#E2E8F4] mt-1">
+                      {seleccionado.resumen || seleccionado.desc}
+                    </small>
                   </div>
-                  <small className="block text-[15px] text-[#E2E8F4] mt-1">
-                    {seleccionado.resumen || seleccionado.desc}
-                  </small>
                 </div>
-              </div>
 
-              <div className="flex items-center gap-2.5 flex-wrap">
-                <button
-                  type="button"
-                  onClick={() => {
-                    window.dispatchEvent(new CustomEvent('gestbot:abrir', {
-                      detail: {
-                        seccion: seleccionado.nombre,
-                        promptSugerido: `Ayúdame a configurar o mejorar el eslabón "${seleccionado.nombre}" de ${evento?.titulo || 'mi evento'}.`,
-                      },
-                    }));
-                  }}
-                  className="cristal-press inline-flex items-center gap-1.5 rounded-full border border-[#FFDC86]/40 bg-[#FFDC86]/12 hover:bg-[#FFDC86]/22 px-4 py-2.5 text-[14px] font-semibold text-[#FFE59B]"
-                >
-                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round"><path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8z" /></svg>
-                  Rellenar con GestBot
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setModalUnion(true)}
-                  className="cristal-press rounded-full border border-white/25 bg-white/10 hover:bg-white/20 px-4 py-2.5 text-[14px] font-semibold text-white"
-                >
-                  Ver unión 3D
-                </button>
-
-                {seleccionado.id === 'boleteria' && onVerBoletas && (
+                <div className="flex items-center gap-2.5 flex-wrap">
                   <button
                     type="button"
-                    onClick={onVerBoletas}
+                    onClick={() => {
+                      window.dispatchEvent(new CustomEvent('gestbot:abrir', {
+                        detail: {
+                          seccion: seleccionado.nombre,
+                          promptSugerido: `Ayúdame a configurar o mejorar el eslabón "${seleccionado.nombre}" de ${evento?.titulo || 'mi evento'}.`,
+                        },
+                      }));
+                    }}
+                    className="cristal-press inline-flex items-center gap-1.5 rounded-full border border-[#FFDC86]/40 bg-[#FFDC86]/15 hover:bg-[#FFDC86]/25 px-4 py-2.5 text-[14px] font-semibold text-[#FFE59B]"
+                  >
+                    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round"><path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8z" /></svg>
+                    Rellenar con GestBot
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setModalUnion(true)}
                     className="cristal-press rounded-full border border-white/25 bg-white/10 hover:bg-white/20 px-4 py-2.5 text-[14px] font-semibold text-white"
                   >
-                    Mis boletas
+                    Ver unión 3D
                   </button>
-                )}
 
-                {(interactivoDemo || !onConfigurar || !seleccionado.listo) && (
-                  <button
-                    type="button"
-                    onClick={() => forjarEslabon(activoIdx)}
-                    className="cristal-press rounded-full border border-[#FFDC86]/50 bg-[#FFDC86]/15 hover:bg-[#FFDC86]/25 px-4 py-2.5 text-[14px] font-semibold text-[#FFDC86]"
-                  >
-                    {seleccionado.listo ? 'Marcar pendiente' : 'Forjar y unir eslabón'}
-                  </button>
-                )}
+                  {seleccionado.id === 'boleteria' && onVerBoletas && (
+                    <button
+                      type="button"
+                      onClick={onVerBoletas}
+                      className="cristal-press rounded-full border border-white/25 bg-white/10 hover:bg-white/20 px-4 py-2.5 text-[14px] font-semibold text-white"
+                    >
+                      Mis boletas
+                    </button>
+                  )}
 
-                {onConfigurar && (
-                  <button
-                    type="button"
-                    onClick={() => onConfigurar(seleccionado)}
-                    className="cristal-press rounded-full bg-[#FFDC86] hover:brightness-105 px-5 py-2.5 text-[14px] font-bold text-[#1B1712]"
-                  >
-                    Configurar
-                  </button>
-                )}
+                  {(interactivoDemo || !onConfigurar || !seleccionado.listo) && (
+                    <button
+                      type="button"
+                      onClick={() => forjarEslabon(activoIdx)}
+                      className="cristal-press rounded-full border border-[#FFDC86]/50 bg-[#FFDC86]/15 hover:bg-[#FFDC86]/25 px-4 py-2.5 text-[14px] font-semibold text-[#FFDC86]"
+                    >
+                      {seleccionado.listo ? 'Marcar pendiente' : 'Forjar y unir eslabón'}
+                    </button>
+                  )}
+
+                  {onConfigurar && (
+                    <button
+                      type="button"
+                      onClick={() => onConfigurar(seleccionado)}
+                      className="cristal-press rounded-full bg-[#FFDC86] hover:brightness-105 px-5 py-2.5 text-[14px] font-bold text-[#1B1712]"
+                    >
+                      Configurar
+                    </button>
+                  )}
+                </div>
               </div>
 
-              {seleccionado.id === 'boleteria' && ticketTypes.length > 0 && (
-                <div className="w-full flex flex-wrap gap-2 pt-3 border-t border-white/10">
-                  {ticketTypes.map((tt) => (
-                    <span key={tt.id || tt.nombre} className="rounded-full bg-white/10 border border-white/10 px-3.5 py-1.5 text-[13.5px] text-white">
-                      {tt.nombre} · ${Number(tt.precio || 0).toLocaleString('es-CO')} · {tt.cupo || tt.capacidad || 0} cupos
-                    </span>
-                  ))}
-                </div>
-              )}
+              {/* Vista previa enriquecida específica del eslabón seleccionado */}
+              <DetalleVisualEslabon
+                id={seleccionado.id}
+                evento={evento}
+                ticketTypes={ticketTypes}
+                sesiones={sesiones}
+                vendidas={vendidas}
+                ingresados={ingresados}
+                onConfigurar={onConfigurar ? () => onConfigurar(seleccionado) : null}
+              />
             </div>
           </div>
         </div>
@@ -468,6 +474,574 @@ export default function VidaDelEventoCadena({
         onClose={() => setModalUnion(false)}
         silenciado={silencio}
       />
+    </div>
+  );
+}
+
+const NOMBRES_MODULO = {
+  boletas: 'Boletas',
+  mapa: 'Mapa interactivo',
+  agenda: 'Programa',
+  stands: 'Stands',
+  gastronomia: 'Gastronomía POS',
+  torneos: 'Torneos',
+  operacion: 'Operación',
+  networking: 'Rueda de negocios',
+  puerta: 'Control de puerta',
+};
+
+const NOMBRES_TIPO_MARCADOR = {
+  puerta: 'Puerta',
+  stand: 'Stand',
+  escenario: 'Escenario',
+  comida: 'Gastronomía',
+  zona: 'Zona',
+};
+
+const DEMO_BOLETAS = [
+  { id: 'demo-gen', nombre: 'Pase General 1 Día', precio: 45000, cupo: 3500, vendidos: 1080, activo: true, es_stand: false },
+  { id: 'demo-vip', nombre: 'Pase VIP 3 Días', precio: 120000, cupo: 800, vendidos: 295, activo: true, es_stand: false },
+  { id: 'demo-std', nombre: 'Stand Expositor 3x3m', precio: 850000, cupo: 120, vendidos: 45, activo: true, es_stand: true },
+];
+
+const DEMO_SESIONES = [
+  { id: 's-1', titulo: 'Apertura oficial y keynote principal', inicio: '2026-10-16T14:00:00.000Z', ubicacion: 'Arena Principal', tipo: 'Charla', cupo: 600, inscritos: 412 },
+  { id: 's-2', titulo: 'Torneo relámpago de diseño y prototipos', inicio: '2026-10-16T16:30:00.000Z', ubicacion: 'Pabellón Expositores', tipo: 'Torneo', cupo: 120, inscritos: 96 },
+  { id: 's-3', titulo: 'Rueda de negocios y alianzas B2B', inicio: '2026-10-17T10:00:00.000Z', ubicacion: 'Salón Networking', tipo: 'Rueda', cupo: 80, inscritos: 68 },
+  { id: 's-4', titulo: 'Finales oficiales y premiación', inicio: '2026-10-18T18:00:00.000Z', ubicacion: 'Arena Principal', tipo: 'Final', cupo: 800, inscritos: 640 },
+];
+
+function formatoMoneda(valor) {
+  const n = Number(valor || 0);
+  if (!n) return 'Gratis';
+  return `$${n.toLocaleString('es-CO')}`;
+}
+
+function formatoFechaCorta(iso) {
+  if (!iso) return 'Por definir';
+  try {
+    return new Date(iso).toLocaleDateString('es-CO', { day: 'numeric', month: 'short' });
+  } catch {
+    return 'Por definir';
+  }
+}
+
+function formatoHora(iso) {
+  if (!iso) return '';
+  try {
+    return new Date(iso).toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' });
+  } catch {
+    return '';
+  }
+}
+
+function DetalleVisualEslabon({
+  id,
+  evento,
+  ticketTypes,
+  sesiones,
+  vendidas,
+  ingresados,
+  onConfigurar,
+}) {
+  const [iframeListo, setIframeListo] = useState(false);
+  const portada = evento?.cover_url || '/destacados/festech/01-ibague-latidos-de-futuro.webp';
+  const tituloEvento = evento?.titulo || 'SOFA y Festech 2026';
+  const ciudad = evento?.location_ciudad || 'Bogotá, Colombia';
+  const lugar = evento?.location_nombre || 'Corferias · Gran Salón';
+  const slug = evento?.slug || 'sofa-demo-2026';
+  const estadoLabel = evento?.estado === 'en_curso'
+    ? 'En curso'
+    : evento?.estado === 'publicado'
+      ? 'Publicado'
+      : 'Borrador';
+
+  if (id === 'evento') {
+    const aforoTotal = Number(evento?.aforo_total || evento?.capacidad || 5000);
+    const aforoVendido = Number(vendidas ?? evento?.aforo_vendido ?? 1420);
+    const pct = aforoTotal > 0 ? Math.min(100, Math.round((aforoVendido / aforoTotal) * 100)) : 0;
+    const dentro = Number(ingresados ?? evento?.checkins ?? 0);
+    const fechaIni = formatoFechaCorta(evento?.fecha_inicio);
+    const fechaFin = evento?.fecha_fin ? formatoFechaCorta(evento.fecha_fin) : '';
+
+    return (
+      <div className="pt-4 border-t border-white/10 grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div className="lg:col-span-7 rounded-[18px] bg-white/[0.05] border border-white/10 p-4 flex items-start gap-4">
+          <img
+            src={portada}
+            alt={tituloEvento}
+            className="w-24 h-24 rounded-[14px] object-cover shrink-0 border border-white/15"
+          />
+          <div className="min-w-0 flex-1 space-y-1.5">
+            <div className="flex items-center gap-2 flex-wrap">
+              <strong className="text-[16px] font-semibold text-white truncate">{tituloEvento}</strong>
+              <span className="rounded-full bg-[#14644E]/45 border border-[#39D38C]/35 text-[#9FF2D3] text-[12px] font-semibold px-2.5 py-0.5">
+                {estadoLabel}
+              </span>
+            </div>
+            <p className="text-[13.5px] text-[#DCE3F1]">{lugar} · {ciudad}</p>
+            <p className="text-[13px] text-[#FFDE94] font-medium">
+              {fechaFin && fechaFin !== fechaIni ? `${fechaIni} al ${fechaFin}` : fechaIni}
+            </p>
+            {evento?.descripcion && (
+              <p className="text-[13px] text-[#B8C2D4] line-clamp-2 pt-0.5">{evento.descripcion}</p>
+            )}
+          </div>
+        </div>
+
+        <div className="lg:col-span-5 grid grid-cols-2 gap-3">
+          <div className="col-span-2 rounded-[18px] bg-white/[0.05] border border-white/10 p-3.5 space-y-2">
+            <div className="flex items-center justify-between text-[13px]">
+              <span className="text-[#CBD4E4]">Aforo ocupado</span>
+              <span className="font-semibold text-[#FFDE94] tabular-nums">{pct}%</span>
+            </div>
+            <div className="h-2 rounded-full bg-white/10 overflow-hidden">
+              <div
+                className="h-full rounded-full bg-gradient-to-r from-[#FFDB65] to-[#F3B93B] transition-all duration-500"
+                style={{ width: `${Math.max(pct, 3)}%` }}
+              />
+            </div>
+            <p className="text-[13px] text-white font-medium tabular-nums">
+              {aforoVendido.toLocaleString('es-CO')} de {aforoTotal.toLocaleString('es-CO')} cupos
+            </p>
+          </div>
+          <div className="rounded-[18px] bg-white/[0.05] border border-white/10 p-3.5">
+            <span className="block text-[12px] text-[#B8C2D4]">Modalidad</span>
+            <strong className="block text-[15px] text-white capitalize mt-0.5">{evento?.modalidad || 'Feria'}</strong>
+          </div>
+          <div className="rounded-[18px] bg-white/[0.05] border border-white/10 p-3.5">
+            <span className="block text-[12px] text-[#B8C2D4]">En el recinto</span>
+            <strong className="block text-[15px] text-[#9FF2D3] tabular-nums mt-0.5">{dentro.toLocaleString('es-CO')}</strong>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (id === 'pagina') {
+    const modulos = Array.isArray(evento?.page_json?.modulos) && evento.page_json.modulos.length > 0
+      ? evento.page_json.modulos
+      : ['boletas', 'mapa', 'agenda', 'stands', 'gastronomia', 'puerta'];
+    const urlPublica = `/explorar/${slug}`;
+
+    return (
+      <div className="pt-4 border-t border-white/10 grid grid-cols-1 lg:grid-cols-12 gap-4">
+        {/* Vista previa real tipo navegador de la página web pública */}
+        <div className="lg:col-span-7 rounded-[18px] overflow-hidden border border-white/15 bg-[#0F131C] shadow-[0_12px_28px_rgba(0,0,0,0.4)]">
+          <div className="px-3.5 py-2.5 bg-white/[0.06] border-b border-white/10 flex items-center justify-between gap-2">
+            <div className="flex items-center gap-1.5 shrink-0">
+              <span className="w-2.5 h-2.5 rounded-full bg-white/25" />
+              <span className="w-2.5 h-2.5 rounded-full bg-white/25" />
+              <span className="w-2.5 h-2.5 rounded-full bg-white/25" />
+            </div>
+            <div className="flex-1 min-w-0 mx-2 rounded-full bg-black/35 border border-white/10 px-3 py-1 text-[12px] font-mono text-[#DCE3F1] truncate flex items-center gap-2">
+              <span className="w-2 h-2 rounded-full bg-[#39D38C] shrink-0" />
+              <span className="truncate">gestek.co{urlPublica}</span>
+            </div>
+            <a
+              href={urlPublica}
+              target="_blank"
+              rel="noreferrer"
+              className="shrink-0 rounded-full bg-white/10 hover:bg-white/20 px-3 py-1 text-[12px] font-semibold text-white transition-colors"
+            >
+              Abrir sitio
+            </a>
+          </div>
+
+          <div className="relative h-[220px] w-full overflow-hidden bg-[#141822]">
+            {/* Respaldo visual instantáneo mientras carga la vista real */}
+            <div
+              className="absolute inset-0 bg-cover bg-center opacity-55"
+              style={{ backgroundImage: `url("${portada}")` }}
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#0D1119] via-[#0D1119]/65 to-transparent" />
+            <div className="relative z-10 h-full p-5 flex flex-col justify-between">
+              <div className="flex items-center justify-between text-[12px] text-white/85">
+                <span className="font-bold tracking-tight">Gestek</span>
+                <span className="rounded-full bg-black/40 border border-white/15 px-2.5 py-0.5 text-[11.5px]">
+                  {estadoLabel}
+                </span>
+              </div>
+              <div className="space-y-2">
+                <p className="text-[12px] font-semibold uppercase tracking-wider text-[#FFDE94]">
+                  {ciudad} · {formatoFechaCorta(evento?.fecha_inicio)}
+                </p>
+                <h4 className="text-[20px] font-bold text-white leading-tight line-clamp-1">{tituloEvento}</h4>
+                <p className="text-[13px] text-[#DCE3F1] line-clamp-1">{lugar}</p>
+                <div className="flex items-center gap-2 pt-1">
+                  <span className="rounded-full bg-[#FFDB65] text-[#141417] px-3.5 py-1 text-[12px] font-bold">
+                    Obtener boletas
+                  </span>
+                  <span className="rounded-full bg-white/15 border border-white/20 text-white px-3 py-1 text-[12px] font-medium">
+                    Ver agenda y mapa
+                  </span>
+                </div>
+              </div>
+            </div>
+            {evento?.slug && (
+              <iframe
+                key={evento.slug}
+                title={`Vista previa de ${tituloEvento}`}
+                src={urlPublica}
+                loading="lazy"
+                onLoad={() => setIframeListo(true)}
+                className={`absolute inset-0 z-20 w-[200%] h-[200%] origin-top-left scale-50 border-0 pointer-events-none transition-opacity duration-300 ${
+                  iframeListo ? 'opacity-100' : 'opacity-0'
+                }`}
+              />
+            )}
+          </div>
+        </div>
+
+        {/* Módulos activos publicados en la página */}
+        <div className="lg:col-span-5 rounded-[18px] bg-white/[0.05] border border-white/10 p-4 flex flex-col justify-between gap-3">
+          <div>
+            <p className="text-[12px] font-bold uppercase tracking-[0.09em] text-[#FFDE94]">
+              Secciones visibles en tu web
+            </p>
+            <p className="text-[13.5px] text-[#DCE3F1] mt-1">
+              Los visitantes ven estos bloques activos al entrar por el enlace público.
+            </p>
+            <div className="flex flex-wrap gap-2 mt-3">
+              {modulos.map((m) => (
+                <span
+                  key={m}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-white/10 border border-white/15 px-3 py-1 text-[12.5px] font-medium text-white"
+                >
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#39D38C]" />
+                  {NOMBRES_MODULO[m] || m}
+                </span>
+              ))}
+            </div>
+          </div>
+
+          <div className="pt-3 border-t border-white/10 flex items-center justify-between gap-2 text-[13px]">
+            <span className="text-[#CBD4E4]">Portada y marca</span>
+            <span className="font-semibold text-white">
+              {evento?.cover_url ? 'Portada propia cargada' : 'Portada predeterminada'}
+            </span>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (id === 'boleteria') {
+    const lista = ticketTypes.length > 0 ? ticketTypes : DEMO_BOLETAS;
+    const totalCupos = lista.reduce((acc, tt) => acc + Number(tt.cupo || tt.capacidad || 0), 0);
+    const totalVendidos = lista.reduce((acc, tt) => acc + Number(tt.vendidos || 0), 0);
+    const totalRecaudo = lista.reduce((acc, tt) => acc + Number(tt.vendidos || 0) * Number(tt.precio || 0), 0);
+    const pctGlobal = totalCupos > 0 ? Math.min(100, Math.round((totalVendidos / totalCupos) * 100)) : 0;
+
+    return (
+      <div className="pt-4 border-t border-white/10 space-y-3.5">
+        {/* Resumen agregado de ocupación y recaudo */}
+        <div className="rounded-[18px] bg-white/[0.05] border border-white/10 px-4 py-3 flex items-center justify-between gap-4 flex-wrap">
+          <div className="flex items-center gap-6 flex-wrap">
+            <div>
+              <span className="block text-[12px] text-[#B8C2D4]">Cupos ocupados</span>
+              <strong className="text-[16px] text-white tabular-nums">
+                {totalVendidos.toLocaleString('es-CO')} de {totalCupos.toLocaleString('es-CO')}
+              </strong>
+            </div>
+            <div>
+              <span className="block text-[12px] text-[#B8C2D4]">Ocupación global</span>
+              <strong className="text-[16px] text-[#FFDE94] tabular-nums">{pctGlobal}%</strong>
+            </div>
+            <div>
+              <span className="block text-[12px] text-[#B8C2D4]">Recaudo estimado</span>
+              <strong className="text-[16px] text-[#9FF2D3] tabular-nums">
+                {totalRecaudo > 0 ? `$${totalRecaudo.toLocaleString('es-CO')}` : '$0'}
+              </strong>
+            </div>
+          </div>
+          <div className="w-full sm:w-52 h-2 rounded-full bg-white/10 overflow-hidden">
+            <div
+              className="h-full rounded-full bg-gradient-to-r from-[#FFDB65] to-[#39D38C] transition-all duration-500"
+              style={{ width: `${Math.max(pctGlobal, 3)}%` }}
+            />
+          </div>
+        </div>
+
+        {/* Tarjeta individual por cada tipo de boleta con barra de ocupación */}
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+          {lista.map((tt) => {
+            const cupo = Number(tt.cupo || tt.capacidad || 0);
+            const ocupados = Number(tt.vendidos || 0);
+            const disponibles = Math.max(0, cupo - ocupados);
+            const pct = cupo > 0 ? Math.min(100, Math.round((ocupados / cupo) * 100)) : 0;
+            const subtotal = ocupados * Number(tt.precio || 0);
+            const activa = tt.activo !== false;
+
+            return (
+              <button
+                key={tt.id || tt.nombre}
+                type="button"
+                onClick={onConfigurar || undefined}
+                className="text-left rounded-[18px] bg-white/[0.06] hover:bg-white/[0.11] border border-white/15 p-4 space-y-2.5 transition-colors"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <strong className="block text-[15px] font-semibold text-white truncate">{tt.nombre}</strong>
+                    <span className="text-[14px] font-bold text-[#FFDE94] tabular-nums">
+                      {formatoMoneda(tt.precio)}
+                    </span>
+                  </div>
+                  <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11.5px] font-semibold border ${
+                    tt.es_stand
+                      ? 'bg-[#FFDC86]/15 text-[#FFE59B] border-[#FFDC86]/35'
+                      : activa
+                        ? 'bg-[#14644E]/45 text-[#9FF2D3] border-[#39D38C]/35'
+                        : 'bg-white/10 text-[#CBD4E4] border-white/15'
+                  }`}>
+                    {tt.es_stand ? 'Stand' : activa ? 'Activa' : 'Pausada'}
+                  </span>
+                </div>
+
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between text-[12.5px]">
+                    <span className="text-[#DCE3F1] tabular-nums">
+                      {ocupados.toLocaleString('es-CO')} de {cupo.toLocaleString('es-CO')} ocupados
+                    </span>
+                    <span className="font-semibold text-white tabular-nums">{pct}%</span>
+                  </div>
+                  <div className="h-2 rounded-full bg-white/10 overflow-hidden">
+                    <div
+                      className={`h-full rounded-full transition-all duration-500 ${
+                        pct >= 85
+                          ? 'bg-[#39D38C]'
+                          : 'bg-gradient-to-r from-[#FFDB65] to-[#F3B93B]'
+                      }`}
+                      style={{ width: `${Math.max(pct, ocupados > 0 ? 4 : 0)}%` }}
+                    />
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between text-[12px] text-[#B8C2D4] pt-1 border-t border-white/10 tabular-nums">
+                  <span>Disponibles: {disponibles.toLocaleString('es-CO')}</span>
+                  <span>{subtotal > 0 ? `$${subtotal.toLocaleString('es-CO')}` : 'Sin ventas aún'}</span>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    );
+  }
+
+  if (id === 'mapa') {
+    const mapa = evento?.page_json?.mapa || {};
+    const marcadores = Array.isArray(mapa.marcadores) ? mapa.marcadores : [];
+    const camaras = Array.isArray(mapa.camaras_sillas) ? mapa.camaras_sillas : [];
+
+    return (
+      <div className="pt-4 border-t border-white/10 grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div className="lg:col-span-6 rounded-[18px] overflow-hidden border border-white/15 bg-[#0F131C] relative min-h-[205px]">
+          {mapa.imagen_url ? (
+            <img
+              src={mapa.imagen_url}
+              alt="Vista previa del plano del recinto"
+              className="w-full h-[215px] object-cover opacity-95"
+            />
+          ) : (
+            <div className="w-full h-[215px] flex flex-col items-center justify-center text-center p-5 bg-white/[0.03]">
+              <p className="text-[14.5px] font-semibold text-white">Sin plano 2D cargado todavía</p>
+              <p className="text-[13px] text-[#B8C2D4] mt-1">
+                Sube el plano del recinto o pídele a GestBot organizar tus zonas.
+              </p>
+            </div>
+          )}
+
+          {/* Pines en vivo sobre la vista previa del plano */}
+          {mapa.imagen_url && marcadores.map((m) => (
+            <span
+              key={m.id || m.codigo}
+              title={`${m.codigo || ''} ${m.nombre || ''}`}
+              style={{ left: `${Number(m.x || 50)}%`, top: `${Number(m.y || 50)}%` }}
+              className="absolute -translate-x-1/2 -translate-y-1/2 px-2 py-0.5 rounded-full bg-[#141417]/90 border border-[#FFDB65] text-[10.5px] font-bold text-[#FFDE94] shadow-md whitespace-nowrap"
+            >
+              {m.codigo || m.nombre}
+            </span>
+          ))}
+
+          <div className="absolute bottom-2.5 left-2.5 right-2.5 flex items-center justify-between gap-2 pointer-events-none">
+            <span className="rounded-full bg-[#141417]/85 border border-white/20 px-3 py-1 text-[12px] font-semibold text-white">
+              {mapa.modelo_3d_url ? 'Plano 2D y modelo 3D activos' : 'Plano 2D del recinto'}
+            </span>
+            {camaras.length > 0 && (
+              <span className="rounded-full bg-[#141417]/85 border border-[#FFDB65]/40 px-3 py-1 text-[12px] font-semibold text-[#FFDE94]">
+                {camaras.length} vistas 3D
+              </span>
+            )}
+          </div>
+        </div>
+
+        <div className="lg:col-span-6 rounded-[18px] bg-white/[0.05] border border-white/10 p-4 space-y-2.5">
+          <div className="flex items-center justify-between">
+            <strong className="text-[13.5px] font-semibold text-[#FFDE94] uppercase tracking-wider">
+              Puntos y zonas en el mapa
+            </strong>
+            <span className="text-[12.5px] text-[#CBD4E4] tabular-nums">{marcadores.length} puntos</span>
+          </div>
+          {marcadores.length === 0 ? (
+            <p className="text-[13.5px] text-[#CBD4E4] py-4">
+              Aún no has marcado stands, escenarios ni puertas en el plano.
+            </p>
+          ) : (
+            <div className="space-y-2 max-h-[165px] overflow-y-auto no-scrollbar pr-1">
+              {marcadores.slice(0, 6).map((m) => (
+                <div
+                  key={m.id || m.codigo}
+                  className="rounded-[14px] bg-white/[0.05] border border-white/10 px-3 py-2 flex items-center justify-between gap-3"
+                >
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2">
+                      {m.codigo && (
+                        <span className="rounded-md bg-[#FFDC86]/20 text-[#FFDE94] px-1.5 py-0.5 text-[11px] font-bold">
+                          {m.codigo}
+                        </span>
+                      )}
+                      <span className="text-[13.5px] font-semibold text-white truncate">{m.nombre}</span>
+                    </div>
+                    {m.descripcion && (
+                      <p className="text-[12px] text-[#B8C2D4] truncate mt-0.5">{m.descripcion}</p>
+                    )}
+                  </div>
+                  <span className="shrink-0 rounded-full bg-white/10 px-2.5 py-0.5 text-[11.5px] text-[#DCE3F1]">
+                    {NOMBRES_TIPO_MARCADOR[m.tipo] || 'Zona'}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  if (id === 'programa') {
+    const lista = Array.isArray(sesiones) && sesiones.length > 0 ? sesiones.slice(0, 4) : DEMO_SESIONES;
+
+    return (
+      <div className="pt-4 border-t border-white/10 space-y-3">
+        <div className="flex items-center justify-between flex-wrap gap-2">
+          <span className="text-[13px] font-semibold text-[#FFDE94] uppercase tracking-wider">
+            Agenda programada del evento
+          </span>
+          <span className="text-[13px] text-[#CBD4E4]">
+            {Array.isArray(sesiones) && sesiones.length > 0
+              ? `${sesiones.length} actividades registradas`
+              : 'Vista demostrativa de agenda'}
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          {lista.map((s) => (
+            <div
+              key={s.id || s.titulo}
+              className="rounded-[18px] bg-white/[0.06] border border-white/10 p-3.5 flex items-start gap-3"
+            >
+              <div className="rounded-[12px] bg-[#FFDC86]/15 border border-[#FFDC86]/30 px-2.5 py-1.5 text-center shrink-0 min-w-[68px]">
+                <span className="block text-[11.5px] font-bold text-[#FFDE94]">{formatoFechaCorta(s.inicio)}</span>
+                <span className="block text-[12px] font-semibold text-white tabular-nums">{formatoHora(s.inicio) || 'Todo el día'}</span>
+              </div>
+              <div className="min-w-0 flex-1">
+                <strong className="block text-[14.5px] font-semibold text-white truncate">{s.titulo}</strong>
+                <p className="text-[12.5px] text-[#CBD4E4] truncate mt-0.5">
+                  {s.ubicacion || 'Escenario por confirmar'}
+                </p>
+                <div className="flex items-center gap-2 mt-2 flex-wrap">
+                  {s.tipo && (
+                    <span className="rounded-full bg-white/10 px-2.5 py-0.5 text-[11.5px] text-white capitalize">
+                      {s.tipo}
+                    </span>
+                  )}
+                  {s.cupo > 0 && (
+                    <span className="text-[12px] text-[#9FF2D3] tabular-nums">
+                      {Number(s.inscritos || 0)} de {Number(s.cupo)} cupos
+                    </span>
+                  )}
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  /* Eslabón 6: Accesos */
+  const marcadores = Array.isArray(evento?.page_json?.mapa?.marcadores) ? evento.page_json.mapa.marcadores : [];
+  const puertas = marcadores.filter((m) => m.tipo === 'puerta');
+  const listaPuertas = puertas.length > 0
+    ? puertas
+    : [{ id: 'p-default', codigo: 'P-01', nombre: 'Puerta Norte principal', descripcion: 'Ingreso general y acreditación con escáner QR.' }];
+  const totalDentro = Number(ingresados ?? evento?.checkins ?? 618);
+  const totalEsperado = Math.max(totalDentro, Number(vendidas ?? evento?.aforo_vendido ?? 1420));
+  const pctIngreso = totalEsperado > 0 ? Math.min(100, Math.round((totalDentro / totalEsperado) * 100)) : 0;
+
+  return (
+    <div className="pt-4 border-t border-white/10 grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <div className="lg:col-span-6 rounded-[18px] bg-white/[0.05] border border-white/10 p-4 space-y-3">
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-[13px] text-[#CBD4E4]">Personas que ya ingresaron</span>
+          <span className="rounded-full bg-[#14644E]/45 border border-[#39D38C]/35 text-[#9FF2D3] text-[12px] font-semibold px-2.5 py-0.5">
+            QR sin conexión listo
+          </span>
+        </div>
+        <div className="flex items-baseline gap-2.5">
+          <strong className="text-[26px] font-bold text-white tabular-nums">{totalDentro.toLocaleString('es-CO')}</strong>
+          <span className="text-[14px] text-[#CBD4E4] tabular-nums">
+            de {totalEsperado.toLocaleString('es-CO')} acreditados ({pctIngreso}%)
+          </span>
+        </div>
+        <div className="h-2 rounded-full bg-white/10 overflow-hidden">
+          <div
+            className="h-full rounded-full bg-gradient-to-r from-[#39D38C] to-[#FFDB65] transition-all duration-500"
+            style={{ width: `${Math.max(pctIngreso, 4)}%` }}
+          />
+        </div>
+        <div className="flex flex-wrap gap-2 pt-1">
+          {['Entrada', 'Reingreso', 'Entregas y kits', 'Puntos de feria'].map((modo) => (
+            <span key={modo} className="rounded-full bg-white/10 px-2.5 py-1 text-[12px] text-[#DCE3F1]">
+              {modo}
+            </span>
+          ))}
+        </div>
+      </div>
+
+      <div className="lg:col-span-6 rounded-[18px] bg-white/[0.05] border border-white/10 p-4 space-y-2.5">
+        <div className="flex items-center justify-between">
+          <strong className="text-[13px] font-semibold text-[#FFDE94] uppercase tracking-wider">
+            Puertas configuradas
+          </strong>
+          <span className="text-[12.5px] text-[#9FF2D3]">{listaPuertas.length} activa{listaPuertas.length === 1 ? '' : 's'}</span>
+        </div>
+        <div className="space-y-2">
+          {listaPuertas.map((p) => (
+            <div
+              key={p.id || p.codigo}
+              className="rounded-[14px] bg-white/[0.06] border border-white/10 px-3.5 py-2.5 flex items-center justify-between gap-3"
+            >
+              <div className="min-w-0">
+                <div className="flex items-center gap-2">
+                  <span className="rounded-md bg-[#FFDC86]/20 text-[#FFDE94] px-1.5 py-0.5 text-[11px] font-bold">
+                    {p.codigo || 'P-01'}
+                  </span>
+                  <span className="text-[14px] font-semibold text-white truncate">{p.nombre}</span>
+                </div>
+                {p.descripcion && (
+                  <p className="text-[12.5px] text-[#B8C2D4] truncate mt-0.5">{p.descripcion}</p>
+                )}
+              </div>
+              <span className="shrink-0 inline-flex items-center gap-1.5 text-[12px] font-semibold text-[#9FF2D3]">
+                <span className="w-2 h-2 rounded-full bg-[#39D38C]" />
+                Operativa
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
     </div>
   );
 }

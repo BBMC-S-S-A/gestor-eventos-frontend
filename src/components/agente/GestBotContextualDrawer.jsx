@@ -329,7 +329,7 @@ export default function GestBotContextualDrawer() {
               const f = e.dataTransfer?.files?.[0];
               if (f) procesarArchivo(f);
             }}
-            className={`relative z-10 h-full w-[455px] max-w-[95vw] bg-surface/96 dark:bg-[#181920]/96 backdrop-blur-2xl border-l border-border-2 shadow-2xl flex flex-col gk-slide-over ${
+            className={`relative z-10 h-full w-[455px] max-w-[95vw] bg-surface/95 dark:bg-[#181920]/95 backdrop-blur-2xl border-l border-border-2 shadow-2xl flex flex-col gk-slide-over ${
               arrastrando ? 'ring-4 ring-inset ring-[#FFDB65]' : ''
             }`}
           >

@@ -204,7 +204,7 @@ export default function TopBar({ onMenu, eventoContexto = null, perspectivaActua
   )?.nombre || 'Estilo';
 
   return (
-    <header className="sticky top-0 z-30 h-[66px] px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3 bg-bg/85 backdrop-blur-xl border-b border-transparent">
+    <header className="sticky top-0 z-50 h-[66px] px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3 bg-bg/90 backdrop-blur-xl border-b border-transparent">
       {/* Izquierda: menú móvil + miga de pan */}
       <div className="flex items-center gap-3 min-w-0">
         {onMenu && (
@@ -260,7 +260,7 @@ export default function TopBar({ onMenu, eventoContexto = null, perspectivaActua
             onClick={openStyleModal}
             data-testid="topbar-estilo-btn"
             aria-expanded={styleMenu.open}
-            className="inline-flex items-center gap-2 h-10 px-4 rounded-full bg-surface/92 backdrop-blur-md border border-border text-[14.5px] font-semibold text-text-1 gk-hover-pill"
+            className="inline-flex items-center gap-2 h-10 px-4 rounded-full bg-surface/95 backdrop-blur-md border border-border text-[14.5px] font-semibold text-text-1 gk-hover-pill"
           >
             <SlidersIcon className="w-4 h-4 text-text-2" />
             <span className="hidden sm:inline">{presetActivo}</span>
@@ -283,13 +283,17 @@ export default function TopBar({ onMenu, eventoContexto = null, perspectivaActua
                         onClick={() => { applyPreset(p.id); styleMenu.cerrarAhora(); }}
                         className={`w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-[14px] text-left transition-colors ${
                           activo
-                            ? 'bg-[#FFF3CE] dark:bg-[#FFDB65]/18 text-text-1'
+                            ? 'bg-[#FFF3CE] text-[#141417] dark:bg-[#FFDB65]/20 dark:text-[#FFE99E] ring-1 ring-[#D6A526]/40'
                             : 'hover:bg-black/5 dark:hover:bg-white/10 text-text-1'
                         }`}
                       >
                         <span className="min-w-0">
-                          <strong className="block text-[14.5px] font-semibold leading-tight">{p.id} · {p.nombre}</strong>
-                          <small className="block text-[12.5px] text-text-2 truncate">{p.tipografiaLabel}</small>
+                          <strong className={`block text-[14.5px] font-semibold leading-tight ${activo ? 'text-[#141417] dark:text-[#FFE99E]' : 'text-text-1'}`}>
+                            {p.id} · {p.nombre}
+                          </strong>
+                          <small className={`block text-[12.5px] truncate ${activo ? 'text-[#524628] dark:text-[#E6D49A]' : 'text-text-2'}`}>
+                            {p.tipografiaLabel}
+                          </small>
                         </span>
                         {activo && <CheckIcon className="w-4 h-4 text-[#845C08] dark:text-[#FFDB65] shrink-0" />}
                       </button>
@@ -317,7 +321,7 @@ export default function TopBar({ onMenu, eventoContexto = null, perspectivaActua
             onClick={roleMenu.alternar}
             aria-expanded={roleMenu.open}
             aria-haspopup="listbox"
-            className="inline-flex items-center gap-2 h-10 px-4 rounded-full bg-surface/92 backdrop-blur-md border border-border text-[14.5px] font-semibold text-text-1 gk-hover-pill max-w-[215px]"
+            className="inline-flex items-center gap-2 h-10 px-4 rounded-full bg-surface/95 backdrop-blur-md border border-border text-[14.5px] font-semibold text-text-1 gk-hover-pill max-w-[215px]"
           >
             <RolIcon className="w-4 h-4 text-text-2 shrink-0" />
             <span className="truncate">{rolInfo.label}</span>
@@ -350,7 +354,7 @@ export default function TopBar({ onMenu, eventoContexto = null, perspectivaActua
                         }}
                         className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-[16px] text-left transition-all ${
                           activo
-                            ? 'bg-[#FFF3CE] dark:bg-[#FFDB65]/18 text-text-1'
+                            ? 'bg-[#FFF3CE] text-[#141417] dark:bg-[#FFDB65]/20 dark:text-[#FFE99E] ring-1 ring-[#D6A526]/40'
                             : 'hover:bg-black/5 dark:hover:bg-white/10 text-text-1'
                         }`}
                       >
@@ -364,10 +368,10 @@ export default function TopBar({ onMenu, eventoContexto = null, perspectivaActua
                           <Icon className="w-[18px] h-[18px]" />
                         </span>
                         <span className="flex-1 min-w-0">
-                          <strong className="block text-[15px] font-semibold leading-tight text-text-1">
+                          <strong className={`block text-[15px] font-semibold leading-tight ${activo ? 'text-[#141417] dark:text-[#FFE99E]' : 'text-text-1'}`}>
                             {p.label}
                           </strong>
-                          <small className="block text-[13px] text-text-2 truncate">
+                          <small className={`block text-[13px] truncate ${activo ? 'text-[#524628] dark:text-[#E6D49A]' : 'text-text-2'}`}>
                             {p.desc}
                           </small>
                         </span>
@@ -391,7 +395,7 @@ export default function TopBar({ onMenu, eventoContexto = null, perspectivaActua
             type="button"
             onClick={notifMenu.alternar}
             aria-label={t('Notificaciones')}
-            className="relative w-10 h-10 rounded-full bg-surface/92 border border-border flex items-center justify-center text-text-1 gk-hover-pill"
+            className="relative w-10 h-10 rounded-full bg-surface/95 border border-border flex items-center justify-center text-text-1 gk-hover-pill"
           >
             <BellIcon className="w-[19px] h-[19px]" />
             {unread > 0 && (
@@ -445,7 +449,7 @@ export default function TopBar({ onMenu, eventoContexto = null, perspectivaActua
             onClick={accountMenu.alternar}
             aria-label={t('Cuenta')}
             aria-expanded={accountMenu.open}
-            className={`group/acc inline-flex items-center h-10 rounded-full bg-surface/92 border border-border text-text-1 gk-hover-pill overflow-hidden transition-all duration-300 ${
+            className={`group/acc inline-flex items-center h-10 rounded-full bg-surface/95 border border-border text-text-1 gk-hover-pill overflow-hidden transition-all duration-300 ${
               accountMenu.open ? 'pl-1.5 pr-3.5 gap-2.5 shadow-sm' : 'pl-1.5 pr-1.5 sm:hover:pr-3.5 gap-0 sm:hover:gap-2.5'
             }`}
           >

@@ -375,6 +375,15 @@ export default function EventWorkspace() {
   const [mostrarTodosModulos, setMostrarTodosModulos] = useState(false);
   const [broadcastOpen, setBroadcastOpen] = useState(false);
   const [anunciosVersion, setAnunciosVersion] = useState(0);
+  const [gruposAbiertos, setGruposAbiertos] = useState({
+    diseno: true,
+    experiencia: true,
+    operacion: false,
+    espacio: false,
+  });
+  const toggleGrupo = (gid) => {
+    setGruposAbiertos((prev) => ({ ...prev, [gid]: !prev[gid] }));
+  };
 
   /* Direcciones de antes.
      Un enlace guardado, un correo, un botón de otra pantalla o un atajo del
@@ -502,6 +511,38 @@ export default function EventWorkspace() {
   const seccion   = secciones.find(s => s.id === seccionId) || secciones[0];
   const tabActivo = seccion?.tabs.find(t => t.id === tabId) || seccion?.tabs[0];
 
+  /* Agrupación visual interactiva del riel lateral (sin alterar SECCIONES ni permisos) */
+  const gruposSidebar = useMemo(() => {
+    const porId = new Map(secciones.map((s) => [s.id, s]));
+    const defs = [
+      { id: 'diseno',      label: 'Diseño y ventas', ids: ['resumen', 'pagina', 'comercial'] },
+      { id: 'experiencia', label: 'Experiencia',     ids: ['actividades', 'zonas', 'asistentes'] },
+      { id: 'operacion',   label: 'Operación',       ids: ['equipo', 'mensajes', 'configuracion'] },
+    ];
+    const usados = new Set();
+    const grupos = defs
+      .map((g) => {
+        const items = g.ids.map((sid) => porId.get(sid)).filter(Boolean);
+        items.forEach((it) => usados.add(it.id));
+        return { ...g, items };
+      })
+      .filter((g) => g.items.length > 0);
+    const restantes = secciones.filter((s) => !usados.has(s.id));
+    if (restantes.length > 0 && grupos.length > 0) {
+      grupos[grupos.length - 1].items.push(...restantes);
+    }
+    return grupos;
+  }, [secciones]);
+
+  /* Asegura que el grupo de la sección activa siempre se mantenga desplegado al navegar */
+  useEffect(() => {
+    if (!seccion?.id) return;
+    const grupoActivo = gruposSidebar.find((g) => g.items.some((it) => it.id === seccion.id));
+    if (grupoActivo) {
+      setGruposAbiertos((prev) => (prev[grupoActivo.id] ? prev : { ...prev, [grupoActivo.id]: true }));
+    }
+  }, [seccion?.id, gruposSidebar]);
+
   const irA = (sId, tId) => {
     const next = { s: sId };
     if (tId) next.t = tId;
@@ -590,56 +631,107 @@ export default function EventWorkspace() {
         </span>
       </div>
 
-      <div className="gk-rail-text px-3 pt-2 pb-1 text-[11px] font-bold uppercase tracking-[0.09em] text-text-3">
-        Organizador
-      </div>
-
-      {/* Secciones del evento agrupadas en 3 bloques claros con alto contraste */}
-      <nav className="flex-1 overflow-y-auto no-scrollbar space-y-1 py-0.5">
-        {secciones.map((s, idx) => {
-          const act = s.id === seccion?.id;
-          const Icon = s.icon;
-          const grupoHeader = idx === 0 ? 'Diseño y ventas'
-            : s.id === 'actividades' ? 'Experiencia'
-            : s.id === 'equipo' ? 'Operación'
-            : null;
+      {/* Secciones desplegables del evento en acordeón interactivo */}
+      <nav className="flex-1 overflow-y-auto no-scrollbar space-y-1 py-0.5" aria-label="Secciones del evento">
+        {gruposSidebar.map((grupo) => {
+          const abierto = Boolean(gruposAbiertos[grupo.id]);
+          const tieneActivo = grupo.items.some((s) => s.id === seccion?.id);
           return (
-            <div key={s.id}>
-              {grupoHeader && (
-                <div className="gk-rail-text px-3 pt-2.5 pb-1 text-[11.5px] font-bold uppercase tracking-[0.09em] text-text-3">
-                  {grupoHeader}
-                </div>
-              )}
+            <div key={grupo.id} className="space-y-0.5">
               <button
                 type="button"
-                title={t(s.label)}
-                onClick={() => irA(s.id)}
-                className={`gk-rail-item w-full flex items-center gap-3.5 px-3 py-2.5 min-h-[44px] rounded-[15px] text-[15px] font-medium text-left ${
-                  act ? 'gk-rail-item-active' : ''
-                }`}
+                onClick={() => toggleGrupo(grupo.id)}
+                aria-expanded={abierto}
+                className="gk-rail-group-btn text-text-2 hover:text-text-1"
               >
-                <Icon className="w-[20px] h-[20px] shrink-0" />
-                <span className="gk-rail-text truncate">{t(s.label)}</span>
+                <span className="gk-rail-text flex items-center gap-2 text-[12px] font-bold uppercase tracking-[0.08em] truncate">
+                  {tieneActivo && !abierto && (
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#D6A526] shrink-0" aria-hidden="true" />
+                  )}
+                  <span className="truncate">{t(grupo.label)}</span>
+                </span>
+                <svg
+                  className={`gk-rail-text w-3.5 h-3.5 shrink-0 text-text-3 transition-transform duration-200 ${abierto ? 'rotate-180' : ''}`}
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  strokeWidth={2}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M6 9l6 6 6-6" />
+                </svg>
               </button>
+
+              <div className="gk-accordion-grid" data-open={abierto ? 'true' : 'false'}>
+                <div className="space-y-0.5 pt-0.5">
+                  {grupo.items.map((s) => {
+                    const act = s.id === seccion?.id;
+                    const Icon = s.icon;
+                    return (
+                      <button
+                        key={s.id}
+                        type="button"
+                        title={t(s.label)}
+                        onClick={() => irA(s.id)}
+                        className={`gk-rail-item w-full flex items-center gap-3.5 px-3 py-2.5 min-h-[44px] rounded-[15px] text-[15px] font-medium text-left ${
+                          act ? 'gk-rail-item-active' : ''
+                        }`}
+                      >
+                        <Icon className="w-[20px] h-[20px] shrink-0" />
+                        <span className="gk-rail-text truncate">{t(s.label)}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
             </div>
           );
         })}
 
-        <div className="gk-rail-text px-3 pt-3 pb-1 text-[11.5px] font-bold uppercase tracking-[0.09em] text-text-3">
-          Mi espacio
+        {/* Sección desplegable Mi espacio */}
+        <div className="space-y-0.5">
+          <button
+            type="button"
+            onClick={() => toggleGrupo('espacio')}
+            aria-expanded={Boolean(gruposAbiertos.espacio)}
+            className="gk-rail-group-btn text-text-2 hover:text-text-1"
+          >
+            <span className="gk-rail-text text-[12px] font-bold uppercase tracking-[0.08em] truncate">
+              {t('Mi espacio')}
+            </span>
+            <svg
+              className={`gk-rail-text w-3.5 h-3.5 shrink-0 text-text-3 transition-transform duration-200 ${gruposAbiertos.espacio ? 'rotate-180' : ''}`}
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              strokeWidth={2}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M6 9l6 6 6-6" />
+            </svg>
+          </button>
+
+          <div className="gk-accordion-grid" data-open={gruposAbiertos.espacio ? 'true' : 'false'}>
+            <div className="space-y-0.5 pt-0.5">
+              <Link to="/inicio" className="gk-rail-item w-full flex items-center gap-3.5 px-3 py-2.5 min-h-[43px] rounded-[15px] text-[15px] font-medium">
+                <HomeIcon className="w-[20px] h-[20px] shrink-0" />
+                <span className="gk-rail-text truncate">Dashboard</span>
+              </Link>
+              <Link to="/modulos" className="gk-rail-item w-full flex items-center gap-3.5 px-3 py-2.5 min-h-[43px] rounded-[15px] text-[15px] font-medium">
+                <SparkIcon className="w-[20px] h-[20px] shrink-0" />
+                <span className="gk-rail-text truncate">Todos los módulos</span>
+              </Link>
+              <Link to="/eventos" className="gk-rail-item w-full flex items-center gap-3.5 px-3 py-2.5 min-h-[43px] rounded-[15px] text-[15px] font-medium">
+                <TicketIcon className="w-[20px] h-[20px] shrink-0" />
+                <span className="gk-rail-text truncate">Mis eventos</span>
+              </Link>
+            </div>
+          </div>
         </div>
-        <Link to="/inicio" className="gk-rail-item w-full flex items-center gap-3.5 px-3 py-2.5 min-h-[43px] rounded-[15px] text-[15px] font-medium">
-          <HomeIcon className="w-[20px] h-[20px] shrink-0" />
-          <span className="gk-rail-text truncate">Dashboard</span>
-        </Link>
-        <Link to="/modulos" className="gk-rail-item w-full flex items-center gap-3.5 px-3 py-2.5 min-h-[43px] rounded-[15px] text-[15px] font-medium">
-          <SparkIcon className="w-[20px] h-[20px] shrink-0" />
-          <span className="gk-rail-text truncate">Todos los módulos</span>
-        </Link>
-        <Link to="/eventos" className="gk-rail-item w-full flex items-center gap-3.5 px-3 py-2.5 min-h-[43px] rounded-[15px] text-[15px] font-medium">
-          <TicketIcon className="w-[20px] h-[20px] shrink-0" />
-          <span className="gk-rail-text truncate">Mis eventos</span>
-        </Link>
       </nav>
 
       {/* Pie: soporte + fijar menú */}

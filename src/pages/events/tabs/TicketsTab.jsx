@@ -232,7 +232,7 @@ function TicketCard({ ticket, slug, eventoTitulo, isEditing, onStartEdit, onCanc
                 promptSugerido: `Cambia el diseño de la boleta "${ticket.nombre}" a estilo oscuro elegante con metal oro.`,
               },
             }))}
-            className="rounded-full bg-[#FFF3CE] dark:bg-[#FFDB65]/18 border border-[#D6A526]/40 px-3.5 py-1.5 text-[13.5px] font-semibold text-[#715912] dark:text-[#FFE48A] hover:brightness-95 transition-all"
+            className="rounded-full bg-[#FFF3CE] dark:bg-[#FFDB65]/20 border border-[#D6A526]/40 px-3.5 py-1.5 text-[13.5px] font-semibold text-[#715912] dark:text-[#FFE48A] hover:brightness-95 transition-all"
           >
             Asistir con IA y MCP
           </button>

@@ -282,7 +282,7 @@ export function TicketDesignStudioModal({
                     onClick={() => setDiseno((prev) => ({ ...prev, estilo: st.id }))}
                     className={`text-left rounded-[14px] px-3 py-2.5 border transition-all ${
                       diseno.estilo === st.id
-                        ? 'bg-[#FFF3CE] dark:bg-[#FFDB65]/18 border-[#D6A526] text-text-1'
+                        ? 'bg-[#FFF3CE] text-[#141417] dark:bg-[#FFDB65]/20 dark:text-[#FFE99E] border-[#D6A526]'
                         : 'bg-surface-2/50 border-border hover:border-border-2 text-text-2'
                     }`}
                   >
@@ -303,7 +303,7 @@ export function TicketDesignStudioModal({
                     onClick={() => setDiseno((prev) => ({ ...prev, metal: id }))}
                     className={`flex items-center gap-2 rounded-[14px] px-3 py-2 border transition-all ${
                       diseno.metal === id
-                        ? 'bg-[#FFF3CE] dark:bg-[#FFDB65]/18 border-[#D6A526] text-text-1 font-semibold'
+                        ? 'bg-[#FFF3CE] text-[#141417] dark:bg-[#FFDB65]/20 dark:text-[#FFE99E] border-[#D6A526] font-semibold'
                         : 'bg-surface-2/50 border-border hover:border-border-2 text-text-2'
                     }`}
                   >

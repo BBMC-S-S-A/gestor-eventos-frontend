@@ -51,22 +51,22 @@ function ToastContainer({ toasts, dismiss }) {
 
 const TONE = {
   success: {
-    ring: 'bg-[#14644E]/12 text-[#14644E] dark:bg-[#39D38C]/15 dark:text-[#6EE2AC] border border-[#14644E]/25 dark:border-[#39D38C]/30',
+    ring: 'bg-[#14644E]/15 text-[#14644E] dark:bg-[#39D38C]/15 dark:text-[#6EE2AC] border border-[#14644E]/25 dark:border-[#39D38C]/30',
     bar: 'bg-[#14644E] dark:bg-[#39D38C]',
     label: 'Listo',
   },
   error: {
-    ring: 'bg-[#9D3432]/12 text-[#9D3432] dark:bg-[#D9705E]/15 dark:text-[#F0A396] border border-[#9D3432]/25 dark:border-[#D9705E]/30',
+    ring: 'bg-[#9D3432]/15 text-[#9D3432] dark:bg-[#D9705E]/15 dark:text-[#F0A396] border border-[#9D3432]/25 dark:border-[#D9705E]/30',
     bar: 'bg-[#9D3432] dark:bg-[#E99181]',
     label: 'Algo salió mal',
   },
   warning: {
-    ring: 'bg-[#BE6A1A]/12 text-[#905114] dark:bg-[#E89A3D]/15 dark:text-[#F6BC4B] border border-[#BE6A1A]/25',
+    ring: 'bg-[#BE6A1A]/15 text-[#905114] dark:bg-[#E89A3D]/15 dark:text-[#F6BC4B] border border-[#BE6A1A]/25',
     bar: 'bg-[#D8842D]',
     label: 'Atención',
   },
   info: {
-    ring: 'bg-[#FFDB65]/28 text-[#715912] dark:bg-[#FFDB65]/16 dark:text-[#FFE48A] border border-[#C9A227]/30',
+    ring: 'bg-[#FFDB65]/25 text-[#715912] dark:bg-[#FFDB65]/20 dark:text-[#FFE48A] border border-[#C9A227]/30',
     bar: 'bg-[#E0B12B]',
     label: 'Gestek',
   },

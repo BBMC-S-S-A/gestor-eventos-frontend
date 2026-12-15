@@ -136,7 +136,7 @@ export default function CommandPalette() {
   return (
     <div className="fixed inset-0 z-[10000] flex items-start justify-center pt-[10vh] px-4">
       <div className="absolute inset-0 bg-[#111218]/45 backdrop-blur-sm" onClick={() => setOpen(false)} />
-      <div className="relative z-10 w-full max-w-2xl rounded-[26px] bg-surface/96 dark:bg-[#1B1C22]/96 backdrop-blur-2xl border border-border-2 shadow-2xl overflow-hidden gk-drop-panel">
+      <div className="relative z-10 w-full max-w-2xl rounded-[26px] bg-surface/95 dark:bg-[#1B1C22]/95 backdrop-blur-2xl border border-border-2 shadow-2xl overflow-hidden gk-drop-panel">
         <div className="flex items-center gap-3 px-5 border-b border-border">
           <svg className="w-5 h-5 text-text-2 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" /></svg>
           <input

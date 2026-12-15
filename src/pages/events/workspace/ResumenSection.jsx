@@ -127,7 +127,10 @@ export default function ResumenSection({ evento, soyOwner, onEditar, onAnuncio, 
       {/* ── OR01 / CU12 · Vida del evento (Cadena metálica 3D de 6 eslabones + Unión 3D con sonido) ── */}
       <VidaDelEventoCadena
         evento={evento}
+        sesiones={sesiones}
         sesionesCount={sesiones.length}
+        vendidas={vendidas}
+        ingresados={ingresados}
         onConfigurar={(eslabon) => setSearchParams({ s: eslabon.s, t: eslabon.t })}
         onVerBoletas={() => setSearchParams({ s: 'comercial', t: 'boletas' })}
       />
