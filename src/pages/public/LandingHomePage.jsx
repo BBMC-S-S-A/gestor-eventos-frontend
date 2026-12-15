@@ -7,6 +7,7 @@ import VideoBot from './landing/VideoBot.jsx';
 import { Laptop, Telefono } from './landing/MarcoDispositivo.jsx';
 import FigurasFondo from './landing/FigurasFondo.jsx';
 import ForjaCadenaQR from '../../components/cristal/ForjaCadenaQR.jsx';
+import { QRCodeSVG } from 'qrcode.react';
 import GLoader from '../../components/ui/GLoader.jsx';
 import { useI18n } from '../../context/I18nContext.jsx';
 
@@ -181,6 +182,7 @@ function Vitrina3DLanding() {
             codigo="MESA-04"
             modoRapidoInicial={false}
             altura3D={300}
+            qrRender={<QRCodeSVG value="MESA-04|DEMO-VALIDO" size={200} level="M" includeMargin={false} />}
           />
         )}
       </div>

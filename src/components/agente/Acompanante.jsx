@@ -241,8 +241,7 @@ export default function Acompanante({ lado = 'izquierda', alAbrir = null }) {
           width={W}
           height={H}
           className="absolute inset-0 overflow-visible"
-          role="img"
-          aria-label={t('GestBot en su escritorio con lámpara interactiva de tema')}
+          aria-hidden="true"
         >
           <defs>
             <linearGradient id="ac5-brass" x1="0" y1="0" x2="1" y2="1">
@@ -374,27 +373,22 @@ export default function Acompanante({ lado = 'izquierda', alAbrir = null }) {
               )}
             </g>
 
-            {/* Amplia zona táctil interactiva sobre toda la cabeza y la cadena de la lámpara */}
-            <g
-              role="button"
-              tabIndex={0}
-              aria-label={etiquetaLampara}
-              onClick={activarLampara}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  activarLampara();
-                }
-              }}
-              onPointerEnter={() => setHoverLampara(true)}
-              onPointerLeave={() => setHoverLampara(false)}
-              className="pointer-events-auto cursor-pointer focus:outline-none"
-            >
-              <rect x="106" y="22" width="76" height="96" rx="16" fill="transparent" />
-              <title>{etiquetaLampara}</title>
-            </g>
           </g>
         </svg>
+
+        {/* Botón nativo accesible sobre la cabeza y cadena de la lámpara/linterna */}
+        <button
+          type="button"
+          onClick={activarLampara}
+          onPointerEnter={() => setHoverLampara(true)}
+          onPointerLeave={() => setHoverLampara(false)}
+          onFocus={() => setHoverLampara(true)}
+          onBlur={() => setHoverLampara(false)}
+          aria-label={etiquetaLampara}
+          title={etiquetaLampara}
+          className="pointer-events-auto absolute cursor-pointer rounded-2xl bg-transparent border-0 p-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFDB65]"
+          style={{ left: 106, top: 22, width: 78, height: 98 }}
+        />
 
         {/* ── GestBot sentado detrás del escritorio ── */}
         {alAbrir === false ? (

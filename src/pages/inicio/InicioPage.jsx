@@ -1,5 +1,6 @@
 import { useEffect, useState, lazy, Suspense } from 'react';
 import { Link } from 'react-router-dom';
+import { QRCodeSVG } from 'qrcode.react';
 import PantallaCarga from '../../components/ui/PantallaCarga.jsx';
 import ForjaCadenaQR from '../../components/cristal/ForjaCadenaQR.jsx';
 import GLoader from '../../components/ui/GLoader.jsx';
@@ -223,6 +224,7 @@ function InicioContent() {
             codigo="MESA-04"
             modoRapidoInicial={false}
             altura3D={290}
+            qrRender={<QRCodeSVG value="MESA-04|DEMO-VALIDO" size={200} level="M" includeMargin={false} />}
             eslabones={[
               { id: 'registro', label: 'Registro', listo: true },
               { id: 'pago', label: 'Pagada', listo: true },
