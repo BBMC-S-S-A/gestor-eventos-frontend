@@ -2,6 +2,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { useEffect, useRef, useState, lazy, Suspense } from 'react';
 import { VideoDemo } from './landing/Secciones.jsx';
 import CadenaCasos from './landing/CadenaCasos.jsx';
+import AftermovieHero from './landing/AftermovieHero.jsx';
 import EventosDestacadosRetos from './landing/EventosDestacadosRetos.jsx';
 import FranjaConfianza from './landing/FranjaConfianza.jsx';
 import VideoBot from './landing/VideoBot.jsx';
@@ -64,6 +65,7 @@ export default function LandingHomePage() {
   return (
     <>
       <Hero />
+      <AftermovieHero />
       <FranjaConfianza />
       <Vitrina3DLanding />
       <EventosDestacadosRetos />
