@@ -170,11 +170,15 @@ export default function GestBotContextualDrawer() {
       setFaseDrawer('abierto');
       return;
     }
-    /* Secuencia estilo Luffy: brazo derecho sale en zigzag (260ms) -> jala la barra (440ms) -> regresa en zigzag (320ms) -> abierto */
+    /* Secuencia continua estilo Luffy:
+       1) agarrando (0–300ms): GestBot saca el brazo derecho en zigzag y agarra el borde
+       2) arrastrando (300–760ms): GestBot se desliza jalando la barra con el brazo conectado a su hombro
+       3) retrayendo (760–1120ms): la barra ya llegó; el brazo en zigzag vuelve completo hacia GestBot
+       4) abierto (1120ms+): GestBot pasa a su escritorio abajo */
     setFaseDrawer('agarrando');
-    animTimersRef.current.push(setTimeout(() => setFaseDrawer('arrastrando'), 260));
-    animTimersRef.current.push(setTimeout(() => setFaseDrawer('retrayendo'), 700));
-    animTimersRef.current.push(setTimeout(() => setFaseDrawer('abierto'), 1020));
+    animTimersRef.current.push(setTimeout(() => setFaseDrawer('arrastrando'), 300));
+    animTimersRef.current.push(setTimeout(() => setFaseDrawer('retrayendo'), 760));
+    animTimersRef.current.push(setTimeout(() => setFaseDrawer('abierto'), 1120));
   };
 
   const cerrarConAnimacion = () => {
@@ -348,9 +352,10 @@ export default function GestBotContextualDrawer() {
   return (
     <>
       {/* Cabecita circular compacta de GestBot: al hacer clic saca la mano y arrastra el panel lateral */}
-      {!ocultarEscritorio && (faseDrawer === 'cerrado' || faseDrawer === 'agarrando') && (
+      {/* Cuerpo circular de GestBot permanece visible durante agarrando, arrastrando y retrayendo para que el brazo nunca desaparezca en el aire */}
+      {!ocultarEscritorio && (faseDrawer === 'cerrado' || faseDrawer === 'agarrando' || faseDrawer === 'arrastrando' || faseDrawer === 'retrayendo') && (
         <GestBotCabezaCircular
-          agarrando={faseDrawer === 'agarrando'}
+          fase={faseDrawer}
           onAbrir={abrirConAnimacion}
         />
       )}
@@ -386,38 +391,6 @@ export default function GestBotContextualDrawer() {
               faseDrawer === 'cerrando' ? 'gk-drawer-push-out' : 'gk-drawer-pull-in'
             } ${arrastrando ? 'ring-4 ring-inset ring-[#FFDB65]' : ''}`}
           >
-            {/* Brazo elástico en zigzag estilo Luffy jalando la barra y retrayéndose hacia GestBot */}
-            {(faseDrawer === 'arrastrando' || faseDrawer === 'retrayendo') && (
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute -left-[86px] bottom-[88px] z-30"
-              >
-                <svg width="96" height="48" viewBox="0 0 96 48" fill="none">
-                  <path
-                    d="M4 24 Q14 8 24 24 T44 24 T64 24 L80 24"
-                    stroke="#2B313F"
-                    strokeWidth="9"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    className={faseDrawer === 'retrayendo' ? 'gk-luffy-path-retract' : 'gk-luffy-path-extend'}
-                  />
-                  <path
-                    d="M4 24 Q14 8 24 24 T44 24 T64 24 L80 24"
-                    stroke="#FFDB65"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeOpacity="0.85"
-                    className={faseDrawer === 'retrayendo' ? 'gk-luffy-path-retract' : 'gk-luffy-path-extend'}
-                  />
-                  <g className={faseDrawer === 'retrayendo' ? 'gk-luffy-fist-back' : 'gk-luffy-fist-shoot'}>
-                    <rect x="70" y="10" width="22" height="28" rx="9" fill="#232935" stroke="#FFDB65" strokeWidth="2" />
-                    <path d="M78 16 H89 M78 24 H90 M78 32 H88" stroke="#FFDB65" strokeWidth="2.3" strokeLinecap="round" />
-                  </g>
-                </svg>
-              </div>
-            )}
-
             {/* Cabecera contextual limpia (GestBot vive abajo en su escritorio) */}
             <div className="px-5 py-3.5 border-b border-border flex items-center justify-between gap-3 bg-surface">
               <div className="min-w-0">
@@ -626,8 +599,10 @@ export default function GestBotContextualDrawer() {
               </button>
             </form>
 
-            {/* Escritorio de GestBot con lámpara interactiva instalado en la base del panel */}
-            <div className="border-t border-border bg-surface-2/75 px-4 pt-1 pb-2 overflow-hidden">
+            {/* Escritorio de GestBot con lámpara interactiva instalado en la base del panel (aparece cuando GestBot termina de recoger el brazo) */}
+            <div className={`border-t border-border bg-surface-2/75 px-4 pt-1 pb-2 overflow-hidden transition-opacity duration-300 ${
+              faseDrawer === 'abierto' ? 'opacity-100' : 'opacity-0'
+            }`}>
               <div className="gk-desk-settle flex items-end justify-between gap-2">
                 <div className="min-w-0 pb-3 pl-1 hidden sm:block">
                   <span className="inline-flex items-center gap-1.5 text-[11.5px] font-bold uppercase tracking-wider text-primary">
@@ -651,11 +626,24 @@ export default function GestBotContextualDrawer() {
   );
 }
 
-/* Cabecita circular flotante de GestBot con ojos que siguen el cursor y mano mecánica que arrastra el panel */
-function GestBotCabezaCircular({ agarrando, onAbrir }) {
+/* Cuerpo circular flotante de GestBot con ojos reactivos y brazo derecho en zigzag continuo (sale, jala y vuelve a él) */
+function GestBotCabezaCircular({ fase, onAbrir }) {
   const btnRef = useRef(null);
   const [mirada, setMirada] = useState({ x: 0, y: 0 });
   const [hover, setHover] = useState(false);
+
+  const brazoActivo = fase === 'agarrando' || fase === 'arrastrando' || fase === 'retrayendo';
+  const jalando = fase === 'arrastrando' || fase === 'retrayendo';
+  const pathCls = fase === 'agarrando'
+    ? 'gk-luffy-path-extend'
+    : fase === 'arrastrando'
+      ? 'gk-luffy-path-hold'
+      : 'gk-luffy-path-retract';
+  const fistCls = fase === 'agarrando'
+    ? 'gk-luffy-fist-shoot'
+    : fase === 'arrastrando'
+      ? 'gk-luffy-fist-hold'
+      : 'gk-luffy-fist-back';
 
   useEffect(() => {
     if (typeof window === 'undefined') return undefined;
@@ -675,8 +663,14 @@ function GestBotCabezaCircular({ agarrando, onAbrir }) {
   }, []);
 
   return (
-    <div className="fixed right-5 bottom-5 z-40 flex items-center gap-2.5 select-none" data-testid="gestbot-launcher-circular">
-      {hover && !agarrando && (
+    <div
+      className="fixed bottom-5 z-[10020] flex items-center gap-2.5 select-none transition-[right,transform] duration-[460ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
+      style={{
+        right: jalando ? 'min(486px, calc(95vw + 18px))' : '20px',
+      }}
+      data-testid="gestbot-launcher-circular"
+    >
+      {hover && !brazoActivo && (
         <span className="hidden sm:inline-flex items-center gap-2 rounded-full gk-drop-panel px-3.5 py-1.5 text-[13px] font-semibold text-text-1 animate-[fadeUp_0.2s_ease_both]">
           <span className="w-2 h-2 rounded-full bg-[#FFDB65]" />
           Abrir GestBot IA
@@ -693,7 +687,7 @@ function GestBotCabezaCircular({ agarrando, onAbrir }) {
           aria-label="Abrir GestBot IA"
           title="Abrir GestBot IA"
           className={`relative w-[74px] h-[74px] rounded-full p-0 overflow-visible border-2 border-[#D6A526]/75 bg-gradient-to-br from-[#2B3140] via-[#1C202B] to-[#11131A] shadow-[0_12px_30px_rgba(0,0,0,0.38),0_0_0_4px_rgba(255,219,101,0.16)] hover:shadow-[0_14px_34px_rgba(255,219,101,0.32),0_0_0_5px_rgba(255,219,101,0.28)] transition-all duration-200 hover:scale-105 active:scale-95 flex items-center justify-center cursor-pointer ${
-            agarrando ? 'gk-bot-head-lean' : 'gk-bot-head-pop'
+            brazoActivo ? 'gk-bot-head-lean' : 'gk-bot-head-pop'
           }`}
         >
           {/* Cuerpo completo de GestBot dentro del círculo */}
@@ -728,8 +722,8 @@ function GestBotCabezaCircular({ agarrando, onAbrir }) {
                 <rect x="-8" y="-3.2" width="16" height="6.4" rx="3.2" transform="rotate(45)" fill="none" stroke="#FFDB65" strokeWidth="2.1" />
                 <rect x="-8" y="-3.2" width="16" height="6.4" rx="3.2" transform="rotate(-45)" fill="none" stroke="#FFF0B8" strokeWidth="1.9" />
               </g>
-              {/* Brazo derecho del personaje (lado opuesto al borde derecho): en reposo apoya; al hacer clic se estira en zigzag hacia el borde */}
-              {!agarrando && (
+              {/* Brazo derecho (lado opuesto al borde derecho): en reposo apoya; al hacer clic se estira en zigzag hacia el borde */}
+              {!brazoActivo && (
                 <path d="M26 70 Q17 77 20 88" stroke="#2D3443" strokeWidth="7.5" strokeLinecap="round" fill="none" />
               )}
               {/* Brazo izquierdo apoyado junto al borde */}
@@ -750,12 +744,12 @@ function GestBotCabezaCircular({ agarrando, onAbrir }) {
 
               {/* Ojos con mirada reactiva al cursor + sonrisa cálida */}
               <g transform={`translate(${mirada.x.toFixed(2)}, ${mirada.y.toFixed(2)})`}>
-                <ellipse cx="39.5" cy="35" rx="3.9" ry={agarrando ? 4.8 : 4.4} fill="#FFE694" />
-                <ellipse cx="56.5" cy="35" rx="3.9" ry={agarrando ? 4.8 : 4.4} fill="#FFE694" />
+                <ellipse cx="39.5" cy="35" rx="3.9" ry={brazoActivo ? 4.8 : 4.4} fill="#FFE694" />
+                <ellipse cx="56.5" cy="35" rx="3.9" ry={brazoActivo ? 4.8 : 4.4} fill="#FFE694" />
                 <circle cx="38.3" cy="33.3" r="1.3" fill="#FFFFFF" opacity="0.85" />
                 <circle cx="55.3" cy="33.3" r="1.3" fill="#FFFFFF" opacity="0.85" />
                 <path
-                  d={hover || agarrando ? 'M41 43.5 Q48 48.5 55 43.5' : 'M42.5 44 Q48 47 53.5 44'}
+                  d={hover || brazoActivo ? 'M41 43.5 Q48 48.5 55 43.5' : 'M42.5 44 Q48 47 53.5 44'}
                   fill="none"
                   stroke="#FFE694"
                   strokeWidth="2.1"
@@ -765,37 +759,37 @@ function GestBotCabezaCircular({ agarrando, onAbrir }) {
             </svg>
           </span>
 
-          {/* Brazo derecho (opuesto al borde) que cruza y sale en zigzag estilo Luffy desde adentro del círculo */}
-          {agarrando && (
+          {/* Brazo derecho conectado físicamente al hombro de GestBot: sale en zigzag, jala la barra y regresa en zigzag a su cuerpo */}
+          {brazoActivo && (
             <svg
-              width="104"
+              width="116"
               height="48"
-              viewBox="0 0 104 48"
+              viewBox="0 0 116 48"
               fill="none"
               aria-hidden="true"
               className="pointer-events-none absolute left-[18px] bottom-[4px] z-20 overflow-visible"
             >
               <path
-                d="M4 26 Q14 8 24 24 T44 24 T64 24 T82 22"
+                d="M4 26 Q15 8 26 24 T48 24 T70 24 T92 22"
                 stroke="#2A303E"
                 strokeWidth="8.5"
                 strokeLinecap="round"
                 strokeLinejoin="round"
-                className="gk-luffy-path-extend"
+                className={pathCls}
               />
               <path
-                d="M4 26 Q14 8 24 24 T44 24 T64 24 T82 22"
+                d="M4 26 Q15 8 26 24 T48 24 T70 24 T92 22"
                 stroke="#FFDB65"
                 strokeWidth="2"
                 strokeLinecap="round"
                 strokeLinejoin="round"
                 strokeOpacity="0.85"
-                className="gk-luffy-path-extend"
+                className={pathCls}
               />
-              <g className="gk-luffy-fist-shoot">
-                <rect x="76" y="10" width="21" height="24" rx="8" fill="#1F2430" stroke="#FFDB65" strokeWidth="1.9" />
-                <path d="M84 15 H94 M84 22 H95 M84 29 H94" stroke="#FFDB65" strokeWidth="2.2" strokeLinecap="round" />
-                <circle cx="99" cy="22" r="4" fill="#FFDB65" fillOpacity="0.45" />
+              <g className={fistCls}>
+                <rect x="86" y="10" width="21" height="24" rx="8" fill="#1F2430" stroke="#FFDB65" strokeWidth="1.9" />
+                <path d="M94 15 H104 M94 22 H105 M94 29 H104" stroke="#FFDB65" strokeWidth="2.2" strokeLinecap="round" />
+                <circle cx="109" cy="22" r="4" fill="#FFDB65" fillOpacity="0.45" />
               </g>
             </svg>
           )}

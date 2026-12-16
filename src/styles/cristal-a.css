@@ -988,28 +988,29 @@ h1.gk-h1 {
 
 /* ── Brazo elástico en zigzag estilo Luffy para GestBot ── */
 @keyframes gkLuffyExtend {
-  0%   { stroke-dashoffset: 165; opacity: 0.3; }
-  45%  { stroke-dashoffset: 18;  opacity: 1; }
-  100% { stroke-dashoffset: 0;   opacity: 1; }
+  0%   { stroke-dashoffset: 180; }
+  100% { stroke-dashoffset: 0; }
 }
 @keyframes gkLuffyRetract {
-  0%   { stroke-dashoffset: 0;   opacity: 1; transform: scaleX(1); }
-  60%  { stroke-dashoffset: 110; opacity: 0.95; transform: scaleX(0.92); }
-  100% { stroke-dashoffset: 175; opacity: 0; transform: scaleX(0.6); }
+  0%   { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: 180; }
 }
 @keyframes gkLuffyFistShoot {
-  0%   { transform: translateX(-56px) scale(0.55) rotate(-18deg); opacity: 0; }
-  55%  { transform: translateX(4px) scale(1.08) rotate(6deg); opacity: 1; }
+  0%   { transform: translateX(-78px) scale(0.5) rotate(-14deg); opacity: 0.2; }
+  65%  { transform: translateX(3px) scale(1.06) rotate(4deg); opacity: 1; }
   100% { transform: translateX(0) scale(1) rotate(0deg); opacity: 1; }
 }
 @keyframes gkLuffyFistBack {
-  0%   { transform: translateX(0) scale(1); opacity: 1; }
-  100% { transform: translateX(52px) scale(0.45) rotate(22deg); opacity: 0; }
+  0%   { transform: translateX(0) scale(1) rotate(0deg); opacity: 1; }
+  85%  { transform: translateX(-72px) scale(0.65) rotate(-14deg); opacity: 0.9; }
+  100% { transform: translateX(-82px) scale(0.35) rotate(-20deg); opacity: 0; }
 }
-.gk-luffy-path-extend  { stroke-dasharray: 175; animation: gkLuffyExtend 0.28s cubic-bezier(0.2, 0.9, 0.25, 1) forwards; }
-.gk-luffy-path-retract { stroke-dasharray: 175; animation: gkLuffyRetract 0.34s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
-.gk-luffy-fist-shoot   { animation: gkLuffyFistShoot 0.28s cubic-bezier(0.2, 0.9, 0.25, 1) forwards; }
-.gk-luffy-fist-back    { animation: gkLuffyFistBack 0.34s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+.gk-luffy-path-extend  { stroke-dasharray: 180; animation: gkLuffyExtend 0.3s cubic-bezier(0.2, 0.9, 0.25, 1) forwards; }
+.gk-luffy-path-hold    { stroke-dasharray: 180; stroke-dashoffset: 0; }
+.gk-luffy-path-retract { stroke-dasharray: 180; animation: gkLuffyRetract 0.36s cubic-bezier(0.45, 0, 0.2, 1) forwards; }
+.gk-luffy-fist-shoot   { animation: gkLuffyFistShoot 0.3s cubic-bezier(0.2, 0.9, 0.25, 1) forwards; }
+.gk-luffy-fist-hold    { transform: translateX(0) scale(1); opacity: 1; }
+.gk-luffy-fist-back    { animation: gkLuffyFistBack 0.36s cubic-bezier(0.45, 0, 0.2, 1) forwards; }
 
 @media (prefers-reduced-motion: reduce) {
   .gk-link-orbit-a, .gk-link-orbit-b, .gk-link-snap-a, .gk-link-snap-b,
