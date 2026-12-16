@@ -2,6 +2,8 @@ import { useState } from 'react';
 import CredencialesSection from './CredencialesSection.jsx';
 import TarjetaSection from './TarjetaSection.jsx';
 import EtiquetadoraSection from './EtiquetadoraSection.jsx';
+import AcreditadosTab from '../../tabs/AcreditadosTab.jsx';
+import ManillasNfcPanel from './ManillasNfcPanel.jsx';
 
 /* Asistentes · Acreditación — lo que el asistente lleva encima.
  *
@@ -48,9 +50,12 @@ export default function AcreditacionSection({ evento, soyOwner, permisos = [] })
      Imprimir sigue con `checkin`, que no guarda nada: es de quien está en la
      puerta. */
   const disena = puede('editar_evento') || puede('gestionar_acreditacion');
+  const operaPuerta = puede('checkin') || disena;
   const vistas = [
-    ...(disena           ? [['escarapela', 'Diseñar escarapela']]      : []),
-    ...(disena           ? [['carne',       'Diseñar carné digital']]   : []),
+    ...(disena           ? [['escarapela',  'Diseñar escarapela']]       : []),
+    ...(disena           ? [['carne',       'Tarjeta QR y carné']]       : []),
+    ...(operaPuerta      ? [['nfc',         'Manillas NFC']]             : []),
+    ...(operaPuerta      ? [['acreditados', 'Quién entra']]              : []),
     ...(puede('checkin') ? [['etiquetas',   'Imprimir en etiquetadora']] : []),
   ];
   const [vista, setVista] = useState(() => vistas[0]?.[0] || 'escarapela');
@@ -78,9 +83,11 @@ export default function AcreditacionSection({ evento, soyOwner, permisos = [] })
           ))}
         </div>
       )}
-      {vista === 'carne'     && <TarjetaSection evento={evento} />}
-      {vista === 'etiquetas' && <EtiquetadoraSection evento={evento} />}
-      {vista === 'escarapela' && <CredencialesSection evento={evento} />}
+      {vista === 'carne'       && <TarjetaSection evento={evento} />}
+      {vista === 'nfc'         && <ManillasNfcPanel evento={evento} />}
+      {vista === 'acreditados' && <AcreditadosTab evento={evento} />}
+      {vista === 'etiquetas'   && <EtiquetadoraSection evento={evento} />}
+      {vista === 'escarapela'  && <CredencialesSection evento={evento} />}
     </div>
   );
 }

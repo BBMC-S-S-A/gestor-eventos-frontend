@@ -95,27 +95,27 @@
   - [x] Permitir ocultar el módulo completo cuando el evento no incluya gastronomía
 
 ## Fase D · Zona 5 Gestión de ingreso, Roles, Tarjeta QR sin login y NFC
-- [ ] [Fase D] Renombrar Asistentes a Gestión de ingreso y diferenciar vista de Administrador (tablero) frente a Staff (escáner) !urgente @2027-01-14 #fase-d #zona-5 #frontend
-  - [ ] Actualizar navegación a Gestión de ingreso y enrutar vista según rol autenticado
-  - [ ] Mostrar tablero de métricas al Administrador y escáner directo al Staff en /puerta
-- [ ] [Fase D] Enfocar Escáner de ingreso solo en Entrada, Salida, Reingreso y Actividad con sub-vista Flujo por hora !alta @2027-01-15 #fase-d #zona-5 #frontend
-  - [ ] Simplificar acciones del escáner de puerta eliminando ruido administrativo
-  - [ ] Incorporar sub-vista Flujo por hora con cola offline resiliente
-- [ ] [Fase D] Mover Escáner de puntos, canjes y premios de recorrido hacia Stands y expositores y vista /stand !alta @2027-01-16 #fase-d #zona-5 #frontend
-  - [ ] Trasladar lógica de puntos y canjes al módulo de Stands y expositores
-  - [ ] Dejar /stand dedicado para operadores de stand sin controles de puerta principal
-- [ ] [Fase D] Unificar Acreditación y Quién entra añadiendo diseño de Tarjeta QR marca blanca y soporte Web NFC para manillas !alta @2027-01-18 #fase-d #zona-5 #frontend
-  - [ ] Fusionar políticas de acceso y acreditación con diseñador de Tarjeta QR
-  - [ ] Integrar lectura y vinculación de manillas vía Web NFC con respaldo por cámara QR
-- [ ] [Fase D] Habilitar edición del perfil QR sin login vía enlace mágico /mi-ticket y overlay Tarjeta QR animada al escanear !alta @2027-01-19 #fase-d #zona-5 #frontend
-  - [ ] Construir pantalla pública /mi-ticket autenticada por token firmado de boleta
-  - [ ] Renderizar overlay de Tarjeta QR animada al validar el ingreso del asistente
-- [ ] [Fase D] Simplificar Lista de asistentes integrando Cortesías y lista de espera como sub-vista discreta !media @2027-01-20 #fase-d #zona-5 #frontend
-  - [ ] Unificar listado principal con filtros rápidos para cortesías y lista de espera
-  - [ ] Optimizar tabla y búsqueda para grandes padrones de asistentes
-- [ ] [Fase D] Registrar trazabilidad por operador y por stand en escaneos, reingresos, entregas y puntos !alta @2027-01-21 #fase-d #zona-5 #frontend
-  - [ ] Enviar identificador de operador y stand en cada mutación de escáner y canje
-  - [ ] Mostrar historial auditable y conteo por operador en Gestión de ingreso
+- [x] [Fase D] Renombrar Asistentes a Gestión de ingreso y diferenciar vista de Administrador (tablero) frente a Staff (escáner) !urgente @2027-01-14 #fase-d #zona-5 #frontend
+  - [x] Actualizar navegación a Gestión de ingreso y enrutar vista según rol autenticado
+  - [x] Mostrar tablero de métricas al Administrador y escáner directo al Staff en /puerta
+- [x] [Fase D] Enfocar Escáner de ingreso solo en Entrada, Salida, Reingreso y Actividad con sub-vista Flujo por hora !alta @2027-01-15 #fase-d #zona-5 #frontend
+  - [x] Simplificar acciones del escáner de puerta eliminando ruido administrativo
+  - [x] Incorporar sub-vista Flujo por hora con cola offline resiliente
+- [x] [Fase D] Mover Escáner de puntos, canjes y premios de recorrido hacia Stands y expositores y vista /stand !alta @2027-01-16 #fase-d #zona-5 #frontend
+  - [x] Trasladar lógica de puntos y canjes al módulo de Stands y expositores
+  - [x] Dejar /stand dedicado para operadores de stand sin controles de puerta principal
+- [x] [Fase D] Unificar Acreditación y Quién entra añadiendo diseño de Tarjeta QR marca blanca y soporte Web NFC para manillas !alta @2027-01-18 #fase-d #zona-5 #frontend
+  - [x] Fusionar políticas de acceso y acreditación con diseñador de Tarjeta QR
+  - [x] Integrar lectura y vinculación de manillas vía Web NFC con respaldo por cámara QR
+- [x] [Fase D] Habilitar edición del perfil QR sin login vía enlace mágico /mi-ticket y overlay Tarjeta QR animada al escanear !alta @2027-01-19 #fase-d #zona-5 #frontend
+  - [x] Construir pantalla pública /mi-ticket autenticada por token firmado de boleta
+  - [x] Renderizar overlay de Tarjeta QR animada al validar el ingreso del asistente
+- [x] [Fase D] Simplificar Lista de asistentes integrando Cortesías y lista de espera como sub-vista discreta !media @2027-01-20 #fase-d #zona-5 #frontend
+  - [x] Unificar listado principal con filtros rápidos para cortesías y lista de espera
+  - [x] Optimizar tabla y búsqueda para grandes padrones de asistentes
+- [x] [Fase D] Registrar trazabilidad por operador y por stand en escaneos, reingresos, entregas y puntos !alta @2027-01-21 #fase-d #zona-5 #frontend
+  - [x] Enviar identificador de operador y stand en cada mutación de escáner y canje
+  - [x] Mostrar historial auditable y conteo por operador en Gestión de ingreso
 
 ## Fase E · Zona 6 Scrumban vivo, Almuerzos, Custodia de equipos y GestBot Docs
 - [ ] [Fase E] Fusionar Equipo y roles con Vacantes en Equipo y vacantes mostrando métricas por operador !alta @2027-01-23 #fase-e #zona-6 #frontend

@@ -15,6 +15,7 @@ import CampoFormulario, { primerFallo } from '../../components/ui/CampoFormulari
 import { googleCalendarUrl } from '../../lib/calendario.js';
 import DescargarEntrada from '../../components/public/DescargarEntrada.jsx';
 import Volver from '../../components/ui/Volver.jsx';
+import PerfilQrSinLoginCard from '../../components/public/PerfilQrSinLoginCard.jsx';
 import { mensajePublico } from '../../lib/mensajeDeError.js';
 import { textoVence, textoQueda } from '../../lib/vigenciaDuracion.js';
 
@@ -407,6 +408,8 @@ export default function MiTicketPage() {
           acaba de sacar la entrada y tiene la boleta delante. El código viaja
           en el enlace, así que al llegar a la agenda no hay que escribirlo —
           era el punto exacto donde se caía la inscripción a sub-eventos. */}
+      <PerfilQrSinLoginCard ticket={ticket} tokenUrl={params.get('token') || ''} />
+
       <div className="mt-8 no-print">
         <Link to={`/explorar/${ticket.evento?.slug}/agenda?boleta=${encodeURIComponent(ticket.codigo)}`}
           className="flex items-center justify-between gap-3 rounded-2xl border border-primary/30 bg-primary/5 px-4 py-3 hover:bg-primary/10 transition-colors">

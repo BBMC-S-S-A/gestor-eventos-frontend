@@ -13,6 +13,7 @@ import Spinner from '../../../components/ui/Spinner.jsx';
 import BarraProgreso from '../../../components/ui/BarraProgreso.jsx';
 import BolsaPuntos from './stands/BolsaPuntos.jsx';
 import StandsQrVisitas from './stands/StandsQrVisitas.jsx';
+import CheckinTab from './CheckinTab.jsx';
 
 /* Tab Stands — la CONFIGURACIÓN de los stands y de la mecánica de puntos.
 
@@ -105,9 +106,7 @@ export default function StandsTab({ evento, soyOwner, puedeStands, puedeConfigur
         <div>
           <h2 className="text-2xl font-bold font-display text-text-1 tracking-tight">Stands</h2>
           <p className="text-sm text-text-2 mt-1">
-            Los stands del evento, su cuota de puntos y el catálogo de motivos.
-            Cada stand da SUS puntos desde su propio enlace, contra su cuota;
-            los del evento se dan en <b className="text-text-1">Asistentes, sección Escanear</b>.
+            Los stands del evento, su QR descargable, cuota de puntos, catálogo de motivos y escáner de puntos y premios de recorrido.
           </p>
           {/* La misma tabla que la rueda de negocios, y hasta ahora nadie lo
               decía: se creaba un expositor allí y aparecía aquí solo. */}
@@ -120,7 +119,7 @@ export default function StandsTab({ evento, soyOwner, puedeStands, puedeConfigur
           </p>
         </div>
         <div className="flex items-center gap-1 bg-surface-2 border border-border rounded-xl p-1 overflow-x-auto max-w-full no-scrollbar">
-          {[['stands', 'Stands'], ['qr', 'QR y visitas'], ['bolsa', 'Bolsa de puntos'], ['pasaporte', 'Pasaporte'], ['motivos', 'Motivos'], ['historial', 'Historial']].map(([k, l]) => (
+          {[['stands', 'Stands'], ['escaner', 'Puntos y canjes'], ['qr', 'QR y visitas'], ['bolsa', 'Bolsa de puntos'], ['pasaporte', 'Pasaporte'], ['motivos', 'Motivos'], ['historial', 'Historial']].map(([k, l]) => (
             <button key={k} onClick={() => setVista(k)}
               className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all flex-shrink-0 ${vista === k ? 'bg-surface-3 text-text-1' : 'text-text-3 hover:text-text-2'}`}>
               {l}
@@ -130,6 +129,7 @@ export default function StandsTab({ evento, soyOwner, puedeStands, puedeConfigur
       </div>
 
       {vista === 'stands' && <StandsEditor evento={evento} gestiona={gestiona} />}
+      {vista === 'escaner' && <CheckinTab evento={evento} soyOwner={soyOwner} soloStands />}
       {vista === 'qr' && <StandsQrVisitas evento={evento} />}
       {/* Fijar el tope y repartirlo. La tarjeta de cada stand ya enseñaba el
           «% de la bolsa repartida»; lo que faltaba era dónde poner ese número. */}

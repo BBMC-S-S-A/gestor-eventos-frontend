@@ -115,9 +115,9 @@ test('los cuatro permisos finos de la 0124 abren la pantalla que prometen', () =
   assert.match(ws, /id: 'vacantes'[^}]*'gestionar_vacantes'/,
     'la pestaña de Vacantes no se abre con `gestionar_vacantes`');
 
-  /* Invitaciones: PERMS_PADRON = ['gestionar_padron','editar_evento'] */
-  assert.match(ws, /id: 'previos'[^}]*'gestionar_padron'/,
-    'la pestaña de Invitaciones no se abre con `gestionar_padron`');
+  /* Invitaciones (sub-vista dentro de Lista de asistentes): PERMS_PADRON = ['gestionar_padron','editar_evento'] */
+  assert.match(ws, /id: 'clientes'[^}]*'gestionar_padron'/,
+    'la pestaña de Lista de asistentes no se abre con `gestionar_padron`');
   const previos = sinComentarios(leer('src', 'pages', 'events', 'workspace', 'asistentes', 'PreviosSection.jsx'));
   assert.match(previos, /puede\('editar_evento'\) \|\| puede\('gestionar_padron'\)/,
     'dentro de Invitaciones, el padrón sigue pidiendo sólo `editar_evento`');

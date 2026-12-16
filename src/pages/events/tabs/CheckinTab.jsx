@@ -11,6 +11,9 @@ import AsistenciaContador from '../../../components/ui/AsistenciaContador.jsx';
 import { zonasDelEvento, etiquetaZona } from '../../../lib/zonas.js';
 import { encolar, leerCola, quitar, cantidadCola, TIPO_INGRESO, TIPO_SESION, TIPO_ENTREGA } from '../../../lib/checkinOffline.js';
 import { leerQr } from '../../../lib/qrEscaneado.js';
+import { trazabilidadApi } from '../../../api/trazabilidad.js';
+import { iniciarLecturaNfc, soportaWebNfc } from '../../../lib/webNfc.js';
+import TarjetaQrOverlay from '../workspace/asistentes/TarjetaQrOverlay.jsx';
 
 /* Tab Escanear — el ÚNICO sitio donde se pasa una escarapela por un móvil.
 
@@ -45,7 +48,15 @@ import { leerQr } from '../../../lib/qrEscaneado.js';
    Quien no esté inscrito no se marca a la fuerza: se registra primero y se
    vuelve a escanear. */
 
-export default function CheckinTab({ evento, miRolId = null, miUserId = null, permisos = [], soyOwner = false }) {
+export default function CheckinTab({
+  evento,
+  miRolId = null,
+  miUserId = null,
+  permisos = [],
+  soyOwner = false,
+  soloPuerta = false,
+  soloStands = false,
+}) {
   /* Los dos trabajos de esta pantalla tienen dueños distintos.
    *
    * Quien reparte el almuerzo puede no poder abrir la puerta —`entregar` sin
@@ -67,11 +78,95 @@ export default function CheckinTab({ evento, miRolId = null, miUserId = null, pe
     try { return window.matchMedia('(pointer: coarse)').matches ? 'camara' : 'manual'; } catch { return 'manual'; }
   }); // manual | camara
   /* Se abre en lo único que esta persona puede hacer. */
-  const [accion, setAccion]   = useState(puedeEntrar ? 'checkin' : 'entregar'); // checkin | reingreso | subevento | puntos | canjear | entregar
+  const [accion, setAccion]   = useState(() => (
+    soloStands ? 'puntos' : (puedeEntrar ? 'checkin' : 'entregar')
+  )); // checkin | reingreso | subevento | puntos | canjear | entregar
+  const [nfcEscuchando, setNfcEscuchando] = useState(false);
+  const detenerNfcRef = useRef(null);
+  const [overlayTarjeta, setOverlayTarjeta] = useState(null); // { ticket, perfilQr, estado, mensaje }
+  const { error: toastErr, success: toastOk } = useToast();
+
   const [working, setWorking] = useState(false);
   const [last, setLast]       = useState(null); // { ok, ticket, error, sound }
   const [historial, setHistorial] = useState([]); // últimos check-ins de esta sesión
-  const { error: toastErr } = useToast();
+
+  useEffect(() => () => {
+    detenerNfcRef.current?.();
+  }, []);
+
+  const alternarLecturaNfc = async () => {
+    if (nfcEscuchando) {
+      detenerNfcRef.current?.();
+      detenerNfcRef.current = null;
+      setNfcEscuchando(false);
+      return;
+    }
+    if (!soportaWebNfc()) {
+      toastErr('Este navegador no soporta Web NFC. Usa la cámara QR o ingresa el código.');
+      return;
+    }
+    try {
+      setNfcEscuchando(true);
+      toastOk('Acerca la manilla NFC a la parte trasera del teléfono.');
+      const detener = await iniciarLecturaNfc({
+        onLectura: async ({ nfcUid, ndefPayload }) => {
+          try {
+            const resp = await trazabilidadApi.leerNfc(evento.id, {
+              nfc_uid: nfcUid,
+              ndef_payload: ndefPayload || null,
+              registrar_movimiento: accion === 'checkin' || accion === 'reingreso',
+              tipo: accion === 'reingreso' ? 'reingreso' : 'entrada',
+              puerta: puertaId || null,
+            });
+            if (resp?.ticket) {
+              setLast({ ok: true, ticket: resp.ticket, mensaje: 'Manilla NFC validada' });
+              setHistorial((prev) => [{
+                ok: true,
+                codigo: resp.ticket.codigo,
+                nombre: resp.ticket.nombre,
+                hora: new Date().toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' }),
+                tipo: 'NFC',
+              }, ...prev.slice(0, 29)]);
+              setOverlayTarjeta({
+                ticket: resp.ticket,
+                perfilQr: resp.perfil_qr || null,
+                estado: 'hecho',
+                mensaje: 'Manilla NFC validada correctamente',
+              });
+            }
+          } catch (err) {
+            toastErr(err?.response?.data?.error || 'Esa manilla NFC no está vinculada a ninguna boleta.');
+          }
+        },
+        onError: (err) => toastErr(err?.message || 'Error al leer la manilla NFC.'),
+      });
+      detenerNfcRef.current = detener;
+    } catch (err) {
+      setNfcEscuchando(false);
+      toastErr(err?.message || 'No se pudo activar el lector Web NFC.');
+    }
+  };
+
+  /* Cuando un escaneo QR resulta válido, cargamos en segundo plano su Tarjeta QR opt-in si existe */
+  useEffect(() => {
+    if (!last?.ok || !last?.ticket?.codigo) return undefined;
+    let vivo = true;
+    trazabilidadApi.obtenerPerfilQr(last.ticket.codigo)
+      .then((d) => {
+        if (!vivo) return;
+        if (d?.opt_in && d?.perfil) {
+          setOverlayTarjeta({
+            ticket: last.ticket,
+            perfilQr: d.perfil,
+            estado: 'hecho',
+            mensaje: last.mensaje || 'Ingreso validado',
+          });
+        }
+      })
+      /* boleta sin perfil QR opt-in configurado */
+      .catch(() => {});
+    return () => { vivo = false; };
+  }, [last]);
 
   /* Puertas configuradas (page_json.accesos). El escáner recuerda la suya en
      localStorage; se envía en cada check-in para validar y registrar. */
@@ -723,17 +818,22 @@ export default function CheckinTab({ evento, miRolId = null, miUserId = null, pe
               necesita: da sus puntos por su propio enlace, donde se le
               identifica. Lo de aquí son los puntos DEL EVENTO. */}
           {[
-            ...(puedeEntrar ? [
-              ['Ingreso', [['checkin', 'Check-in'], ['reingreso', 'Reingreso'], ['subevento', 'Sub-evento']]],
-              ['Puntos del evento', [['puntos', 'Puntos'], ['canjear', 'Canjear']]],
-            ] : []),
-            /* El tercer grupo aparece sólo si hay algo que entregar. Un botón
-               «Entregar» en un evento sin derechos configurados manda a una
-               pantalla que sólo sabe decir «elige primero qué vas a entregar»,
-               y no hay nada que elegir. */
-            ...(puedeEntregar && derechos.length
-              ? [['Lo que incluye', [['entregar', 'Entregar']]]]
-              : []),
+            ...(soloStands
+              ? [['Puntos y premios', [['puntos', 'Dar puntos'], ['canjear', 'Canjear premio']]]]
+              : soloPuerta
+                ? [
+                    ...(puedeEntrar ? [['Ingreso de puerta', [['checkin', 'Entrada'], ['reingreso', 'Salida y reingreso'], ['subevento', 'Actividad']]]] : []),
+                    ...(!puedeEntrar && puedeEntregar && derechos.length ? [['Lo que incluye', [['entregar', 'Entregar']]]] : []),
+                  ]
+                : [
+                    ...(puedeEntrar ? [
+                      ['Ingreso', [['checkin', 'Check-in'], ['reingreso', 'Reingreso'], ['subevento', 'Sub-evento']]],
+                      ['Puntos del evento', [['puntos', 'Puntos'], ['canjear', 'Canjear']]],
+                    ] : []),
+                    ...(puedeEntregar && derechos.length
+                      ? [['Lo que incluye', [['entregar', 'Entregar']]]]
+                      : []),
+                  ]),
           ].map(([grupo, opciones]) => (
             <div key={grupo} className="flex flex-col gap-1">
               <span className="text-[10px] uppercase tracking-widest text-text-3 font-semibold px-1">{grupo}</span>
@@ -754,6 +854,17 @@ export default function CheckinTab({ evento, miRolId = null, miUserId = null, pe
                 {l}
               </button>
             ))}
+            <button
+              type="button"
+              onClick={alternarLecturaNfc}
+              className={`min-h-10 sm:min-h-0 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                nfcEscuchando
+                  ? 'bg-[#FFDB65] text-[#141417]'
+                  : 'text-text-2 hover:text-text-1 hover:bg-surface-3/60'
+              }`}
+            >
+              {nfcEscuchando ? 'NFC activo' : 'Manilla NFC'}
+            </button>
           </div>
         </div>
       </div>
@@ -947,6 +1058,15 @@ export default function CheckinTab({ evento, miRolId = null, miUserId = null, pe
           )}
         </aside>
       </div>
+
+      <TarjetaQrOverlay
+        abierto={Boolean(overlayTarjeta)}
+        ticket={overlayTarjeta?.ticket}
+        perfilQr={overlayTarjeta?.perfilQr}
+        estado={overlayTarjeta?.estado || 'hecho'}
+        mensaje={overlayTarjeta?.mensaje || ''}
+        onCerrar={() => setOverlayTarjeta(null)}
+      />
     </div>
   );
 }

@@ -168,9 +168,9 @@ export default function EventPerspectiveShell({ perspectiva = 'puerta' }) {
             <Suspense fallback={<GLoader message="Cargando herramienta..." />}>
               {perspectiva === 'puerta' && (
                 <>
-                  {vista === 'escaner' && <CheckinTab evento={evento} />}
+                  {vista === 'escaner' && <CheckinTab evento={evento} soyOwner={soyOwner} permisos={permisos} soloPuerta />}
                   {vista === 'aforo' && <AforoSection evento={evento} />}
-                  {vista === 'acreditacion' && <AcreditacionSection evento={evento} />}
+                  {vista === 'acreditacion' && <AcreditacionSection evento={evento} soyOwner={soyOwner} permisos={permisos} />}
                   {vista === 'offline' && <ColaOfflinePanel evento={evento} />}
                 </>
               )}

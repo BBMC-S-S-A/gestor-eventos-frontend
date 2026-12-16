@@ -31,9 +31,9 @@ const RecintoMapaAforoSection  = lazy(() => import('./espacio/RecintoMapaAforoSe
 const AnunciosSection          = lazy(() => import('./AnunciosSection.jsx'));
 const CheckoutSection          = lazy(() => import('./comercial/CheckoutSection.jsx'));
 const EmailsSection            = lazy(() => import('./comercial/EmailsSection.jsx'));
-const IngresosPorHoraSection   = lazy(() => import('./asistentes/IngresosPorHoraSection.jsx'));
+const GestionIngresoSection    = lazy(() => import('./asistentes/GestionIngresoSection.jsx'));
+const ListaAsistentesSection   = lazy(() => import('./asistentes/ListaAsistentesSection.jsx'));
 const AcreditacionSection      = lazy(() => import('./asistentes/AcreditacionSection.jsx'));
-const PreviosSection           = lazy(() => import('./asistentes/PreviosSection.jsx'));
 const DocumentosSection        = lazy(() => import('./DocumentosSection.jsx'));
 const EquipoTab                = lazy(() => import('../tabs/EquipoTab.jsx'));
 const TareasTab                = lazy(() => import('../tabs/TareasTab.jsx'));
@@ -44,9 +44,6 @@ const VacantesTab              = lazy(() => import('../tabs/VacantesTab.jsx'));
 const AutomatizacionesSection  = lazy(() => import('./AutomatizacionesSection.jsx'));
 const IntegracionesSection     = lazy(() => import('./IntegracionesSection.jsx'));
 const RankingTab               = lazy(() => import('../tabs/RankingTab.jsx'));
-const ClientesTab              = lazy(() => import('../tabs/ClientesTab.jsx'));
-const CheckinTab               = lazy(() => import('../tabs/CheckinTab.jsx'));
-const AcreditadosTab           = lazy(() => import('../tabs/AcreditadosTab.jsx'));
 const NetworkingTab            = lazy(() => import('../tabs/NetworkingTab.jsx'));
 const TorneoTab                = lazy(() => import('../tabs/TorneoTab.jsx'));
 const ChatTab                  = lazy(() => import('../tabs/ChatTab.jsx'));
@@ -158,59 +155,10 @@ const SECCIONES = [
     { id: 'checkout', label: 'Compra y formularios', perm: ['gestionar_tickets', 'editar_evento'] },
     { id: 'dinero',   label: 'Finanzas y cobros',    perm: ['ver_pagos', 'editar_evento'] },
   ]},
-  { id: 'asistentes', label: 'Asistentes', icon: TicketIcon, tabs: [
-    { id: 'clientes',     label: 'Clientes',  perm: 'ver_clientes' },
-    /* «Escanear» y no «Control de ingreso»: ya no sólo controla el ingreso.
-       Es el único sitio donde se pasa una escarapela por un móvil —entrada,
-       reingreso, sub-evento, puntos y canje—, y llamarlo por la primera de
-       las cinco cosas mandaba a buscar las otras cuatro a otra pantalla. */
-    /* Los dos permisos: `checkin` abre los cinco modos de ingreso y puntos, y
-       `entregar` (0126) el sexto —repartir el almuerzo, el kit, el
-       parqueadero—. Van separados porque quien sirve la comida no tiene por
-       qué poder abrir la puerta del evento, y a menudo es otra empresa; la
-       pantalla comprueba dentro qué modos puede usar cada quien. */
-    { id: 'checkin',      label: 'Escanear',  perm: ['checkin', 'entregar'] },
-    /* Los dos permisos, no uno: la escarapela la imprime quien está en la
-       puerta y el carné lo diseña quien lleva los clientes. La pantalla
-       comprueba dentro cuál de las dos vistas puede ver cada quien. */
-    /* «Escarapelas y carnés» nombraba dos de las cosas que hay dentro y dejaba
-       fuera la tercera —imprimir en la etiquetadora—, así que quien buscaba
-       dónde imprimir no miraba aquí. «Acreditación» es lo que se viene a
-       hacer, y es la palabra que ya se usa en un evento; las tres piezas se
-       nombran en la línea de debajo, que es donde se buscan. */
-    /* Los dos permisos que dan ALGO dentro: `checkin` abre la etiquetadora y
-       `editar_evento` los dos disenadores. Con `ver_clientes` a secas la
-       pestana se abria y no habia ninguna vista que ensenar — en blanco. */
-    /* Los tres permisos que dan ALGO dentro: `checkin` abre la etiquetadora,
-       y `editar_evento` o `gestionar_acreditacion` los dos diseñadores.
-       Faltaba el tercero, que es justo el que la 0124 creó para no tener que
-       entregar el evento entero por diseñar una escarapela: se podía conceder,
-       se veía marcado, y la pestaña no aparecía. */
+  { id: 'asistentes', label: 'Gestión de ingreso', icon: TicketIcon, tabs: [
+    { id: 'checkin',      label: 'Tablero y escáner',      perm: ['checkin', 'entregar', 'ver_analytics', 'editar_evento'] },
     { id: 'acreditacion', label: 'Acreditación', perm: ['checkin', 'editar_evento', 'gestionar_acreditacion'] },
-    /* Quién entra con cada boleta y quién responde por él (0127). Aparte de
-       «Acreditación», que es diseñar e imprimir la escarapela: esto es decidir
-       a quién se le da. Las dos cosas se hacen en momentos distintos y a
-       menudo las hace gente distinta. */
-    { id: 'acreditados',  label: 'Quién entra',  perm: ['checkin', 'editar_evento', 'gestionar_acreditacion'] },
-    /* Dos cosas dentro, con dueños distintos, y la pestaña se abre para
-       cualquiera de las dos:
-         · Invitaciones (el padrón) pide `gestionar_padron` o `editar_evento`
-           — `PERMS_PADRON`, en todas sus rutas, incluida la de leer su estado.
-           El primero faltaba aquí: es el permiso fino de la 0124 y no abría
-           nada. Con `ver_clientes` a
-           secas la pestaña se abría y TODO lo de dentro devolvía 403: Puerta,
-           Atención y Finanzas la veían para no poder usarla.
-         · La lista de espera pide `gestionar_clientes` desde que dejó de ser
-           del dueño. Atender la fila es trabajo de logística.
-       Pidiendo sólo el primero, quien lleva los clientes no llegaba nunca a la
-       lista de espera aunque el servidor ya se la aceptara. `PreviosSection`
-       decide dentro cuál de las dos vistas enseña. */
-    { id: 'previos',      label: 'Invitaciones',        perm: ['editar_evento', 'gestionar_clientes', 'gestionar_padron'] },
-    /* El informe de la puerta. Va aqui y no en «Aforo por zonas» porque aquello
-       cuenta las zonas de DENTRO y esto cuenta la entrada, que es otra pregunta
-       y la hace otra persona. Permiso de `ver_clientes`: lee la lista de
-       boletas entera, que es justo lo que ese permiso protege. */
-    { id: 'porhora',      label: 'Ingresos por hora',   perm: 'ver_clientes' },
+    { id: 'clientes',     label: 'Lista de asistentes',    perm: ['ver_clientes', 'editar_evento', 'gestionar_clientes', 'gestionar_padron'] },
   ]},
   { id: 'equipo', label: 'Equipo y tareas', icon: UsersIcon, tabs: [
     { id: 'equipo',      label: 'Equipo y roles', perm: ['gestionar_roles', 'invitar_staff', 'remover_miembros'] },
@@ -333,6 +281,9 @@ export default function EventWorkspace() {
     'asistentes/aforo'       : ['zonas', 'zonas'],
     'asistentes/stands'      : ['zonas', 'stands'],
     'asistentes/accesos'     : ['zonas', 'zonas'],
+    'asistentes/acreditados' : ['asistentes', 'acreditacion'],
+    'asistentes/previos'     : ['asistentes', 'clientes'],
+    'asistentes/porhora'     : ['asistentes', 'checkin'],
     /* Espacio del evento, partido en QUÉ pasa y DÓNDE pasa */
     'espacio/calendario'     : ['actividades', 'calendario'],
     'espacio/torneos'        : ['actividades', 'torneos'],
@@ -380,8 +331,8 @@ export default function EventWorkspace() {
     /* Las dos fusiones de Asistentes */
     'asistentes/credenciales'  : ['asistentes', 'acreditacion'],
     'asistentes/tarjeta'       : ['asistentes', 'acreditacion'],
-    'asistentes/waitlist'      : ['asistentes', 'previos'],
-    'asistentes/invitaciones'  : ['asistentes', 'previos'],
+    'asistentes/waitlist'      : ['asistentes', 'clientes'],
+    'asistentes/invitaciones'  : ['asistentes', 'clientes'],
     /* Comunicación → Mensajes */
     'comunicacion/chat'        : ['mensajes', 'chat'],
     'comunicacion/anuncios'    : ['mensajes', 'anuncios'],
@@ -964,11 +915,9 @@ function Contenido({ seccion, tab, evento, soyOwner, reload, permisos, onAnuncio
     /* Borrar boletas va aparte de atender: la pantalla lo recibe para no
        ofrecer un botón que el servidor va a rechazar, que es peor que no
        ofrecerlo. Quien manda sigue siendo la ruta. */
-    case 'asistentes/clientes'      : return <ClientesTab evento={evento}
+    case 'asistentes/clientes'      : return <ListaAsistentesSection evento={evento} soyOwner={soyOwner} permisos={permisos}
                                         puedeBorrar={puedeVer('borrar_boletas', soyOwner, permisos)} />;
-    case 'asistentes/checkin'       : return <CheckinTab evento={evento} miRolId={miRolId} miUserId={miUserId} permisos={permisos} soyOwner={soyOwner} />;
-    case 'asistentes/acreditados'   : return <AcreditadosTab evento={evento} />;
-    case 'asistentes/porhora'       : return <IngresosPorHoraSection evento={evento} />;
+    case 'asistentes/checkin'       : return <GestionIngresoSection evento={evento} miRolId={miRolId} miUserId={miUserId} permisos={permisos} soyOwner={soyOwner} />;
     case 'zonas/zonas'            : return <RecintoMapaAforoSection evento={evento} soyOwner={soyOwner} permisos={permisos} reload={reload} vistaInicial={subInicial}
                                       puedeLimpiar={puedeVer('gestionar_accesos', soyOwner, permisos)
                                                  || puedeVer('gestionar_clientes', soyOwner, permisos)} />;
@@ -983,7 +932,6 @@ function Contenido({ seccion, tab, evento, soyOwner, reload, permisos, onAnuncio
        juntarlas sin eso habría dado a quien escanea el diseñador del carné,
        y a quien lleva clientes la lista de espera del dueño. */
     case 'asistentes/acreditacion'  : return <AcreditacionSection evento={evento} soyOwner={soyOwner} permisos={permisos} />;
-    case 'asistentes/previos'       : return <PreviosSection evento={evento} soyOwner={soyOwner} permisos={permisos} />;
     case 'mensajes/chat'        : return <ChatTab evento={evento} />;
     case 'mensajes/anuncios'    : return <AnunciosSection evento={evento} onAnuncio={onAnuncio} recargar={anunciosVersion} />;
     case 'configuracion/general'    : return <ConfigGeneral evento={evento} reload={reload} />;
