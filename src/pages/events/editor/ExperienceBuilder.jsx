@@ -92,6 +92,7 @@ export default function ExperienceBuilder({ evento, onClose, abrirEnDatos = fals
   /* La página vista como datos. No es otro editor: es la misma página y el
      mismo estado, escritos en el formato que el servidor valida. */
   const [verDatos, setVerDatos] = useState(Boolean(abrirEnDatos));
+  const [devTab, setDevTab] = useState('tema'); // tema | ia | json
   const [navbar, setNavbar] = useState(() => navbarConfig(evento.page_json));
   const initialNavbar = useMemo(() => navbarConfig(evento.page_json), []); // eslint-disable-line
 
@@ -432,56 +433,70 @@ export default function ExperienceBuilder({ evento, onClose, abrirEnDatos = fals
         </div>
       </div>
 
-      {/* Página propia en HTML: el camino de «hazla con tu IA». Va antes del
-          JSON porque es lo que busca casi todo el que abre este modo. */}
+      {/* Modo desarrollador unificado: 1 sola herramienta visible a la vez (sin apilar 3 editores) */}
       {verDatos && (
-        <PaginaPropiaHtml key={pageId} evento={eventoVista} pagina={page} puedePublicar={puedePublicar}
-          /* El HTML ya NO viaja en la landing: vive en el servidor (borrador y
-             publicado, ver `PaginaPropiaHtml`). Aquí sólo queda el metadato
-             `{id, nombre, modo:'html', version}`. Cuando el servidor crea la
-             página (`'nueva'`), su id sustituye al de esta página, para que
-             guardar la landing la conserve en vez de borrarla. */
-          onPaginaHtml={(pag) => {
-            if (pag) {
-              setPages(prev => prev.map(p => (p.id === pageId
-                ? { ...p, id: pag.id, nombre: pag.nombre || p.nombre, modo: 'html', version: p.version || 0, html: undefined }
-                : p)));
-              setPageId(pag.id);
-            } else {
-              setPages(prev => prev.map(p => (p.id === pageId
-                ? { ...p, modo: undefined, html: undefined, version: undefined }
-                : p)));
-            }
-          }} />
+        <div className="space-y-4">
+          <div className="inline-flex items-center gap-1 rounded-full border border-border bg-surface-2/85 p-1 max-w-full overflow-x-auto no-scrollbar">
+            {[
+              ['tema', 'Tema y estilo en vivo'],
+              ['ia',   'Página con IA (HTML)'],
+              ['json', 'Estructura JSON'],
+            ].map(([k, l]) => (
+              <button
+                key={k}
+                type="button"
+                onClick={() => setDevTab(k)}
+                className={`shrink-0 px-4 py-1.5 rounded-full text-[13.5px] font-semibold transition-all ${
+                  devTab === k
+                    ? 'bg-[#141417] text-white dark:bg-[#FFDB65] dark:text-[#141417] shadow-sm'
+                    : 'text-text-2 hover:text-text-1'
+                }`}
+              >
+                {l}
+              </button>
+            ))}
+          </div>
+
+          {devTab === 'tema' && evento?.id && (
+            <TemaDesarrollador evento={evento} puedePublicar={puedePublicar} tipos={extras.ticket_types || []} />
+          )}
+
+          {devTab === 'ia' && (
+            <PaginaPropiaHtml key={pageId} evento={eventoVista} pagina={page} puedePublicar={puedePublicar}
+              onPaginaHtml={(pag) => {
+                if (pag) {
+                  setPages(prev => prev.map(p => (p.id === pageId
+                    ? { ...p, id: pag.id, nombre: pag.nombre || p.nombre, modo: 'html', version: p.version || 0, html: undefined }
+                    : p)));
+                  setPageId(pag.id);
+                } else {
+                  setPages(prev => prev.map(p => (p.id === pageId
+                    ? { ...p, modo: undefined, html: undefined, version: undefined }
+                    : p)));
+                }
+              }} />
+          )}
+
+          {devTab === 'json' && (
+            <VistaDesarrollador
+              pages={pages}
+              pageId={pageId}
+              onAplicar={(idPagina, updater) =>
+                setPages(prev => prev.map(p => (p.id === idPagina
+                  ? { ...p, blocks: typeof updater === 'function' ? updater(p.blocks || []) : updater }
+                  : p)))}
+              onExportar={(idBloque) => setEmbedId(idBloque)}
+              branding={branding}
+              navbar={navbar}
+              onAplicarMarca={setBranding}
+              onAplicarNavbar={setNavbar}
+            />
+          )}
+        </div>
       )}
 
-      {verDatos && (
-        <VistaDesarrollador
-          pages={pages}
-          pageId={pageId}
-          onAplicar={(idPagina, updater) =>
-            setPages(prev => prev.map(p => (p.id === idPagina
-              ? { ...p, blocks: typeof updater === 'function' ? updater(p.blocks || []) : updater }
-              : p)))}
-          onExportar={(idBloque) => setEmbedId(idBloque)}
-          /* Marca y navbar: lo mismo que edita el cajon de ajustes, para que
-             el modo codigo no sea media herramienta. Los setters son los que
-             ya existen, asi que lo escrito aqui se guarda con el mismo boton
-             que todo lo demas. */
-          branding={branding}
-          navbar={navbar}
-          onAplicarMarca={setBranding}
-          onAplicarNavbar={setNavbar}
-        />
-      )}
-
-      {/* El tema de la página pública: el diseño que no son datos, como JSON
-          validado por el servidor, con vista previa en vivo y borrador. */}
-      {verDatos && evento?.id && (
-        <TemaDesarrollador evento={evento} puedePublicar={puedePublicar} tipos={extras.ticket_types || []} />
-      )}
-
-      {/* ── Editor unificado ── */}
+      {/* ── Editor visual (solo visible en modo Visual, nunca duplicado debajo del modo Desarrollador) ── */}
+      {!verDatos && (
       <div className="flex gap-3 items-start">
 
         {/* IZQUIERDA · Secciones + Plantillas (oculto en modo lienzo libre; el
@@ -732,6 +747,7 @@ export default function ExperienceBuilder({ evento, onClose, abrirEnDatos = fals
           </aside>
         )}
       </div>
+      )}
 
       {/* Exportar: la página entera o una sección suelta.
           `__pagina__` es el botón de la barra —llevarse el sitio— y un id de
