@@ -1,5 +1,6 @@
 /* src/pages/events/workspace/TuPaginaEstudioSection.jsx
- * Estudio marca blanca unificado de Zona 1: Landing, Marca blanca, Publicación y embeds, y SEO. */
+ * Estudio simplificado de Tu página: barra limpia única (Landing, Marca blanca, Publicación, SEO)
+ * que deja el 100% del protagonismo a la vista previa y al editor sin cajas apiladas. */
 import { useState, useEffect, lazy, Suspense } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import GLoader from '../../../components/ui/GLoader.jsx';
@@ -10,10 +11,10 @@ const PublicacionSection = lazy(() => import('./PublicacionSection.jsx'));
 const SeoSection         = lazy(() => import('./comercial/SeoSection.jsx'));
 
 const SUBVISTAS = [
-  { id: 'landing',     label: 'Landing y vista previa', desc: 'Edita bloques, orden visual y prueba tu sitio público en vivo' },
-  { id: 'marca',       label: 'Marca blanca',           desc: 'Logo, colores, tipografía y dominio propio de este evento' },
-  { id: 'publicacion', label: 'Publicación y embeds',   desc: 'Enlace público, sitio externo y bloques incrustables' },
-  { id: 'seo',         label: 'SEO y metadatos',        desc: 'Título en buscadores, descripción e imagen al compartir' },
+  { id: 'landing',     label: 'Landing y editor' },
+  { id: 'marca',       label: 'Marca blanca' },
+  { id: 'publicacion', label: 'Publicación' },
+  { id: 'seo',         label: 'SEO' },
 ];
 
 export default function TuPaginaEstudioSection({
@@ -48,22 +49,10 @@ export default function TuPaginaEstudioSection({
   const actual = SUBVISTAS.find((v) => v.id === vista) || SUBVISTAS[0];
 
   return (
-    <div className="space-y-5">
-      <div className="gk-sheet p-4 sm:p-5 space-y-3.5">
-        <div className="flex items-start justify-between gap-4 flex-wrap">
-          <div className="min-w-0">
-            <p className="gk-eyebrow">ESTUDIO MARCA BLANCA DEL EVENTO</p>
-            <p className="text-[14.5px] text-text-2 mt-0.5">{actual.desc}</p>
-          </div>
-          <Link
-            to="/ajustes"
-            className="text-[13px] font-medium text-text-2 hover:text-text-1 underline-offset-4 hover:underline shrink-0"
-          >
-            Editar marca global de mi cuenta
-          </Link>
-        </div>
-
-        <div className="flex items-center gap-1.5 flex-wrap pt-1">
+    <div className="space-y-4">
+      {/* Navegación única y minimalista sin cajas redundantes */}
+      <div className="flex items-center justify-between gap-3 flex-wrap">
+        <div className="inline-flex items-center gap-1 rounded-full border border-border bg-surface-2/85 p-1 max-w-full overflow-x-auto no-scrollbar">
           {SUBVISTAS.map((item) => {
             const activa = actual.id === item.id;
             return (
@@ -71,10 +60,10 @@ export default function TuPaginaEstudioSection({
                 key={item.id}
                 type="button"
                 onClick={() => cambiarVista(item.id)}
-                className={`px-4 py-2 rounded-full text-[14px] font-semibold transition-all ${
+                className={`shrink-0 px-4 py-1.5 rounded-full text-[14px] font-semibold transition-all ${
                   activa
                     ? 'bg-[#141417] text-white dark:bg-[#FFDB65] dark:text-[#141417] shadow-sm'
-                    : 'bg-surface-2/80 text-text-2 hover:text-text-1 border border-border'
+                    : 'text-text-2 hover:text-text-1'
                 }`}
               >
                 {item.label}
@@ -82,6 +71,13 @@ export default function TuPaginaEstudioSection({
             );
           })}
         </div>
+
+        <Link
+          to="/ajustes"
+          className="text-[13.5px] font-medium text-text-2 hover:text-text-1 transition-colors"
+        >
+          Marca global de mi cuenta
+        </Link>
       </div>
 
       <Suspense fallback={<GLoader message="Cargando estudio web..." />}>

@@ -313,126 +313,86 @@ export default function ExperienceBuilder({ evento, onClose, abrirEnDatos = fals
 
   return (
     <div className="space-y-3">
-      {/* ── Toolbar mínima con jerarquía ── */}
-      {/* En el celular no cabía en una línea: el título se encogía a nada y
-          «Guardar cambios» quedaba cortado contra el borde derecho, fuera
-          de la pantalla. Ahora el título va arriba y los botones bajan. */}
-      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-2xl border border-border bg-surface/90 backdrop-blur px-4 py-2.5 sticky top-0 z-30">
-        <p className="text-sm text-text-2 min-w-0 truncate basis-full sm:basis-auto">
-          <span className="font-semibold text-text-1">Editor de la página pública</span>
-          <span className="text-text-3"> · {esLienzoPagina ? 'lienzo libre' : `${page?.blocks?.length || 0} secciones`}</span>
-          {dirty && <span className="text-warning"> · cambios sin guardar</span>}
-        </p>
-        <div className="flex flex-wrap items-center gap-1.5 sm:flex-shrink-0">
-          {/* Si la página se ve o no, y qué falta para que valga la pena — aquí,
-              que es donde se termina de montar. Antes eso vivía dos pantallas
-              más atrás, en la cabecera del panel, junto con el botón de
-              publicar: el recorrido natural obligaba a salir del editor justo
-              al final para hacer lo único que quedaba. */}
-          <EstadoPagina evento={evento} dirty={dirty} />
-          {onClose && <Volver onClick={onClose}>Volver al preview</Volver>}
-          {/* El cambio de modo se fue abajo, a la franja de Páginas: es una
-              decisión SOBRE la página que se está editando, no una salida del
-              editor como las otras. Arriba quedan solo las que abren otra cosa
-              o cierran, y así la barra deja de mezclar dos tipos de acción. */}
-          {/* Uno donde habia tres. El punto sigue avisando de que la pagina
-              vive fuera de GESTEK: era la unica informacion que daban esos
-              botones ademas de abrirse. */}
-          <button onClick={() => setAjustes('marca')} className="btn-ghost btn-sm" title="Marca, navbar y publicación del sitio">
-            <PaintIcon className="w-4 h-4" />
-            <span className="hidden md:inline">Ajustes del sitio</span>
-            {publicacion.modo_publico !== 'gestek' && (
-              <span className="w-1.5 h-1.5 rounded-full bg-accent" aria-hidden="true" />
-            )}
-          </button>
-          <button onClick={guardar} disabled={saving || !dirty} className="btn-gradient btn-sm whitespace-nowrap">
-            {saving ? <><Spinner size="sm" /> Guardando…</> : 'Guardar cambios'}
-          </button>
+      {/* ── Cabecera unificada del editor (sin doble barra apilada) ── */}
+      <div className="rounded-[22px] border border-border bg-surface/90 backdrop-blur sticky top-0 z-30 divide-y divide-border/70">
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-2.5">
+          <p className="text-[14.5px] text-text-2 min-w-0 truncate basis-full sm:basis-auto">
+            <span className="font-semibold text-text-1">Editor de tu página</span>
+            <span className="text-text-3"> · {esLienzoPagina ? 'lienzo libre' : `${page?.blocks?.length || 0} secciones`}</span>
+            {dirty && <span className="text-warning font-medium"> · sin guardar</span>}
+          </p>
+          <div className="flex flex-wrap items-center gap-1.5 sm:flex-shrink-0">
+            <EstadoPagina evento={evento} dirty={dirty} />
+            {onClose && <Volver onClick={onClose}>Volver al preview</Volver>}
+            <button onClick={() => setAjustes('marca')} className="btn-ghost btn-sm rounded-full" title="Marca, navbar y publicación del sitio">
+              <PaintIcon className="w-4 h-4" />
+              <span className="hidden md:inline">Ajustes</span>
+              {publicacion.modo_publico !== 'gestek' && (
+                <span className="w-1.5 h-1.5 rounded-full bg-accent" aria-hidden="true" />
+              )}
+            </button>
+            <button onClick={guardar} disabled={saving || !dirty} className="btn-gradient btn-sm rounded-full whitespace-nowrap">
+              {saving ? <><Spinner size="sm" /> Guardando…</> : 'Guardar cambios'}
+            </button>
+          </div>
         </div>
-      </div>
 
-      {/* En móvil los paneles de secciones/propiedades se ocultan por espacio.
-          Un aviso honesto evita que "tocar una sección no hace nada" confunda. */}
-      <div className="lg:hidden rounded-xl border border-border bg-surface/70 px-4 py-3 text-xs text-text-2 leading-relaxed">
-        El editor por secciones se ve completo en pantalla grande. En el móvil puedes previsualizar la página y editar <b className="text-text-1">Marca</b> y <b className="text-text-1">Navbar</b> desde los botones de arriba.
-      </div>
+        {/* Franja integrada de páginas + modo Visual / Desarrollador */}
+        <div className="flex items-center gap-1.5 px-3 py-2 overflow-x-auto no-scrollbar">
+          <span className="text-[11.5px] font-bold uppercase tracking-wider text-text-3 pl-1 pr-1 flex-shrink-0">Páginas</span>
+          {pages.map(p => {
+            const activa = p.id === pageId;
+            return (
+              <div key={p.id}
+                className={`group flex items-center gap-1 rounded-full border px-2 flex-shrink-0 transition-colors
+                            ${activa ? 'border-[#D6A526]/60 bg-[#FFDB65]/15' : 'border-transparent hover:bg-surface-2'}`}>
+                {activa ? (
+                  <input
+                    value={p.nombre || ''}
+                    onChange={e => renombrarPagina(p.id, e.target.value)}
+                    className="bg-transparent text-[13.5px] font-semibold text-text-1 px-1 py-1 w-[110px] focus:outline-none focus:w-[150px] transition-[width]"
+                    aria-label="Nombre de la página" />
+                ) : (
+                  <button onClick={() => { setPageId(p.id); setSelId(null); }}
+                    className="text-[13.5px] text-text-2 hover:text-text-1 px-1.5 py-1 max-w-[140px] truncate">
+                    {p.nombre || 'Página'}
+                  </button>
+                )}
+                {pages.length > 1 && (puedePublicar || !paginaHtmlPublicada(p)) && (
+                  <button onClick={() => borrarPagina(p.id)} aria-label="Eliminar página"
+                    className="opacity-0 group-hover:opacity-100 p-0.5 text-text-3 hover:text-danger transition-opacity">
+                    <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" d="M6 18L18 6M6 6l12 12" /></svg>
+                  </button>
+                )}
+              </div>
+            );
+          })}
+          <div className="flex items-center gap-1.5 flex-shrink-0 ml-auto pl-2.5 border-l border-border">
+            <button
+              onClick={agregarPagina}
+              className="flex items-center gap-1 px-3 py-1 rounded-full text-[13px] font-semibold
+                         border border-[#D6A526]/45 bg-[#FFDB65]/12 text-text-1
+                         hover:bg-[#FFDB65]/22 transition-colors"
+              title="Agregar una página nueva al sitio"
+            >
+              + Página
+            </button>
 
-      {/* ── Páginas del sitio (los "tabs" que verá el visitante en el navbar) ── */}
-      <div className="flex items-center gap-1.5 rounded-2xl border border-border bg-surface/70 px-2.5 py-2 overflow-x-auto no-scrollbar">
-        <span className="text-[11px] font-semibold uppercase tracking-widest text-text-3 pl-1 pr-1 flex-shrink-0">Páginas</span>
-        {pages.map(p => {
-          const activa = p.id === pageId;
-          return (
-            <div key={p.id}
-              className={`group flex items-center gap-1 rounded-xl border pl-1 pr-1 flex-shrink-0 transition-colors
-                          ${activa ? 'border-accent/50 bg-accent/10' : 'border-transparent hover:bg-surface-2'}`}>
-              {activa ? (
-                <input
-                  value={p.nombre || ''}
-                  onChange={e => renombrarPagina(p.id, e.target.value)}
-                  className="bg-transparent text-[12.5px] font-medium text-text-1 px-1.5 py-1 w-[110px] focus:outline-none focus:w-[150px] transition-[width]"
-                  aria-label="Nombre de la página" />
-              ) : (
-                <button onClick={() => { setPageId(p.id); setSelId(null); }}
-                  className="text-[12.5px] text-text-2 hover:text-text-1 px-1.5 py-1 max-w-[140px] truncate">
-                  {p.nombre || 'Página'}
+            <div className="flex items-center gap-0.5 bg-surface-2 border border-border rounded-full p-0.5">
+              {[['visual', 'Visual'], ['codigo', 'Desarrollador']].map(([v, l]) => (
+                <button key={v}
+                  onClick={() => setVerDatos(v === 'codigo')}
+                  className={`px-3 py-1 rounded-full text-[13px] font-semibold transition-all ${
+                    (verDatos ? 'codigo' : 'visual') === v
+                      ? 'bg-surface text-text-1 shadow-sm'
+                      : 'text-text-2 hover:text-text-1'}`}
+                  title={v === 'codigo'
+                    ? 'Editar el HTML, JSON o generar con IA'
+                    : 'Editar visualmente'}
+                >
+                  {v === 'codigo' ? <span className="font-mono mr-1">{'{ }'}</span> : null}{l}
                 </button>
-              )}
-              {pages.length > 1 && (puedePublicar || !paginaHtmlPublicada(p)) && (
-                <button onClick={() => borrarPagina(p.id)} aria-label="Eliminar página"
-                  className="opacity-0 group-hover:opacity-100 p-0.5 text-text-3 hover:text-danger transition-opacity">
-                  <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" d="M6 18L18 6M6 6l12 12" /></svg>
-                </button>
-              )}
-            </div>
-          );
-        })}
-        {/* Las dos acciones de la franja, juntas y destacadas.
-
-            Iban perdidas: "+ Página" era un botón fantasma al final de una
-            fila de pestañas, y el cambio de modo estaba arriba entre cuatro
-            botones que hacen cosas distintas. Son las dos decisiones que más
-            se toman aquí —añadir una página y cambiar cómo se edita— y ahora
-            se ven como tales, separadas de las pestañas por una línea. */}
-        <div className="flex items-center gap-1.5 flex-shrink-0 ml-auto pl-2.5 border-l border-border">
-          <button
-            onClick={agregarPagina}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[12.5px] font-semibold
-                       border border-accent/45 bg-accent/10 text-text-1
-                       hover:bg-accent/20 hover:border-accent/70 transition-colors"
-            title="Agregar una página nueva al sitio"
-          >
-            <span className="text-base leading-none -mt-px">+</span> Página
-          </button>
-
-          {/* DOS modos de trabajar, no tres cosas al mismo nivel.
-   *
-   * Antes «Datos» y «Lienzo libre» estaban uno al lado del otro, como si
-   * fueran alternativas del mismo tipo. No lo son: lienzo y secciones son dos
-   * formas de colocar cosas **mirándolas**, y datos es trabajar sobre el
-   * código. Puestas en fila, había que probar los botones para entender qué
-   * hacía cada uno.
-   *
-   * Ahora: Visual o Código. Y dentro de Visual, cómo se colocan. */}
-          <div className="flex items-center gap-1 bg-surface-2 border border-border rounded-xl p-0.5">
-            {/* «Desarrollador» y no «Código»: es el mismo sitio al que se
-                entra desde la barra del preview, y allí ya se llama así. Dos
-                nombres para la misma pantalla obligan a probar los botones
-                para descubrir que llevan al mismo lado. */}
-            {[['visual', 'Visual'], ['codigo', 'Desarrollador']].map(([v, l]) => (
-              <button key={v}
-                onClick={() => setVerDatos(v === 'codigo')}
-                className={`px-3 py-1.5 rounded-lg text-[12.5px] font-semibold transition-all ${
-                  (verDatos ? 'codigo' : 'visual') === v
-                    ? 'bg-surface-3 text-text-1'
-                    : 'text-text-3 hover:text-text-2'}`}
-                title={v === 'codigo'
-                  ? 'La página en el formato que valida el servidor: bloques, marca y navbar. Se edita, se copia y se incrusta.'
-                  : 'Editar mirándola'}
-              >
-                {v === 'codigo' ? <span className="font-mono mr-1">{'{ }'}</span> : null}{l}
-              </button>
-            ))}
+              ))}
           </div>
 
           {/* Cómo se colocan las cosas — sólo tiene sentido dentro de Visual.
@@ -468,6 +428,7 @@ export default function ExperienceBuilder({ evento, onClose, abrirEnDatos = fals
           >
             <IcExportar className="w-4 h-4" /> Exportar
           </button>
+        </div>
         </div>
       </div>
 
