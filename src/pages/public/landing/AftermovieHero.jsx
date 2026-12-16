@@ -8,15 +8,15 @@ import { Link } from 'react-router-dom';
 
 const ESCENAS_AFTERMOVIE = [
   {
-    src: '/destacados/festech/01-ibague-latidos-de-futuro.webp',
+    src: '/destacados/festech/03-ibague-robot-publico.webp',
     etiqueta: 'Festech Ibagué',
-    titulo: 'Miles de personas, una sola plataforma',
-    sub: 'Boletería, acreditación y 4 puertas simultáneas bajo control.',
+    titulo: 'Más de 7.000 ingresos validados en 3 días',
+    sub: 'Más de 3.000 boletas emitidas y 2 puertas simultáneas operando sin caídas.',
   },
   {
-    src: '/destacados/honda/01-honda-portada.png',
-    etiqueta: 'Feria de Turismo · Honda',
-    titulo: 'Operación real en campo, incluso sin señal',
+    src: '/destacados/honda/05-honda-escenario.jpg',
+    etiqueta: 'IV Fittca · Honda',
+    titulo: 'Operación real en campo abierto, incluso sin señal',
     sub: 'Escaneo QR offline con sincronización automática al volver internet.',
   },
   {
@@ -27,14 +27,14 @@ const ESCENAS_AFTERMOVIE = [
   },
   {
     src: '/destacados/honda/04-honda-dia1.jpg',
-    etiqueta: 'Jornadas Honda',
-    titulo: 'Comunidad conectada de principio a fin',
+    etiqueta: 'Gala IV Fittca',
+    titulo: 'Delegaciones y comunidad conectadas de principio a fin',
     sub: 'Cada jornada registrada y trazable desde el panel.',
   },
   {
-    src: '/destacados/honda/05-honda-escenario.jpg',
-    etiqueta: 'Escenario y cierres',
-    titulo: 'De la idea al cierre sin hojas de cálculo',
+    src: '/destacados/honda/06-honda-cierre.jpg',
+    etiqueta: 'Rutas y experiencias',
+    titulo: 'De la apertura al cierre sin hojas de cálculo',
     sub: 'Tu marca adelante, Gestek operando detrás.',
   },
 ];

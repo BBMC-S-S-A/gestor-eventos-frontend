@@ -10,6 +10,7 @@ import { Laptop, Telefono } from './landing/MarcoDispositivo.jsx';
 import FigurasFondo from './landing/FigurasFondo.jsx';
 import VidaDelEventoCadena from '../../components/cristal/VidaDelEventoCadena.jsx';
 import MiCadena3D from '../../components/cristal/MiCadena3D.jsx';
+import Criatura from '../../components/agente/Criatura.jsx';
 import GLoader from '../../components/ui/GLoader.jsx';
 import { useI18n } from '../../context/I18nContext.jsx';
 
@@ -103,43 +104,19 @@ export default function LandingHomePage() {
   );
 }
 
-/* ─────────── ILUSTRACIÓN GESTBOT EN PORTADA (SOLO VISUAL, CERO TOKENS) ─────────── */
+/* ─────────── GESTBOT REAL EN PORTADA (SOLO VISUAL, CERO TOKENS) ─────────── */
 function GestBotHeroCompanion({ animado = true }) {
   return (
     <div
-      className={`flex flex-col items-center rounded-3xl border border-border-2 bg-surface/95 backdrop-blur-md px-3.5 py-3 shadow-xl ${
-        animado ? 'animate-[float_5s_ease-in-out_infinite] motion-reduce:animate-none' : ''
-      }`}
-      aria-label="Ilustración de GestBot, asistente inteligente de GESTEK"
+      className="flex flex-col items-center rounded-3xl border border-border-2 bg-surface/95 backdrop-blur-md px-3 py-2.5 shadow-xl"
+      aria-label="GestBot, asistente inteligente de GESTEK"
     >
-      <svg viewBox="0 0 110 118" className="w-20 h-22 sm:w-24 sm:h-26" fill="none" aria-hidden="true">
-        {/* Antena dorada */}
-        <line x1="55" y1="14" x2="55" y2="25" stroke="#FFDB65" strokeWidth="3.5" strokeLinecap="round" />
-        <circle cx="55" cy="11" r="5" fill="#FFDB65" />
-        {/* Cabeza robot estilo Gestek */}
-        <rect x="24" y="25" width="62" height="38" rx="14" fill="#18191E" stroke="#FFDB65" strokeWidth="3" />
-        <rect x="31" y="33" width="48" height="22" rx="8" fill="#0B0C10" />
-        {/* Ojos cálidos expresivos */}
-        <circle cx="44" cy="43" r="4.5" fill="#FFDB65" />
-        <circle cx="66" cy="43" r="4.5" fill="#FFDB65" />
-        <path d="M46 50 Q55 55 64 50" stroke="#FFDB65" strokeWidth="2.4" strokeLinecap="round" />
-        {/* Orejeras laterales */}
-        <rect x="17" y="37" width="7" height="14" rx="3.5" fill="#FFDB65" />
-        <rect x="86" y="37" width="7" height="14" rx="3.5" fill="#FFDB65" />
-        {/* Cuerpo con emblema de cadena en el pecho */}
-        <rect x="28" y="66" width="54" height="36" rx="12" fill="#18191E" stroke="#3F424E" strokeWidth="2.5" />
-        <rect x="44" y="75" width="22" height="18" rx="6" fill="#0E0F13" stroke="#FFDB65" strokeWidth="1.8" />
-        <path d="M51 80 L59 88 M59 80 L51 88" stroke="#FFDB65" strokeWidth="2.4" strokeLinecap="round" />
-        {/* Brazos saludando junto al computador y celular */}
-        <path d="M28 76 C16 74 12 66 14 58" stroke="#FFDB65" strokeWidth="4.5" strokeLinecap="round" />
-        <circle cx="14" cy="56" r="4.2" fill="#FFDB65" />
-        <path d="M82 76 C92 78 96 86 94 94" stroke="#FFDB65" strokeWidth="4.5" strokeLinecap="round" />
-        <circle cx="94" cy="95" r="4.2" fill="#FFDB65" />
-        {/* Base tractor / orugas compactas */}
-        <rect x="31" y="103" width="18" height="9" rx="4.5" fill="#2A2D36" stroke="#FFDB65" strokeWidth="1.6" />
-        <rect x="61" y="103" width="18" height="9" rx="4.5" fill="#2A2D36" stroke="#FFDB65" strokeWidth="1.6" />
-      </svg>
-      <span className="mt-1 inline-flex items-center gap-1.5 rounded-full bg-[#FFDB65]/20 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-text-1">
+      <Criatura
+        estado={animado ? 'idle' : 'durmiendo'}
+        size={96}
+        label="GestBot de GESTEK"
+      />
+      <span className="mt-0.5 inline-flex items-center gap-1.5 rounded-full bg-[#FFDB65]/20 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-text-1">
         <span className="h-1.5 w-1.5 rounded-full bg-[#FFDB65]" />
         GestBot IA
       </span>
