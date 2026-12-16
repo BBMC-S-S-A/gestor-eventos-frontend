@@ -1,23 +1,11 @@
 /* src/features/gastronomia/GestBotChefEscena.jsx
- * GestBot Chef estilo robot compacto (onda WALL-E, no humanoide) sobre mini orugas metálicas,
- * con gorro de chef completo (sin recortes), delantal pequeño sobre el chasis con logo Gestek
- * y sus dos brazos mecánicos trabajando a la vez en cocina POS. */
+ * GestBot Chef de cocina POS — robot compacto estilo WALL-E con acabados metálicos,
+ * luz cálida de cocina moderna, gorro toque sombreado, logo real Gestek en el pecho,
+ * orugas robóticas y ambos brazos articulados trabajando a la vez sin recortes. */
 import { useEffect, useId, useState } from 'react';
+import { NUDO_PATH, NUDO_VIEWBOX, NUDO_TRANSFORM } from '../../components/layout/GestekMark.jsx';
 
 const CADA_ESCENA_MS = 6000;
-
-const C = {
-  casco: '#1B2030',
-  cascoMedio: '#2A3245',
-  cascoSombra: '#121622',
-  visor: '#0B0E16',
-  oro: '#FFDB65',
-  oroOscuro: '#D6A526',
-  blanco: '#FFFFFF',
-  linea: '#D2DAE8',
-  metal: '#8A96AE',
-  verde: '#16A34A',
-};
 
 const centro = { transformBox: 'fill-box', transformOrigin: 'center' };
 const abajo = { transformBox: 'fill-box', transformOrigin: '50% 100%' };
@@ -48,9 +36,9 @@ function escenasDeEstado(estado) {
 }
 
 const TEXTO_ESCENA = {
-  confirmado: 'Pedido confirmado · Comanda recibida y ¡manos a la obra!',
-  preparando: 'GestBot Chef preparando tu comida al fuego y bebidas frías a la vez...',
-  listo: 'Empacado y listo en el mostrador.',
+  confirmado: 'Pedido confirmado · Comanda recibida en cocina',
+  preparando: 'GestBot Chef salteando al fuego y preparando tu bebida a la vez...',
+  listo: 'Empacado y caliente en el mostrador · ¡Listo para retirar!',
   entregado: 'Pedido entregado · ¡Buen provecho!',
 };
 
@@ -75,7 +63,7 @@ export default function GestBotChefEscena({
 
   return (
     <figure className={`rounded-[22px] border border-border bg-surface/90 overflow-hidden shadow-sm ${className}`}>
-      <div key={escena} className="gk-chef-aparecer bg-surface-2/35">
+      <div key={escena} className="gk-chef-aparecer">
         <DibujoRobotChef escena={escena} compacto={compacto} />
       </div>
       <figcaption className="border-t border-border px-4 py-2.5 flex items-center justify-between gap-2 bg-surface-2/60">
@@ -85,283 +73,407 @@ export default function GestBotChefEscena({
   );
 }
 
-/* Escena completa en 360×195 con preserveAspectRatio="xMidYMid meet" para cero recortes */
+function LogoPequeno({ x, y, size, fill = '#FFDB65' }) {
+  return (
+    <svg x={x} y={y} width={size} height={size} viewBox={NUDO_VIEWBOX}>
+      <g transform={NUDO_TRANSFORM} fill={fill}>
+        <path d={NUDO_PATH} />
+      </g>
+    </svg>
+  );
+}
+
+/* Escena completa en 380×205 con atmósfera de cocina cálida, iluminación cenital y cero recortes */
 function DibujoRobotChef({ escena, compacto }) {
   const uid = useId().replace(/[^a-zA-Z0-9_-]/g, '');
 
   return (
     <svg
-      viewBox="0 0 360 195"
+      viewBox="0 0 380 205"
       aria-hidden="true"
-      className={`block w-full ${compacto ? 'h-[168px]' : 'h-[195px]'}`}
+      className={`block w-full ${compacto ? 'h-[175px]' : 'h-[205px]'}`}
       preserveAspectRatio="xMidYMid meet"
     >
       <defs>
-        <pattern id={`${uid}-grid`} width="22" height="22" patternUnits="userSpaceOnUse">
-          <path d="M22 0H0V22" fill="none" stroke="currentColor" strokeOpacity="0.08" strokeWidth="1" />
+        {/* Fondo cálido de cocina gastro moderna */}
+        <linearGradient id={`${uid}-bg`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#1B1F2C" />
+          <stop offset="68%" stopColor="#23293A" />
+          <stop offset="100%" stopColor="#181C27" />
+        </linearGradient>
+        <radialGradient id={`${uid}-lamp`} cx="50%" cy="0%" r="75%">
+          <stop offset="0%" stopColor="#FFDB65" stopOpacity="0.22" />
+          <stop offset="55%" stopColor="#FFDB65" stopOpacity="0.06" />
+          <stop offset="100%" stopColor="#FFDB65" stopOpacity="0" />
+        </radialGradient>
+        {/* Chasis metálico GestBot */}
+        <linearGradient id={`${uid}-metal`} x1="0" y1="0" x2="0.3" y2="1">
+          <stop offset="0%" stopColor="#4A5468" />
+          <stop offset="48%" stopColor="#2B3242" />
+          <stop offset="100%" stopColor="#161A24" />
+        </linearGradient>
+        <linearGradient id={`${uid}-brass`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#FFF1BD" />
+          <stop offset="55%" stopColor="#E0B12B" />
+          <stop offset="100%" stopColor="#9C7114" />
+        </linearGradient>
+        <radialGradient id={`${uid}-visor`} cx="50%" cy="35%" r="75%">
+          <stop offset="0%" stopColor="#322811" />
+          <stop offset="65%" stopColor="#12100A" />
+          <stop offset="100%" stopColor="#07090D" />
+        </radialGradient>
+        <linearGradient id={`${uid}-toque`} x1="0" y1="0" x2="0.2" y2="1">
+          <stop offset="0%" stopColor="#FFFFFF" />
+          <stop offset="75%" stopColor="#F1F4FA" />
+          <stop offset="100%" stopColor="#D7DFEE" />
+        </linearGradient>
+        <linearGradient id={`${uid}-wood`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#C98A55" />
+          <stop offset="14%" stopColor="#A96E3E" />
+          <stop offset="100%" stopColor="#7C4D2A" />
+        </linearGradient>
+        <linearGradient id={`${uid}-shaker`} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stopColor="#9AA9C2" />
+          <stop offset="40%" stopColor="#EDF2FA" />
+          <stop offset="75%" stopColor="#B8C5DB" />
+          <stop offset="100%" stopColor="#74839E" />
+        </linearGradient>
+        <pattern id={`${uid}-tile`} width="28" height="16" patternUnits="userSpaceOnUse">
+          <rect width="28" height="16" fill="none" stroke="#FFFFFF" strokeOpacity="0.045" strokeWidth="1" />
+          <path d="M14 0 V8 M0 8 H28" stroke="#FFFFFF" strokeOpacity="0.04" strokeWidth="1" />
         </pattern>
         <clipPath id={`${uid}-vaso`}>
-          <path d="M286 105 L312 105 L309 144 L289 144 Z" />
+          <path d="M306 112 L332 112 L329 152 L309 152 Z" />
         </clipPath>
       </defs>
 
-      <rect width="360" height="195" fill={`url(#${uid}-grid)`} />
+      {/* Pared de cocina con azulejo sutil + cono de luz cálida */}
+      <rect width="380" height="154" fill={`url(#${uid}-bg)`} />
+      <rect width="380" height="154" fill={`url(#${uid}-tile)`} />
+      <ellipse cx="190" cy="18" rx="185" ry="125" fill={`url(#${uid}-lamp)`} />
 
-      {/* Utensilios colgados en cocina durante preparación */}
+      {/* Lámparas colgantes de cocina */}
+      <g opacity="0.85">
+        <path d="M68 0 V12" stroke="#5A647A" strokeWidth="2" />
+        <path d="M56 16 Q68 8 80 16 Z" fill={`url(#${uid}-brass)`} />
+        <ellipse cx="68" cy="16.5" rx="9" ry="2.2" fill="#FFF3C4" opacity="0.85" />
+
+        <path d="M312 0 V12" stroke="#5A647A" strokeWidth="2" />
+        <path d="M300 16 Q312 8 324 16 Z" fill={`url(#${uid}-brass)`} />
+        <ellipse cx="312" cy="16.5" rx="9" ry="2.2" fill="#FFF3C4" opacity="0.85" />
+      </g>
+
+      {/* Repisa de utensilios sutil cuando está preparando */}
       {escena === 'preparando' && (
-        <g opacity="0.75">
-          <path d="M22 22 H102" stroke={C.metal} strokeWidth="2.8" strokeLinecap="round" />
-          <path d="M40 23 V46" stroke={C.metal} strokeWidth="2" />
-          <rect x="34" y="45" width="12" height="11" rx="2" fill={C.cascoMedio} />
-          <path d="M62 23 V44" stroke={C.metal} strokeWidth="2" />
-          <circle cx="62" cy="50" r="6" fill={C.cascoMedio} />
-          <path d="M84 23 V31" stroke={C.metal} strokeWidth="2" />
-          <path d="M84 31 C78 39 79 52 84 54 C89 52 90 39 84 31 Z" stroke={C.cascoMedio} strokeWidth="1.5" fill="none" />
+        <g opacity="0.65">
+          <rect x="20" y="34" width="66" height="3.5" rx="1.7" fill="#5D677D" />
+          <path d="M34 37.5 V52" stroke="#7D88A1" strokeWidth="1.8" />
+          <rect x="29" y="51" width="10" height="10" rx="2" fill="#3B4459" stroke="#7D88A1" strokeWidth="1" />
+          <path d="M54 37.5 V50" stroke="#7D88A1" strokeWidth="1.8" />
+          <circle cx="54" cy="56" r="5.5" fill="#3B4459" stroke="#7D88A1" strokeWidth="1" />
+          <path d="M72 37.5 V47" stroke="#7D88A1" strokeWidth="1.8" />
+          <ellipse cx="72" cy="54" rx="3.5" ry="7" fill="none" stroke="#7D88A1" strokeWidth="1.4" />
         </g>
       )}
 
-      {/* Robot compacto GestBot Chef estilo WALL-E sobre orugas */}
+      {/* Robot compacto GestBot Chef estilo WALL-E */}
       <g className={escena === 'entregado' ? 'gk-chef-saltar' : 'gk-chef-flotar'}>
-        <RobotWalleChef escena={escena} />
+        <RobotWalleChef escena={escena} uid={uid} />
       </g>
 
-      {/* Mostrador de cocina */}
-      <rect y="144" width="360" height="51" fill="#B97A4B" />
-      <rect y="141" width="360" height="7" rx="2" fill="#DC9A62" />
-      <path d="M0 164 H360 M0 180 H360" stroke="#A46A3F" strokeWidth="2" opacity="0.5" />
+      {/* Mostrador de madera cálida con borde iluminado */}
+      <rect y="152" width="380" height="53" fill={`url(#${uid}-wood)`} />
+      <rect y="150" width="380" height="5" fill="#E3A56C" opacity="0.85" />
+      <path d="M0 172 H380 M0 190 H380" stroke="#623B1F" strokeWidth="1.5" opacity="0.35" />
 
-      {/* Accesorios en el mostrador por estado */}
-      {escena === 'confirmado' && <EscenaConfirmado />}
+      {/* Escena del mostrador */}
+      {escena === 'confirmado' && <EscenaConfirmado uid={uid} />}
       {escena === 'preparando' && <EscenaPreparando uid={uid} />}
-      {escena === 'listo' && <EscenaListo />}
-      {escena === 'entregado' && <EscenaEntregado />}
+      {escena === 'listo' && <EscenaListo uid={uid} />}
+      {escena === 'entregado' && <EscenaEntregado uid={uid} />}
     </svg>
   );
 }
 
-/* GestBot estilo WALL-E: compacto, metálico, sobre orugas, gorro toque inclinado y delantal mini */
-function RobotWalleChef({ escena }) {
-  const cx = escena === 'preparando' ? 148 : 112;
+/* GestBot Chef estilo WALL-E: chasis cúbico compacto, orugas visibles, cuello resorte,
+ * cabeza visor expresiva con gorro toque sombreado y dos brazos robóticos articulados */
+function RobotWalleChef({ escena, uid }) {
+  const cx = escena === 'preparando' ? 156 : 114;
   const feliz = escena === 'confirmado' || escena === 'listo' || escena === 'entregado';
 
   return (
     <g transform={`translate(${cx} 0)`}>
-      {/* Mini orugas robóticas (asomando sobre el piso detrás de la barra) */}
-      <rect x="-32" y="132" width="22" height="13" rx="6" fill={C.cascoSombra} stroke={C.oroOscuro} strokeWidth="1.2" />
-      <rect x="10" y="132" width="22" height="13" rx="6" fill={C.cascoSombra} stroke={C.oroOscuro} strokeWidth="1.2" />
+      {/* Sombra suave detrás del mostrador */}
+      <ellipse cx="0" cy="151" rx="38" ry="6" fill="#0B0D14" opacity="0.45" />
 
-      {/* Chasis cúbico redondeado estilo WALL-E */}
-      <rect x="-26" y="88" width="52" height="46" rx="13" fill={C.casco} stroke={C.oroOscuro} strokeWidth="1.6" />
-      {/* Mini delantal blanco de chef sujeto al chasis */}
-      <path d="M-18 100 H18 L21 134 H-21 Z" fill={C.blanco} stroke={C.linea} strokeWidth="1" />
-      {/* Botoncitos dorados + emblema en X en el pecho */}
-      <g transform="translate(0 113)">
-        <rect x="-7" y="-2.4" width="14" height="4.8" rx="2.4" transform="rotate(45)" fill="none" stroke={C.oroOscuro} strokeWidth="1.8" />
-        <rect x="-7" y="-2.4" width="14" height="4.8" rx="2.4" transform="rotate(-45)" fill="none" stroke={C.oro} strokeWidth="1.6" />
+      {/* Mini orugas robóticas estilo WALL-E con ruedas doradas */}
+      <g>
+        <rect x="-35" y="135" width="24" height="16" rx="7.5" fill="#121620" stroke="#535E75" strokeWidth="1.5" />
+        <circle cx="-28" cy="143" r="3.2" fill={`url(#${uid}-brass)`} />
+        <circle cx="-18" cy="143" r="3.2" fill={`url(#${uid}-brass)`} />
+
+        <rect x="11" y="135" width="24" height="16" rx="7.5" fill="#121620" stroke="#535E75" strokeWidth="1.5" />
+        <circle cx="18" cy="143" r="3.2" fill={`url(#${uid}-brass)`} />
+        <circle cx="28" cy="143" r="3.2" fill={`url(#${uid}-brass)`} />
       </g>
-      {/* Pañoleta dorada al cuello */}
-      <path d="M-12 87 Q0 95 12 87 L9 93 Q0 98 -9 93 Z" fill={C.oro} stroke={C.oroOscuro} strokeWidth="0.9" />
+
+      {/* Chasis cúbico metálico compacto con bisel dorado */}
+      <rect x="-27" y="92" width="54" height="47" rx="12" fill={`url(#${uid}-metal)`} stroke="#D6A526" strokeWidth="1.5" strokeOpacity="0.8" />
+      {/* Mini delantal blanco de chef sujeto con tirantes al chasis */}
+      <path d="M-19 103 H19 L22 138 H-22 Z" fill={`url(#${uid}-toque)`} stroke="#C6D0E3" strokeWidth="1" />
+      <path d="M-15 95 V103 M15 95 V103" stroke="#E0B12B" strokeWidth="2.2" strokeLinecap="round" />
+      {/* Logo oficial Gestek en el delantal */}
+      <LogoPequeno x={-9} y={110} size={18} fill="#C7961C" />
+      {/* Pañoleta dorada */}
+      <path d="M-13 91 Q0 99 13 91 L9.5 97.5 Q0 102 -9.5 97.5 Z" fill={`url(#${uid}-brass)`} />
 
       {/* Cuello telescópico articulado */}
-      <rect x="-5" y="75" width="10" height="13" rx="3" fill={C.cascoMedio} />
-      <path d="M-5 80 H5 M-5 84 H5" stroke={C.oroOscuro} strokeWidth="1" />
+      <rect x="-5.5" y="79" width="11" height="13" rx="3" fill="#2A3142" stroke="#566178" strokeWidth="1" />
+      <path d="M-5 83.5 H5 M-5 87.5 H5" stroke="#D6A526" strokeWidth="1.2" opacity="0.8" />
 
-      {/* Cabeza compacta con visor */}
-      <g>
-        {/* Gorro toque completo con espacio holgado arriba */}
-        <g transform="rotate(-5 0 42)">
-          <circle cx="-11" cy="24" r="8.5" fill={C.blanco} stroke={C.linea} strokeWidth="0.9" />
-          <circle cx="11" cy="24" r="8.5" fill={C.blanco} stroke={C.linea} strokeWidth="0.9" />
-          <circle cx="0" cy="18" r="10.5" fill={C.blanco} stroke={C.linea} strokeWidth="0.9" />
-          <circle cx="-10" cy="25" r="7.8" fill={C.blanco} />
-          <circle cx="10" cy="25" r="7.8" fill={C.blanco} />
-          <circle cx="0" cy="19" r="9.6" fill={C.blanco} />
-          <rect x="-18" y="28" width="36" height="9.5" rx="2.5" fill={C.blanco} stroke={C.linea} strokeWidth="0.9" />
-          <rect x="-17" y="34.5" width="34" height="2.2" rx="1" fill={C.oro} />
+      {/* Cabeza con inclinación animada y gorro toque completo */}
+      <g style={en(0, 78)} className="gk-chef-cabeza">
+        {/* Gorro de chef esponjoso sombreado */}
+        <g transform="rotate(-6 0 42)">
+          <circle cx="-12" cy="26" r="9" fill={`url(#${uid}-toque)`} stroke="#C6D0E3" strokeWidth="0.9" />
+          <circle cx="12" cy="26" r="9" fill={`url(#${uid}-toque)`} stroke="#C6D0E3" strokeWidth="0.9" />
+          <circle cx="0" cy="20" r="11" fill={`url(#${uid}-toque)`} stroke="#C6D0E3" strokeWidth="0.9" />
+          <circle cx="-11" cy="27" r="8" fill="#FFFFFF" />
+          <circle cx="11" cy="27" r="8" fill="#FFFFFF" />
+          <circle cx="0" cy="21" r="10" fill="#FFFFFF" />
+          <rect x="-19" y="30" width="38" height="10" rx="3" fill={`url(#${uid}-toque)`} stroke="#C6D0E3" strokeWidth="0.9" />
+          <rect x="-18" y="36.5" width="36" height="2.4" rx="1.2" fill={`url(#${uid}-brass)`} />
         </g>
 
-        {/* Orejas doradas */}
-        <rect x="-28" y="49" width="5.5" height="14" rx="2.7" fill={C.oroOscuro} />
-        <rect x="22.5" y="49" width="5.5" height="14" rx="2.7" fill={C.oroOscuro} />
+        {/* Orejas de latón */}
+        <rect x="-29" y="51" width="6" height="15" rx="3" fill={`url(#${uid}-brass)`} />
+        <rect x="23" y="51" width="6" height="15" rx="3" fill={`url(#${uid}-brass)`} />
 
-        {/* Carcasa y visor */}
-        <rect x="-23" y="39" width="46" height="37" rx="12" fill={C.casco} stroke={C.oroOscuro} strokeWidth="1.4" />
-        <rect x="-18.5" y="43.5" width="37" height="28" rx="8.5" fill={C.visor} />
+        {/* Carcasa y visor binocular redondeado */}
+        <rect x="-24" y="42" width="48" height="38" rx="13" fill={`url(#${uid}-metal)`} stroke="#D6A526" strokeWidth="1.4" strokeOpacity="0.85" />
+        <rect x="-19.5" y="46.5" width="39" height="29" rx="9.5" fill={`url(#${uid}-visor)`} stroke="#D6A526" strokeWidth="0.9" strokeOpacity="0.4" />
+        {/* Brillo cristal en esquina superior del visor */}
+        <path d="M-15 51 Q-10 48 -4 49" stroke="#FFFFFF" strokeWidth="1.4" strokeLinecap="round" opacity="0.22" fill="none" />
 
-        {/* Ojos dorados expresivos */}
+        {/* Ojos expresivos brillantes */}
         <g style={centro} className="gk-chef-parpadeo">
           {feliz ? (
             <>
-              <path d="M-11 56 Q-7.5 51.5 -4 56" stroke={C.oro} strokeWidth="2.6" fill="none" strokeLinecap="round" />
-              <path d="M4 56 Q7.5 51.5 11 56" stroke={C.oro} strokeWidth="2.6" fill="none" strokeLinecap="round" />
+              <path d="M-11.5 59 Q-7.5 53.5 -3.5 59" stroke="#FFE694" strokeWidth="2.8" fill="none" strokeLinecap="round" />
+              <path d="M3.5 59 Q7.5 53.5 11.5 59" stroke="#FFE694" strokeWidth="2.8" fill="none" strokeLinecap="round" />
             </>
           ) : (
             <>
-              <circle cx="-7.5" cy="55.5" r="3.6" fill={C.oro} />
-              <circle cx="7.5" cy="55.5" r="3.6" fill={C.oro} />
-              <circle cx="-6.3" cy="54.2" r="1.1" fill="#FFFDF5" />
-              <circle cx="8.7" cy="54.2" r="1.1" fill="#FFFDF5" />
+              <ellipse cx="-7.8" cy="58.5" rx="3.9" ry="4.4" fill="#FFE694" />
+              <ellipse cx="7.8" cy="58.5" rx="3.9" ry="4.4" fill="#FFE694" />
+              <circle cx="-6.5" cy="56.8" r="1.3" fill="#FFFFFF" />
+              <circle cx="9.1" cy="56.8" r="1.3" fill="#FFFFFF" />
             </>
           )}
         </g>
-        <path d="M-6 63.5 Q0 67.5 6 63.5" stroke={C.oro} strokeWidth="2.1" fill="none" strokeLinecap="round" />
+        <path
+          d={feliz ? 'M-6.5 66 Q0 71 6.5 66' : 'M-5 67 Q0 70 5 67'}
+          stroke="#FFE694"
+          strokeWidth="2.1"
+          fill="none"
+          strokeLinecap="round"
+        />
       </g>
 
-      {/* Brazos mecánicos articulados según escena */}
+      {/* Brazos mecánicos articulados (hombros con bisagra dorada + pinza robótica) */}
       {escena === 'confirmado' && (
         <>
-          <path d="M-26 102 Q-38 118 -24 134" stroke={C.cascoMedio} strokeWidth="7" strokeLinecap="round" fill="none" />
-          <circle cx="-23" cy="135" r="4.5" fill={C.oro} />
-          <g style={en(26, 102)} className="gk-chef-saludo">
-            <path d="M26 102 Q48 96 50 74" stroke={C.cascoMedio} strokeWidth="7" strokeLinecap="round" fill="none" />
-            <rect x="46.5" y="54" width="6.5" height="13" rx="3.2" fill={C.oro} />
-            <circle cx="50" cy="70" r="6" fill={C.casco} stroke={C.oro} strokeWidth="1.6" />
+          <circle cx="-27" cy="107" r="4.2" fill={`url(#${uid}-brass)`} />
+          <path d="M-27 107 Q-40 122 -27 139" stroke="#363F54" strokeWidth="7" strokeLinecap="round" fill="none" />
+          <circle cx="-26" cy="140" r="4.6" fill="#1A1F2C" stroke="#FFDB65" strokeWidth="1.5" />
+
+          <circle cx="27" cy="107" r="4.2" fill={`url(#${uid}-brass)`} />
+          <g style={en(27, 107)} className="gk-chef-saludo">
+            <path d="M27 107 Q49 101 52 78" stroke="#363F54" strokeWidth="7" strokeLinecap="round" fill="none" />
+            <circle cx="52" cy="75" r="5.5" fill="#1A1F2C" stroke="#FFDB65" strokeWidth="1.6" />
+            <rect x="49" y="59" width="6" height="12" rx="3" fill={`url(#${uid}-brass)`} />
           </g>
         </>
       )}
 
       {escena === 'preparando' && (
         <>
-          {/* Brazo izquierdo robótico agitando la coctelera */}
-          <g style={en(-26, 102)} className="gk-chef-agitar">
-            <path d="M-26 102 Q-52 96 -54 70" stroke={C.cascoMedio} strokeWidth="7" strokeLinecap="round" fill="none" />
-            <rect x="-63" y="34" width="17" height="31" rx="4" fill="#C9D3E6" stroke="#8FA0BE" strokeWidth="1" />
-            <rect x="-60" y="27" width="11" height="8" rx="2" fill="#9FB0CC" />
-            <circle cx="-54" cy="67" r="5" fill={C.casco} stroke={C.oro} strokeWidth="1.5" />
+          {/* Brazo izquierdo robótico agitando la coctelera cromada */}
+          <circle cx="-27" cy="107" r="4.2" fill={`url(#${uid}-brass)`} />
+          <g style={en(-27, 107)} className="gk-chef-agitar">
+            <path d="M-27 107 Q-52 100 -54 74" stroke="#363F54" strokeWidth="7" strokeLinecap="round" fill="none" />
+            <rect x="-63" y="37" width="18" height="33" rx="4.5" fill={`url(#${uid}-shaker)`} stroke="#6E7D99" strokeWidth="1" />
+            <rect x="-60" y="29" width="12" height="9" rx="2.5" fill="#B5C3DA" stroke="#6E7D99" strokeWidth="0.9" />
+            <circle cx="-54" cy="71" r="5.5" fill="#1A1F2C" stroke="#FFDB65" strokeWidth="1.6" />
           </g>
-          {/* Brazo derecho robótico sosteniendo la sartén al fuego */}
-          <path d="M26 102 Q44 120 62 120" stroke={C.cascoMedio} strokeWidth="7" strokeLinecap="round" fill="none" />
-          <circle cx="62" cy="120" r="5" fill={C.casco} stroke={C.oro} strokeWidth="1.5" />
+
+          {/* Brazo derecho robótico salteando la sartén al ritmo del fuego */}
+          <circle cx="27" cy="107" r="4.2" fill={`url(#${uid}-brass)`} />
+          <g style={en(27, 107)} className="gk-chef-brazo-der">
+            <path d="M27 107 Q45 124 62 124" stroke="#363F54" strokeWidth="7" strokeLinecap="round" fill="none" />
+            <circle cx="62" cy="124" r="5.5" fill="#1A1F2C" stroke="#FFDB65" strokeWidth="1.6" />
+          </g>
         </>
       )}
 
       {escena === 'listo' && (
         <>
-          <path d="M-26 102 Q-38 118 -24 134" stroke={C.cascoMedio} strokeWidth="7" strokeLinecap="round" fill="none" />
-          <path d="M26 102 Q44 114 54 110" stroke={C.cascoMedio} strokeWidth="7" strokeLinecap="round" fill="none" />
-          <BolsaGestek x={48} y={98} />
-          <circle cx="54" cy="110" r="5" fill={C.casco} stroke={C.oro} strokeWidth="1.5" />
+          <circle cx="-27" cy="107" r="4.2" fill={`url(#${uid}-brass)`} />
+          <path d="M-27 107 Q-40 122 -27 139" stroke="#363F54" strokeWidth="7" strokeLinecap="round" fill="none" />
+
+          <circle cx="27" cy="107" r="4.2" fill={`url(#${uid}-brass)`} />
+          <path d="M27 107 Q44 118 56 114" stroke="#363F54" strokeWidth="7" strokeLinecap="round" fill="none" />
+          <BolsaGestek x={50} y={102} />
+          <circle cx="56" cy="114" r="5.5" fill="#1A1F2C" stroke="#FFDB65" strokeWidth="1.6" />
         </>
       )}
 
       {escena === 'entregado' && (
         <>
-          <path d="M-26 102 Q-46 84 -42 62" stroke={C.cascoMedio} strokeWidth="7" strokeLinecap="round" fill="none" />
-          <circle cx="-42" cy="60" r="5" fill={C.casco} stroke={C.oro} strokeWidth="1.5" />
-          <path d="M26 102 Q46 84 42 62" stroke={C.cascoMedio} strokeWidth="7" strokeLinecap="round" fill="none" />
-          <circle cx="42" cy="60" r="5" fill={C.casco} stroke={C.oro} strokeWidth="1.5" />
+          <circle cx="-27" cy="107" r="4.2" fill={`url(#${uid}-brass)`} />
+          <path d="M-27 107 Q-48 86 -43 63" stroke="#363F54" strokeWidth="7" strokeLinecap="round" fill="none" />
+          <circle cx="-43" cy="60" r="5.5" fill="#1A1F2C" stroke="#FFDB65" strokeWidth="1.6" />
+
+          <circle cx="27" cy="107" r="4.2" fill={`url(#${uid}-brass)`} />
+          <path d="M27 107 Q48 86 43 63" stroke="#363F54" strokeWidth="7" strokeLinecap="round" fill="none" />
+          <circle cx="43" cy="60" r="5.5" fill="#1A1F2C" stroke="#FFDB65" strokeWidth="1.6" />
         </>
       )}
     </g>
   );
 }
 
-function EscenaConfirmado() {
+function EscenaConfirmado({ uid }) {
   return (
     <g>
-      {/* Impresora sacando comanda */}
+      {/* Impresora térmica POS sacando comanda */}
       <g style={abajo} className="gk-chef-imprimir">
-        <rect x="206" y="80" width="30" height="38" fill="#FFFFFF" stroke={C.linea} />
-        <path d="M211 88 H226 M211 94 H231 M211 100 H228" stroke={C.metal} strokeWidth="2" strokeLinecap="round" />
+        <rect x="214" y="88" width="32" height="38" rx="2" fill="#FFFFFF" stroke="#CFD8E8" />
+        <path d="M220 96 H236 M220 102 H241 M220 108 H238" stroke="#7A869F" strokeWidth="2" strokeLinecap="round" />
       </g>
-      <rect x="195" y="118" width="52" height="24" rx="4" fill="#3A4258" />
-      <circle cx="238" cy="132" r="2.5" fill="#22C55E" />
-      {/* Visto bueno animado */}
-      <circle cx="294" cy="76" r="24" fill="none" stroke={C.verde} strokeWidth="2.8" style={centro} className="gk-chef-ondas" />
+      <rect x="202" y="124" width="56" height="27" rx="5" fill={`url(#${uid}-metal)`} stroke="#556078" strokeWidth="1.2" />
+      <rect x="210" y="128" width="40" height="3" rx="1.5" fill="#0F131C" />
+      <circle cx="247" cy="139" r="3" fill="#22C55E" />
+
+      {/* Visto bueno brillante con ondas */}
+      <circle cx="312" cy="82" r="25" fill="none" stroke="#22C55E" strokeWidth="2.8" style={centro} className="gk-chef-ondas" />
       <g style={centro} className="gk-chef-pop">
-        <circle cx="294" cy="76" r="24" fill={C.verde} />
-        <path d="M282 77 L290 85 L306 67" stroke="#FFFFFF" strokeWidth="6" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+        <circle cx="312" cy="82" r="24" fill="#16A34A" stroke="#FFDB65" strokeWidth="1.6" />
+        <path d="M300 83 L308 91 L324 73" stroke="#FFFFFF" strokeWidth="5.5" fill="none" strokeLinecap="round" strokeLinejoin="round" />
       </g>
-      <Estrella x={256} y={44} t={6} retraso={0} />
-      <Estrella x={332} y={42} t={8} retraso={0.5} />
+      <Estrella x={274} y={48} t={6} retraso={0} />
+      <Estrella x={348} y={44} t={7} retraso={0.5} />
     </g>
   );
 }
 
-/* Todo a la vez: plancha con llamas/carne volteando + vaso de bebida llenándose */
 function EscenaPreparando({ uid }) {
-  const llamas = [224, 236, 248];
+  const llamas = [234, 246, 258];
   return (
     <g>
-      {/* Fogón y sartén */}
-      <rect x="206" y="131" width="64" height="11" rx="3" fill="#2B3245" />
+      {/* Estufa / parrilla metálica */}
+      <rect x="216" y="139" width="66" height="12" rx="3.5" fill="#1F2534" stroke="#4D576E" strokeWidth="1.1" />
+      <circle cx="228" cy="145" r="2.2" fill="#FF8A3D" />
+      <circle cx="237" cy="145" r="2.2" fill="#FFDB65" />
+
+      {/* Llamas vivas tricolor */}
       {llamas.map((x, i) => (
         <g key={x} style={conRetraso(abajo, i * 0.12)} className="gk-chef-llama">
-          <path d={`M${x - 4} 131 Q${x - 5} 124 ${x} 118 Q${x + 5} 124 ${x + 4} 131 Z`} fill="#FF8A3D" />
-          <path d={`M${x - 2} 131 Q${x - 2.3} 126 ${x} 122.5 Q${x + 2.3} 126 ${x + 2} 131 Z`} fill={C.oro} />
+          <path d={`M${x - 4.5} 139 Q${x - 5.5} 130 ${x} 123 Q${x + 5.5} 130 ${x + 4.5} 139 Z`} fill="#FF6B35" />
+          <path d={`M${x - 2.4} 139 Q${x - 2.6} 133 ${x} 128 Q${x + 2.6} 133 ${x + 2.4} 139 Z`} fill="#FFDB65" />
         </g>
-      ))}
-      <g style={en(210, 120)} className="gk-chef-sarten">
-        <path d="M210 120 L226 118" stroke="#3A2A22" strokeWidth="5" strokeLinecap="round" />
-        <ellipse cx="238" cy="118" rx="26" ry="6.5" fill={C.cascoSombra} />
-        <g style={centro} className="gk-chef-voltear">
-          <ellipse cx="238" cy="112" rx="12" ry="4.2" fill="#7A4026" />
-          <ellipse cx="238" cy="111" rx="9.5" ry="2.2" fill="#9A5634" />
-        </g>
-      </g>
-      {llamas.map((x, i) => (
-        <path key={x} d={`M${x} 102 q-3.5 -5 0 -10 q3.5 -5 0 -10`} stroke="#FFFFFF" strokeWidth="2" strokeLinecap="round" fill="none" opacity="0.65" style={{ animationDelay: `${i * 0.7}s` }} className="gk-chef-vapor" />
       ))}
 
-      {/* Vaso de bebida fría llenándose al lado */}
-      <path d="M286 105 L312 105 L309 144 L289 144 Z" fill="#FFFFFF" opacity="0.14" />
+      {/* Sartén salteando comida */}
+      <g style={en(218, 124)} className="gk-chef-sarten">
+        <path d="M218 124 L234 122" stroke="#4A3428" strokeWidth="5.5" strokeLinecap="round" />
+        <ellipse cx="248" cy="123" rx="26" ry="6.8" fill="#141822" stroke="#4E5870" strokeWidth="1.2" />
+        <g style={centro} className="gk-chef-voltear">
+          <ellipse cx="248" cy="116" rx="12.5" ry="4.4" fill="#8C4828" />
+          <ellipse cx="248" cy="115" rx="9.5" ry="2.2" fill="#B5653B" />
+          <circle cx="244" cy="113" r="1.4" fill="#4ADE80" />
+          <circle cx="252" cy="114" r="1.4" fill="#FFDB65" />
+        </g>
+      </g>
+
+      {/* Vapor aromático */}
+      {llamas.map((x, i) => (
+        <path key={x} d={`M${x} 105 q-3.5 -5 0 -10 q3.5 -5 0 -10`} stroke="#FFFFFF" strokeWidth="2" strokeLinecap="round" fill="none" opacity="0.6" style={{ animationDelay: `${i * 0.7}s` }} className="gk-chef-vapor" />
+      ))}
+
+      {/* Vaso de bebida fría llenándose con burbujas */}
+      <path d="M306 112 L332 112 L329 152 L309 152 Z" fill="#FFFFFF" opacity="0.14" />
       <g clipPath={`url(#${uid}-vaso)`}>
         <g style={abajo} className="gk-chef-llenar">
-          <rect x="282" y="112" width="34" height="32" fill="#FF9F43" />
-          <rect x="282" y="112" width="34" height="3" fill="#FFC078" />
+          <rect x="302" y="118" width="34" height="35" fill="#FF9F43" />
+          <rect x="302" y="118" width="34" height="3.5" fill="#FFD194" />
         </g>
-        {[[295, 138, 0], [302, 134, 0.5], [298, 140, 1]].map(([x, y, s]) => (
-          <circle key={x} cx={x} cy={y} r="1.4" fill="#FFFFFF" style={{ animationDelay: `${s}s` }} className="gk-chef-burbuja" />
+        {[[315, 146, 0], [322, 141, 0.5], [318, 148, 1]].map(([x, y, s]) => (
+          <circle key={x} cx={x} cy={y} r="1.5" fill="#FFFFFF" style={{ animationDelay: `${s}s` }} className="gk-chef-burbuja" />
         ))}
       </g>
-      <path d="M306 94 L300 132" stroke="#E5484D" strokeWidth="2.6" strokeLinecap="round" />
-      <path d="M286 105 L312 105 L309 144 L289 144 Z" fill="none" stroke="#D6ECFF" strokeWidth="1.6" />
-      <circle cx="313" cy="106" r="6" fill="#FFE066" stroke={C.oroOscuro} strokeWidth="1.3" />
-      <Estrella x={80} y={40} t={5} retraso={0.2} />
-      <Estrella x={330} y={96} t={5} retraso={0.8} />
+      <path d="M326 100 L320 139" stroke="#F87171" strokeWidth="2.8" strokeLinecap="round" />
+      <path d="M306 112 L332 112 L329 152 L309 152 Z" fill="none" stroke="#DCEBFF" strokeWidth="1.6" />
+      <circle cx="333" cy="113" r="6" fill="#FFE066" stroke="#D6A526" strokeWidth="1.3" />
+
+      <Estrella x={92} y={44} t={5} retraso={0.2} />
+      <Estrella x={288} y={66} t={6} retraso={0.8} />
     </g>
   );
 }
 
-function EscenaListo() {
+function EscenaListo({ uid }) {
   return (
     <g>
-      <Campana x={290} />
+      {/* Globo ¡Listo! cómodo y totalmente visible dentro del encuadre */}
       <g style={centro} className="gk-chef-pop">
-        <rect x="196" y="28" width="96" height="32" rx="16" fill="#FFFFFF" stroke={C.linea} />
-        <path d="M206 56 L188 68 L218 58 Z" fill="#FFFFFF" />
-        <text x="244" y="49" textAnchor="middle" fontSize="14.5" fontWeight="800" fill="#141417">
-          ¡Listo!
+        <rect x="200" y="34" width="114" height="34" rx="17" fill="#141824" stroke="#FFDB65" strokeWidth="1.6" />
+        <text x="257" y="56" textAnchor="middle" fontSize="14.5" fontWeight="800" fill="#FFDB65" fontFamily="system-ui, sans-serif">
+          ¡Pedido listo!
         </text>
       </g>
+      {/* Campana de servicio dorada sonando */}
+      <g style={abajo} className="gk-chef-campana">
+        <path d="M266 150 A22 22 0 0 1 310 150 Z" fill={`url(#${uid}-brass)`} />
+        <rect x="262" y="148" width="52" height="5" rx="2.5" fill="#A67A16" />
+        <circle cx="288" cy="126" r="3.6" fill="#FFF1BD" />
+      </g>
+      <path d="M270 116 Q288 106 306 116" fill="none" stroke="#FFDB65" strokeWidth="2.4" strokeLinecap="round" style={centro} className="gk-chef-ondas" />
+      <Estrella x={338} y={84} t={6.5} retraso={0.3} />
     </g>
   );
 }
 
 function EscenaEntregado() {
-  const colores = [C.oro, '#22C55E', '#FF5D73', '#38BDF8', '#B388FF'];
-  const xs = [26, 56, 172, 200, 228, 256, 286, 316, 338, 86, 144, 272];
-  const ys = [14, 30, 12, 26, 16, 32, 10, 28, 18, 22, 34, 14];
+  const confeti = [
+    { x: 186, color: '#FFDB65', s: 0 },
+    { x: 222, color: '#39D38C', s: 0.45 },
+    { x: 256, color: '#60A5FA', s: 0.9 },
+    { x: 292, color: '#F472B6', s: 1.35 },
+    { x: 326, color: '#A78BFA', s: 1.8 },
+    { x: 352, color: '#FF8A3D', s: 2.2 },
+  ];
   return (
     <g>
-      <BolsaGestek x={218} y={101} />
+      <BolsaGestek x={244} y={102} />
       <g style={centro} className="gk-chef-pop">
-        <path d="M244 90 C232 80 228 72 234 66 C238 62 243 64 244 68 C245 64 250 62 254 66 C260 72 256 80 244 90 Z" fill="#FF5D73" />
+        <path d="M270 68 C270 60 256 60 256 70 C256 79 270 87 270 92 C270 87 284 79 284 70 C284 60 270 60 270 68 Z" fill="#FB7185" />
       </g>
-      <Estrella x={286} y={76} t={7} retraso={0.3} />
-      {xs.map((x, i) => (
+      {confeti.map((c) => (
         <rect
-          key={x}
-          x={x}
-          y={ys[i]}
-          width="5"
-          height="9"
-          rx="1.2"
-          fill={colores[i % colores.length]}
-          style={conRetraso(centro, (i * 0.19) % 2.5, 2.3 + (i % 3) * 0.3)}
+          key={c.x}
+          x={c.x}
+          y="16"
+          width="7.5"
+          height="5"
+          rx="1.5"
+          fill={c.color}
+          style={{ animationDelay: `${c.s}s` }}
           className="gk-chef-confeti"
         />
       ))}
+      <Estrella x={208} y={64} t={7} retraso={0.2} />
+      <Estrella x={324} y={76} t={6} retraso={0.7} />
     </g>
   );
 }
@@ -369,31 +481,23 @@ function EscenaEntregado() {
 function BolsaGestek({ x, y }) {
   return (
     <g transform={`translate(${x} ${y})`}>
-      <path d="M12 0 Q26 -15 40 0" stroke={C.oroOscuro} strokeWidth="3.8" fill="none" strokeLinecap="round" />
-      <path d="M4 0 H48 L52 42 H0 Z" fill={C.casco} stroke={C.oroOscuro} strokeWidth="1" />
-      <path d="M4 0 H48 L47.4 7 H4.6 Z" fill={C.oro} />
-      <circle cx="26" cy="24" r="8" fill={C.oro} fillOpacity="0.2" stroke={C.oro} strokeWidth="1.5" />
-      <path d="M22.5 24 L25 26.5 L30 21.5" stroke={C.oro} strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-    </g>
-  );
-}
-
-function Campana({ x }) {
-  return (
-    <g>
-      <g style={en(x, 110)} className="gk-chef-ondas">
-        <path d={`M${x - 15} 110 Q${x} 98 ${x + 15} 110`} stroke={C.oro} strokeWidth="2.4" fill="none" strokeLinecap="round" />
-      </g>
-      <g style={en(x, 139)} className="gk-chef-campana">
-        <circle cx={x} cy="119.5" r="3" fill={C.oroOscuro} />
-        <path d={`M${x - 14} 139 Q${x - 14} 122 ${x} 122 Q${x + 14} 122 ${x + 14} 139 Z`} fill={C.oro} />
-      </g>
-      <rect x={x - 18} y="138" width="36" height="5" rx="2" fill={C.oroOscuro} />
+      <path d="M14 4 A12 12 0 0 1 38 4" fill="none" stroke="#E0B12B" strokeWidth="3.6" strokeLinecap="round" />
+      <rect y="4" width="52" height="46" rx="7" fill="#181D2B" stroke="#E0B12B" strokeWidth="1.5" />
+      <rect y="4" width="52" height="7" rx="3" fill="#2A3144" />
+      <LogoPequeno x={14} y={18} size={24} fill="#FFDB65" />
     </g>
   );
 }
 
 function Estrella({ x, y, t, retraso }) {
-  const d = `M${x} ${y - t} Q${x + t * 0.18} ${y - t * 0.18} ${x + t} ${y} Q${x + t * 0.18} ${y + t * 0.18} ${x} ${y + t} Q${x - t * 0.18} ${y + t * 0.18} ${x - t} ${y} Q${x - t * 0.18} ${y - t * 0.18} ${x} ${y - t} Z`;
-  return <path d={d} fill={C.oro} style={conRetraso(centro, retraso)} className="gk-chef-brillo" />;
+  return (
+    <g transform={`translate(${x} ${y})`}>
+      <path
+        d={`M0 ${-t} L${t * 0.28} ${-t * 0.28} L${t} 0 L${t * 0.28} ${t * 0.28} L0 ${t} L${-t * 0.28} ${t * 0.28} L${-t} 0 L${-t * 0.28} ${-t * 0.28} Z`}
+        fill="#FFDB65"
+        style={conRetraso(centro, retraso)}
+        className="gk-chef-brillo"
+      />
+    </g>
+  );
 }
