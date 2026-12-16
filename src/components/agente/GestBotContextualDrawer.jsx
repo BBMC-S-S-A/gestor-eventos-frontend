@@ -13,7 +13,6 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useLocation } from 'react-router-dom';
 import Acompanante from './Acompanante.jsx';
-import Criatura from './Criatura.jsx';
 import { agenteApi } from '../../api/agente.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
@@ -369,7 +368,7 @@ export default function GestBotContextualDrawer() {
               const f = e.dataTransfer?.files?.[0];
               if (f) procesarArchivo(f);
             }}
-            className={`relative z-10 h-full w-[460px] max-w-[95vw] bg-surface/95 dark:bg-[#181920]/95 backdrop-blur-2xl border-l border-border-2 shadow-2xl flex flex-col ${
+            className={`relative z-10 h-full w-[460px] max-w-[95vw] bg-surface text-text-1 backdrop-blur-2xl border-l border-border-2 shadow-2xl flex flex-col ${
               faseDrawer === 'cerrando' ? 'gk-drawer-push-out' : 'gk-drawer-pull-in'
             } ${arrastrando ? 'ring-4 ring-inset ring-[#FFDB65]' : ''}`}
           >
@@ -388,23 +387,18 @@ export default function GestBotContextualDrawer() {
               </div>
             )}
 
-            {/* Cabecera contextual */}
-            <div className="px-5 py-3.5 border-b border-border flex items-center justify-between gap-3">
-              <div className="flex items-center gap-3 min-w-0">
-                <div className="shrink-0 -my-1">
-                  <Criatura size={42} mood={enviando || leyendoArchivo ? 'thinking' : 'happy'} sinAura />
+            {/* Cabecera contextual limpia (GestBot vive abajo en su escritorio) */}
+            <div className="px-5 py-3.5 border-b border-border flex items-center justify-between gap-3 bg-surface">
+              <div className="min-w-0">
+                <div className="flex items-center gap-2">
+                  <h2 className="gk-display text-[20px] text-text-1 font-semibold leading-tight">GestBot</h2>
+                  <span className="text-[11.5px] font-semibold px-2 py-0.5 rounded-full bg-[#FFF3CE] text-[#715912] dark:bg-[#FFDB65]/20 dark:text-[#FFE48A]">
+                    IA Contextual
+                  </span>
                 </div>
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2">
-                    <h2 className="gk-display text-[20px] text-text-1 font-semibold leading-tight">GestBot</h2>
-                    <span className="text-[11.5px] font-semibold px-2 py-0.5 rounded-full bg-[#FFF3CE] text-[#715912] dark:bg-[#FFDB65]/20 dark:text-[#FFE48A]">
-                      IA Contextual
-                    </span>
-                  </div>
-                  <p className="text-[13px] text-text-2 truncate mt-0.5">
-                    Detectado: <strong className="text-text-1">{ctxActual.etiqueta}</strong>
-                  </p>
-                </div>
+                <p className="text-[13px] text-text-2 truncate mt-0.5">
+                  Detectado: <strong className="text-text-1">{ctxActual.etiqueta}</strong>
+                </p>
               </div>
 
               <div className="flex items-center gap-1.5 shrink-0">
@@ -589,7 +583,7 @@ export default function GestBotContextualDrawer() {
             </form>
 
             {/* Escritorio de GestBot con lámpara interactiva instalado en la base del panel */}
-            <div className="border-t border-border bg-surface-2/55 dark:bg-[#11131A]/85 px-4 pt-1 pb-2 overflow-hidden">
+            <div className="border-t border-border bg-surface-2/75 px-4 pt-1 pb-2 overflow-hidden">
               <div className="gk-desk-settle flex items-end justify-between gap-2">
                 <div className="min-w-0 pb-3 pl-1 hidden sm:block">
                   <span className="inline-flex items-center gap-1.5 text-[11.5px] font-bold uppercase tracking-wider text-primary">
@@ -646,24 +640,6 @@ function GestBotCabezaCircular({ agarrando, onAbrir }) {
       )}
 
       <div className="relative">
-        {/* Mano mecánica saliendo hacia el borde derecho para enganchar y jalar el panel */}
-        {agarrando && (
-          <svg
-            width="54"
-            height="34"
-            viewBox="0 0 54 34"
-            fill="none"
-            aria-hidden="true"
-            className="pointer-events-none absolute -right-7 top-1/2 -translate-y-1/2 z-20 gk-bot-arm-reach"
-          >
-            <path d="M4 17 H34" stroke="#2A303E" strokeWidth="9" strokeLinecap="round" />
-            <path d="M4 17 H34" stroke="#E0B642" strokeWidth="1.5" strokeLinecap="round" strokeOpacity="0.7" />
-            <rect x="29" y="6" width="18" height="22" rx="7" fill="#1F2430" stroke="#FFDB65" strokeWidth="1.8" />
-            <path d="M36 11 H45 M36 17 H46 M36 23 H45" stroke="#FFDB65" strokeWidth="2.2" strokeLinecap="round" />
-            <circle cx="48" cy="17" r="4" fill="#FFDB65" fillOpacity="0.45" />
-          </svg>
-        )}
-
         <button
           ref={btnRef}
           type="button"
@@ -672,57 +648,92 @@ function GestBotCabezaCircular({ agarrando, onAbrir }) {
           onPointerLeave={() => setHover(false)}
           aria-label="Abrir GestBot IA"
           title="Abrir GestBot IA"
-          className={`relative w-[66px] h-[66px] rounded-full p-0 border-2 border-[#D6A526]/70 bg-gradient-to-br from-[#2B3140] via-[#1C202B] to-[#11131A] shadow-[0_12px_30px_rgba(0,0,0,0.38),0_0_0_4px_rgba(255,219,101,0.16)] hover:shadow-[0_14px_34px_rgba(255,219,101,0.32),0_0_0_5px_rgba(255,219,101,0.28)] transition-all duration-200 hover:scale-105 active:scale-95 flex items-center justify-center cursor-pointer ${
+          className={`relative w-[74px] h-[74px] rounded-full p-0 overflow-visible border-2 border-[#D6A526]/75 bg-gradient-to-br from-[#2B3140] via-[#1C202B] to-[#11131A] shadow-[0_12px_30px_rgba(0,0,0,0.38),0_0_0_4px_rgba(255,219,101,0.16)] hover:shadow-[0_14px_34px_rgba(255,219,101,0.32),0_0_0_5px_rgba(255,219,101,0.28)] transition-all duration-200 hover:scale-105 active:scale-95 flex items-center justify-center cursor-pointer ${
             agarrando ? 'gk-bot-head-lean' : 'gk-bot-head-pop'
           }`}
         >
-          <svg viewBox="0 0 88 88" width="60" height="60" aria-hidden="true">
-            <defs>
-              <linearGradient id="gbh-shell" x1="0" y1="0" x2="0.4" y2="1">
-                <stop offset="0%" stopColor="#41495A" />
-                <stop offset="55%" stopColor="#252B37" />
-                <stop offset="100%" stopColor="#13171F" />
-              </linearGradient>
-              <linearGradient id="gbh-brass" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#FFF0B8" />
-                <stop offset="100%" stopColor="#B8891E" />
-              </linearGradient>
-              <radialGradient id="gbh-visor" cx="50%" cy="38%" r="76%">
-                <stop offset="0%" stopColor="#3B2F13" />
-                <stop offset="68%" stopColor="#161308" />
-                <stop offset="100%" stopColor="#080A0D" />
-              </radialGradient>
-            </defs>
+          {/* Cuerpo completo de GestBot dentro del círculo */}
+          <span className="w-full h-full rounded-full overflow-hidden flex items-end justify-center">
+            <svg viewBox="0 0 96 96" width="70" height="70" aria-hidden="true">
+              <defs>
+                <linearGradient id="gbh-shell" x1="0" y1="0" x2="0.4" y2="1">
+                  <stop offset="0%" stopColor="#41495A" />
+                  <stop offset="55%" stopColor="#252B37" />
+                  <stop offset="100%" stopColor="#13171F" />
+                </linearGradient>
+                <linearGradient id="gbh-brass" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#FFF0B8" />
+                  <stop offset="100%" stopColor="#B8891E" />
+                </linearGradient>
+                <radialGradient id="gbh-visor" cx="50%" cy="38%" r="76%">
+                  <stop offset="0%" stopColor="#3B2F13" />
+                  <stop offset="68%" stopColor="#161308" />
+                  <stop offset="100%" stopColor="#080A0D" />
+                </radialGradient>
+              </defs>
 
-            {/* Antena luminosa */}
-            <path d="M44 19 Q45 13 43 10" stroke="#7A8396" strokeWidth="2.6" fill="none" strokeLinecap="round" />
-            <circle cx="43" cy="8.5" r="4" fill="#FFDB65" />
+              {/* Antena luminosa */}
+              <path d="M48 16 Q49 10 47 7" stroke="#7A8396" strokeWidth="2.4" fill="none" strokeLinecap="round" />
+              <circle cx="47" cy="6" r="3.6" fill="#FFDB65" />
 
-            {/* Orejas de latón */}
-            <rect x="7" y="36" width="8.5" height="18" rx="4.2" fill="url(#gbh-brass)" />
-            <rect x="72.5" y="36" width="8.5" height="18" rx="4.2" fill="url(#gbh-brass)" />
+              {/* Hombros y cuerpo mecánico de GestBot */}
+              <rect x="24" y="61" width="48" height="32" rx="16" fill="url(#gbh-shell)" stroke="#D6A526" strokeWidth="1.4" strokeOpacity="0.6" />
+              <rect x="35" y="69" width="26" height="14" rx="5" fill="#111520" stroke="#D6A526" strokeWidth="1" strokeOpacity="0.5" />
+              <circle cx="48" cy="76" r="3.5" fill="#FFDB65" fillOpacity="0.85" />
+              {/* Brazo izquierdo apoyado */}
+              <path d="M26 70 Q17 77 20 88" stroke="#2D3443" strokeWidth="7.5" strokeLinecap="round" fill="none" />
+              {/* Brazo derecho (cuando no está agarrando, descansando; al hacer clic sale la mano desde el hombro) */}
+              {!agarrando && (
+                <path d="M70 70 Q79 77 76 88" stroke="#2D3443" strokeWidth="7.5" strokeLinecap="round" fill="none" />
+              )}
 
-            {/* Cabeza */}
-            <rect x="14" y="20" width="60" height="50" rx="21" fill="url(#gbh-shell)" stroke="#D6A526" strokeWidth="1.4" strokeOpacity="0.6" />
+              {/* Cuello */}
+              <rect x="42" y="55" width="12" height="8" rx="3" fill="#181C26" />
 
-            {/* Visor */}
-            <rect x="21" y="28" width="46" height="34" rx="15" fill="url(#gbh-visor)" stroke="#D6A526" strokeWidth="1.2" strokeOpacity="0.4" />
+              {/* Orejas de latón */}
+              <rect x="13" y="30" width="7.5" height="15" rx="3.7" fill="url(#gbh-brass)" />
+              <rect x="75.5" y="30" width="7.5" height="15" rx="3.7" fill="url(#gbh-brass)" />
 
-            {/* Ojos con mirada reactiva al cursor + sonrisa cálida */}
-            <g transform={`translate(${mirada.x.toFixed(2)}, ${mirada.y.toFixed(2)})`}>
-              <ellipse cx="35.5" cy="42.5" rx="4.3" ry={agarrando ? 5.2 : 4.8} fill="#FFE694" />
-              <ellipse cx="52.5" cy="42.5" rx="4.3" ry={agarrando ? 5.2 : 4.8} fill="#FFE694" />
-              <circle cx="34.2" cy="40.6" r="1.4" fill="#FFFFFF" opacity="0.85" />
-              <circle cx="51.2" cy="40.6" r="1.4" fill="#FFFFFF" opacity="0.85" />
-              <path
-                d={hover || agarrando ? 'M37 52 Q44 57.5 51 52' : 'M38.5 52.5 Q44 55.8 49.5 52.5'}
-                fill="none"
-                stroke="#FFE694"
-                strokeWidth="2.2"
-                strokeLinecap="round"
-              />
-            </g>
-          </svg>
+              {/* Cabeza */}
+              <rect x="19" y="16" width="58" height="42" rx="18" fill="url(#gbh-shell)" stroke="#D6A526" strokeWidth="1.4" strokeOpacity="0.65" />
+
+              {/* Visor */}
+              <rect x="25.5" y="22.5" width="45" height="29" rx="13" fill="url(#gbh-visor)" stroke="#D6A526" strokeWidth="1.1" strokeOpacity="0.45" />
+
+              {/* Ojos con mirada reactiva al cursor + sonrisa cálida */}
+              <g transform={`translate(${mirada.x.toFixed(2)}, ${mirada.y.toFixed(2)})`}>
+                <ellipse cx="39.5" cy="35" rx="3.9" ry={agarrando ? 4.8 : 4.4} fill="#FFE694" />
+                <ellipse cx="56.5" cy="35" rx="3.9" ry={agarrando ? 4.8 : 4.4} fill="#FFE694" />
+                <circle cx="38.3" cy="33.3" r="1.3" fill="#FFFFFF" opacity="0.85" />
+                <circle cx="55.3" cy="33.3" r="1.3" fill="#FFFFFF" opacity="0.85" />
+                <path
+                  d={hover || agarrando ? 'M41 43.5 Q48 48.5 55 43.5' : 'M42.5 44 Q48 47 53.5 44'}
+                  fill="none"
+                  stroke="#FFE694"
+                  strokeWidth="2.1"
+                  strokeLinecap="round"
+                />
+              </g>
+            </svg>
+          </span>
+
+          {/* Mano mecánica que sale desde el hombro adentro del círculo hacia la derecha para jalar el panel */}
+          {agarrando && (
+            <svg
+              width="64"
+              height="36"
+              viewBox="0 0 64 36"
+              fill="none"
+              aria-hidden="true"
+              className="pointer-events-none absolute left-[46px] bottom-[10px] z-20 gk-bot-arm-reach"
+            >
+              <path d="M2 18 H40" stroke="#2A303E" strokeWidth="9" strokeLinecap="round" />
+              <path d="M2 18 H40" stroke="#E0B642" strokeWidth="1.6" strokeLinecap="round" strokeOpacity="0.75" />
+              <rect x="35" y="7" width="20" height="22" rx="7.5" fill="#1F2430" stroke="#FFDB65" strokeWidth="1.9" />
+              <path d="M43 12 H53 M43 18 H54 M43 24 H53" stroke="#FFDB65" strokeWidth="2.2" strokeLinecap="round" />
+              <circle cx="57" cy="18" r="4" fill="#FFDB65" fillOpacity="0.45" />
+            </svg>
+          )}
         </button>
       </div>
     </div>
