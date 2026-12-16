@@ -372,7 +372,12 @@ export default function GestBotContextualDrawer() {
 
   const esMarcaBlanca = (/^\/(app\/)?explorar\/[^/]+/.test(pathname) && !/^\/(app\/)?explorar\/?$/.test(pathname))
     || pathname.startsWith('/mi-ticket/');
-  const ocultarEscritorio = esMarcaBlanca || OCULTAR_ESCRITORIO_EN.some((pref) => pathname.startsWith(pref));
+  const esRutaPublicaLanding = ['/', '/como-funciona', '/producto', '/casos', '/precios', '/explorar', '/cotizar', '/faq', '/privacidad', '/terminos'].some(
+    (r) => pathname === r || (r !== '/' && pathname.startsWith(`${r}/`)),
+  );
+  /* En la landing pública o sin sesión, GestBot no está activo para evitar consumo de tokens;
+     solo se muestra como demostración visual en la portada. */
+  const ocultarEscritorio = !token || esRutaPublicaLanding || esMarcaBlanca || OCULTAR_ESCRITORIO_EN.some((pref) => pathname.startsWith(pref));
 
   return (
     <>

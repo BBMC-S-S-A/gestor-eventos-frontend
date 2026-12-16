@@ -8,7 +8,6 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { useLocation, Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useTheme } from '../../context/ThemeContext.jsx';
-import { useDesignStyle, DESIGN_PRESETS } from '../../context/DesignStyleContext.jsx';
 import { useI18n } from '../../context/I18nContext.jsx';
 import GestekMark from './GestekMark.jsx';
 import { notificacionesApi } from '../../api/notificaciones.js';
@@ -101,11 +100,9 @@ export default function TopBar({ onMenu, eventoContexto = null, perspectivaActua
   const { pathname } = useLocation();
   const { usuario, logout } = useAuth();
   const { theme, toggle: toggleTheme } = useTheme();
-  const { design, applyPreset, openStyleModal } = useDesignStyle();
   const { t, lang, setLang } = useI18n();
   const navigate = useNavigate();
 
-  const styleMenu = useHoverDropdown();
   const roleMenu = useHoverDropdown();
   const notifMenu = useHoverDropdown();
   const accountMenu = useHoverDropdown();
@@ -199,10 +196,6 @@ export default function TopBar({ onMenu, eventoContexto = null, perspectivaActua
     .join('')
     .toUpperCase() || 'DL';
 
-  const presetActivo = DESIGN_PRESETS.find(
-    (p) => p.font === design.font && p.material === design.material,
-  )?.nombre || 'Estilo';
-
   return (
     <header className="sticky top-0 z-40 h-[66px] px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3 bg-bg/90 backdrop-blur-xl border-b border-transparent">
       {/* Izquierda: menú móvil + miga de pan */}
@@ -252,67 +245,6 @@ export default function TopBar({ onMenu, eventoContexto = null, perspectivaActua
           <span>Buscar</span>
           <kbd className="text-[11.5px] font-mono bg-surface-2 px-1.5 py-0.5 rounded-md border border-border">Ctrl K</kbd>
         </button>
-
-        {/* Estilo: Cristal A / Ranura / Editorial — se despliega al pasar el cursor */}
-        <div ref={styleMenu.boxRef} className="relative" {...styleMenu.hoverProps}>
-          <button
-            type="button"
-            onClick={openStyleModal}
-            data-testid="topbar-estilo-btn"
-            aria-expanded={styleMenu.open}
-            className="inline-flex items-center gap-2 h-10 px-4 rounded-full bg-surface/95 backdrop-blur-md border border-border text-[14.5px] font-semibold text-text-1 gk-hover-pill"
-          >
-            <SlidersIcon className="w-4 h-4 text-text-2" />
-            <span className="hidden sm:inline">{presetActivo}</span>
-            <ChevronDownIcon className={`hidden sm:block w-3.5 h-3.5 text-text-2 transition-transform duration-200 ${styleMenu.open ? 'rotate-180' : ''}`} />
-          </button>
-
-          {styleMenu.open && (
-            <div className="absolute right-0 pt-2 z-50">
-              <div className="cristal-glass gk-drop-panel w-[276px] rounded-[22px] p-2">
-                <p className="px-3 py-1.5 text-[12px] font-bold uppercase tracking-[0.1em] text-text-2">
-                  Estilo visual en vivo
-                </p>
-                <div className="space-y-1">
-                  {DESIGN_PRESETS.map((p) => {
-                    const activo = design.font === p.font && design.material === p.material;
-                    return (
-                      <button
-                        key={p.id}
-                        type="button"
-                        onClick={() => { applyPreset(p.id); styleMenu.cerrarAhora(); }}
-                        className={`w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-[14px] text-left transition-colors ${
-                          activo
-                            ? 'bg-[#FFF3CE] text-[#141417] dark:bg-[#FFDB65]/20 dark:text-[#FFE99E] ring-1 ring-[#D6A526]/40'
-                            : 'hover:bg-black/5 dark:hover:bg-white/10 text-text-1'
-                        }`}
-                      >
-                        <span className="min-w-0">
-                          <strong className={`block text-[14.5px] font-semibold leading-tight ${activo ? 'text-[#141417] dark:text-[#FFE99E]' : 'text-text-1'}`}>
-                            {p.id} · {p.nombre}
-                          </strong>
-                          <small className={`block text-[12.5px] truncate ${activo ? 'text-[#524628] dark:text-[#E6D49A]' : 'text-text-2'}`}>
-                            {p.tipografiaLabel}
-                          </small>
-                        </span>
-                        {activo && <CheckIcon className="w-4 h-4 text-[#845C08] dark:text-[#FFDB65] shrink-0" />}
-                      </button>
-                    );
-                  })}
-                </div>
-                <div className="pt-1.5 mt-1.5 border-t border-border">
-                  <button
-                    type="button"
-                    onClick={() => { styleMenu.cerrarAhora(); openStyleModal(); }}
-                    className="w-full px-3 py-2 rounded-[13px] text-[14px] font-semibold text-primary hover:bg-primary/10 transition-colors text-left"
-                  >
-                    Combinar tipografía y botones
-                  </button>
-                </div>
-              </div>
-            </div>
-          )}
-        </div>
 
         {/* Selector de perspectiva en cristal (CU04) — se despliega suavemente al pasar el cursor */}
         <div ref={roleMenu.boxRef} className="relative" data-testid="topbar-perspectiva" {...roleMenu.hoverProps}>
@@ -492,12 +424,6 @@ export default function TopBar({ onMenu, eventoContexto = null, perspectivaActua
                     Mi cadena 3D
                   </MenuItem>
                   <MenuItem
-                    icon={<SlidersIcon className="w-4 h-4" />}
-                    onClick={() => { accountMenu.cerrarAhora(); openStyleModal(); }}
-                  >
-                    Estilos visuales
-                  </MenuItem>
-                  <MenuItem
                     icon={<SupportIcon className="w-4 h-4" />}
                     onClick={abrirSoporte}
                   >
@@ -584,9 +510,6 @@ function MenuIcon({ className }) {
 }
 function SearchIcon({ className }) {
   return <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}><circle cx="11" cy="11" r="7" /><path strokeLinecap="round" d="M20 20l-3.5-3.5" /></svg>;
-}
-function SlidersIcon({ className }) {
-  return <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round"><path d="M3 7h7m4 0h7M3 17h11m4 0h3" /><circle cx="12" cy="7" r="2.2" /><circle cx="16" cy="17" r="2.2" /></svg>;
 }
 function ChevronDownIcon({ className }) {
   return <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M6 9l6 6 6-6" /></svg>;

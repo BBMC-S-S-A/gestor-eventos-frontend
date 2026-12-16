@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import logoG from '../../assets/logo-g.svg';
 import { useI18n } from '../../context/I18nContext.jsx';
-import { useDesignStyle } from '../../context/DesignStyleContext.jsx';
 
 /* Las etiquetas se guardan en español: son las claves del diccionario, y
    t() las traduce en el render. */
@@ -17,7 +16,6 @@ const NAV_LINKS = [
 
 export default function PublicNavbar() {
   const { t } = useI18n();
-  const { openStyleModal } = useDesignStyle();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [spinKey, setSpinKey] = useState(0);
@@ -37,7 +35,7 @@ export default function PublicNavbar() {
   return (
     <header className="fixed top-0 inset-x-0 z-50 px-3 sm:px-6 pt-3 sm:pt-4">
       <nav
-        className={`mx-auto max-w-7xl flex items-center justify-between gap-3 rounded-full pl-3 pr-2 py-2.5
+        className={`mx-auto max-w-[1440px] flex items-center justify-between gap-3 rounded-full pl-3 pr-2 py-2.5
           transition-all duration-300 ${scrolled
             ? 'bg-surface/85 backdrop-blur-xl border border-border-2 shadow-card'
             : 'bg-surface/60 backdrop-blur-md border border-border'}`}
@@ -80,32 +78,20 @@ export default function PublicNavbar() {
           ))}
         </ul>
 
-        {/* Right side: estilo + auth */}
+        {/* Right side: auth */}
         <div className="hidden md:flex items-center gap-2 flex-shrink-0">
-          <button
-            type="button"
-            onClick={openStyleModal}
-            data-testid="public-estilo-btn"
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-border bg-surface/80 text-sm font-medium text-text-1 hover:bg-surface-2 transition-colors"
-            title="Cambiar entre Cristal, Ranura y Editorial"
-          >
-            <svg className="w-4 h-4 text-text-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round">
-              <path d="M3 7h7m4 0h7M3 17h11m4 0h3" /><circle cx="12" cy="7" r="2.2" /><circle cx="16" cy="17" r="2.2" />
-            </svg>
-            Estilo
-          </button>
-          <Link to="/login" className="whitespace-nowrap px-3 py-2.5 text-sm xl:text-base text-text-2 hover:text-text-1 transition-colors rounded-full">
+          <Link to="/login" className="whitespace-nowrap px-3.5 py-2.5 text-[15px] text-text-2 hover:text-text-1 transition-colors rounded-full">
             {t('Iniciar sesión')}
           </Link>
           <Link
             to="/register"
-            className="hidden 2xl:inline-flex whitespace-nowrap px-4 py-2.5 text-base font-medium text-text-1 border border-border-2 hover:bg-surface-2 rounded-full transition-colors"
+            className="hidden xl:inline-flex whitespace-nowrap px-4 py-2.5 text-[15px] font-medium text-text-1 border border-border-2 hover:bg-surface-2 rounded-full transition-colors"
           >
             {t('Empieza gratis')}
           </Link>
           <Link
             to="/cotizar"
-            className="gk-btn gk-btn-primary !min-h-[40px] !py-2 !px-4 xl:!px-5 !text-sm xl:!text-base"
+            className="gk-btn gk-btn-primary !min-h-[42px] !py-2 !px-5 !text-[15px]"
           >
             {t('Cotiza tu evento')}
           </Link>

@@ -8,11 +8,11 @@
 
 import { createContext, useContext, useEffect, useState, useCallback } from 'react';
 
-const STORAGE_KEY = 'gestek-design-style-v1';
+const STORAGE_KEY = 'gestek-design-style-v2';
 
 export const DESIGN_DEFAULTS = Object.freeze({
-  font: 'system',
-  material: 'glass',
+  font: 'tech',
+  material: 'slot',
   motion: 'slide',
 });
 
