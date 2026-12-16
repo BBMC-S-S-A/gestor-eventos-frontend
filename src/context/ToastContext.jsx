@@ -1,4 +1,5 @@
 import { createContext, useContext, useState, useCallback } from 'react';
+import GestekEstadoAnimado from '../components/ui/GestekEstadoAnimado.jsx';
 
 const ToastContext = createContext(null);
 
@@ -72,39 +73,18 @@ const TONE = {
   },
 };
 
-function ToastIcon({ type }) {
-  if (type === 'success') {
-    return (
-      <span className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 gk-pop-ring ${TONE.success.ring}`}>
-        <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round">
-          <path className="gk-check-path" d="M5 13l4 4L19 7" />
-        </svg>
-      </span>
-    );
-  }
-  if (type === 'error') {
-    return (
-      <span className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 gk-pop-ring ${TONE.error.ring}`}>
-        <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round">
-          <path d="M15 9l-6 6M9 9l6 6" />
-        </svg>
-      </span>
-    );
-  }
-  if (type === 'warning') {
-    return (
-      <span className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 gk-pop-ring ${TONE.warning.ring}`}>
-        <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round">
-          <path d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
-        </svg>
-      </span>
-    );
-  }
+function ToastIcon({ type, estado }) {
+  const mapa = {
+    success: 'hecho',
+    error: 'fallo',
+    warning: 'alerta',
+    info: 'conectando',
+  };
+  const estadoFinal = estado || mapa[type] || 'conectando';
+  const ring = TONE[type]?.ring || TONE.info.ring;
   return (
-    <span className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 gk-pop-ring ${TONE.info.ring}`}>
-      <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.1} strokeLinecap="round" strokeLinejoin="round">
-        <path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8z" />
-      </svg>
+    <span className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 gk-pop-ring ${ring}`}>
+      <GestekEstadoAnimado estado={estadoFinal} size={30} />
     </span>
   );
 }
@@ -121,11 +101,11 @@ function ToastItem({ toast, dismiss }) {
     <div
       role={toast.type === 'error' ? 'alert' : 'status'}
       className={`pointer-events-auto relative overflow-hidden flex items-start gap-3 px-4 py-3.5 rounded-[20px]
-        bg-surface/95 dark:bg-[#1E1F26]/95 backdrop-blur-2xl border border-border-2
+        bg-surface/95 backdrop-blur-2xl border border-border-2
         shadow-[0_14px_38px_rgba(17,17,26,0.16)] dark:shadow-[0_16px_42px_rgba(0,0,0,0.55)]
         text-text-1 ${animCls}`}
     >
-      <ToastIcon type={toast.type} />
+      <ToastIcon type={toast.type} estado={toast.estado} />
       <div className="flex-1 min-w-0 pt-0.5">
         <p className="text-[12px] font-bold uppercase tracking-wider text-text-3 leading-none mb-1">
           {tone.label}

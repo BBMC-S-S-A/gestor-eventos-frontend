@@ -132,7 +132,17 @@ export default function GestBotContextualDrawer() {
     [pathname, search],
   );
 
-  const [faseDrawer, setFaseDrawer] = useState('cerrado'); // cerrado | agarrando | arrastrando | abierto | cerrando
+  const [faseDrawer, setFaseDrawer] = useState('cerrado'); // cerrado | agarrando | arrastrando | retrayendo | abierto | cerrando
+  const [fijado, setFijado] = useState(() => {
+    try { return localStorage.getItem('gestek-gestbot-pinned') === '1'; } catch { return false; }
+  });
+  const toggleFijado = () => {
+    setFijado((v) => {
+      const next = !v;
+      try { localStorage.setItem('gestek-gestbot-pinned', next ? '1' : '0'); } catch { /* noop */ }
+      return next;
+    });
+  };
   const [overrideCtx, setOverrideCtx] = useState(null); // { contexto, ticketId, ticketNombre, seccion }
   const [mensajes, setMensajes] = useState([]);
   const [entrada, setEntrada] = useState('');
@@ -153,16 +163,18 @@ export default function GestBotContextualDrawer() {
   useEffect(() => () => limpiarAnimTimers(), []);
 
   const abrirConAnimacion = () => {
-    if (faseDrawer === 'abierto' || faseDrawer === 'arrastrando' || faseDrawer === 'agarrando') return;
+    if (faseDrawer === 'abierto' || faseDrawer === 'arrastrando' || faseDrawer === 'agarrando' || faseDrawer === 'retrayendo') return;
     limpiarAnimTimers();
     const reducido = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     if (reducido) {
       setFaseDrawer('abierto');
       return;
     }
+    /* Secuencia estilo Luffy: brazo derecho sale en zigzag (260ms) -> jala la barra (440ms) -> regresa en zigzag (320ms) -> abierto */
     setFaseDrawer('agarrando');
-    animTimersRef.current.push(setTimeout(() => setFaseDrawer('arrastrando'), 220));
-    animTimersRef.current.push(setTimeout(() => setFaseDrawer('abierto'), 700));
+    animTimersRef.current.push(setTimeout(() => setFaseDrawer('arrastrando'), 260));
+    animTimersRef.current.push(setTimeout(() => setFaseDrawer('retrayendo'), 700));
+    animTimersRef.current.push(setTimeout(() => setFaseDrawer('abierto'), 1020));
   };
 
   const cerrarConAnimacion = () => {
@@ -177,7 +189,7 @@ export default function GestBotContextualDrawer() {
     animTimersRef.current.push(setTimeout(() => setFaseDrawer('cerrado'), 260));
   };
 
-  const drawerVisible = faseDrawer === 'arrastrando' || faseDrawer === 'abierto' || faseDrawer === 'cerrando';
+  const drawerVisible = faseDrawer === 'arrastrando' || faseDrawer === 'retrayendo' || faseDrawer === 'abierto' || faseDrawer === 'cerrando';
 
   const ctxActual = useMemo(() => {
     if (!overrideCtx) return contextoBase;
@@ -343,21 +355,23 @@ export default function GestBotContextualDrawer() {
         />
       )}
 
-      {/* Drawer lateral contextual arrastrado por la mano de GestBot; al abrir, GestBot se instala en su escritorio abajo */}
+      {/* Drawer lateral contextual arrastrado por el brazo zigzag de GestBot; soporta modo fijado para navegar libremente */}
       {drawerVisible && typeof document !== 'undefined' && createPortal(
         <div
-          className="fixed inset-0 z-[10010] flex justify-end"
+          className={`fixed inset-0 z-[10010] flex justify-end ${fijado ? 'pointer-events-none' : ''}`}
           role="dialog"
-          aria-modal="true"
+          aria-modal={!fijado}
           aria-label="GestBot asistente contextual"
           data-testid="gestbot-contextual-drawer"
         >
-          <div
-            className={`absolute inset-0 bg-[#111218]/35 backdrop-blur-[2px] transition-opacity duration-300 ${
-              faseDrawer === 'cerrando' ? 'opacity-0' : 'opacity-100'
-            }`}
-            onClick={cerrarConAnimacion}
-          />
+          {!fijado && (
+            <div
+              className={`absolute inset-0 bg-[#111218]/35 backdrop-blur-[2px] transition-opacity duration-300 ${
+                faseDrawer === 'cerrando' ? 'opacity-0' : 'opacity-100'
+              }`}
+              onClick={cerrarConAnimacion}
+            />
+          )}
 
           <aside
             onDragOver={(e) => { e.preventDefault(); setArrastrando(true); }}
@@ -368,21 +382,38 @@ export default function GestBotContextualDrawer() {
               const f = e.dataTransfer?.files?.[0];
               if (f) procesarArchivo(f);
             }}
-            className={`relative z-10 h-full w-[460px] max-w-[95vw] bg-surface text-text-1 backdrop-blur-2xl border-l border-border-2 shadow-2xl flex flex-col ${
+            className={`pointer-events-auto relative z-10 h-full w-[450px] max-w-[95vw] bg-surface text-text-1 backdrop-blur-2xl border-l border-border-2 shadow-2xl flex flex-col ${
               faseDrawer === 'cerrando' ? 'gk-drawer-push-out' : 'gk-drawer-pull-in'
             } ${arrastrando ? 'ring-4 ring-inset ring-[#FFDB65]' : ''}`}
           >
-            {/* Mano mecánica de GestBot sujetando el borde izquierdo del panel durante el arrastre */}
-            {faseDrawer === 'arrastrando' && (
+            {/* Brazo elástico en zigzag estilo Luffy jalando la barra y retrayéndose hacia GestBot */}
+            {(faseDrawer === 'arrastrando' || faseDrawer === 'retrayendo') && (
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute -left-[46px] bottom-[96px] z-30 gk-grip-release"
+                className="pointer-events-none absolute -left-[86px] bottom-[88px] z-30"
               >
-                <svg width="56" height="44" viewBox="0 0 56 44" fill="none">
-                  <path d="M4 22 H34" stroke="#2B313F" strokeWidth="11" strokeLinecap="round" />
-                  <path d="M4 22 H34" stroke="#E0B642" strokeWidth="1.6" strokeLinecap="round" strokeOpacity="0.65" />
-                  <rect x="28" y="8" width="22" height="28" rx="9" fill="#232935" stroke="#FFDB65" strokeWidth="2" />
-                  <path d="M36 14 H48 M36 22 H49 M36 30 H47" stroke="#FFDB65" strokeWidth="2.4" strokeLinecap="round" />
+                <svg width="96" height="48" viewBox="0 0 96 48" fill="none">
+                  <path
+                    d="M4 24 Q14 8 24 24 T44 24 T64 24 L80 24"
+                    stroke="#2B313F"
+                    strokeWidth="9"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className={faseDrawer === 'retrayendo' ? 'gk-luffy-path-retract' : 'gk-luffy-path-extend'}
+                  />
+                  <path
+                    d="M4 24 Q14 8 24 24 T44 24 T64 24 L80 24"
+                    stroke="#FFDB65"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeOpacity="0.85"
+                    className={faseDrawer === 'retrayendo' ? 'gk-luffy-path-retract' : 'gk-luffy-path-extend'}
+                  />
+                  <g className={faseDrawer === 'retrayendo' ? 'gk-luffy-fist-back' : 'gk-luffy-fist-shoot'}>
+                    <rect x="70" y="10" width="22" height="28" rx="9" fill="#232935" stroke="#FFDB65" strokeWidth="2" />
+                    <path d="M78 16 H89 M78 24 H90 M78 32 H88" stroke="#FFDB65" strokeWidth="2.3" strokeLinecap="round" />
+                  </g>
                 </svg>
               </div>
             )}
@@ -402,14 +433,27 @@ export default function GestBotContextualDrawer() {
               </div>
 
               <div className="flex items-center gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  onClick={toggleFijado}
+                  aria-pressed={fijado}
+                  title={fijado ? 'Soltar barra lateral' : 'Mantener barra fija mientras navegas'}
+                  className={`px-3 py-1.5 rounded-full text-[12.5px] font-semibold transition-colors ${
+                    fijado
+                      ? 'bg-[#FFDB65] text-[#141417]'
+                      : 'bg-surface-2 hover:bg-surface-3 text-text-1'
+                  }`}
+                >
+                  {fijado ? 'Fijada' : 'Fijar'}
+                </button>
                 {token && (
                   <Link
                     to="/gestbot"
                     onClick={cerrarConAnimacion}
                     title="Abrir vista completa y conexiones MCP"
-                    className="px-3 py-1.5 rounded-full bg-surface-2 hover:bg-surface-3 text-[13px] font-semibold text-text-1 transition-colors"
+                    className="px-3 py-1.5 rounded-full bg-surface-2 hover:bg-surface-3 text-[12.5px] font-semibold text-text-1 transition-colors"
                   >
-                    Pantalla completa
+                    Ampliar
                   </Link>
                 )}
                 <button
@@ -676,16 +720,20 @@ function GestBotCabezaCircular({ agarrando, onAbrir }) {
               <path d="M48 16 Q49 10 47 7" stroke="#7A8396" strokeWidth="2.4" fill="none" strokeLinecap="round" />
               <circle cx="47" cy="6" r="3.6" fill="#FFDB65" />
 
-              {/* Hombros y cuerpo mecánico de GestBot */}
-              <rect x="24" y="61" width="48" height="32" rx="16" fill="url(#gbh-shell)" stroke="#D6A526" strokeWidth="1.4" strokeOpacity="0.6" />
-              <rect x="35" y="69" width="26" height="14" rx="5" fill="#111520" stroke="#D6A526" strokeWidth="1" strokeOpacity="0.5" />
-              <circle cx="48" cy="76" r="3.5" fill="#FFDB65" fillOpacity="0.85" />
-              {/* Brazo izquierdo apoyado */}
-              <path d="M26 70 Q17 77 20 88" stroke="#2D3443" strokeWidth="7.5" strokeLinecap="round" fill="none" />
-              {/* Brazo derecho (cuando no está agarrando, descansando; al hacer clic sale la mano desde el hombro) */}
+              {/* Hombros y torso mecánico de GestBot con el logo en X de Gestek en el pecho */}
+              <rect x="24" y="61" width="48" height="32" rx="16" fill="url(#gbh-shell)" stroke="#D6A526" strokeWidth="1.4" strokeOpacity="0.65" />
+              <rect x="35" y="67" width="26" height="19" rx="6" fill="#0F131C" stroke="#D6A526" strokeWidth="1.1" strokeOpacity="0.55" />
+              {/* Emblema en X de los dos eslabones Gestek en el pecho */}
+              <g transform="translate(48 76.5)">
+                <rect x="-8" y="-3.2" width="16" height="6.4" rx="3.2" transform="rotate(45)" fill="none" stroke="#FFDB65" strokeWidth="2.1" />
+                <rect x="-8" y="-3.2" width="16" height="6.4" rx="3.2" transform="rotate(-45)" fill="none" stroke="#FFF0B8" strokeWidth="1.9" />
+              </g>
+              {/* Brazo derecho del personaje (lado opuesto al borde derecho): en reposo apoya; al hacer clic se estira en zigzag hacia el borde */}
               {!agarrando && (
-                <path d="M70 70 Q79 77 76 88" stroke="#2D3443" strokeWidth="7.5" strokeLinecap="round" fill="none" />
+                <path d="M26 70 Q17 77 20 88" stroke="#2D3443" strokeWidth="7.5" strokeLinecap="round" fill="none" />
               )}
+              {/* Brazo izquierdo apoyado junto al borde */}
+              <path d="M70 70 Q79 77 76 88" stroke="#2D3443" strokeWidth="7.5" strokeLinecap="round" fill="none" />
 
               {/* Cuello */}
               <rect x="42" y="55" width="12" height="8" rx="3" fill="#181C26" />
@@ -717,21 +765,38 @@ function GestBotCabezaCircular({ agarrando, onAbrir }) {
             </svg>
           </span>
 
-          {/* Mano mecánica que sale desde el hombro adentro del círculo hacia la derecha para jalar el panel */}
+          {/* Brazo derecho (opuesto al borde) que cruza y sale en zigzag estilo Luffy desde adentro del círculo */}
           {agarrando && (
             <svg
-              width="64"
-              height="36"
-              viewBox="0 0 64 36"
+              width="104"
+              height="48"
+              viewBox="0 0 104 48"
               fill="none"
               aria-hidden="true"
-              className="pointer-events-none absolute left-[46px] bottom-[10px] z-20 gk-bot-arm-reach"
+              className="pointer-events-none absolute left-[18px] bottom-[4px] z-20 overflow-visible"
             >
-              <path d="M2 18 H40" stroke="#2A303E" strokeWidth="9" strokeLinecap="round" />
-              <path d="M2 18 H40" stroke="#E0B642" strokeWidth="1.6" strokeLinecap="round" strokeOpacity="0.75" />
-              <rect x="35" y="7" width="20" height="22" rx="7.5" fill="#1F2430" stroke="#FFDB65" strokeWidth="1.9" />
-              <path d="M43 12 H53 M43 18 H54 M43 24 H53" stroke="#FFDB65" strokeWidth="2.2" strokeLinecap="round" />
-              <circle cx="57" cy="18" r="4" fill="#FFDB65" fillOpacity="0.45" />
+              <path
+                d="M4 26 Q14 8 24 24 T44 24 T64 24 T82 22"
+                stroke="#2A303E"
+                strokeWidth="8.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="gk-luffy-path-extend"
+              />
+              <path
+                d="M4 26 Q14 8 24 24 T44 24 T64 24 T82 22"
+                stroke="#FFDB65"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeOpacity="0.85"
+                className="gk-luffy-path-extend"
+              />
+              <g className="gk-luffy-fist-shoot">
+                <rect x="76" y="10" width="21" height="24" rx="8" fill="#1F2430" stroke="#FFDB65" strokeWidth="1.9" />
+                <path d="M84 15 H94 M84 22 H95 M84 29 H94" stroke="#FFDB65" strokeWidth="2.2" strokeLinecap="round" />
+                <circle cx="99" cy="22" r="4" fill="#FFDB65" fillOpacity="0.45" />
+              </g>
             </svg>
           )}
         </button>
