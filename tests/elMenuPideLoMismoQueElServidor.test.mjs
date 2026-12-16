@@ -48,7 +48,8 @@ const LO_QUE_PIDE_EL_SERVIDOR = {
   emails     : ['editar_pagina_publica', 'editar_evento'],         // PERMS_EDITAR
   /* Lista de asistentes unifica Clientes + Cortesías y lista de espera (PreviosSection). */
   clientes   : ['ver_clientes', 'editar_evento', 'gestionar_clientes', 'gestionar_padron'],
-  vacantes   : ['editar_evento', 'gestionar_vacantes'],             // PERMS_VACANTES
+  /* Equipo y vacantes unifica Equipo + Vacantes (PERMS_VACANTES). */
+  equipo     : ['gestionar_roles', 'invitar_staff', 'remover_miembros', 'editar_evento', 'gestionar_vacantes'],
   /* Los TRES permisos que dan algo dentro: `checkin` abre la etiquetadora (que
      no guarda nada), y `editar_evento` o `gestionar_acreditacion` los dos
      disenadores, que guardan en `page_json`. Con `ver_clientes` la pestana se
@@ -99,9 +100,7 @@ test('lo que es del dueño se marca como tal, no con un permiso cualquiera', () 
   /* `__solo_owner__` lo entiende `puedeVer` y deja pasar también al co-dueño
      (`*`). Poner ahí un permiso normal abriría ajustes o integraciones a un
      rol del equipo sin que nadie lo decidiera. */
-  for (const id of ['integraciones', 'automatizaciones']) {
-    assert.deepEqual(permDe(id), ['__solo_owner__']);
-  }
+  assert.match(SRC, /id:\s*'configuracion'[\s\S]*?id:\s*'general'[^}]*perm:\s*'__solo_owner__'/);
 });
 
 /* ── Y quién vigila a la lista de arriba ──────────────────────────────────
@@ -147,6 +146,7 @@ const COMPUESTAS = {
   aforo       : 'checkin se comprueba a mano en routes/clientes.js',
   clientes    : 'varias rutas con permisos distintos de lectura y escritura',
   promociones : 'exige() en línea, sin constante',
+  equipo      : 'fusiona Equipo y roles + Vacantes (PERMS_VACANTES) en una sola pestaña',
   acreditacion: 'tres pantallas dentro: etiquetadora (checkin) y dos diseñadores (editar_evento o gestionar_acreditacion)',
 };
 

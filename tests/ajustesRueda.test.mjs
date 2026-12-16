@@ -81,7 +81,7 @@ test('el interruptor de la rueda está fuera de la pestaña de la rueda', () => 
      sólo sabría apagarla. */
   const ws = leer('src/pages/events/workspace/EventWorkspace.jsx');
   assert.match(ws, /function RuedaDelEvento\(/);
-  assert.match(ws, /case 'configuracion\/general'\s*:\s*return <ConfigGeneral evento=\{evento\} reload=\{reload\} \/>;/);
+  assert.match(ws, /case 'configuracion\/general'\s*:\s*return <ConfiguracionConsolidadaSection[\s\S]*?<ConfigGeneral evento=\{evento\} reload=\{reload\} \/>/);
   assert.match(ws, /<RuedaDelEvento evento=\{evento\} reload=\{reload\} \/>/);
 });
 

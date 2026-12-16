@@ -3,6 +3,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { operacionApi } from '../../api/operacion.js';
+import { faseEApi } from '../../api/faseE.js';
 import { useToast } from '../../context/ToastContext.jsx';
 import GLoader from '../../components/ui/GLoader.jsx';
 import { descargarCsv } from '../../lib/exportarCsv.js';
@@ -13,9 +14,14 @@ export default function OperacionStaffSection({ evento }) {
   const [suministros, setSuministros] = useState([]);
   const [cierre, setCierre] = useState(null);
 
-  const [activoForm, setActivoForm] = useState({ serial: '', nombre: '', categoria: 'Radio', sector: '' });
+  const [activoForm, setActivoForm] = useState({ serial: '', nombre: '', categoria: 'Portátil', sector: '' });
   const [custodioPorId, setCustodioPorId] = useState({});
+  const [tokenEnroladoPorId, setTokenEnroladoPorId] = useState({});
+  const [latidosPorActivo, setLatidosPorActivo] = useState({});
   const [sumForm, setSumForm] = useState({ nombre: '', sector: '', cantidad_total: '', unidad: 'almuerzos' });
+  const [loteExtraPorId, setLoteExtraPorId] = useState({});
+  const [receptorPorId, setReceptorPorId] = useState({});
+  const [entregasPorSum, setEntregasPorSum] = useState({});
 
   const cargar = useCallback(async () => {
     try {
@@ -95,6 +101,124 @@ export default function OperacionStaffSection({ evento }) {
       success(`Entrega de ${cantidad} registrada.`);
     } catch (err) {
       error(err?.response?.data?.error || 'No se pudo registrar la entrega.');
+    }
+  };
+
+  const sumarLoteEntrante = async (suministroId) => {
+    const cantidad = Number(loteExtraPorId[suministroId] || 0);
+    if (!cantidad || cantidad < 1) { error('Indica cuántas unidades ingresaron.'); return; }
+    try {
+      await faseEApi.ingresarLoteSuministro(evento.id, suministroId, { cantidad, nota: 'Lote recibido por staff logístico' });
+      setLoteExtraPorId((m) => ({ ...m, [suministroId]: '' }));
+      await cargar();
+      success(`Se sumaron ${cantidad} unidades al lote.`);
+    } catch (err) {
+      error(err?.response?.data?.error || 'No se pudo registrar el lote entrante.');
+    }
+  };
+
+  const entregarNominal = async (suministroId) => {
+    const rec = receptorPorId[suministroId] || {};
+    const nombre = String(rec.nombre || '').trim();
+    const qr = String(rec.qr || '').trim().toUpperCase();
+    if (!nombre && !qr) { error('Escribe el nombre o escanea el código QR de quien recibe.'); return; }
+    try {
+      await faseEApi.registrarEntregaNominal(evento.id, suministroId, {
+        receptor_nombre: nombre || qr,
+        receptor_codigo_qr: qr || null,
+        cantidad: 1,
+        evitar_duplicado: true,
+      });
+      setReceptorPorId((m) => ({ ...m, [suministroId]: { nombre: '', qr: '' } }));
+      await cargar();
+      const lista = await faseEApi.listarEntregasSuministro(evento.id, suministroId).catch(() => { /* sin historial */ return { entregas: [] }; });
+      setEntregasPorSum((m) => ({ ...m, [suministroId]: lista.entregas || [] }));
+      success(`Entrega nominal registrada para ${nombre || qr}.`);
+    } catch (err) {
+      error(err?.response?.data?.error || 'No se pudo registrar la entrega nominal.');
+    }
+  };
+
+  const verEntregas = async (suministroId) => {
+    if (entregasPorSum[suministroId]) {
+      setEntregasPorSum((m) => { const next = { ...m }; delete next[suministroId]; return next; });
+      return;
+    }
+    try {
+      const lista = await faseEApi.listarEntregasSuministro(evento.id, suministroId);
+      setEntregasPorSum((m) => ({ ...m, [suministroId]: lista.entregas || [] }));
+    } catch (err) {
+      error(err?.response?.data?.error || 'No se pudo cargar el detalle de entregas.');
+    }
+  };
+
+  const enrolarEquipo = async (activoId) => {
+    try {
+      const resp = await faseEApi.enrolarActivo(evento.id, activoId, { gps_opt_in: true });
+      if (resp?.device_token) {
+        setTokenEnroladoPorId((m) => ({ ...m, [activoId]: resp.device_token }));
+      }
+      await cargar();
+      success('Equipo enrolado en Gestek. Guarda el token en el dispositivo para enviar latidos.');
+    } catch (err) {
+      error(err?.response?.data?.error || 'No se pudo enrolar el equipo.');
+    }
+  };
+
+  const enviarLatidoPrueba = async (activoId) => {
+    const devToken = tokenEnroladoPorId[activoId];
+    if (!devToken) { error('Enrola el equipo primero para emitir su token de dispositivo.'); return; }
+    try {
+      let coords = {};
+      if (navigator?.geolocation) {
+        coords = await new Promise((resolve) => {
+          navigator.geolocation.getCurrentPosition(
+            (pos) => resolve({
+              lat: Number(pos.coords.latitude.toFixed(6)),
+              lng: Number(pos.coords.longitude.toFixed(6)),
+              precision_m: Math.round(pos.coords.accuracy || 20),
+            }),
+            () => resolve({}),
+            { timeout: 3500 },
+          );
+        });
+      }
+      await faseEApi.enviarLatidoCustodia(devToken, {
+        ...coords,
+        gps_opt_in: Boolean(coords.lat),
+        bateria_pct: 90,
+      });
+      await cargar();
+      success('Latido IP y GPS opt-in registrado.');
+    } catch (err) {
+      error(err?.response?.data?.error || 'No se pudo enviar el latido del equipo.');
+    }
+  };
+
+  const verLatidosEquipo = async (activoId) => {
+    if (latidosPorActivo[activoId]) {
+      setLatidosPorActivo((m) => { const next = { ...m }; delete next[activoId]; return next; });
+      return;
+    }
+    try {
+      const resp = await faseEApi.listarLatidosActivo(evento.id, activoId, 15);
+      setLatidosPorActivo((m) => ({ ...m, [activoId]: resp?.latidos || [] }));
+    } catch (err) {
+      error(err?.response?.data?.error || 'No se pudo consultar el historial de latidos.');
+    }
+  };
+
+  const alternarBloqueoRemoto = async (activo) => {
+    const bloquear = !activo.bloqueado_remoto;
+    try {
+      await faseEApi.bloquearActivoRemoto(evento.id, activo.id, {
+        bloqueado: bloquear,
+        motivo: bloquear ? 'Bloqueo preventivo desde administración' : null,
+      });
+      await cargar();
+      success(bloquear ? `Equipo ${activo.serial} bloqueado remotamente.` : `Equipo ${activo.serial} desbloqueado.`);
+    } catch (err) {
+      error(err?.response?.data?.error || 'No se pudo actualizar el bloqueo remoto.');
     }
   };
 
@@ -233,6 +357,72 @@ export default function OperacionStaffSection({ evento }) {
                     </button>
                   </div>
                 )}
+
+                {/* Custodia electrónica: enrolamiento Gestek, latido IP/GPS opt-in y bloqueo remoto */}
+                <div className="pt-2 border-t border-border/60 flex flex-wrap items-center justify-between gap-2 text-[12px]">
+                  <div className="text-text-2 space-x-2">
+                    <span className={`inline-block rounded-full px-2 py-0.5 font-semibold ${
+                      a.bloqueado_remoto
+                        ? 'bg-danger/15 text-danger'
+                        : a.enrolado
+                          ? 'bg-success/15 text-success'
+                          : 'bg-surface-2 text-text-3'
+                    }`}>
+                      {a.bloqueado_remoto ? 'Bloqueado remoto' : a.enrolado ? 'Enrolado Gestek' : 'Sin enrolar'}
+                    </span>
+                    {a.ultima_ip && <span>IP {a.ultima_ip}</span>}
+                    {a.ultima_lat != null && a.ultima_lng != null && (
+                      <span>GPS {Number(a.ultima_lat).toFixed(4)}, {Number(a.ultima_lng).toFixed(4)}</span>
+                    )}
+                    {a.ultimo_nivel_bateria != null && <span>Bat. {a.ultimo_nivel_bateria}%</span>}
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {!a.enrolado ? (
+                      <button type="button" onClick={() => enrolarEquipo(a.id)} className="rounded-xl border border-border bg-surface-2 hover:bg-surface-3 px-2.5 py-1 font-semibold text-text-1">
+                        Enrolar equipo
+                      </button>
+                    ) : (
+                      <>
+                        {tokenEnroladoPorId[a.id] && (
+                          <button type="button" onClick={() => enviarLatidoPrueba(a.id)} className="rounded-xl border border-border bg-surface-2 hover:bg-surface-3 px-2.5 py-1 font-semibold text-text-1">
+                            Enviar latido
+                          </button>
+                        )}
+                        <button type="button" onClick={() => verLatidosEquipo(a.id)} className="rounded-xl border border-border bg-surface-2 hover:bg-surface-3 px-2.5 py-1 font-semibold text-text-1">
+                          {latidosPorActivo[a.id] ? 'Ocultar latidos' : 'Ver latidos'}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => alternarBloqueoRemoto(a)}
+                          className={`rounded-xl px-2.5 py-1 font-semibold ${
+                            a.bloqueado_remoto
+                              ? 'bg-success text-white'
+                              : 'border border-danger/45 bg-danger/10 text-danger hover:bg-danger/20'
+                          }`}
+                        >
+                          {a.bloqueado_remoto ? 'Desbloquear' : 'Bloquear remoto'}
+                        </button>
+                      </>
+                    )}
+                  </div>
+                </div>
+                {tokenEnroladoPorId[a.id] && (
+                  <p className="rounded-xl bg-surface-2 px-3 py-1.5 text-[11.5px] font-mono text-text-2 break-all">
+                    Token dispositivo: {tokenEnroladoPorId[a.id]}
+                  </p>
+                )}
+                {Array.isArray(latidosPorActivo[a.id]) && (
+                  <div className="rounded-xl bg-surface-2/60 p-2.5 space-y-1 max-h-32 overflow-y-auto text-[11.5px]">
+                    {latidosPorActivo[a.id].length === 0 ? (
+                      <p className="text-text-3">Sin latidos registrados para este dispositivo.</p>
+                    ) : latidosPorActivo[a.id].map((lat) => (
+                      <div key={lat.id} className="flex items-center justify-between gap-2 text-text-2">
+                        <span className="font-mono">{lat.ip || 'IP local'}{lat.lat != null ? ` · ${Number(lat.lat).toFixed(4)}, ${Number(lat.lng).toFixed(4)}` : ''}</span>
+                        <span>{lat.bateria_pct != null ? `${lat.bateria_pct}% · ` : ''}{new Date(lat.created_at).toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' })}</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             ))}
           </div>
@@ -300,6 +490,59 @@ export default function OperacionStaffSection({ evento }) {
                   </div>
                   <div className="h-2 w-full rounded-full bg-surface-2 overflow-hidden">
                     <div className="h-full bg-[#14644E] transition-all" style={{ width: `${pct}%` }} />
+                  </div>
+
+                  {/* Recepción de nuevo lote + entrega nominal delegada al Staff logístico */}
+                  <div className="pt-2 border-t border-border/60 space-y-2">
+                    <div className="flex flex-wrap gap-2 items-center">
+                      <input
+                        type="number"
+                        min="1"
+                        value={loteExtraPorId[s.id] || ''}
+                        onChange={(e) => setLoteExtraPorId((m) => ({ ...m, [s.id]: e.target.value }))}
+                        placeholder="Ingresar lote (+und)"
+                        className="cristal-field w-40 border border-border-1 bg-surface px-2.5 py-1 text-[12.5px]"
+                      />
+                      <button type="button" onClick={() => sumarLoteEntrante(s.id)} className="rounded-xl border border-border bg-surface-2 hover:bg-surface-3 px-2.5 py-1 text-[12px] font-semibold text-text-1">
+                        Sumar lote
+                      </button>
+                      <button type="button" onClick={() => verEntregas(s.id)} className="ml-auto text-[12px] font-semibold text-primary hover:underline">
+                        {entregasPorSum[s.id] ? 'Ocultar entregas' : 'Ver entregas nominales'}
+                      </button>
+                    </div>
+
+                    {restantes > 0 && (
+                      <div className="grid grid-cols-1 sm:grid-cols-[1fr_130px_auto] gap-2">
+                        <input
+                          value={receptorPorId[s.id]?.nombre || ''}
+                          onChange={(e) => setReceptorPorId((m) => ({ ...m, [s.id]: { ...(m[s.id] || {}), nombre: e.target.value } }))}
+                          placeholder="Entregar a (nombre)"
+                          className="cristal-field border border-border-1 bg-surface px-2.5 py-1 text-[12.5px]"
+                        />
+                        <input
+                          value={receptorPorId[s.id]?.qr || ''}
+                          onChange={(e) => setReceptorPorId((m) => ({ ...m, [s.id]: { ...(m[s.id] || {}), qr: e.target.value } }))}
+                          placeholder="QR opcional"
+                          className="cristal-field border border-border-1 bg-surface px-2.5 py-1 font-mono text-[12.5px]"
+                        />
+                        <button type="button" onClick={() => entregarNominal(s.id)} className="rounded-xl bg-[#14644E] text-white px-3 py-1 text-[12px] font-semibold">
+                          Entregar 1
+                        </button>
+                      </div>
+                    )}
+
+                    {Array.isArray(entregasPorSum[s.id]) && (
+                      <div className="rounded-xl bg-surface-2/60 p-2.5 space-y-1 max-h-36 overflow-y-auto text-[12px]">
+                        {entregasPorSum[s.id].length === 0 ? (
+                          <p className="text-text-3">Sin entregas nominales registradas en este lote.</p>
+                        ) : entregasPorSum[s.id].map((en) => (
+                          <div key={en.id} className="flex items-center justify-between gap-2">
+                            <span className="font-medium text-text-1">{en.receptor_nombre}</span>
+                            <span className="font-mono text-text-3">{en.receptor_codigo_qr || ''} · x{en.cantidad}</span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 </div>
               );

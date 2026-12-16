@@ -118,27 +118,27 @@
   - [x] Mostrar historial auditable y conteo por operador en Gestión de ingreso
 
 ## Fase E · Zona 6 Scrumban vivo, Almuerzos, Custodia de equipos y GestBot Docs
-- [ ] [Fase E] Fusionar Equipo y roles con Vacantes en Equipo y vacantes mostrando métricas por operador !alta @2027-01-23 #fase-e #zona-6 #frontend
-  - [ ] Integrar tabla de roles, invitaciones y vacantes en una sola pantalla operativa
-  - [ ] Visualizar escaneos, entregas y productividad acumulada por operador
-- [ ] [Fase E] Evolucionar Tareas y solicitudes a Scrumban vivo con comandos /modulo clickeables y menciones @persona y @rol !urgente @2027-01-25 #fase-e #zona-6 #frontend
-  - [ ] Implementar autocompletado y navegación directa al pulsar comandos /modulo
-  - [ ] Añadir selector interactivo de menciones @persona y @rol con notificación visual
-- [ ] [Fase E] Añadir hilo de comentarios dentro de cada tarea y botón Reportar novedad conectado a Chats y anuncios !alta @2027-01-26 #fase-e #zona-6 #frontend
-  - [ ] Incorporar conversación cronológica por tarjeta dentro del panel de tarea
-  - [ ] Conectar botón Reportar novedad para publicar alertas en Mensajes del equipo
-- [ ] [Fase E] Delegar control de lotes ingresados y entregas nominales de almuerzos y suministros al Staff logístico !alta @2027-01-27 #fase-e #zona-6 #frontend
-  - [ ] Construir vista de recepción de lotes e inventario rápido para Staff logístico
-  - [ ] Registrar entrega nominal de almuerzos y suministros por QR o búsqueda de persona
-- [ ] [Fase E] Añadir custodia de computadores, celulares y equipos con enrolamiento Gestek, latido IP y GPS opt-in y bloqueo remoto !alta @2027-01-29 #fase-e #zona-6 #frontend
-  - [ ] Crear flujo de enrolamiento y asignación de equipos prestados al staff
-  - [ ] Mostrar estado de último latido IP/GPS opt-in y acción de bloqueo remoto
-- [ ] [Fase E] Guardar automáticamente en Documentos (almacenamiento cPanel) cada PDF entregado a GestBot !alta @2027-01-30 #fase-e #zona-6 #frontend
-  - [ ] Persistir cada PDF cargado en GestBot dentro de la biblioteca Documentos del evento
-  - [ ] Listar documentos archivados con metadatos de origen y descarga directa desde cPanel
-- [ ] [Fase E] Fusionar Chats y Anuncios en Mensajes y consolidar General, Automatizaciones e Integraciones en Configuración !media @2027-01-31 #fase-e #zona-6 #frontend
-  - [ ] Unificar canales de chat interno y anuncios generales en la pestaña Mensajes
-  - [ ] Agrupar ajustes generales, automatizaciones e integraciones en Configuración
+- [x] [Fase E] Fusionar Equipo y roles con Vacantes en Equipo y vacantes mostrando métricas por operador !alta @2027-01-23 #fase-e #zona-6 #frontend
+  - [x] Integrar tabla de roles, invitaciones y vacantes en una sola pantalla operativa
+  - [x] Visualizar escaneos, entregas y productividad acumulada por operador
+- [x] [Fase E] Evolucionar Tareas y solicitudes a Scrumban vivo con comandos /modulo clickeables y menciones @persona y @rol !urgente @2027-01-25 #fase-e #zona-6 #frontend
+  - [x] Implementar autocompletado y navegación directa al pulsar comandos /modulo
+  - [x] Añadir selector interactivo de menciones @persona y @rol con notificación visual
+- [x] [Fase E] Añadir hilo de comentarios dentro de cada tarea y botón Reportar novedad conectado a Chats y anuncios !alta @2027-01-26 #fase-e #zona-6 #frontend
+  - [x] Incorporar conversación cronológica por tarjeta dentro del panel de tarea
+  - [x] Conectar botón Reportar novedad para publicar alertas en Mensajes del equipo
+- [x] [Fase E] Delegar control de lotes ingresados y entregas nominales de almuerzos y suministros al Staff logístico !alta @2027-01-27 #fase-e #zona-6 #frontend
+  - [x] Construir vista de recepción de lotes e inventario rápido para Staff logístico
+  - [x] Registrar entrega nominal de almuerzos y suministros por QR o búsqueda de persona
+- [x] [Fase E] Añadir custodia de computadores, celulares y equipos con enrolamiento Gestek, latido IP y GPS opt-in y bloqueo remoto !alta @2027-01-29 #fase-e #zona-6 #frontend
+  - [x] Crear flujo de enrolamiento y asignación de equipos prestados al staff
+  - [x] Mostrar estado de último latido IP/GPS opt-in y acción de bloqueo remoto
+- [x] [Fase E] Guardar automáticamente en Documentos (almacenamiento cPanel) cada PDF entregado a GestBot !alta @2027-01-30 #fase-e #zona-6 #frontend
+  - [x] Persistir cada PDF cargado en GestBot dentro de la biblioteca Documentos del evento
+  - [x] Listar documentos archivados con metadatos de origen y descarga directa desde cPanel
+- [x] [Fase E] Fusionar Chats y Anuncios en Mensajes y consolidar General, Automatizaciones e Integraciones en Configuración !media @2027-01-31 #fase-e #zona-6 #frontend
+  - [x] Unificar canales de chat interno y anuncios generales en la pestaña Mensajes
+  - [x] Agrupar ajustes generales, automatizaciones e integraciones en Configuración
 
 ## Fase F · Migraciones MySQL cPanel, verificación integral y cierre
 - [ ] [Fase F] Escribir migraciones SQL MySQL cPanel para visitas QR, trazabilidad, perfil QR, NFC, suministros, custodia y Scrumban !urgente @2027-02-02 #fase-f #frontend

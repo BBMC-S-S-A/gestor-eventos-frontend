@@ -14,6 +14,7 @@ import { createPortal } from 'react-dom';
 import { Link, useLocation } from 'react-router-dom';
 import Acompanante from './Acompanante.jsx';
 import { agenteApi } from '../../api/agente.js';
+import { faseEApi } from '../../api/faseE.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
 import {
@@ -263,6 +264,30 @@ export default function GestBotContextualDrawer() {
     setLeyendoArchivo(true);
     try {
       const leido = await leerArchivoParaGestbot(file);
+      let archivadoEnDocs = false;
+      const matchEvento = location.pathname.match(/^\/eventos\/([^/]+)/);
+      const eventoIdActual = matchEvento?.[1] || null;
+      if (eventoIdActual && /\.pdf$/i.test(file.name || '')) {
+        try {
+          const base64 = await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(String(reader.result || '').split(',')[1] || '');
+            reader.onerror = reject;
+            reader.readAsDataURL(file);
+          });
+          if (base64) {
+            await faseEApi.subirDocumentoPdf(eventoIdActual, {
+              nombre: file.name,
+              base64,
+              origen: 'gestbot',
+              zona_contexto: ctxActual.id,
+            });
+            archivadoEnDocs = true;
+          }
+        } catch {
+          /* si el backend no tiene ruta de documentos PDF activa, continuamos con la extracción */
+        }
+      }
       const campos = extraerCamposPorContexto(leido.texto, ctxActual.id, {
         nombreArchivo: leido.nombre,
         previewUrl: leido.previewUrl,
@@ -282,7 +307,7 @@ export default function GestBotContextualDrawer() {
         },
         {
           role: 'assistant',
-          content: `Leí "${leido.nombre}" y detecté los datos clave para **${ctxActual.etiqueta}**. Pulsa "Aplicar al formulario" y yo lleno los campos por ti para que solo edites lo que quieras.`,
+          content: `Leí "${leido.nombre}" y detecté los datos clave para **${ctxActual.etiqueta}**. Pulsa "Aplicar al formulario" y yo lleno los campos por ti para que solo edites lo que quieras.${archivadoEnDocs ? '\n\nTambién guardé una copia en **Documentos del evento**.' : ''}`,
         },
       ]);
       /* Auto-aplicar directo cuando ya hay un formulario de stand o boleta escuchando */

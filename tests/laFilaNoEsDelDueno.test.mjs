@@ -111,9 +111,9 @@ test('los cuatro permisos finos de la 0124 abren la pantalla que prometen', () =
      por permiso qué abría cada uno. */
   const ws = sinComentarios(leer('src', 'pages', 'events', 'workspace', 'EventWorkspace.jsx'));
 
-  /* Vacantes: PERMS_VACANTES = ['gestionar_vacantes','editar_evento'] */
-  assert.match(ws, /id: 'vacantes'[^}]*'gestionar_vacantes'/,
-    'la pestaña de Vacantes no se abre con `gestionar_vacantes`');
+  /* Vacantes (sub-vista dentro de Equipo y vacantes): PERMS_VACANTES = ['gestionar_vacantes','editar_evento'] */
+  assert.match(ws, /id: 'equipo'[^}]*'gestionar_vacantes'/,
+    'la pestaña de Equipo y vacantes no se abre con `gestionar_vacantes`');
 
   /* Invitaciones (sub-vista dentro de Lista de asistentes): PERMS_PADRON = ['gestionar_padron','editar_evento'] */
   assert.match(ws, /id: 'clientes'[^}]*'gestionar_padron'/,

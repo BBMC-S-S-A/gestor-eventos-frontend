@@ -1,6 +1,7 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { subirArchivo, borrarArchivo } from '../../../lib/subirArchivo.js';
 import { eventosApi } from '../../../api/eventos.js';
+import { faseEApi } from '../../../api/faseE.js';
 import { useToast } from '../../../context/ToastContext.jsx';
 import { confirmDialog } from '../../../components/ui/Confirm.jsx';
 import { auth } from '../../../lib/sesion.js';
@@ -39,9 +40,20 @@ import {
 export default function DocumentosSection({ evento, puedeEditar = true }) {
   const { success, error } = useToast();
   const [docs, setDocs] = useState(() => Array.isArray(evento.page_json?.documentos) ? evento.page_json.documentos : []);
+  const [docsCpanel, setDocsCpanel] = useState([]);
   const [subiendo, setSubiendo] = useState(false);
   const [dragOver, setDragOver] = useState(false);
   const inputRef = useRef(null);
+
+  useEffect(() => {
+    if (!evento?.id) return undefined;
+    let vivo = true;
+    faseEApi.listarDocumentosEvento(evento.id)
+      .then((d) => { if (vivo) setDocsCpanel(d?.documentos || []); })
+      /* backend anterior sin tabla evento_documentos */
+      .catch(() => {});
+    return () => { vivo = false; };
+  }, [evento?.id]);
 
   const persistir = async (lista) => {
     setDocs(lista);
@@ -98,6 +110,38 @@ export default function DocumentosSection({ evento, puedeEditar = true }) {
 
   return (
     <div className="space-y-5 max-w-4xl">
+      {docsCpanel.length > 0 && (
+        <div className="rounded-[24px] border border-border bg-surface/90 p-5 space-y-3">
+          <div>
+            <h3 className="text-[16px] font-bold text-text-1">Documentos archivados en cPanel y GestBot ({docsCpanel.length})</h3>
+            <p className="text-[13px] text-text-2">
+              Cada PDF entregado a GestBot o subido al evento queda guardado automáticamente en el disco propio del servidor.
+            </p>
+          </div>
+          <div className="divide-y divide-border/70">
+            {docsCpanel.map((doc) => (
+              <div key={doc.id} className="py-2.5 flex items-center justify-between gap-3 flex-wrap text-[13.5px]">
+                <div className="min-w-0">
+                  <p className="font-semibold text-text-1 truncate">{doc.nombre}</p>
+                  <p className="text-[12px] text-text-3">
+                    Origen: {doc.origen || 'panel'}
+                    {doc.zona_contexto ? ` · ${doc.zona_contexto}` : ''}
+                    {doc.bytes ? ` · ${Math.max(1, Math.round(doc.bytes / 1024))} KB` : ''}
+                  </p>
+                </div>
+                <a
+                  href={doc.descarga_url || faseEApi.urlDescargaDocumento(evento.id, doc.id)}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="shrink-0 rounded-full border border-border bg-surface-2 hover:bg-surface-3 px-3.5 py-1.5 text-[12.5px] font-semibold text-text-1"
+                >
+                  Descargar PDF
+                </a>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
       {/* Subir y quitar guardan `page_json`, y eso pide `editar_evento`. La
           pestana se abre con `ver_documentos` —que la 0122 dio a TODOS los
           roles, porque antes no pedia nada—, asi que sin esto cualquiera del

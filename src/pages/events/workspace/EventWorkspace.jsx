@@ -28,25 +28,22 @@ const TuPaginaEstudioSection   = lazy(() => import('./TuPaginaEstudioSection.jsx
 const BoletasBeneficiosSection = lazy(() => import('./comercial/BoletasBeneficiosSection.jsx'));
 const FinanzasCobrosSection    = lazy(() => import('./comercial/FinanzasCobrosSection.jsx'));
 const RecintoMapaAforoSection  = lazy(() => import('./espacio/RecintoMapaAforoSection.jsx'));
-const AnunciosSection          = lazy(() => import('./AnunciosSection.jsx'));
+const EquipoVacantesSection    = lazy(() => import('./equipo/EquipoVacantesSection.jsx'));
+const MensajesUnificadosSection = lazy(() => import('./MensajesUnificadosSection.jsx'));
+const ConfiguracionConsolidadaSection = lazy(() => import('./ConfiguracionConsolidadaSection.jsx'));
 const CheckoutSection          = lazy(() => import('./comercial/CheckoutSection.jsx'));
 const EmailsSection            = lazy(() => import('./comercial/EmailsSection.jsx'));
 const GestionIngresoSection    = lazy(() => import('./asistentes/GestionIngresoSection.jsx'));
 const ListaAsistentesSection   = lazy(() => import('./asistentes/ListaAsistentesSection.jsx'));
 const AcreditacionSection      = lazy(() => import('./asistentes/AcreditacionSection.jsx'));
 const DocumentosSection        = lazy(() => import('./DocumentosSection.jsx'));
-const EquipoTab                = lazy(() => import('../tabs/EquipoTab.jsx'));
 const TareasTab                = lazy(() => import('../tabs/TareasTab.jsx'));
 const SolicitudesTab           = lazy(() => import('../tabs/SolicitudesTab.jsx'));
 const AgendaTab                = lazy(() => import('../tabs/AgendaTab.jsx'));
 const StandsTab                = lazy(() => import('../tabs/StandsTab.jsx'));
-const VacantesTab              = lazy(() => import('../tabs/VacantesTab.jsx'));
-const AutomatizacionesSection  = lazy(() => import('./AutomatizacionesSection.jsx'));
-const IntegracionesSection     = lazy(() => import('./IntegracionesSection.jsx'));
 const RankingTab               = lazy(() => import('../tabs/RankingTab.jsx'));
 const NetworkingTab            = lazy(() => import('../tabs/NetworkingTab.jsx'));
 const TorneoTab                = lazy(() => import('../tabs/TorneoTab.jsx'));
-const ChatTab                  = lazy(() => import('../tabs/ChatTab.jsx'));
 const PlaceholderTab         = lazy(() => import('../tabs/PlaceholderTab.jsx'));
 const BroadcastModal         = lazy(() => import('../BroadcastModal.jsx'));
 const CocinaPosWorkspace     = lazy(() => import('../../../features/gastronomia/CocinaPosWorkspace.jsx'));
@@ -161,40 +158,18 @@ const SECCIONES = [
     { id: 'clientes',     label: 'Lista de asistentes',    perm: ['ver_clientes', 'editar_evento', 'gestionar_clientes', 'gestionar_padron'] },
   ]},
   { id: 'equipo', label: 'Equipo y tareas', icon: UsersIcon, tabs: [
-    { id: 'equipo',      label: 'Equipo y roles', perm: ['gestionar_roles', 'invitar_staff', 'remover_miembros'] },
-    { id: 'tareas',      label: 'Tareas',      perm: null },
-    { id: 'operacion',   label: 'Operación',   perm: ['gestionar_tareas', 'editar_evento'] },
-    /* `PERMS_VACANTES` en el servidor es ['gestionar_vacantes','editar_evento']
-       y aquí se pedía sólo el segundo: el permiso fino que creó la 0124 —para
-       no tener que entregar el evento entero por publicar una vacante— se
-       podía conceder y no abría su pestaña. */
-    { id: 'vacantes',    label: 'Vacantes',    perm: ['editar_evento', 'gestionar_vacantes'] },
+    { id: 'equipo',      label: 'Equipo y vacantes', perm: ['gestionar_roles', 'invitar_staff', 'remover_miembros', 'editar_evento', 'gestionar_vacantes'] },
+    { id: 'tareas',      label: 'Scrumban y tareas', perm: null },
+    { id: 'operacion',   label: 'Operación y custodia', perm: ['entregar', 'gestionar_tareas', 'editar_evento'] },
     { id: 'solicitudes', label: 'Sugerencias', perm: null },
-    /* Contratos y riders. Estaba en `null` —cualquier miembro— y eso no era
-       una decisión. La 0122 se lo concede a todos los roles que ya existían,
-       así que hoy nadie pierde nada; lo que cambia es que se puede quitar. */
     { id: 'documentos',  label: 'Documentos',  perm: 'ver_documentos' },
   ]},
-  /* Las tres formas de decirle algo a alguien. «Emails» estaba en Event
-     Experience por ser plantillas y «Anuncios» en Comunicación por ser un
-     envío: quien quería avisar algo tenía que saber de antemano cuál era. */
   { id: 'mensajes', label: 'Mensajes', icon: ChatIcon, tabs: [
-    { id: 'chat',     label: 'Chats',    perm: null },
-    /* Lo mismo: quien lleva la comunicación no suele ser quien creó el
-       evento en la plataforma. */
-    { id: 'anuncios', label: 'Anuncios', perm: 'publicar_anuncios' },
-    /* El servidor acepta las plantillas con cualquiera de los dos
-       (`PERMS_EDITAR` en routes/emails.js). Pidiendo solo el primero, quien
-       tenia `editar_evento` PODIA editarlas y no veia la pestana: una funcion
-       escondida a quien puede usarla, que no da error y no se descubre. */
-    { id: 'emails',   label: 'Emails',   perm: ['editar_pagina_publica', 'editar_evento'] },
+    { id: 'chat',   label: 'Chats y anuncios', perm: null },
+    { id: 'emails', label: 'Correos y campañas', perm: ['editar_pagina_publica', 'editar_evento'] },
   ]},
-  /* Fuera «API» y «Seguridad»: eran dos placeholders que no hacían nada y
-     ocupaban sitio en el menú. Vuelven cuando existan. */
   { id: 'configuracion', label: 'Configuración', icon: CogIcon, tabs: [
-    { id: 'general',          label: 'General',          perm: '__solo_owner__' },
-    { id: 'integraciones',    label: 'Integraciones',    perm: '__solo_owner__' },
-    { id: 'automatizaciones', label: 'Automatizaciones', perm: '__solo_owner__' },
+    { id: 'general', label: 'General', perm: '__solo_owner__' },
   ]},
 ];
 
@@ -322,7 +297,7 @@ export default function EventWorkspace() {
     /* Organización → Equipo y tareas (y el Reporte, fusionado en Analítica y reporte) */
     'organizacion/equipo'      : ['equipo', 'equipo'],
     'organizacion/tareas'      : ['equipo', 'tareas'],
-    'organizacion/vacantes'    : ['equipo', 'vacantes'],
+    'organizacion/vacantes'    : ['equipo', 'equipo'],
     'organizacion/solicitudes' : ['equipo', 'solicitudes'],
     'organizacion/documentos'  : ['equipo', 'documentos'],
     'organizacion/reporte'     : ['resumen', 'analytics'],
@@ -333,9 +308,13 @@ export default function EventWorkspace() {
     'asistentes/tarjeta'       : ['asistentes', 'acreditacion'],
     'asistentes/waitlist'      : ['asistentes', 'clientes'],
     'asistentes/invitaciones'  : ['asistentes', 'clientes'],
-    /* Comunicación → Mensajes */
-    'comunicacion/chat'        : ['mensajes', 'chat'],
-    'comunicacion/anuncios'    : ['mensajes', 'anuncios'],
+    /* Comunicación → Mensajes y Zona 6 consolidada */
+    'comunicacion/chat'             : ['mensajes', 'chat'],
+    'comunicacion/anuncios'         : ['mensajes', 'chat'],
+    'mensajes/anuncios'             : ['mensajes', 'chat'],
+    'equipo/vacantes'               : ['equipo', 'equipo'],
+    'configuracion/automatizaciones': ['configuracion', 'general'],
+    'configuracion/integraciones'   : ['configuracion', 'general'],
   };
   const sBruto = searchParams.get('s') || 'resumen';
   const tBruto = searchParams.get('t') || '';
@@ -354,7 +333,11 @@ export default function EventWorkspace() {
     || (tBruto === 'mapa' ? 'mapa' : null)
     || (tBruto === 'aforo' ? 'aforo' : null)
     || (tBruto === 'accesos' ? 'accesos' : null)
-    || (tBruto === 'plano' ? 'plano' : null);
+    || (tBruto === 'plano' ? 'plano' : null)
+    || (tBruto === 'vacantes' ? 'vacantes' : null)
+    || (tBruto === 'anuncios' ? 'anuncios' : null)
+    || (tBruto === 'automatizaciones' ? 'automatizaciones' : null)
+    || (tBruto === 'integraciones' ? 'integraciones' : null);
 
   useEffect(() => {
     setLoading(true);
@@ -867,11 +850,7 @@ function Contenido({ seccion, tab, evento, soyOwner, reload, permisos, onAnuncio
                                   vistaInicial={subInicial} />;
     case 'comercial/checkout'   : return <CheckoutSection evento={evento} vistaInicial={subInicial} />;
     case 'mensajes/emails'        : return <EmailsSection evento={evento} reload={reload} />;
-    case 'equipo/equipo'      : return <EquipoTab evento={evento} />;
-    /* La pestaña ya dejaba entrar con `editar_evento` y el servidor pide
-       exactamente eso: el muro de dentro no lo pedia nadie. */
-    case 'equipo/vacantes'    : return <VacantesTab evento={evento} soyOwner={soyOwner}
-                                  puedeGestionar={puedeVer('editar_evento', soyOwner, permisos)} />;
+    case 'equipo/equipo'      : return <EquipoVacantesSection evento={evento} soyOwner={soyOwner} permisos={permisos} vistaInicial={subInicial} />;
     /* Repartir el trabajo se concede: 'gestionar_tareas' desde la 0123, y
        'editar_evento' porque los roles que ya existen lo tienen y hacian esto
        antes de que fuera un permiso. */
@@ -932,11 +911,10 @@ function Contenido({ seccion, tab, evento, soyOwner, reload, permisos, onAnuncio
        juntarlas sin eso habría dado a quien escanea el diseñador del carné,
        y a quien lleva clientes la lista de espera del dueño. */
     case 'asistentes/acreditacion'  : return <AcreditacionSection evento={evento} soyOwner={soyOwner} permisos={permisos} />;
-    case 'mensajes/chat'        : return <ChatTab evento={evento} />;
-    case 'mensajes/anuncios'    : return <AnunciosSection evento={evento} onAnuncio={onAnuncio} recargar={anunciosVersion} />;
-    case 'configuracion/general'    : return <ConfigGeneral evento={evento} reload={reload} />;
-    case 'configuracion/automatizaciones': return <AutomatizacionesSection evento={evento} />;
-    case 'configuracion/integraciones': return <IntegracionesSection />;
+    case 'mensajes/chat'        : return <MensajesUnificadosSection evento={evento} onAnuncio={onAnuncio} recargarAnuncios={anunciosVersion}
+                                          puedeAnuncios={puedeVer('publicar_anuncios', soyOwner, permisos)} vistaInicial={subInicial} />;
+    case 'configuracion/general': return <ConfiguracionConsolidadaSection evento={evento} vistaInicial={subInicial}
+                                          renderGeneral={() => <ConfigGeneral evento={evento} reload={reload} />} />;
     default: return <PlaceholderTab title={t(tab.label)} desc={t('Módulo en construcción dentro del rework.')} icon="spark" />;
   }
 }
