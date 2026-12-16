@@ -1,25 +1,24 @@
 /* src/components/ui/GestekEstadoAnimado.jsx
- * Biblioteca viva de 8 micro-animaciones construidas sobre los dos eslabones en X del logo Gestek:
- *   - cargando   : eslabones dorados orbitando y respirando en forja continua
- *   - hecho      : los dos eslabones encajan con onda dorada y chulo de confirmación
- *   - fallo      : fricción, chispas y fractura limpia de los eslabones (algo salió mal)
- *   - cancelado  : los eslabones se desenganchan y separan con calma (sin romperse)
- *   - enviado    : los eslabones se impulsan hacia arriba a la derecha con estela dorada
- *   - pdf        : hoja de documento sellada con los eslabones dorados de Gestek
- *   - conectando : ondas radar saliendo desde los eslabones bloqueados (QR, NFC, sync)
- *   - alerta     : eslabones inclinándose en ámbar con chispa de aviso */
+ * Biblioteca viva de 7 micro-animaciones fieles al trazado y proporciones reales del logo Gestek:
+ *   - cargando   : el logo real de Gestek girando limpio sobre su propio eje
+ *   - hecho      : los dos eslabones finos se frotan en tensión sin separarse y aparece el chulito
+ *   - fallo      : empiezan íntegros, tiran con fricción, saltan chispas y AMBOS eslabones se dañan y separan
+ *   - cancelado  : los dos eslabones estilizados se desenganchan y separan con calma (sin romperse)
+ *   - pdf        : hoja de documento con un sello metálico pequeño del logo real Gestek en la esquina
+ *   - conectando : ondas radar doradas/esmeralda saliendo desde el logo real Gestek
+ *   - alerta     : logo real balanceándose en ámbar con señal de aviso */
+import { NUDO_PATH, NUDO_VIEWBOX, NUDO_TRANSFORM } from '../layout/GestekMark.jsx';
 
 const CENTRO = { transformBox: 'view-box', transformOrigin: '32px 32px' };
 
 export const ESTADOS_GESTEK_CATALOGO = [
-  { id: 'cargando',   label: 'Cargando',      desc: 'Eslabones en X orbitando y respirando en dorado' },
-  { id: 'hecho',      label: 'Hecho',         desc: 'Encaje firme de eslabones con onda y confirmación' },
-  { id: 'fallo',      label: 'Algo falló',    desc: 'Fricción, chispas y fractura de eslabones al separarse' },
-  { id: 'cancelado',  label: 'Cancelado',     desc: 'Desenganche suave y separación controlada sin rotura' },
-  { id: 'enviado',    label: 'Enviado',       desc: 'Impulso diagonal con estela dorada de envío' },
-  { id: 'pdf',        label: 'PDF guardado',  desc: 'Sello metálico de los eslabones sobre documento' },
-  { id: 'conectando', label: 'Conectando',    desc: 'Ondas de sincronización desde la unión central' },
-  { id: 'alerta',     label: 'Atención',      desc: 'Balanceo ámbar con destello de advertencia' },
+  { id: 'cargando',   label: 'Cargando',     desc: 'El logo oficial de Gestek girando limpio sobre su propio eje' },
+  { id: 'hecho',      label: 'Hecho',        desc: 'Los dos eslabones se frotan con fuerza sin separarse y sale el chulito' },
+  { id: 'fallo',      label: 'Algo falló',   desc: 'Empiezan unidos, friccionan con chispas y ambos eslabones se rompen y separan' },
+  { id: 'cancelado',  label: 'Cancelado',    desc: 'Desenganche limpio y separación controlada sin fractura' },
+  { id: 'pdf',        label: 'PDF guardado', desc: 'Documento con pequeño sello metálico dorado de Gestek en la esquina' },
+  { id: 'conectando', label: 'Conectando',   desc: 'Ondas de sincronización saliendo desde el logo (QR, NFC, en vivo)' },
+  { id: 'alerta',     label: 'Atención',     desc: 'Logo en balanceo ámbar con destello de aviso' },
 ];
 
 export default function GestekEstadoAnimado({
@@ -60,7 +59,6 @@ export default function GestekEstadoAnimado({
       {estado === 'hecho' && <EscenaHecho />}
       {estado === 'fallo' && <EscenaFallo />}
       {estado === 'cancelado' && <EscenaCancelado />}
-      {estado === 'enviado' && <EscenaEnviado />}
       {estado === 'pdf' && <EscenaPdf />}
       {estado === 'conectando' && <EscenaConectando />}
       {estado === 'alerta' && <EscenaAlerta />}
@@ -68,15 +66,26 @@ export default function GestekEstadoAnimado({
   );
 }
 
-/* Eslabón base centrado en (32, 32) antes de rotar ±45° */
-function Eslabon({ stroke = 'url(#gk-st-gold)', strokeWidth = 5.6, opacity = 1 }) {
+/* Logo oficial de Gestek incrustado a tamaño exacto dentro de un rectángulo (x, y, w, h) */
+function LogoReal({ x = 10, y = 10, size = 44, fill = 'url(#gk-st-gold)' }) {
+  return (
+    <svg x={x} y={y} width={size} height={size} viewBox={NUDO_VIEWBOX}>
+      <g transform={NUDO_TRANSFORM} fill={fill}>
+        <path d={NUDO_PATH} />
+      </g>
+    </svg>
+  );
+}
+
+/* Eslabón estilizado largo y delgado con la proporción real del logo (46×14, rx=7) */
+function EslabonFino({ stroke = 'url(#gk-st-gold)', strokeWidth = 4.6, opacity = 1 }) {
   return (
     <rect
-      x="14"
-      y="23"
-      width="36"
-      height="18"
-      rx="9"
+      x="9"
+      y="25"
+      width="46"
+      height="14"
+      rx="7"
       stroke={stroke}
       strokeWidth={strokeWidth}
       opacity={opacity}
@@ -86,57 +95,70 @@ function Eslabon({ stroke = 'url(#gk-st-gold)', strokeWidth = 5.6, opacity = 1 }
 
 function EscenaCargando() {
   return (
-    <g>
-      <circle cx="32" cy="32" r="24" fill="#FFDB65" fillOpacity="0.1" />
-      <g style={CENTRO} className="gk-link-orbit-a">
-        <Eslabon />
-      </g>
-      <g style={CENTRO} className="gk-link-orbit-b">
-        <Eslabon stroke="#FFE694" strokeWidth={5.2} />
-      </g>
-      <circle cx="32" cy="32" r="3" fill="#FFF3C4" className="gk-chef-brillo" style={CENTRO} />
+    <g style={CENTRO} className="gk-logo-spin">
+      <LogoReal x={10} y={10} size={44} fill="url(#gk-st-gold)" />
     </g>
   );
 }
 
+/* Los dos eslabones finos se frotan con fuerza sin separarse y sale el chulito */
 function EscenaHecho() {
   return (
     <g>
-      <circle cx="32" cy="32" r="22" stroke="#39D38C" strokeWidth="2.4" fill="none" style={CENTRO} className="gk-link-radar" />
-      <g style={CENTRO} className="gk-link-snap-a">
-        <Eslabon stroke="url(#gk-st-ok)" />
+      <circle cx="32" cy="32" r="22" stroke="#39D38C" strokeWidth="2.2" fill="none" style={CENTRO} className="gk-link-radar" />
+      <g style={CENTRO} className="gk-link-rub-a">
+        <EslabonFino stroke="url(#gk-st-gold)" strokeWidth={4.6} />
       </g>
-      <g style={CENTRO} className="gk-link-snap-b">
-        <Eslabon stroke="url(#gk-st-gold)" strokeWidth={5.2} />
+      <g style={CENTRO} className="gk-link-rub-b">
+        <EslabonFino stroke="url(#gk-st-ok)" strokeWidth={4.6} />
       </g>
-      <circle cx="32" cy="32" r="10.5" fill="#14644E" stroke="#FFDB65" strokeWidth="1.6" />
-      <path d="M27.5 32.3 L30.6 35.4 L37 28.8" stroke="#FFFFFF" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" className="gk-check-path" />
+      <g style={CENTRO} className="gk-check-appear">
+        <circle cx="32" cy="32" r="10.5" fill="#14644E" stroke="#FFDB65" strokeWidth="1.6" />
+        <path d="M27.4 32.3 L30.6 35.5 L37.1 28.8" stroke="#FFFFFF" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+      </g>
     </g>
   );
 }
 
-/* Fricción entre los dos eslabones, chispas en la unión y rotura limpia del eslabón frontal */
+/* Empiezan 100% íntegros y unidos -> friccionan con chispas -> AMBOS eslabones se dañan y separan */
 function EscenaFallo() {
   return (
     <g>
-      {/* Eslabón trasero vibrando bajo tensión */}
-      <g style={CENTRO} className="gk-link-strain">
-        <Eslabon stroke="url(#gk-st-err)" strokeWidth={5.4} />
-      </g>
-
-      {/* Eslabón frontal rotado 45° partido en dos mitades que salen despedidas */}
-      <g transform="rotate(45 32 32)">
-        <g style={CENTRO} className="gk-link-break-top">
-          <path d="M30 23 H23 A9 9 0 0 0 23 41 H29" stroke="#E0635B" strokeWidth="5.4" strokeLinecap="round" />
+      {/* Fase 1 (0–42%): ambos eslabones completamente íntegros vibrando en fricción */}
+      <g className="gk-link-fail-intact">
+        <g style={CENTRO} className="gk-link-fail-shake-a">
+          <EslabonFino stroke="url(#gk-st-gold)" strokeWidth={4.6} />
         </g>
-        <g style={CENTRO} className="gk-link-break-bot">
-          <path d="M35 23 H41 A9 9 0 0 1 41 41 H34" stroke="#E0635B" strokeWidth="5.4" strokeLinecap="round" />
+        <g style={CENTRO} className="gk-link-fail-shake-b">
+          <EslabonFino stroke="url(#gk-st-err)" strokeWidth={4.6} />
         </g>
       </g>
 
-      {/* Chispas de fricción en el punto de fractura */}
+      {/* Fase 2 (43–100%): AMBOS eslabones se parten y sus mitades salen despedidas */}
+      <g className="gk-link-fail-broken">
+        {/* Eslabón A (+45°) partido en 2 mitades */}
+        <g transform="rotate(45 32 32)">
+          <g style={CENTRO} className="gk-link-split-nw">
+            <path d="M29 25 H16 A7 7 0 0 0 16 39 H28" stroke="#E0635B" strokeWidth="4.6" strokeLinecap="round" />
+          </g>
+          <g style={CENTRO} className="gk-link-split-se">
+            <path d="M35 25 H48 A7 7 0 0 1 48 39 H36" stroke="#E0635B" strokeWidth="4.6" strokeLinecap="round" />
+          </g>
+        </g>
+        {/* Eslabón B (-45°) también partido en 2 mitades */}
+        <g transform="rotate(-45 32 32)">
+          <g style={CENTRO} className="gk-link-split-sw">
+            <path d="M29 25 H16 A7 7 0 0 0 16 39 H28" stroke="#D9705E" strokeWidth="4.6" strokeLinecap="round" />
+          </g>
+          <g style={CENTRO} className="gk-link-split-ne">
+            <path d="M35 25 H48 A7 7 0 0 1 48 39 H36" stroke="#D9705E" strokeWidth="4.6" strokeLinecap="round" />
+          </g>
+        </g>
+      </g>
+
+      {/* Chispas justo en el instante de fractura */}
       <g style={CENTRO} className="gk-link-spark">
-        <path d="M32 18 L32 23 M46 32 L41 32 M22 22 L25.5 25.5 M42 42 L38.5 38.5" stroke="#FFDB65" strokeWidth="2.4" strokeLinecap="round" />
+        <path d="M32 16 L32 22 M48 32 L42 32 M16 32 L22 32 M32 48 L32 42" stroke="#FFDB65" strokeWidth="2.4" strokeLinecap="round" />
       </g>
     </g>
   );
@@ -147,67 +169,47 @@ function EscenaCancelado() {
   return (
     <g>
       <g style={CENTRO} className="gk-link-unhook-a">
-        <Eslabon stroke="#8B92A5" strokeWidth={5.2} />
+        <EslabonFino stroke="#8B92A5" strokeWidth={4.4} />
       </g>
       <g style={CENTRO} className="gk-link-unhook-b">
-        <Eslabon stroke="#A8AEBE" strokeWidth={5.2} />
+        <EslabonFino stroke="#A8AEBE" strokeWidth={4.4} />
       </g>
     </g>
   );
 }
 
-/* Impulso diagonal de envío con estela dorada */
-function EscenaEnviado() {
-  return (
-    <g>
-      <path d="M12 52 L24 40 M18 54 L27 45 M10 46 L19 37" stroke="#FFDB65" strokeWidth="2.2" strokeLinecap="round" opacity="0.55" />
-      <g style={CENTRO} className="gk-link-launch">
-        <g transform="rotate(45 32 32)">
-          <Eslabon stroke="url(#gk-st-gold)" strokeWidth={5} />
-        </g>
-        <g transform="rotate(-45 32 32)">
-          <Eslabon stroke="#FFE99A" strokeWidth={4.6} />
-        </g>
-      </g>
-    </g>
-  );
-}
-
-/* Hoja PDF + sello forjado con los eslabones dorados */
+/* Hoja de documento limpia + pequeño sello metálico dorado de Gestek en la esquina */
 function EscenaPdf() {
   return (
     <g>
-      <rect x="13" y="8" width="32" height="42" rx="6" fill="currentColor" fillOpacity="0.08" stroke="currentColor" strokeOpacity="0.35" strokeWidth="2" />
-      <path d="M20 20 H38 M20 27 H36 M20 34 H30" stroke="currentColor" strokeOpacity="0.45" strokeWidth="2.2" strokeLinecap="round" />
-      <g transform="translate(30 30) scale(0.48)" style={{ transformBox: 'fill-box', transformOrigin: 'center' }} className="gk-link-stamp">
-        <circle cx="32" cy="32" r="28" fill="#14644E" stroke="#FFDB65" strokeWidth="3.5" />
-        <g transform="rotate(45 32 32)"><Eslabon stroke="#FFDB65" strokeWidth={6} /></g>
-        <g transform="rotate(-45 32 32)"><Eslabon stroke="#FFF0B8" strokeWidth={5.5} /></g>
+      <path d="M16 9 H38 L48 19 V54 A4 4 0 0 1 44 58 H16 A4 4 0 0 1 12 54 V13 A4 4 0 0 1 16 9 Z" fill="currentColor" fillOpacity="0.06" stroke="currentColor" strokeOpacity="0.38" strokeWidth="2" />
+      <path d="M38 9 V19 H48" stroke="currentColor" strokeOpacity="0.38" strokeWidth="2" strokeLinejoin="round" />
+      <path d="M19 25 H39 M19 32 H37 M19 39 H31" stroke="currentColor" strokeOpacity="0.45" strokeWidth="2.2" strokeLinecap="round" />
+      {/* Sello metálico pequeño en la esquina inferior derecha */}
+      <g style={{ transformBox: 'view-box', transformOrigin: '45px 46px' }} className="gk-link-stamp">
+        <circle cx="45" cy="46" r="10.5" fill="#14644E" stroke="#FFDB65" strokeWidth="1.8" />
+        <LogoReal x={38.5} y={39.5} size={13} fill="#FFDB65" />
       </g>
     </g>
   );
 }
 
-/* Ondas radar desde el nudo central */
 function EscenaConectando() {
   return (
     <g>
       <circle cx="32" cy="32" r="20" stroke="#FFDB65" strokeWidth="2" fill="none" style={CENTRO} className="gk-link-radar" />
       <circle cx="32" cy="32" r="20" stroke="#39D38C" strokeWidth="1.6" fill="none" style={{ ...CENTRO, animationDelay: '0.6s' }} className="gk-link-radar" />
-      <g transform="rotate(45 32 32)"><Eslabon stroke="url(#gk-st-gold)" strokeWidth={5} /></g>
-      <g transform="rotate(-45 32 32)"><Eslabon stroke="#FFE99A" strokeWidth={4.8} /></g>
+      <LogoReal x={14} y={14} size={36} fill="url(#gk-st-gold)" />
     </g>
   );
 }
 
-/* Aviso ámbar con balanceo */
 function EscenaAlerta() {
   return (
     <g style={CENTRO} className="gk-link-warn">
-      <g transform="rotate(45 32 32)"><Eslabon stroke="#E89A3D" strokeWidth={5.2} /></g>
-      <g transform="rotate(-45 32 32)"><Eslabon stroke="#FFDB65" strokeWidth={5} /></g>
-      <circle cx="32" cy="32" r="8.5" fill="#B45309" stroke="#FFE99A" strokeWidth="1.5" />
-      <path d="M32 28 V33 M32 36 V36.4" stroke="#FFFFFF" strokeWidth="2.4" strokeLinecap="round" />
+      <LogoReal x={11} y={11} size={42} fill="#E89A3D" />
+      <circle cx="46" cy="46" r="8.5" fill="#B45309" stroke="#FFE99A" strokeWidth="1.5" />
+      <path d="M46 42.2 V46.8 M46 49.5 V49.9" stroke="#FFFFFF" strokeWidth="2.2" strokeLinecap="round" />
     </g>
   );
 }

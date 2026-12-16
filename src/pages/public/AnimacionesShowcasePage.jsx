@@ -11,10 +11,9 @@ import { useToast } from '../../context/ToastContext.jsx';
 const TOAST_TIPO_POR_ESTADO = {
   cargando:   { tipo: 'info',    msg: 'Procesando solicitud en segundo plano...' },
   hecho:      { tipo: 'success', msg: 'Cambios guardados correctamente en tu evento.' },
-  fallo:      { tipo: 'error',   msg: 'No se pudo completar la operación. Los eslabones se separaron.' },
+  fallo:      { tipo: 'error',   msg: 'No se pudo completar la operación. Ambos eslabones se separaron.' },
   cancelado:  { tipo: 'info',    msg: 'Acción cancelada por el usuario sin cambios aplicados.' },
-  enviado:    { tipo: 'success', msg: 'Mensaje y correo enviados a los destinatarios.' },
-  pdf:        { tipo: 'success', msg: 'PDF procesado y archivado en Documentos.' },
+  pdf:        { tipo: 'success', msg: 'PDF procesado y sellado en Documentos.' },
   conectando: { tipo: 'info',    msg: 'Sincronizando lector QR y manillas NFC en vivo.' },
   alerta:     { tipo: 'warning', msg: 'El aforo superó el 90 por ciento en Arena Principal.' },
 };

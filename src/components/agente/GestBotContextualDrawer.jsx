@@ -352,7 +352,7 @@ export default function GestBotContextualDrawer() {
   return (
     <>
       {/* Cabecita circular compacta de GestBot: al hacer clic saca la mano y arrastra el panel lateral */}
-      {/* Cuerpo circular de GestBot permanece visible durante agarrando, arrastrando y retrayendo para que el brazo nunca desaparezca en el aire */}
+      {/* Cuerpo circular de GestBot permanece SIEMPRE quieto en la esquina mientras estira el brazo, jala la barra, recoge el brazo y luego se instala en su escritorio con computador ahí mismo */}
       {!ocultarEscritorio && (faseDrawer === 'cerrado' || faseDrawer === 'agarrando' || faseDrawer === 'arrastrando' || faseDrawer === 'retrayendo') && (
         <GestBotCabezaCircular
           fase={faseDrawer}
@@ -599,18 +599,18 @@ export default function GestBotContextualDrawer() {
               </button>
             </form>
 
-            {/* Escritorio de GestBot con lámpara interactiva instalado en la base del panel (aparece cuando GestBot termina de recoger el brazo) */}
+            {/* Escritorio de GestBot con su computador escribiendo + lámpara interactiva en el mismo sitio de la esquina */}
             <div className={`border-t border-border bg-surface-2/75 px-4 pt-1 pb-2 overflow-hidden transition-opacity duration-300 ${
               faseDrawer === 'abierto' ? 'opacity-100' : 'opacity-0'
             }`}>
               <div className="gk-desk-settle flex items-end justify-between gap-2">
                 <div className="min-w-0 pb-3 pl-1 hidden sm:block">
                   <span className="inline-flex items-center gap-1.5 text-[11.5px] font-bold uppercase tracking-wider text-primary">
-                    <span className="w-2 h-2 rounded-full bg-[#FFDB65]" />
-                    Escritorio activo
+                    <span className="w-2 h-2 rounded-full bg-[#FFDB65] gk-bot-typing" />
+                    {enviando || leyendoArchivo ? 'Escribiendo en su equipo...' : 'Listo en su escritorio'}
                   </span>
-                  <p className="text-[12.5px] text-text-2 leading-snug mt-1 max-w-[140px]">
-                    Toca la lámpara o jala el cordón para cambiar el ambiente claro y oscuro.
+                  <p className="text-[12.5px] text-text-2 leading-snug mt-1 max-w-[155px]">
+                    GestBot escribe en su portátil desde aquí. Toca la lámpara para cambiar claro y oscuro.
                   </p>
                 </div>
                 <div className="shrink-0 origin-bottom-right scale-[0.82] -my-4">
@@ -633,7 +633,6 @@ function GestBotCabezaCircular({ fase, onAbrir }) {
   const [hover, setHover] = useState(false);
 
   const brazoActivo = fase === 'agarrando' || fase === 'arrastrando' || fase === 'retrayendo';
-  const jalando = fase === 'arrastrando' || fase === 'retrayendo';
   const pathCls = fase === 'agarrando'
     ? 'gk-luffy-path-extend'
     : fase === 'arrastrando'
@@ -664,10 +663,7 @@ function GestBotCabezaCircular({ fase, onAbrir }) {
 
   return (
     <div
-      className="fixed bottom-5 z-[10020] flex items-center gap-2.5 select-none transition-[right,transform] duration-[460ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
-      style={{
-        right: jalando ? 'min(486px, calc(95vw + 18px))' : '20px',
-      }}
+      className="fixed right-5 bottom-5 z-[10020] flex items-center gap-2.5 select-none"
       data-testid="gestbot-launcher-circular"
     >
       {hover && !brazoActivo && (
