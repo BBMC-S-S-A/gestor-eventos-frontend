@@ -2,6 +2,8 @@ import { Link, useLocation } from 'react-router-dom';
 import { useEffect, useRef, useState } from 'react';
 import { VideoDemo } from './landing/Secciones.jsx';
 import CadenaCasos from './landing/CadenaCasos.jsx';
+import AftermovieHero from './landing/AftermovieHero.jsx';
+import EventosDestacadosRetos from './landing/EventosDestacadosRetos.jsx';
 import FranjaConfianza from './landing/FranjaConfianza.jsx';
 import VideoBot from './landing/VideoBot.jsx';
 import { Laptop, Telefono } from './landing/MarcoDispositivo.jsx';
@@ -51,7 +53,9 @@ export default function LandingHomePage() {
   return (
     <>
       <Hero />
+      <AftermovieHero />
       <FranjaConfianza />
+      <EventosDestacadosRetos />
       <Problema />
       <VideoBot />
       <CadenaCasos />
@@ -69,39 +73,39 @@ function Hero() {
   const { t } = useI18n();
   const [ref, visible] = useReveal(0);
   return (
-    <section className="relative px-5 sm:px-8 pt-6 sm:pt-14 pb-8 sm:pb-20 overflow-hidden">
+    <section className="relative px-4 sm:px-8 pt-6 sm:pt-14 pb-8 sm:pb-16 overflow-x-clip">
       <FigurasFondo />
       <div className="absolute inset-x-0 top-0 h-[34rem] pointer-events-none" style={{
         backgroundImage: 'radial-gradient(52rem 26rem at 50% 0%, rgba(224,177,43,0.14), transparent 68%)',
       }} />
-      <div ref={ref} className="relative max-w-6xl mx-auto grid lg:grid-cols-[1fr_1.05fr] gap-10 lg:gap-14 items-center">
-        <div className={`text-center lg:text-left ${aparece(visible)}`}>
+      <div ref={ref} className="relative max-w-6xl mx-auto grid lg:grid-cols-[1fr_1.05fr] gap-8 lg:gap-14 items-center">
+        <div className={`text-center lg:text-left min-w-0 ${aparece(visible)}`}>
           <p className="text-xs sm:text-sm text-primary font-semibold tracking-[0.3em] uppercase">GESTEK</p>
-          <h1 className="mt-4 text-4xl sm:text-5xl lg:text-6xl font-bold font-display tracking-tight leading-[1.05]">
+          <h1 className="mt-3 sm:mt-4 text-[32px] sm:text-5xl lg:text-6xl font-bold font-display tracking-tight leading-[1.08]">
             <span className="bg-gradient-to-br from-text-1 via-primary-light to-accent-light bg-clip-text text-transparent">
               {t('La infraestructura de software para tu evento')}
             </span>
           </h1>
-          <p className="mt-5 text-lg sm:text-xl text-text-2 leading-relaxed max-w-xl mx-auto lg:mx-0">
-            {t('Boletería, registro, puerta, agenda y equipo en un solo lugar.')}
+          <p className="mt-4 sm:mt-5 text-[16px] sm:text-xl text-text-2 leading-relaxed max-w-xl mx-auto lg:mx-0">
+            {t('Boletería, registro, puerta offline, agenda y equipo en un solo lugar.')}
           </p>
-          <div className="mt-7 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3">
+          <div className="mt-6 sm:mt-7 grid grid-cols-1 sm:flex sm:flex-row items-center justify-center lg:justify-start gap-2.5 sm:gap-3">
             <Link to="/cotizar"
-              className="w-full sm:w-auto px-8 py-4 rounded-full text-base font-semibold text-[#15171C] bg-gradient-primary shadow-glow hover:scale-[1.02] active:scale-[0.98] transition-all">
+              className="w-full sm:w-auto px-7 sm:px-8 py-3.5 sm:py-4 rounded-full text-[15px] sm:text-base font-semibold text-[#15171C] bg-gradient-primary shadow-glow hover:scale-[1.02] active:scale-[0.98] transition-all text-center">
               {t('Cotiza tu evento')}
             </Link>
             <Link to="/register"
-              className="w-full sm:w-auto px-8 py-4 rounded-full text-base font-medium text-text-1 border border-border-2 hover:bg-surface-2 hover:border-text-3 transition-all">
+              className="w-full sm:w-auto px-7 sm:px-8 py-3.5 sm:py-4 rounded-full text-[15px] sm:text-base font-medium text-text-1 border border-border-2 hover:bg-surface-2 hover:border-text-3 transition-all text-center">
               {t('Empieza gratis')}
             </Link>
           </div>
         </div>
 
-        <div className={`relative ${aparece(visible)}`} style={{ transitionDelay: '150ms' }}>
+        <div className={`relative min-w-0 ${aparece(visible)}`} style={{ transitionDelay: '150ms' }}>
           <div className="absolute -inset-4 bg-primary/10 blur-3xl rounded-full pointer-events-none" />
-          <div className="relative pb-6 pr-[6%]">
+          <div className="relative pb-6 pr-3 sm:pr-[6%]">
             <Laptop nombre="boleteria-pc" alt={t('Panel de boletería de GESTEK con los tipos de boleta de un evento')} />
-            <div className="absolute -bottom-0 right-0 w-[24%] z-10">
+            <div className="absolute bottom-0 right-0 w-[28%] sm:w-[24%] z-10">
               <Telefono nombre="puerta-cel" alt={t('Control de ingreso en el celular')} />
             </div>
           </div>

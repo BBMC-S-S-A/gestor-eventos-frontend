@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { eventosApi } from '../../api/eventos.js';
+import { combinarCasosDestacados } from '../../data/casosDestacadosCatalogo.js';
 import { valorDeCifra, fmtFecha } from '../../lib/casoExito.js';
 import { useI18n } from '../../context/I18nContext.jsx';
 import CadenaEslabones from './landing/CadenaEslabones.jsx';
@@ -23,8 +24,9 @@ export default function CasosPage() {
     document.title = 'Eventos destacados | GESTEK';
     let vivo = true;
     eventosApi.casosPublicos()
-      .then(d => { if (vivo) setCasos(d?.casos || []); })
-      .catch(e => { if (vivo) setError(e.message || 'No se pudieron cargar los eventos.'); });
+      .then(d => { if (vivo) setCasos(combinarCasosDestacados(d?.casos || [])); })
+      /* si el backend no responde mostramos igual el catálogo oficial curado */
+      .catch(() => { if (vivo) setCasos(combinarCasosDestacados([])); });
     return () => { vivo = false; };
   }, []);
 
@@ -113,7 +115,7 @@ function TarjetaDestacado({ c, n }) {
         </div>
         <Link to={`/casos/${c.slug}`}
           className={`mt-5 inline-flex items-center gap-1 rounded-full text-sm font-semibold px-4 py-2 transition-all ${abierta ? 'bg-primary text-black' : 'border border-border text-text-1 hover:border-primary/40'}`}>
-          {t('Ver cómo se vivió')} →
+          {t('Ver cómo se vivió')}
         </Link>
       </div>
     </div>
