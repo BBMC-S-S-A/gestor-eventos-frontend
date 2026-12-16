@@ -1,37 +1,27 @@
-import { createClient } from '@supabase/supabase-js';
+/* src/lib/supabase.js
+ * Stub ligero de compatibilidad sin dependencia de @supabase/supabase-js.
+ * Gestek v2 opera 100% sobre autenticación y almacenamiento propio en cPanel + MySQL. */
+import { authPropia } from './authPropia.js';
 
-const URL  = import.meta.env.VITE_SUPABASE_URL;
-const ANON = import.meta.env.VITE_SUPABASE_ANON_KEY;
+export const supabaseConfigured = false;
 
-if (!URL || !ANON) {
-  /* No bloqueamos la app en dev — solo avisamos. Si están vacíos, las
-     funciones de auth fallarán con un error claro. */
-  console.warn(
-    '[supabase] Faltan VITE_SUPABASE_URL o VITE_SUPABASE_ANON_KEY en .env. ' +
-    'El auth no funcionará hasta que se configuren. Ver docs/SUPABASE_SETUP.md'
-  );
-}
-
-export const supabase = createClient(URL || 'http://localhost', ANON || 'invalid', {
-  auth: {
-    persistSession: true,
-    autoRefreshToken: true,
-    detectSessionInUrl: true,
-    flowType: 'pkce',
+export const supabase = {
+  auth: authPropia,
+  storage: {
+    from() {
+      const noDisponible = () => Promise.resolve({
+        data: null,
+        error: { message: 'Almacenamiento gestionado por el servidor propio de Gestek (cPanel).' },
+      });
+      return {
+        upload: noDisponible,
+        remove: noDisponible,
+        createSignedUrl: noDisponible,
+        getPublicUrl: () => ({ data: { publicUrl: '' } }),
+      };
+    },
   },
-  /* Realtime: latido cada 50 s (por defecto son 25). Supabase corta la conexión
-     a los 60 s sin latido, así que 50 es el máximo seguro. Con esto una pestaña
-     con un canal abierto y nadie mirando pasa de ~2,4 peticiones/min a ~1,2.
-     Lo que de verdad ahorra —no abrir el socket salvo cuando hace falta— va en
-     cada hook (useAsistenciaEnVivo usa sondeo; ChatTab sólo con la pestaña
-     visible). El plan es quitar Realtime del todo: ver MIGRACION-SUPABASE.md §6. */
-  realtime: {
-    heartbeatIntervalMs: 50000,
-    params: { eventsPerSecond: 3 },
-  },
-});
-
-export const supabaseConfigured = Boolean(URL && ANON);
+};
 
 /* Helper: redirect URL absoluta para flujos de email (confirmación, recovery) */
 export function authRedirect(path) {

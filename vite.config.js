@@ -87,7 +87,6 @@ export default defineConfig(({ mode, command }) => ({
              quien lo pide. */
           if (id.includes('jspdf') || id.includes('pdfjs-dist') || id.includes('html2canvas') || id.includes('three'))
             return undefined;
-          if (id.includes('@supabase'))                 return 'vendor-supabase';
           if (id.includes('@dnd-kit'))                  return 'vendor-dnd';
           if (id.includes('qrcode') || id.includes('html5-qrcode')) return 'vendor-qr';
           if (id.includes('react-router'))              return 'vendor-router';

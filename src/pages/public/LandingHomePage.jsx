@@ -2,6 +2,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { useEffect, useRef, useState, lazy, Suspense } from 'react';
 import { VideoDemo } from './landing/Secciones.jsx';
 import CadenaCasos from './landing/CadenaCasos.jsx';
+import EventosDestacadosRetos from './landing/EventosDestacadosRetos.jsx';
 import FranjaConfianza from './landing/FranjaConfianza.jsx';
 import VideoBot from './landing/VideoBot.jsx';
 import { Laptop, Telefono } from './landing/MarcoDispositivo.jsx';
@@ -65,6 +66,7 @@ export default function LandingHomePage() {
       <Hero />
       <FranjaConfianza />
       <Vitrina3DLanding />
+      <EventosDestacadosRetos />
       <EcosistemaCristal />
       <Problema />
       <VideoBot />
@@ -84,35 +86,35 @@ function Hero() {
   const { design, applyPreset, openStyleModal } = useDesignStyle();
   const [ref, visible] = useReveal(0);
   return (
-    <section className="relative px-5 sm:px-8 pt-6 sm:pt-14 pb-8 sm:pb-16 overflow-hidden">
+    <section className="relative px-4 sm:px-8 pt-6 sm:pt-14 pb-8 sm:pb-16 overflow-x-clip">
       <FigurasFondo />
-      <div ref={ref} className="relative max-w-6xl mx-auto grid lg:grid-cols-[1.05fr_1fr] gap-10 lg:gap-14 items-center">
-        <div className={`text-center lg:text-left ${aparece(visible)}`}>
-          <p className="inline-flex items-center gap-2 rounded-full cristal-glass px-4 py-1.5 text-[13px] font-semibold tracking-wider uppercase text-text-1">
+      <div ref={ref} className="relative max-w-6xl mx-auto grid lg:grid-cols-[1.05fr_1fr] gap-8 lg:gap-14 items-center">
+        <div className={`text-center lg:text-left min-w-0 ${aparece(visible)}`}>
+          <p className="inline-flex items-center gap-2 rounded-full cristal-glass px-3.5 py-1.5 text-[12px] sm:text-[13px] font-semibold tracking-wider uppercase text-text-1">
             <span className="h-2 w-2 rounded-full bg-[#FFDB65]" />
             GESTEK · Sistema Cristal A
           </p>
-          <h1 className="gk-h1 mt-4 text-text-1">
+          <h1 className="mt-4 text-[32px] sm:text-[48px] lg:text-[54px] font-bold font-display tracking-tight text-text-1 leading-[1.08]">
             {t('La infraestructura de software para tu evento')}
           </h1>
-          <p className="mt-5 text-[18px] sm:text-[20px] text-text-2 leading-relaxed max-w-xl mx-auto lg:mx-0">
+          <p className="mt-4 text-[16px] sm:text-[19px] text-text-2 leading-relaxed max-w-xl mx-auto lg:mx-0">
             {t('Boletería, puerta offline, ciclo de vida 3D, cadena QR metálica, recinto .glb, plazoleta POS, torneos y GestBot en una sola cuenta.')}
           </p>
-          <div className="mt-7 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3">
-            <Link to="/cotizar" className="gk-btn gk-btn-gold w-full sm:w-auto !px-7 !py-3.5 !text-[16px]">
+          <div className="mt-6 grid grid-cols-1 sm:flex sm:flex-row items-center justify-center lg:justify-start gap-2.5 sm:gap-3">
+            <Link to="/cotizar" className="gk-btn gk-btn-gold w-full sm:w-auto justify-center !px-6 !py-3.5 !text-[15px] sm:!text-[16px]">
               {t('Cotiza tu evento')}
             </Link>
-            <Link to="/register" className="gk-btn gk-btn-primary w-full sm:w-auto !px-7 !py-3.5 !text-[16px]">
+            <Link to="/register" className="gk-btn gk-btn-primary w-full sm:w-auto justify-center !px-6 !py-3.5 !text-[15px] sm:!text-[16px]">
               {t('Empieza gratis')}
             </Link>
-            <Link to="/login" className="gk-btn w-full sm:w-auto !px-6 !py-3.5 !text-[16px]">
+            <Link to="/login" className="gk-btn w-full sm:w-auto justify-center !px-5 !py-3.5 !text-[15px] sm:!text-[16px]">
               {t('Probar panel')}
             </Link>
           </div>
 
-          {/* Selector instantáneo de dirección visual (Cristal / Ranura / Editorial) */}
-          <div className="mt-6 inline-flex items-center gap-1.5 rounded-full bg-surface border border-border p-1.5 flex-wrap justify-center">
-            <span className="px-2.5 text-[13px] font-semibold text-text-2">Interfaz:</span>
+          {/* Selector compacto de estilo visual (scroll horizontal limpio en móvil) */}
+          <div className="mt-5 flex items-center gap-1 rounded-full bg-surface border border-border p-1 max-w-full overflow-x-auto no-scrollbar sm:inline-flex">
+            <span className="px-2.5 text-[12px] font-semibold text-text-3 shrink-0">Estilo</span>
             {DESIGN_PRESETS.map((p) => {
               const active = design.material === p.material && design.font === p.font;
               return (
@@ -120,26 +122,26 @@ function Hero() {
                   key={p.id}
                   type="button"
                   onClick={() => applyPreset(p.id)}
-                  className={`rounded-full px-3.5 py-1.5 text-[13px] font-semibold transition-all ${
+                  className={`shrink-0 rounded-full px-3 py-1.5 text-[12.5px] font-semibold transition-all ${
                     active
                       ? 'bg-[#151518] text-white dark:bg-[#FFDB65] dark:text-[#141417]'
                       : 'text-text-2 hover:text-text-1 hover:bg-surface-2'
                   }`}
                 >
-                  {p.id} · {p.nombre}
+                  {p.nombre}
                 </button>
               );
             })}
             <button
               type="button"
               onClick={openStyleModal}
-              className="rounded-full px-3 py-1.5 text-[13px] font-semibold text-text-2 hover:text-text-1 underline underline-offset-4"
+              className="shrink-0 rounded-full px-3 py-1.5 text-[12.5px] font-semibold text-text-2 hover:text-text-1 underline underline-offset-4"
             >
               Personalizar
             </button>
           </div>
 
-          <p className="mt-4 text-[15px] text-text-2">
+          <p className="mt-4 text-[14.5px] text-text-2">
             {t('¿Ya compraste tu boleta?')}{' '}
             <Link to="/recuperar-compra" className="font-semibold text-text-1 underline underline-offset-4 hover:opacity-80">
               {t('Recuperar mis boletas')}
@@ -147,10 +149,10 @@ function Hero() {
           </p>
         </div>
 
-        <div className={`relative ${aparece(visible)}`} style={{ transitionDelay: '150ms' }}>
-          <div className="relative pb-6 pr-[6%]">
+        <div className={`relative min-w-0 ${aparece(visible)}`} style={{ transitionDelay: '150ms' }}>
+          <div className="relative pb-6 pr-3 sm:pr-[6%]">
             <Laptop nombre="boleteria-pc" alt={t('Panel de boletería de GESTEK con los tipos de boleta de un evento')} />
-            <div className="absolute -bottom-0 right-0 w-[24%] z-10">
+            <div className="absolute bottom-0 right-0 w-[28%] sm:w-[24%] z-10">
               <Telefono nombre="puerta-cel" alt={t('Control de ingreso en el celular')} />
             </div>
           </div>
@@ -164,35 +166,36 @@ function Hero() {
 function Vitrina3DLanding() {
   const [vista, setVista] = useState('vida');
   return (
-    <section className="px-5 sm:px-8 py-10 sm:py-16" data-testid="vitrina-3d-landing">
-      <div className="max-w-6xl mx-auto space-y-6">
-        <div className="flex items-end justify-between gap-4 flex-wrap">
+    <section className="px-4 sm:px-8 py-10 sm:py-16 overflow-x-clip" data-testid="vitrina-3d-landing">
+      <div className="max-w-6xl mx-auto space-y-5 sm:space-y-6">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
           <div className="max-w-2xl">
             <p className="gk-kicker">Propuesta 3D en vivo · Cristal A</p>
-            <h2 className="gk-display mt-1 text-[32px] sm:text-[44px] text-text-1 leading-tight">
+            <h2 className="gk-display mt-1 text-[26px] sm:text-[40px] text-text-1 leading-[1.12]">
               Forja el ciclo de vida, transforma la cadena en QR y recorre el recinto 3D
             </h2>
-            <p className="mt-2.5 text-[16px] text-text-2 leading-relaxed">
+            <p className="mt-2 text-[15px] sm:text-[16px] text-text-2 leading-relaxed">
               Toca un eslabón pendiente para soldarlo con sonido real, eleva la cámara de la cadena 3D hasta revelar el QR escaneable o explora el recinto .glb desde cada tribuna.
             </p>
           </div>
-          <div className="inline-flex rounded-full bg-surface border border-border p-1.5 gap-1 flex-wrap">
+          <div className="grid grid-cols-3 sm:inline-flex rounded-full bg-surface border border-border p-1 gap-1 w-full sm:w-auto">
             {[
-              { id: 'vida', label: 'Vida del evento (6 eslabones)' },
-              { id: 'cadena', label: 'Mi cadena 3D y QR' },
-              { id: 'recinto', label: 'Recinto 3D (.glb)' },
+              { id: 'vida', corto: 'Ciclo 3D', largo: 'Vida del evento (6)' },
+              { id: 'cadena', corto: 'Cadena QR', largo: 'Mi cadena 3D y QR' },
+              { id: 'recinto', corto: 'Recinto 3D', largo: 'Recinto 3D (.glb)' },
             ].map((tab) => (
               <button
                 key={tab.id}
                 type="button"
                 onClick={() => setVista(tab.id)}
-                className={`rounded-full px-4 py-2 text-[14px] font-semibold transition-all ${
+                className={`rounded-full px-2.5 sm:px-4 py-2 text-[12.5px] sm:text-[14px] font-semibold transition-all text-center truncate ${
                   vista === tab.id
                     ? 'bg-[#151518] text-white dark:bg-[#FFDB65] dark:text-[#141417]'
                     : 'text-text-2 hover:text-text-1'
                 }`}
               >
-                {tab.label}
+                <span className="sm:hidden">{tab.corto}</span>
+                <span className="hidden sm:inline">{tab.largo}</span>
               </button>
             ))}
           </div>

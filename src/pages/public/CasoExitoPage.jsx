@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { eventosApi } from '../../api/eventos.js';
+import { buscarCasoOficialPorSlug } from '../../data/casosDestacadosCatalogo.js';
 import { fmtFecha } from '../../lib/casoExito.js';
 import { cifrasCuradas, paletaDelCaso, RUTA_CADENA } from '../../lib/cadenaCasos.js';
 import { useEscena } from './landing/caso/useEscena.js';
@@ -62,8 +63,19 @@ export default function CasoExitoPage() {
     let vivo = true;
     setEstado('cargando');
     eventosApi.casoPublico(slug)
-      .then(r => { if (vivo) { setD(r); setEstado(r?.evento ? 'ok' : 'no'); } })
-      .catch(e => { if (vivo) setEstado(e.response?.status === 404 ? 'no' : 'error'); });
+      .then(r => {
+        if (!vivo) return;
+        if (r?.evento) { setD(r); setEstado('ok'); return; }
+        const local = buscarCasoOficialPorSlug(slug);
+        if (local) { setD(local); setEstado('ok'); }
+        else setEstado('no');
+      })
+      .catch(e => {
+        if (!vivo) return;
+        const local = buscarCasoOficialPorSlug(slug);
+        if (local) { setD(local); setEstado('ok'); }
+        else setEstado(e.response?.status === 404 ? 'no' : 'error');
+      });
     return () => { vivo = false; };
   }, [slug]);
 
