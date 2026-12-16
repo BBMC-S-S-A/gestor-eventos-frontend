@@ -42,7 +42,7 @@ export default function PersonalizarPanel({ open, onClose, layout, toggle, setSi
 
         <div className="flex-1 overflow-y-auto px-4 py-3 space-y-2">
           {meta.map(w => {
-            const cfg = layout.config[w.id] || {};
+            const cfg = layout?.config?.[w.id] || {};
             return (
               <div key={w.id} className={`rounded-2xl border p-3.5 transition-colors ${cfg.visible ? 'border-accent/30 bg-accent/5' : 'border-border'}`}>
                 <div className="flex items-start justify-between gap-3">

@@ -310,7 +310,7 @@ export default function OperacionStaffSection({ evento }) {
               placeholder="Sector (Puerta Norte)"
               className="cristal-field border border-border-1 bg-surface px-3 py-2 text-[13px]"
             />
-            <button type="submit" className="cristal-touch cristal-press rounded-2xl bg-[#141417] text-white text-[13px] font-semibold">
+            <button type="submit" className="cristal-touch cristal-press rounded-2xl bg-[#141417] text-white dark:bg-[#FFDB65] dark:text-[#141417] text-[13px] font-semibold">
               + Registrar serial
             </button>
           </form>
@@ -326,7 +326,7 @@ export default function OperacionStaffSection({ evento }) {
                     <span className="font-semibold text-[14px]">{a.nombre}</span>
                   </div>
                   <span className={`rounded-full px-2.5 py-0.5 text-[12px] font-semibold ${
-                    a.estado === 'prestado' ? 'bg-[#FFDB65]/40 text-[#141417]' : a.estado === 'novedad' ? 'bg-[#9D3432]/15 text-[#9D3432]' : 'bg-[#14644E]/15 text-[#14644E]'
+                    a.estado === 'prestado' ? 'bg-[#FFDB65]/40 text-[#141417] dark:text-[#FFDB65]' : a.estado === 'novedad' ? 'bg-danger/15 text-danger' : 'bg-success/15 text-success'
                   }`}>
                     {a.estado}
                   </span>
@@ -352,7 +352,7 @@ export default function OperacionStaffSection({ evento }) {
                       placeholder="Nombre del custodio para asignar"
                       className="cristal-field flex-1 border border-border-1 bg-surface px-3 py-1.5 text-[13px]"
                     />
-                    <button type="button" onClick={() => prestar(a.id)} className="rounded-xl bg-[#141417] text-white px-3.5 py-1.5 text-[12px] font-semibold">
+                    <button type="button" onClick={() => prestar(a.id)} className="rounded-xl bg-[#141417] text-white dark:bg-[#FFDB65] dark:text-[#141417] px-3.5 py-1.5 text-[12px] font-semibold">
                       Prestar
                     </button>
                   </div>

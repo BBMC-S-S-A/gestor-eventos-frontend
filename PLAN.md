@@ -141,12 +141,12 @@
   - [x] Agrupar ajustes generales, automatizaciones e integraciones en Configuración
 
 ## Fase F · Migraciones MySQL cPanel, verificación integral y cierre
-- [ ] [Fase F] Escribir migraciones SQL MySQL cPanel para visitas QR, trazabilidad, perfil QR, NFC, suministros, custodia y Scrumban !urgente @2027-02-02 #fase-f #frontend
-  - [ ] Verificar compatibilidad estricta de contratos de datos entre frontend y migraciones MySQL
-  - [ ] Confirmar ausencia total de dependencias hacia Supabase, Render o Docker
-- [ ] [Fase F] Sincronizar el 100 por ciento de nuevos endpoints en backend real y dev-demo-server local !urgente @2027-02-04 #fase-f #frontend
-  - [ ] Probar todos los flujos de las 6 zonas contra dev-demo-server local en modo 1 clic
-  - [ ] Validar contratos REST y manejo de errores contra el backend real cPanel
-- [ ] [Fase F] Ejecutar suite completa de pruebas frontend, backend y build PWA verificando contrastes claro y oscuro !urgente @2027-02-07 #fase-f #frontend
-  - [ ] Ejecutar pruebas unitarias, integración y compilación PWA sin advertencias críticas
-  - [ ] Realizar revisión visual completa en modo claro y oscuro en escritorio y móvil
+- [x] [Fase F] Escribir migraciones SQL MySQL cPanel para visitas QR, trazabilidad, perfil QR, NFC, suministros, custodia y Scrumban !urgente @2027-02-02 #fase-f #frontend
+  - [x] Verificar compatibilidad estricta de contratos de datos entre frontend y migraciones MySQL
+  - [x] Confirmar ausencia total de dependencias hacia Supabase, Render o Docker
+- [x] [Fase F] Sincronizar el 100 por ciento de nuevos endpoints en backend real y dev-demo-server local !urgente @2027-02-04 #fase-f #frontend
+  - [x] Probar todos los flujos de las 6 zonas contra dev-demo-server local en modo 1 clic
+  - [x] Validar contratos REST y manejo de errores contra el backend real cPanel
+- [x] [Fase F] Ejecutar suite completa de pruebas frontend, backend y build PWA verificando contrastes claro y oscuro !urgente @2027-02-07 #fase-f #frontend
+  - [x] Ejecutar pruebas unitarias, integración y compilación PWA sin advertencias críticas
+  - [x] Realizar revisión visual completa en modo claro y oscuro en escritorio y móvil
