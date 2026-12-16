@@ -769,3 +769,131 @@ h1.gk-h1 {
     transition: none !important;
   }
 }
+
+
+/* ── GestBot Chef · Escenas animadas de cocina POS (adaptado de Lázaro Domicilios) ── */
+@keyframes gkChefAparecer {
+  from { opacity: 0; transform: translateY(6px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes gkChefVoltear {
+  0%, 20% { transform: translateY(0) rotate(0); }
+  55% { transform: translateY(-30px) rotate(180deg); }
+  85%, 100% { transform: translateY(0) rotate(360deg); }
+}
+@keyframes gkChefSarten {
+  0%, 100% { transform: rotate(0); }
+  12% { transform: rotate(-9deg); }
+  24% { transform: rotate(2deg); }
+  85% { transform: rotate(-3deg); }
+}
+@keyframes gkChefLlama {
+  from { transform: scaleY(0.8); }
+  to { transform: scaleY(1.16); }
+}
+@keyframes gkChefVapor {
+  0% { transform: translateY(0); opacity: 0; }
+  25% { opacity: 0.72; }
+  100% { transform: translateY(-26px); opacity: 0; }
+}
+@keyframes gkChefLlenar {
+  0% { transform: scaleY(0.08); }
+  65%, 90% { transform: scaleY(1); }
+  100% { transform: scaleY(0.08); }
+}
+@keyframes gkChefBurbuja {
+  0% { transform: translateY(0); opacity: 0; }
+  20% { opacity: 0.9; }
+  100% { transform: translateY(-22px); opacity: 0; }
+}
+@keyframes gkChefAgitar {
+  from { transform: rotate(-7deg); }
+  to { transform: rotate(7deg); }
+}
+@keyframes gkChefImprimir {
+  0% { transform: scaleY(0); }
+  60%, 85% { transform: scaleY(1); }
+  100% { transform: scaleY(0); }
+}
+@keyframes gkChefCampana {
+  0%, 55%, 100% { transform: rotate(0); }
+  10% { transform: rotate(16deg); }
+  20% { transform: rotate(-13deg); }
+  30% { transform: rotate(8deg); }
+  40% { transform: rotate(-4deg); }
+}
+@keyframes gkChefOndas {
+  0% { transform: scale(0.5); opacity: 0.9; }
+  100% { transform: scale(1.5); opacity: 0; }
+}
+@keyframes gkChefPop {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.1); }
+}
+@keyframes gkChefBrillo {
+  0%, 100% { transform: scale(0.4); opacity: 0.2; }
+  50% { transform: scale(1); opacity: 1; }
+}
+@keyframes gkChefSaltar {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+@keyframes gkChefConfeti {
+  0% { transform: translateY(-20px) rotate(0); opacity: 0; }
+  10% { opacity: 1; }
+  100% { transform: translateY(170px) rotate(540deg); opacity: 0; }
+}
+@keyframes gkChefFlotar {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+@keyframes gkChefParpadeo {
+  0%, 92%, 100% { transform: scaleY(1); }
+  95% { transform: scaleY(0.1); }
+}
+@keyframes gkChefSaludo {
+  0%, 100% { transform: rotate(0); }
+  50% { transform: rotate(-8deg); }
+}
+
+.gk-chef-aparecer { animation: gkChefAparecer 0.45s ease-out both; }
+.gk-chef-voltear  { animation: gkChefVoltear 1.8s ease-in-out infinite; }
+.gk-chef-sarten   { animation: gkChefSarten 1.8s ease-in-out infinite; }
+.gk-chef-llama    { animation: gkChefLlama 0.35s ease-in-out infinite alternate; }
+.gk-chef-vapor    { animation: gkChefVapor 2.4s ease-out infinite; }
+.gk-chef-llenar   { animation: gkChefLlenar 3.6s ease-in-out infinite; }
+.gk-chef-burbuja  { animation: gkChefBurbuja 1.6s ease-in infinite; }
+.gk-chef-agitar   { animation: gkChefAgitar 0.32s ease-in-out infinite alternate; }
+.gk-chef-imprimir { animation: gkChefImprimir 3s ease-in-out infinite; }
+.gk-chef-campana  { animation: gkChefCampana 1.6s ease-in-out infinite; }
+.gk-chef-ondas    { animation: gkChefOndas 1.6s ease-out infinite; }
+.gk-chef-pop      { animation: gkChefPop 1.8s ease-in-out infinite; }
+.gk-chef-brillo   { animation: gkChefBrillo 1.8s ease-in-out infinite; }
+.gk-chef-saltar   { animation: gkChefSaltar 0.9s ease-in-out infinite; }
+.gk-chef-confeti  { animation: gkChefConfeti 2.8s linear infinite; }
+.gk-chef-flotar   { animation: gkChefFlotar 2.6s ease-in-out infinite; }
+.gk-chef-parpadeo { animation: gkChefParpadeo 4.5s ease-in-out infinite; }
+.gk-chef-saludo   { animation: gkChefSaludo 1.2s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .gk-chef-aparecer,
+  .gk-chef-voltear,
+  .gk-chef-sarten,
+  .gk-chef-llama,
+  .gk-chef-vapor,
+  .gk-chef-llenar,
+  .gk-chef-burbuja,
+  .gk-chef-agitar,
+  .gk-chef-imprimir,
+  .gk-chef-campana,
+  .gk-chef-ondas,
+  .gk-chef-pop,
+  .gk-chef-brillo,
+  .gk-chef-saltar,
+  .gk-chef-confeti,
+  .gk-chef-flotar,
+  .gk-chef-parpadeo,
+  .gk-chef-saludo {
+    animation: none !important;
+  }
+}

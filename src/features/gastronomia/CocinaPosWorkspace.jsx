@@ -13,6 +13,7 @@ import { useSondeo } from '../../hooks/useSondeo.js';
 import { useToast } from '../../context/ToastContext.jsx';
 import GLoader from '../../components/ui/GLoader.jsx';
 import { descargarCsv } from '../../lib/exportarCsv.js';
+import GestBotChefEscena from './GestBotChefEscena.jsx';
 
 const cop = (n) => `$${Number(n || 0).toLocaleString('es-CO')}`;
 
@@ -38,6 +39,7 @@ export default function CocinaPosWorkspace({ evento, vista = 'tablero' }) {
     evento?.page_json?.escalaGastro === 'simple' ? 'simple' : 'plazoleta'
   ));
   const [guardandoEscala, setGuardandoEscala] = useState(false);
+  const [escenaChefManual, setEscenaChefManual] = useState(null);
 
   const cambiarEscala = async (nuevaEscala) => {
     setEscalaGastro(nuevaEscala);
@@ -299,7 +301,69 @@ export default function CocinaPosWorkspace({ evento, vista = 'tablero' }) {
       )}
 
       {localActual && vista === 'tablero' && (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="space-y-4">
+          {/* Escena animada en vivo de GestBot Chef según la actividad de cocina */}
+          {(() => {
+            const enCocinaCount = pedidos.filter((p) => p.estado_cocina === 'en_cocina').length;
+            const recibidosCount = pedidos.filter((p) => p.estado_cocina === 'recibido').length;
+            const listosCount = pedidos.filter((p) => p.estado_cocina === 'listo').length;
+            const estadoAuto = enCocinaCount > 0 ? 'en_cocina' : (recibidosCount > 0 ? 'confirmado' : (listosCount > 0 ? 'listo' : 'confirmado'));
+            const estadoChef = escenaChefManual || estadoAuto;
+            return (
+              <div className="grid grid-cols-1 lg:grid-cols-[360px_1fr] gap-4 items-stretch">
+                <GestBotChefEscena estado={estadoChef} compacto />
+                <div className="cristal-surface p-4 sm:p-5 flex flex-col justify-between gap-3">
+                  <div>
+                    <p className="gk-eyebrow">COCINA EN VIVO · GESTBOT CHEF</p>
+                    <h3 className="gk-display text-[22px] text-text-1 mt-0.5">
+                      {enCocinaCount > 0
+                        ? `${enCocinaCount} pedido${enCocinaCount !== 1 ? 's' : ''} preparándose ahora`
+                        : recibidosCount > 0
+                          ? `${recibidosCount} pedido${recibidosCount !== 1 ? 's' : ''} confirmado${recibidosCount !== 1 ? 's' : ''} en cola`
+                          : listosCount > 0
+                            ? `${listosCount} pedido${listosCount !== 1 ? 's' : ''} listo${listosCount !== 1 ? 's' : ''} en barra`
+                            : 'Cocina lista para recibir órdenes'}
+                    </h3>
+                    <p className="text-[13.5px] text-text-2 mt-1">
+                      Las mismas animaciones de estado se muestran al cliente en su comprobante mientras preparas su orden.
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    {[
+                      ['confirmado', 'Confirmado'],
+                      ['en_cocina', 'Preparándose'],
+                      ['listo', 'Listo'],
+                      ['entregado', 'Entregado'],
+                    ].map(([k, l]) => (
+                      <button
+                        key={k}
+                        type="button"
+                        onClick={() => setEscenaChefManual(k)}
+                        className={`px-3 py-1.5 rounded-full text-[12.5px] font-semibold border transition-all ${
+                          estadoChef === k
+                            ? 'bg-[#141417] text-white dark:bg-[#FFDB65] dark:text-[#141417] border-transparent'
+                            : 'bg-surface-2 text-text-2 border-border hover:text-text-1'
+                        }`}
+                      >
+                        {l}
+                      </button>
+                    ))}
+                    {escenaChefManual && (
+                      <button
+                        type="button"
+                        onClick={() => setEscenaChefManual(null)}
+                        className="px-2.5 py-1.5 rounded-full text-[12px] text-text-3 hover:text-text-1"
+                      >
+                        Automático
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </div>
+            );
+          })()}
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {[
             { id: 'recibido', titulo: 'Por preparar', siguiente: 'en_cocina', btn: 'Pasar a cocina' },
             { id: 'en_cocina', titulo: 'En cocina', siguiente: 'listo', btn: 'Marcar listo' },
@@ -341,6 +405,7 @@ export default function CocinaPosWorkspace({ evento, vista = 'tablero' }) {
               </div>
             );
           })}
+          </div>
         </div>
       )}
 

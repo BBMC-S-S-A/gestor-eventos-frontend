@@ -9,6 +9,7 @@ import { gastronomiaApi } from '../../api/gastronomia.js';
 import GLoader from '../../components/ui/GLoader.jsx';
 import BarraEvento from '../../components/public/BarraEvento.jsx';
 import EventoNoEncontrado from '../../components/public/EventoNoEncontrado.jsx';
+import GestBotChefEscena from './GestBotChefEscena.jsx';
 
 const cop = (n) => `$${Number(n || 0).toLocaleString('es-CO')}`;
 
@@ -148,6 +149,7 @@ export default function PlazoletaPublicaPage() {
 
           {recibo && (
             <div className="cristal-surface p-6 space-y-4 border-2 border-[#14644E]/40">
+              <GestBotChefEscena estado={recibo.pedido?.estado_cocina || 'confirmado'} />
               <div className="flex items-center justify-between flex-wrap gap-2">
                 <div>
                   <span className="rounded-full bg-[#14644E] px-3 py-1 text-[12px] font-semibold text-white">
