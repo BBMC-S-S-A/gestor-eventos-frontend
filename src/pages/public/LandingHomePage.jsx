@@ -7,7 +7,7 @@ import EventosDestacadosRetos from './landing/EventosDestacadosRetos.jsx';
 import FranjaConfianza from './landing/FranjaConfianza.jsx';
 import VideoBot from './landing/VideoBot.jsx';
 import { Laptop, Telefono } from './landing/MarcoDispositivo.jsx';
-import FigurasFondo from './landing/FigurasFondo.jsx';
+import HeroScrollytelling from './landing/HeroScrollytelling.jsx';
 import VidaDelEventoCadena from '../../components/cristal/VidaDelEventoCadena.jsx';
 import MiCadena3D from '../../components/cristal/MiCadena3D.jsx';
 import Criatura from '../../components/agente/Criatura.jsx';
@@ -124,15 +124,18 @@ function GestBotHeroCompanion({ animado = true }) {
   );
 }
 
-/* ─────────── 1 · PORTADA (ANCHO COMPLETO + 2 LANDINGS EN 1 + GESTBOT) ─────────── */
+/* ─────────── 1 · PORTADA (2 EN 1: SCROLLYTELLING INTERACTIVO O CLÁSICA) ─────────── */
 function Hero({ modo, onCambiarModo }) {
   const { t } = useI18n();
   const esInteractiva = modo === 'interactiva';
   const [ref, visible] = useReveal(0, !esInteractiva);
 
+  if (esInteractiva) {
+    return <HeroScrollytelling modo={modo} onCambiarModo={onCambiarModo} />;
+  }
+
   return (
     <section className="relative px-4 sm:px-6 lg:px-10 pt-6 sm:pt-12 pb-10 sm:pb-16 overflow-x-clip">
-      {esInteractiva && <FigurasFondo />}
       <div
         ref={ref}
         className="relative max-w-[1440px] mx-auto grid lg:grid-cols-[1.02fr_1.08fr] gap-8 lg:gap-12 items-center"

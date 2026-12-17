@@ -7,9 +7,9 @@ import { cifrasCuradas, paletaDelCaso, RUTA_CADENA } from '../../lib/cadenaCasos
 import { useEscena } from './landing/caso/useEscena.js';
 import './landing/caso/casoInmersivo.css';
 
-/* Landing inmersiva e interactiva con scroll de un caso de éxito (`/casos/:slug`).
-   Barra de progreso en vivo, capítulos navegables, recorrido interactivo por jornadas
-   y paralaje suave impulsado por useEscena. */
+/* Landing inmersiva con Hero Sticky Scrollytelling estilo IV FITTCA (`/casos/:slug`).
+   El Hero de 300vh convierte el scroll continuo en crossfade fotográfico con zoom de
+   cámara suave, capítulos dinámicos y barra de progreso dorada fija en la base. */
 
 const RED_ETIQUETA = {
   instagram: 'Instagram', facebook: 'Facebook', x: 'X', twitter: 'X', tiktok: 'TikTok',
@@ -45,9 +45,10 @@ export default function CasoExitoPage() {
   const navigate = useNavigate();
   const [d, setD] = useState(null);
   const [estado, setEstado] = useState('cargando');
-  const [progresoScroll, setProgresoScroll] = useState(0);
+  const [progresoHero, setProgresoHero] = useState(0);
   const [jornadaActiva, setJornadaActiva] = useState(0);
   const raiz = useRef(null);
+  const heroTrackRef = useRef(null);
   const titulo = useRef(null);
 
   useEffect(() => {
@@ -59,7 +60,6 @@ export default function CasoExitoPage() {
         if (!vivo) return;
         const local = buscarCasoOficialPorSlug(slug);
         if (r?.evento) {
-          /* Enriquece con jornadas/reto local si el backend no trae esos campos todavía */
           if (local) {
             setD({
               evento: {
@@ -97,17 +97,28 @@ export default function CasoExitoPage() {
     titulo.current?.focus({ preventScroll: true });
   }, [estado, slug]);
 
-  /* Barra de progreso interactiva vinculada al scroll */
+  /* Progreso continuo 0..1 del Hero Sticky Scrollytelling */
   useEffect(() => {
     if (estado !== 'ok') return undefined;
-    const actualizar = () => {
-      const alto = document.documentElement.scrollHeight - window.innerHeight;
-      if (alto <= 0) { setProgresoScroll(0); return; }
-      setProgresoScroll(Math.min(100, Math.max(0, Math.round((window.scrollY / alto) * 100))));
+    let raf = 0;
+    const medir = () => {
+      raf = 0;
+      const el = heroTrackRef.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      const recorrido = el.offsetHeight - window.innerHeight;
+      if (recorrido <= 0) { setProgresoHero(0); return; }
+      setProgresoHero(Math.min(1, Math.max(0, -rect.top / recorrido)));
     };
-    actualizar();
-    window.addEventListener('scroll', actualizar, { passive: true });
-    return () => window.removeEventListener('scroll', actualizar);
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(medir); };
+    medir();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    return () => {
+      if (raf) cancelAnimationFrame(raf);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
   }, [estado]);
 
   useEffect(() => {
@@ -153,13 +164,39 @@ export default function CasoExitoPage() {
     '--ci-su': paleta.suave, '--ci-ac': paleta.acento,
   };
 
-  const capitulos = [
-    cifras.length > 0 && { id: 'ci-cifras', label: 'Números' },
-    caso.necesidad && { id: 'ci-necesidad', label: 'El reto' },
-    (caso.ayuda || []).length > 0 && { id: 'ci-ayuda', label: 'Solución' },
-    galeria.length > 0 && { id: 'ci-recorrido', label: 'Recorrido' },
-    galeria.length > 0 && { id: 'ci-galeria', label: 'Galería' },
-  ].filter(Boolean);
+  /* Escenas del Hero Sticky Scrollytelling */
+  const fotosHero = galeria.length > 0 ? galeria.slice(0, 4) : (ev.cover_url ? [ev.cover_url] : []);
+  const escenasHero = [
+    {
+      etiqueta: '01 · El escenario en vivo',
+      subtitulo: caso.resumen || ev.categoria || 'Operación real en terreno',
+      foto: fotosHero[0] || ev.cover_url,
+    },
+    {
+      etiqueta: '02 · El reto en campo',
+      subtitulo: ev.problematica || caso.necesidad || 'Alta exigencia operativa durante la jornada.',
+      foto: fotosHero[1] || fotosHero[0] || ev.cover_url,
+    },
+    {
+      etiqueta: '03 · Solución consolidada',
+      subtitulo: ev.solucion || (caso.ayuda || [])[0] || 'Plataforma preparada para operar sin frenos.',
+      foto: fotosHero[2] || fotosHero[0] || ev.cover_url,
+    },
+  ];
+
+  const totalEscenas = escenasHero.length;
+  const escenaIdx = Math.min(totalEscenas - 1, Math.floor(progresoHero * totalEscenas));
+  const escenaActual = escenasHero[escenaIdx];
+  const progresoPct = Math.round(progresoHero * 100);
+  const zoomFoto = 1.02 + progresoHero * 0.14;
+
+  const saltarEscenaHero = (idx) => {
+    const el = heroTrackRef.current;
+    if (!el) return;
+    const top = el.getBoundingClientRect().top + window.scrollY;
+    const recorrido = Math.max(1, el.offsetHeight - window.innerHeight);
+    window.scrollTo({ top: top + (idx / totalEscenas) * recorrido + 10, behavior: 'smooth' });
+  };
 
   const irACapitulo = (id) => {
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -171,81 +208,118 @@ export default function CasoExitoPage() {
 
   return (
     <div ref={raiz} className="ci" style={estilo}>
-      {/* Barra superior de progreso interactiva con el scroll */}
-      <div className="fixed top-0 left-0 right-0 z-50 h-1 bg-black/25 pointer-events-none" aria-hidden="true">
-        <div
-          className="h-full transition-[width] duration-150"
-          style={{ width: `${progresoScroll}%`, backgroundColor: paleta.primario }}
-        />
-      </div>
-
-      {/* Navegación flotante: volver a la cadena + salto rápido por capítulos (sin flechas) */}
-      <div className="ci-volver-barra fixed top-20 left-4 right-4 z-40 max-w-[1440px] mx-auto flex items-center justify-between gap-3 pointer-events-none">
+      {/* Botón flotante limpio para volver a la cadena (sin flechas) */}
+      <div className="fixed top-20 left-4 z-40">
         <Link
           to={RUTA_CADENA}
-          className="pointer-events-auto inline-flex items-center gap-2 rounded-2xl border border-white/20 bg-black/75 backdrop-blur-md px-4 py-2 text-[14px] font-semibold text-white hover:bg-black/90 transition-colors"
+          className="inline-flex items-center gap-2 rounded-2xl border border-white/20 bg-black/75 backdrop-blur-md px-4 py-2 text-[14px] font-semibold text-white hover:bg-black/90 transition-colors"
           aria-label="Volver a la cadena de casos"
         >
           Volver a la cadena
         </Link>
-
-        {capitulos.length > 1 && (
-          <nav
-            aria-label="Capítulos del caso"
-            className="pointer-events-auto hidden md:flex items-center gap-1 rounded-2xl border border-white/15 bg-black/75 backdrop-blur-md p-1"
-          >
-            {capitulos.map((cap) => (
-              <button
-                key={cap.id}
-                type="button"
-                onClick={() => irACapitulo(cap.id)}
-                className="rounded-xl px-3.5 py-1.5 text-[13px] font-semibold text-white/85 hover:text-white hover:bg-white/10 transition-colors"
-              >
-                {cap.label}
-              </button>
-            ))}
-            <span className="px-2.5 text-[12px] font-bold text-[#FFDB65]">{progresoScroll}%</span>
-          </nav>
-        )}
       </div>
 
-      {/* Hero: portada con paralaje + eslabones de contorno flotando. */}
-      <header className={`ci-hero ${ev.cover_url ? '' : 'ci-sin-portada'}`}>
-        <div className="ci-fondo" data-par="0.25" aria-hidden="true">
-          {ev.cover_url && <img src={ev.cover_url} alt="" decoding="async" />}
-        </div>
-        <div className="ci-malla" aria-hidden="true" />
-        <div className="ci-anillos" aria-hidden="true">
-          <span className="a1" data-par="0.3"><span className="giro" style={{ display: 'block' }}><EslabonContorno color={paleta.primario} grosor={9} /></span></span>
-          <span className="a2" data-par="-0.12"><span className="giro" style={{ display: 'block', animationDelay: '-3s' }}><EslabonContorno color={paleta.acento} grosor={7} /></span></span>
-          <span className="a3" data-par="0.18"><span className="giro" style={{ display: 'block', animationDelay: '-6s' }}><EslabonContorno color={paleta.primario} grosor={6} /></span></span>
-        </div>
+      {/* Hero Sticky Scrollytelling de 280vh con crossfade fotográfico y barra inferior */}
+      <header ref={heroTrackRef} className="relative w-full" style={{ height: '280vh' }}>
+        <div className="sticky top-0 h-[100svh] w-full overflow-hidden flex flex-col justify-between bg-[#080B10]">
+          {/* Capas fotográficas con crossfade y zoom ligado al scroll */}
+          <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
+            {escenasHero.map((esc, idx) => esc.foto && (
+              <img
+                key={esc.etiqueta}
+                src={esc.foto}
+                alt=""
+                loading={idx === 0 ? 'eager' : 'lazy'}
+                className="absolute inset-0 w-full h-full object-cover"
+                style={{
+                  opacity: idx === escenaIdx ? 0.52 : 0,
+                  transform: `scale(${idx === escenaIdx ? zoomFoto.toFixed(3) : 1.1})`,
+                  transition: 'opacity 700ms ease, transform 180ms linear',
+                }}
+              />
+            ))}
+            <div className="absolute inset-0 bg-gradient-to-r from-black/92 via-black/70 to-black/35" />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-transparent to-black/45" />
+          </div>
 
-        <div className="ci-contenedor ci-hero-cuerpo" style={{ maxWidth: 1360 }}>
-          {br.logo_url && <img src={br.logo_url} alt="" className="ci-logo" />}
-          <p className="ci-etiqueta" style={{ marginTop: 18 }}>
-            {[ev.categoria, ev.estadoCobertura || 'Caso de éxito'].filter(Boolean).join(' · ')}
-          </p>
-          <h1 className="ci-titulo" ref={titulo} tabIndex={-1}>
-            {palabras.map((p, i) => <Fragment key={i}><span className="p" style={{ '--i': i }}>{p}</span>{' '}</Fragment>)}
-          </h1>
-          <p className="ci-meta">{[fechas, lugar].filter(Boolean).join(' · ')}</p>
-          {caso.resumen && <p className="ci-resumen" style={{ fontSize: 'clamp(1.05rem, 1.8vw, 1.35rem)' }}>{caso.resumen}</p>}
+          <div className="relative z-10 flex-1 flex items-center px-4 sm:px-6 lg:px-10 pt-24 pb-12">
+            <div className="w-full max-w-[1400px] mx-auto grid lg:grid-cols-[1.1fr_0.9fr] gap-8 lg:gap-12 items-center">
+              <div className="space-y-4">
+                {br.logo_url && <img src={br.logo_url} alt="" className="ci-logo" />}
+                <p className="inline-flex items-center gap-2 rounded-full border border-[#FFDB65]/40 bg-black/55 backdrop-blur px-4 py-1.5 text-[12.5px] font-bold uppercase tracking-wider text-[#FFDB65]">
+                  {[ev.categoria, ev.estadoCobertura || 'Caso de éxito'].filter(Boolean).join(' · ')}
+                </p>
+                <h1 className="ci-titulo" ref={titulo} tabIndex={-1} style={{ marginTop: 8 }}>
+                  {palabras.map((p, i) => <Fragment key={i}><span className="p" style={{ '--i': i }}>{p}</span>{' '}</Fragment>)}
+                </h1>
+                <p className="ci-meta" style={{ fontSize: 'clamp(1rem, 1.5vw, 1.2rem)' }}>
+                  {[fechas, lugar].filter(Boolean).join(' · ')}
+                </p>
+                <div className="pt-3 flex flex-wrap items-center gap-3">
+                  <button type="button" onClick={() => irACapitulo('ci-cifras')} className="ci-boton p">
+                    Ver cifras y recorrido
+                  </button>
+                  <Link to="/cotizar" className="ci-boton s">
+                    Cotizar un evento similar
+                  </Link>
+                </div>
+              </div>
 
-          <div className="mt-7 flex flex-wrap items-center gap-3">
-            <button
-              type="button"
-              onClick={() => irACapitulo(capitulos[0]?.id || 'ci-cifras')}
-              className="ci-boton p"
-            >
-              Explorar recorrido interactivo
-            </button>
-            <Link to="/cotizar" className="ci-boton s">
-              Cotizar un evento similar
-            </Link>
+              {/* Tarjeta narrativa que muta según el progreso del scroll */}
+              <div className="rounded-3xl border border-white/20 bg-black/70 backdrop-blur-xl p-6 sm:p-8 shadow-2xl space-y-4">
+                <p className="text-[12.5px] font-bold uppercase tracking-wider text-[#FFDB65]">
+                  {escenaActual.etiqueta}
+                </p>
+                <p className="text-[18px] sm:text-[21px] font-semibold text-white leading-relaxed">
+                  {escenaActual.subtitulo}
+                </p>
+                {cifras.length > 0 && (
+                  <div className="grid grid-cols-3 gap-2.5 pt-3 border-t border-white/15 text-center">
+                    {cifras.slice(0, 3).map((c) => (
+                      <div key={c.etiqueta} className="rounded-2xl bg-white/8 p-3">
+                        <p className="text-[18px] sm:text-[22px] font-bold text-[#FFDB65] leading-tight">{c.valor}</p>
+                        <p className="text-[11.5px] text-white/80 mt-0.5 leading-tight">{c.etiqueta}</p>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* Barra inferior fija del Hero estilo IV FITTCA */}
+          <div className="relative z-20 px-4 sm:px-6 lg:px-10 pb-5 pt-3 border-t border-white/15 bg-black/60 backdrop-blur-md">
+            <div className="max-w-[1400px] mx-auto flex flex-col sm:flex-row sm:items-center gap-3">
+              <span className="text-[13.5px] font-bold text-[#FFDB65] sm:min-w-[230px]">
+                {escenaActual.etiqueta}
+              </span>
+              <div className="flex-1 flex items-center gap-3">
+                <div className="flex-1 h-1.5 rounded-full bg-white/15 overflow-hidden">
+                  <div
+                    className="h-full rounded-full bg-[#FFDB65] transition-[width] duration-150"
+                    style={{ width: `${Math.max(5, progresoPct)}%` }}
+                  />
+                </div>
+                <div className="hidden md:flex items-center gap-1.5">
+                  {escenasHero.map((e, idx) => (
+                    <button
+                      key={e.etiqueta}
+                      type="button"
+                      onClick={() => saltarEscenaHero(idx)}
+                      aria-label={`Ir a ${e.etiqueta}`}
+                      className={`h-2.5 rounded-full transition-all ${
+                        idx === escenaIdx ? 'w-7 bg-[#FFDB65]' : 'w-2.5 bg-white/30 hover:bg-white/60'
+                      }`}
+                    />
+                  ))}
+                </div>
+              </div>
+              <span className="hidden sm:inline text-[12.5px] font-semibold uppercase tracking-wider text-white/75 sm:min-w-[130px] text-right">
+                {progresoPct < 95 ? 'Desplázate' : 'Sigue bajando'}
+              </span>
+            </div>
           </div>
         </div>
-        <span className="ci-baja" aria-hidden="true" />
       </header>
 
       {cifras.length > 0 && (
@@ -309,7 +383,7 @@ export default function CasoExitoPage() {
         <div data-parx="0.35" style={{ paddingLeft: '8vw' }}>{nombre} · {nombre}</div>
       </div>
 
-      {/* Recorrido interactivo paso a paso por jornadas */}
+      {/* Recorrido interactivo paso a paso por jornadas reales */}
       {galeria.length > 1 && (
         <section className="ci-seccion" aria-labelledby="ci-recorrido">
           <div className="ci-contenedor" style={{ maxWidth: 1360 }}>

@@ -6,6 +6,7 @@ import { equipoApi } from '../../api/equipo.js';
 import { useTheme } from '../../context/ThemeContext.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
 import ConectarClaude from './ConectarClaude.jsx';
+import IntegracionesCrmCard from './IntegracionesCrmCard.jsx';
 import { useI18n, IDIOMAS } from '../../context/I18nContext.jsx';
 import { pantallaInicial, setPantallaInicial } from '../../lib/prefs.js';
 import SettingsPage, { NotificacionesTab, PagosTab, WhiteLabelTab, AparienciaCard } from '../settings/SettingsPage.jsx';
@@ -387,15 +388,12 @@ function Seguridad() {
  */
 function Conexiones() {
   return (
-    <Seccion titulo="Conexiones" desc="Lo que tu cuenta conecta con fuera: cómo cobras y desde dónde se te puede operar. Las integraciones de cada evento viven en su Configuración.">
+    <Seccion titulo="Conexiones" desc="Lo que tu cuenta conecta con fuera: cómo cobras, tu API REST, webhooks firmados para CRM y el conector MCP.">
       <PagosTab />
+      <IntegracionesCrmCard />
       {/* Claude: la llave la pone el organizador (su gasto, no el de la
           plataforma) y el conector MCP deja operar la cuenta desde Claude. */}
       <ConectarClaude />
-      {/* La marca de la cuenta NO va aquí: vive en Organización, que es donde
-          se decidió que pertenece. Estaba en las dos pestañas —se movió allí y
-          esta copia se quedó—, así que el mismo formulario aparecía dos veces
-          y editabas sin saber cuál de los dos estabas guardando. */}
     </Seccion>
   );
 }
