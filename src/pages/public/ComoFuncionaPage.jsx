@@ -34,7 +34,7 @@ const STEPS = [
   {
     n: '03',
     title: 'Crea el evento (wizard 4 pasos)',
-    desc: 'Información general → Espacios y accesos → Identidad y marca → Revisión y publicar. Diseñado para no saltarse pasos críticos.',
+    desc: 'Información general, espacios y accesos, identidad y marca, y revisión final antes de publicar. Diseñado para no saltarse pasos críticos.',
     detail: 'Cada paso valida campos obligatorios y muestra preview de la card pública en tiempo real. Puedes guardar como borrador y volver cuando quieras.',
   },
   {

@@ -186,7 +186,7 @@ export default function CadenaSerpiente({ casos }) {
                 className="absolute -translate-y-1/2 w-[300px] rounded-2xl border border-primary/30 bg-surface/80 backdrop-blur px-5 py-4 hover:border-primary transition-colors">
                 <p className="text-[11px] uppercase tracking-widest text-primary font-semibold">El próximo eslabón</p>
                 <p className="text-lg font-bold text-text-1 mt-1 leading-snug">Tu evento puede ser el siguiente destacado</p>
-                <p className="text-sm text-primary mt-2 font-semibold">Cotiza tu evento →</p>
+                <p className="text-sm text-primary mt-2 font-semibold">Cotiza tu evento</p>
               </Link>
             </div>
           );
@@ -231,7 +231,7 @@ export default function CadenaSerpiente({ casos }) {
                       ))}
                     </div>
                     <Link to={`/casos/${c.slug}`} className="inline-flex items-center gap-1 rounded-full bg-primary text-black text-sm font-semibold px-4 py-2 hover:brightness-110">
-                      Ver el caso completo →
+                      Ver el caso completo
                     </Link>
                   </div>
                 </div>

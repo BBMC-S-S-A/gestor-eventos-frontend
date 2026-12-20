@@ -274,7 +274,7 @@ export default function CadenaCasos3D() {
                         <span className="cc-halo" />
                         <span className="cc-rotulo" style={rotuloPos}>
                           <b>{t('El próximo eslabón puede ser tu evento')}</b>
-                          <i>{t('Cotiza tu evento')} <span aria-hidden="true">→</span></i>
+                          <i>{t('Cotiza tu evento')}</i>
                         </span>
                       </Link>
                     );
@@ -288,7 +288,7 @@ export default function CadenaCasos3D() {
                       <span className="cc-rotulo" style={rotuloPos}>
                         <b>{f.titulo}</b>
                         {f.linea && <small>{f.linea}</small>}
-                        <i>{t('Entrar al caso')} <span aria-hidden="true">→</span></i>
+                        <i>{t('Entrar al caso')}</i>
                       </span>
                     </button>
                   );

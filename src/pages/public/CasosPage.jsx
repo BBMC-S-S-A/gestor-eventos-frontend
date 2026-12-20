@@ -36,7 +36,7 @@ export default function CasosPage() {
   ] : [];
 
   return (
-    <main className="px-5 sm:px-8 py-12 sm:py-20 max-w-6xl mx-auto">
+    <main className="px-4 sm:px-6 lg:px-10 py-12 sm:py-20 max-w-[1440px] mx-auto">
       <header className="text-center max-w-3xl mx-auto mb-14">
         <p className="text-sm uppercase tracking-widest text-primary-light font-semibold mb-4">{t('Eventos destacados')}</p>
         <h1 className="text-4xl sm:text-5xl font-bold font-display tracking-tight text-text-1 leading-tight">
@@ -130,7 +130,7 @@ function TarjetaCierre() {
       <p className="text-xs uppercase tracking-widest text-primary font-semibold">{t('El próximo eslabón')}</p>
       <p className="text-xl sm:text-2xl font-bold font-display text-text-1 mt-2 leading-snug">{t('Tu evento puede ser el siguiente destacado')}</p>
       <p className="text-sm text-text-2 mt-2">{t('Organízalo en GESTEK y deja que hable por sí solo.')}</p>
-      <p className="text-sm text-primary font-semibold mt-3">{t('Cotiza tu evento')} →</p>
+      <p className="text-sm text-primary font-semibold mt-3">{t('Cotiza tu evento')}</p>
     </Link>
   );
 }
