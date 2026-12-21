@@ -66,7 +66,7 @@ export default function MapaPublicoPage() {
   const zonaFuego = calor?.zona_mas_concurrida || zonasEnVivo.find((z) => z.en_fuego) || null;
 
   return (
-    <section className="px-5 py-10 max-w-4xl mx-auto space-y-6 cristal-route-enter">
+    <section className="px-4 sm:px-6 lg:px-10 py-10 max-w-[1440px] mx-auto space-y-6 cristal-route-enter">
       <BarraEvento actual="mapa" evento={evento} />
 
       {/* Ficha animada cuando el asistente acaba de escanear el QR de un stand */}
