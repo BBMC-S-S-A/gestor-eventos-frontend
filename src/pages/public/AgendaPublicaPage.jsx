@@ -401,7 +401,7 @@ export default function AgendaPublicaPage() {
             className="w-full max-w-lg rounded-3xl border border-[#FFDB65]/45 bg-surface p-6 space-y-4 shadow-2xl"
           >
             <div className="flex items-start justify-between gap-3">
-              <div className="space-y-1">
+              <div className="space-y-1.5 min-w-0 flex-1">
                 <span className="inline-block rounded-full bg-[#FFDB65]/18 px-3 py-0.5 text-[11px] font-bold uppercase tracking-wider text-[#FFDB65]">
                   {tipoEspacio(detalleSesion.tipo, evento).label} · {detalleSesion.track || 'Principal'}
                 </span>
@@ -410,13 +410,13 @@ export default function AgendaPublicaPage() {
               <button
                 type="button"
                 onClick={() => setDetalleSesion(null)}
-                className="rounded-xl border border-border-2 px-3 py-1 text-xs font-bold text-text-2 hover:text-text-1"
+                className="shrink-0 rounded-xl border border-border-2 px-3 py-1.5 text-xs font-bold text-text-2 hover:text-text-1"
               >
                 Cerrar
               </button>
             </div>
 
-            <div className="grid grid-cols-2 gap-2.5 text-xs">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
               <div className="rounded-xl border border-border-2 bg-bg/70 p-3">
                 <span className="block text-text-3 uppercase">Horario</span>
                 <strong className="text-sm text-text-1">
@@ -426,7 +426,7 @@ export default function AgendaPublicaPage() {
               </div>
               <div className="rounded-xl border border-border-2 bg-bg/70 p-3">
                 <span className="block text-text-3 uppercase">Lugar</span>
-                <strong className="text-sm text-text-1 truncate block">
+                <strong className="text-sm text-text-1 block">
                   {detalleSesion.ubicacion || detalleSesion.track || 'Recinto principal'}
                 </strong>
               </div>

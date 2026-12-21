@@ -631,7 +631,7 @@ export default function EventoPublicoPage() {
             {/* Si la página pide registrarse sin decir en qué boleta y hay
                 varias, se baja aquí a elegirla. */}
             {!completa && ((datosPagina?.boletas?.length ?? (evento.ticket_types || []).filter(t => t.activo).length) > 1) && (
-              <div id="boletas-de-la-pagina" className="px-4 sm:px-0 mt-6">
+              <div id="boletas-de-la-pagina" className="px-4 sm:px-0 mt-6 scroll-mt-24">
                 <BloqueBoletasCanvas evento={evento} onReservar={setReservaTipo} onWaitlist={setWaitlistTipo} />
               </div>
             )}
@@ -642,7 +642,7 @@ export default function EventoPublicoPage() {
               canvas={activePage.canvas}
               evento={evento}
               boletasRender={
-                <div id="boletas-de-la-pagina"><BloqueBoletasCanvas evento={evento} onReservar={setReservaTipo} onWaitlist={setWaitlistTipo} /></div>
+                <div id="boletas-de-la-pagina" className="scroll-mt-24"><BloqueBoletasCanvas evento={evento} onReservar={setReservaTipo} onWaitlist={setWaitlistTipo} /></div>
               }
             />
           </div>
@@ -676,7 +676,7 @@ export default function EventoPublicoPage() {
             const ancho = block.data?._ancho === 'full' ? '' : block.data?._ancho === 'angosto' ? 'max-w-xl mx-auto' : (ANCHO_BLOQUE[tema.disposicion.ancho] ?? 'max-w-4xl mx-auto');
             return (
               <CajaAnimada key={block.id} revelar={!propia && animTema.revelar} id={block.type === 'tickets' ? 'boletas-de-la-pagina' : undefined}
-                className={`gk-bloque ${animCls} ${ancho}`} style={animStyle}>
+                className={`gk-bloque ${block.type === 'tickets' ? 'scroll-mt-24' : ''} ${animCls} ${ancho}`} style={animStyle}>
                 <BloqueSeguro nombre={block.type}>
                   <Preview data={block.data || {}} evento={evento} onReservar={setReservaTipo} onWaitlist={setWaitlistTipo} />
                 </BloqueSeguro>
@@ -739,7 +739,7 @@ export default function EventoPublicoPage() {
               </p>
             </div>
             <button type="button" onClick={irAComprar}
-              className="btn-marca px-6 py-3 rounded-full text-sm font-semibold flex-shrink-0">
+              className="bg-[#FFDB65] text-[#141417] hover:opacity-90 transition-opacity px-6 py-2.5 rounded-full text-sm font-bold flex-shrink-0">
               {barraCompra.etiqueta}
             </button>
           </div>

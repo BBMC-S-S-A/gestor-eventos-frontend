@@ -28,6 +28,7 @@ export default function EventoPublicoShell() {
   const ingreso = useIngresoRecinto(slug);
   const [evento, setEvento] = useState(null);
   const [copiado, setCopiado] = useState(false);
+  const [menuAbierto, setMenuAbierto] = useState(false);
 
   const isStandalone = params.get('standalone') === '1';
   const esKiosco = params.get('kiosco') === '1';
@@ -97,11 +98,15 @@ export default function EventoPublicoShell() {
     <EventoShellContext.Provider value={!ocultarBarra}>
       <div className="min-h-screen flex flex-col bg-bg text-text-1">
         {!ocultarBarra && (
-          <header className="sticky top-0 z-40 border-b border-border bg-bg/92 backdrop-blur-md">
-            <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex items-center justify-between gap-3 flex-wrap">
+          <header className="sticky top-0 z-40 border-b border-border bg-bg/95 backdrop-blur-md">
+            <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 h-14 lg:h-16 flex items-center justify-between gap-3">
               {/* Identidad del evento */}
-              <div className="flex items-center gap-2.5 min-w-0 flex-shrink-0">
-                <Link to={`/explorar/${slug}`} className="flex items-center gap-2.5 min-w-0 group">
+              <div className="flex items-center gap-2.5 min-w-0 flex-1 lg:flex-initial">
+                <Link
+                  to={`/explorar/${slug}`}
+                  onClick={() => setMenuAbierto(false)}
+                  className="flex items-center gap-2.5 min-w-0 group"
+                >
                   {logoSrc && (
                     <img
                       src={logoSrc}
@@ -109,23 +114,23 @@ export default function EventoPublicoShell() {
                       className="w-8 h-8 rounded-full object-cover border border-border flex-shrink-0"
                     />
                   )}
-                  <span className="text-[15px] sm:text-[16px] font-bold font-display text-text-1 tracking-tight truncate max-w-[190px] sm:max-w-[260px] group-hover:text-[#FFDB65] transition-colors">
+                  <span className="text-[15px] sm:text-[16px] font-bold font-display text-text-1 tracking-tight truncate group-hover:text-[#FFDB65] transition-colors">
                     {evento?.titulo || 'Evento'}
                   </span>
                 </Link>
                 {ingreso.validado && (
-                  <span className="hidden md:inline-flex items-center gap-1.5 rounded-full border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-bold text-emerald-300 flex-shrink-0">
+                  <span className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-bold text-emerald-300 flex-shrink-0">
                     <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
                     En el recinto
                   </span>
                 )}
               </div>
 
-              {/* Pestañas persistentes (NO recargan la barra al cambiar de sección) */}
+              {/* Pestañas persistentes en escritorio (lg+) */}
               {tabs.length > 0 && (
                 <nav
                   aria-label="Secciones del evento"
-                  className="order-3 lg:order-2 w-full lg:w-auto flex items-center gap-1 overflow-x-auto no-scrollbar pb-0.5 lg:pb-0"
+                  className="hidden lg:flex items-center gap-1"
                 >
                   {tabs.map((tab) => (
                     <NavLink
@@ -145,25 +150,94 @@ export default function EventoPublicoShell() {
                 </nav>
               )}
 
-              {/* Acciones derechas: Compartir + Mi panel */}
-              <div className="order-2 lg:order-3 flex items-center gap-2 flex-shrink-0">
+              {/* Acciones derechas escritorio + botón hamburguesa en móvil */}
+              <div className="flex items-center gap-2 flex-shrink-0">
                 <button
                   type="button"
                   onClick={copiarEnlace}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border text-[13px] font-medium text-text-2 hover:text-text-1 hover:bg-surface-2 transition-colors"
+                  className="hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border text-[13px] font-medium text-text-2 hover:text-text-1 hover:bg-surface-2 transition-colors"
                 >
                   {copiado ? 'Copiado' : 'Compartir'}
                 </button>
                 {token && !isStandalone && (
                   <Link
                     to="/inicio"
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[#FFDB65]/40 bg-[#FFDB65]/12 text-[12.5px] font-bold text-[#FFDB65] hover:bg-[#FFDB65]/20 transition-colors"
+                    className="hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[#FFDB65]/40 bg-[#FFDB65]/12 text-[12.5px] font-bold text-[#FFDB65] hover:bg-[#FFDB65]/20 transition-colors"
                   >
                     Mi panel
                   </Link>
                 )}
+
+                {/* Botón hamburguesa limpio en celular y tablet (< lg) */}
+                <button
+                  type="button"
+                  onClick={() => setMenuAbierto((v) => !v)}
+                  aria-label={menuAbierto ? 'Cerrar menú del evento' : 'Abrir menú del evento'}
+                  aria-expanded={menuAbierto}
+                  className="lg:hidden inline-flex items-center justify-center h-10 w-10 rounded-xl border border-border bg-surface text-text-1 hover:border-[#FFDB65] transition-colors"
+                >
+                  {menuAbierto ? (
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                  ) : (
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M4 7h16M4 12h16M4 17h16" />
+                    </svg>
+                  )}
+                </button>
               </div>
             </div>
+
+            {/* Menú desplegable de hamburguesa en celular */}
+            {menuAbierto && (
+              <div className="lg:hidden border-t border-border bg-surface/98 backdrop-blur-xl px-4 py-4 space-y-3 shadow-2xl">
+                {ingreso.validado && (
+                  <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/40 bg-emerald-500/15 px-3 py-1 text-[12px] font-bold text-emerald-300">
+                    <span className="h-2 w-2 rounded-full bg-emerald-400" aria-hidden="true" />
+                    En el recinto · Experiencia activa
+                  </div>
+                )}
+
+                <nav aria-label="Menú móvil del evento" className="grid grid-cols-1 gap-1.5">
+                  {tabs.map((tab) => (
+                    <NavLink
+                      key={tab.id}
+                      to={tab.to}
+                      end={tab.end}
+                      onClick={() => setMenuAbierto(false)}
+                      className={({ isActive }) => `flex items-center gap-2.5 px-4 py-3 rounded-2xl text-[15px] transition-all border ${
+                        isActive
+                          ? 'bg-[#FFDB65] text-[#141417] border-[#FFDB65] font-bold'
+                          : 'border-border-2 bg-bg/60 text-text-1 hover:border-[#FFDB65]/50 font-medium'
+                      }`}
+                    >
+                      {tab.icono && <Icono nombre={tab.icono} className="w-4 h-4" />}
+                      {tab.label}
+                    </NavLink>
+                  ))}
+                </nav>
+
+                <div className="flex items-center gap-2 pt-2 border-t border-border">
+                  <button
+                    type="button"
+                    onClick={() => { copiarEnlace(); setMenuAbierto(false); }}
+                    className="flex-1 rounded-xl border border-border bg-bg py-2.5 text-[13.5px] font-semibold text-text-1"
+                  >
+                    {copiado ? 'Enlace copiado' : 'Compartir evento'}
+                  </button>
+                  {token && !isStandalone && (
+                    <Link
+                      to="/inicio"
+                      onClick={() => setMenuAbierto(false)}
+                      className="flex-1 text-center rounded-xl border border-[#FFDB65]/45 bg-[#FFDB65]/15 py-2.5 text-[13.5px] font-bold text-[#FFDB65]"
+                    >
+                      Mi panel
+                    </Link>
+                  )}
+                </div>
+              </div>
+            )}
           </header>
         )}
 
