@@ -22,6 +22,7 @@ const CasoExitoPage      = lazy(() => import('./pages/public/CasoExitoPage.jsx')
 const ProductoPage       = lazy(() => import('./pages/public/ProductoPage.jsx'));
 const ExplorarPage       = lazy(() => import('./pages/public/ExplorarPage.jsx'));
 const EventoPublicoPage  = lazy(() => import('./pages/public/EventoPublicoPage.jsx'));
+const EventoPublicoShell = lazy(() => import('./components/public/EventoPublicoShell.jsx'));
 const NetworkingPublicPage = lazy(() => import('./pages/public/NetworkingPublicPage.jsx'));
 const RuedaPublicaPage    = lazy(() => import('./pages/public/RuedaPublicaPage.jsx'));
 const RuedaInscripcionPage = lazy(() => import('./pages/public/RuedaInscripcionPage.jsx'));
@@ -127,30 +128,23 @@ export default function App() {
                 <Route path="/casos"             element={<CasosPage />} />
                 <Route path="/casos/:slug"       element={<CasoExitoPage />} />
                 <Route path="/explorar"          element={<ExplorarPage />} />
-                <Route path="/explorar/:slug"    element={<EventoPublicoPage />} />
-                {/* La rueda SIN sesión: quién recibe, en qué mesa y qué horas
-                    quedan. `/networking` sigue siendo la de dentro, donde quien
-                    tiene boleta reserva. Son dos públicos distintos y por eso
-                    son dos rutas. */}
-                <Route path="/explorar/:slug/rueda" element={<RuedaPublicaPage />} />
-                {/* Inscribirse con el código de la boleta, y ver la agenda propia. */}
-                <Route path="/explorar/:slug/rueda/inscribirse" element={<RuedaInscripcionPage />} />
-                <Route path="/explorar/:slug/networking" element={<NetworkingPublicPage />} />
-                {/* «Escanea para conectar»: la cámara la abre esta página, así que
-                    sirve con las escarapelas ya impresas, lleven el QR que lleven. */}
-                <Route path="/explorar/:slug/conectar" element={<ConectarPage />} />
-                <Route path="/explorar/:slug/torneo" element={<TorneoPublicoPage />} />
-                <Route path="/explorar/:slug/torneos" element={<TorneosResumenPage />} />
-                <Route path="/explorar/:slug/ranking" element={<RankingPublicoPage />} />
-                <Route path="/explorar/:slug/agenda" element={<AgendaPublicaPage />} />
+                {/* Shell persistente único del evento: la navbar no se desmonta ni cambia al navegar entre secciones */}
+                <Route path="/explorar/:slug"    element={<EventoPublicoShell />}>
+                  <Route index element={<EventoPublicoPage />} />
+                  {/* La rueda SIN sesión: quién recibe, en qué mesa y qué horas quedan. */}
+                  <Route path="rueda" element={<RuedaPublicaPage />} />
+                  <Route path="rueda/inscribirse" element={<RuedaInscripcionPage />} />
+                  <Route path="networking" element={<NetworkingPublicPage />} />
+                  <Route path="conectar" element={<ConectarPage />} />
+                  <Route path="torneo" element={<TorneoPublicoPage />} />
+                  <Route path="torneos" element={<TorneosResumenPage />} />
+                  <Route path="ranking" element={<RankingPublicoPage />} />
+                  <Route path="agenda" element={<AgendaPublicaPage />} />
+                  <Route path="mapa" element={<MapaPublicoPage />} />
+                  <Route path="gastronomia" element={<PlazoletaPublicaPage />} />
+                  <Route path="legal" element={<LegalEventoPage />} />
+                </Route>
                 <Route path="/explorar/:slug/invitacion" element={<InvitacionesPage />} />
-                <Route path="/explorar/:slug/mapa"   element={<MapaPublicoPage />} />
-                <Route path="/explorar/:slug/gastronomia" element={<PlazoletaPublicaPage />} />
-                {/* Faltaba, y sin ella el bloque de consentimiento del checkout
-                    enlazaba a una ruta inexistente: quien pulsaba «léelos»
-                    acababa en la portada. Aceptar unas condiciones que no se
-                    pueden leer no es aceptar nada. */}
-                <Route path="/explorar/:slug/legal"  element={<LegalEventoPage />} />
                 <Route path="/mi-ticket/:codigo" element={<MiTicketPage />} />
                 {/* La otra cara del QR de la escarapela: lo que ve quien lo
                     escanea con la cámara del móvil. Ruta corta a propósito —

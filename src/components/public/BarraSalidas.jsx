@@ -18,6 +18,7 @@ import { seccionesDe } from './EventChrome.jsx';
 import { claseEnlaceSeccion, estiloEnlaceSeccion } from '../../lib/enlaceSeccion.js';
 import { enlaceSeguro, enlaceExterno } from '../../lib/enlaceSeguro.js';
 import { TEMA_DEFECTO, FORMA_BOTON, FORMA_LOGO, DISTRIBUCION, estiloBarra, estiloBoton } from '../../lib/temaPagina.js';
+import { useEnEventoShell } from './EventoPublicoShell.jsx';
 
 const GRUPOS_INTERNOS = new Set(['enlaces', 'secciones', 'compartir']);
 const ORDEN_BASE = TEMA_DEFECTO.navbar.orden;
@@ -81,8 +82,9 @@ function EnlaceTema({ l, forma, estilo }) {
 export default function BarraEvento({
   tema, evento, slug, conSesion, standalone, desdeExplorador = false, pages, pageIdx, onPagina, logoUrl,
 }) {
+  const enShell = useEnEventoShell();
   const nav = tema.navbar;
-  if (!nav.visible) return null;
+  if (enShell || !nav.visible) return null;
 
   const forma = FORMA_BOTON[nav.forma_botones] || FORMA_BOTON.pildora;
   const { clase: claseFondo, estilo: estiloFondo } = estiloBarra(nav);

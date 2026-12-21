@@ -6,6 +6,7 @@ import { resolveBranding, seccionesDe } from './EventChrome.jsx';
 import { temaDe, TEMA_DEFECTO, FORMA_LOGO, FORMA_BOTON, estiloBoton } from '../../lib/temaPagina.js';
 import { claseEnlaceSeccion, estiloEnlaceSeccion } from '../../lib/enlaceSeccion.js';
 import { useDesdeExplorador, arrastrarOrigen } from '../../lib/origenExplorador.js';
+import { useEnEventoShell } from './EventoPublicoShell.jsx';
 
 /* GESTEK — El marco del evento: lo que hace que sus páginas se sientan una sola.
  *
@@ -54,11 +55,12 @@ export default function BarraEvento({ actual, evento: eventoProp = null }) {
   const { pathname } = useLocation();
   const [evento, setEvento] = useState(eventoProp);
   const desde = useDesdeExplorador();
+  const enShell = useEnEventoShell();
 
   const enEmbed = pathname.startsWith('/embed/');
 
   useEffect(() => {
-    if (enEmbed || eventoProp || !slug) return;
+    if (enShell || enEmbed || eventoProp || !slug) return;
     let vivo = true;
     eventoPublico(slug)
       .then(e => { if (vivo) setEvento(e); })
@@ -66,9 +68,9 @@ export default function BarraEvento({ actual, evento: eventoProp = null }) {
          Nunca al revés: un fallo del marco no puede tumbar el contenido. */
       .catch(() => {});
     return () => { vivo = false; };
-  }, [slug, eventoProp, enEmbed]);
+  }, [slug, eventoProp, enEmbed, enShell]);
 
-  if (enEmbed || !evento) return null;
+  if (enShell || enEmbed || !evento) return null;
 
   /* El marco de las sub-páginas obedece al MISMO tema que la barra de la
      portada: si el organizador ocultó la barra, la renombró o le cambió los
