@@ -7,7 +7,7 @@
  *   - Corredor Central y Puerta Norte (sur frente)
  * Incluye navegación paso a paso en vivo con punto azul pulsante, ETA y llegada. */
 
-import { useState, useMemo, useEffect, lazy, Suspense } from 'react';
+import { useState, useMemo, useEffect, useRef, lazy, Suspense } from 'react';
 import GLoader from '../../components/ui/GLoader.jsx';
 import { calcularRutaRecinto } from '../../lib/rutaRecinto.js';
 
@@ -193,6 +193,7 @@ export default function MapaDualRecinto({
   const [navegando, setNavegando] = useState(false);
   const [progresoRuta, setProgresoRuta] = useState(0);
   const [llego, setLlego] = useState(false);
+  const progresoRef = useRef(0);
 
   const puntosNormalizados = useMemo(() => marcadores.map((m, idx) => ({
     key: m._k || m.id || `m-${idx}`,
@@ -235,6 +236,7 @@ export default function MapaDualRecinto({
 
   useEffect(() => {
     setNavegando(false);
+    progresoRef.current = 0;
     setProgresoRuta(0);
     setLlego(false);
   }, [origenObj?.key, destinoObj?.key]);
@@ -242,27 +244,31 @@ export default function MapaDualRecinto({
   useEffect(() => {
     if (!navegando || !ruta) return undefined;
     let raf = 0;
+    let vivo = true;
     let ultimo = performance.now();
     const duracionMs = Math.max(4500, Math.min(13000, ruta.segundos * 320));
 
     const paso = (ahora) => {
-      const dt = ahora - ultimo;
+      if (!vivo) return;
+      const dt = Math.min(100, Math.max(0, ahora - ultimo));
       ultimo = ahora;
-      setProgresoRuta((prev) => {
-        const next = Math.min(1, prev + dt / duracionMs);
-        if (next >= 1) {
-          setNavegando(false);
-          setLlego(true);
-          try { navigator.vibrate?.([45, 50, 85]); } catch { /* dispositivo sin vibración */ }
-          return 1;
-        }
-        raf = requestAnimationFrame(paso);
-        return next;
-      });
+      const next = Math.min(1, progresoRef.current + dt / duracionMs);
+      progresoRef.current = next;
+      setProgresoRuta(next);
+      if (next >= 1) {
+        setNavegando(false);
+        setLlego(true);
+        try { navigator.vibrate?.([45, 50, 85]); } catch { /* dispositivo sin vibración */ }
+        return;
+      }
+      raf = requestAnimationFrame(paso);
     };
 
     raf = requestAnimationFrame(paso);
-    return () => { if (raf) cancelAnimationFrame(raf); };
+    return () => {
+      vivo = false;
+      if (raf) cancelAnimationFrame(raf);
+    };
   }, [navegando, ruta]);
 
   const posUsuario = useMemo(
@@ -418,7 +424,10 @@ export default function MapaDualRecinto({
                   <button
                     type="button"
                     onClick={() => {
-                      if (progresoRuta >= 1) setProgresoRuta(0);
+                      if (progresoRef.current >= 1) {
+                        progresoRef.current = 0;
+                        setProgresoRuta(0);
+                      }
                       setNavegando((v) => !v);
                     }}
                     className="rounded-xl bg-[#FFDB65] text-[#141417] px-4 py-2.5 text-[14px] font-bold hover:opacity-90 transition-opacity"
