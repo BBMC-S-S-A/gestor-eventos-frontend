@@ -96,6 +96,35 @@ export default function RuedaPublicaPage() {
   const [datos, setDatos] = useState(null);
   const [error, setError] = useState(null);
   const [intento, setIntento] = useState(0);
+  const [solicitando, setSolicitando] = useState(null); // { mesa, horario, horaTexto }
+  const [formCita, setFormCita] = useState({ nombre: '', empresa: '', boleta: '', nota: '' });
+  const [misCitas, setMisCitas] = useState(() => {
+    try {
+      const raw = localStorage.getItem(`gestek-citas-rueda-v1:${slug}`);
+      return raw ? JSON.parse(raw) : [];
+    } catch { return []; }
+  });
+
+  const confirmarCita = (e) => {
+    e.preventDefault();
+    if (!solicitando || !formCita.nombre.trim()) return;
+    const nueva = {
+      id: `${solicitando.mesa.id}-${solicitando.horaTexto}`,
+      mesaId: solicitando.mesa.id,
+      mesaNombre: solicitando.mesa.nombre,
+      mesaNum: solicitando.mesa.mesa || '',
+      hora: solicitando.horaTexto,
+      nombre: formCita.nombre.trim(),
+      empresa: formCita.empresa.trim() || 'Visitante SOFA',
+      boleta: formCita.boleta.trim().toUpperCase(),
+      nota: formCita.nota.trim(),
+    };
+    const next = [nueva, ...misCitas.filter((c) => c.id !== nueva.id)];
+    setMisCitas(next);
+    try { localStorage.setItem(`gestek-citas-rueda-v1:${slug}`, JSON.stringify(next)); } catch { /* almacenamiento privado */ }
+    setSolicitando(null);
+    setFormCita({ nombre: '', empresa: '', boleta: '', nota: '' });
+  };
 
   useEffect(() => {
     let vivo = true;
@@ -178,24 +207,96 @@ export default function RuedaPublicaPage() {
             * en todas las tarjetas, y quien llegaba se quedaba sin saber a
             * dónde ir. El valor por defecto es el correcto; lo que estaba mal
             * era el texto, que prometía algo que ese valor impide. */}
-          <p className="text-sm text-text-2 leading-relaxed max-w-2xl">
-            Estas son las empresas que reciben, con su mesa y las horas que siguen libres.
-            Desde aquí no se reserva.{' '}
+          <p className="text-sm text-text-2 leading-relaxed max-w-3xl">
+            Toca cualquier horario libre en verde para solicitar una cita de 15 minutos con esa mesa.{' '}
             {datos.rueda.some(m => m.contacto)
-              ? 'Para pedir un espacio, escribe al contacto de la mesa que te interese; las que no lo muestran, a través de quien organiza el evento.'
-              : 'Para pedir un espacio hay que escribir a quien organiza el evento: estas empresas no han publicado un contacto directo.'}
+              ? 'También puedes escribir directo al contacto publicado de la mesa.'
+              : 'Si necesitas otro horario, coordínalo con quien organiza el evento.'}
           </p>
 
-          <div className="grid sm:grid-cols-2 gap-4">
-            {datos.rueda.map(m => <Mesa key={m.id} m={m} />)}
+          {misCitas.length > 0 && (
+            <div className="rounded-2xl border border-emerald-500/40 bg-emerald-500/10 p-4 space-y-2">
+              <p className="text-[12px] font-bold uppercase tracking-wider text-emerald-400">
+                Tus citas solicitadas ({misCitas.length})
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {misCitas.map((c) => (
+                  <span key={c.id} className="rounded-xl border border-emerald-400/35 bg-bg/70 px-3 py-1.5 text-[12.5px] font-semibold text-text-1">
+                    {c.mesaNombre} · {c.hora} ({c.nombre})
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {datos.rueda.map((m) => (
+              <Mesa
+                key={m.id}
+                m={m}
+                misCitas={misCitas}
+                onElegirHora={(horario, horaTexto) => setSolicitando({ mesa: m, horario, horaTexto })}
+              />
+            ))}
           </div>
+
+          {solicitando && (
+            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 backdrop-blur-sm p-4" onClick={() => setSolicitando(null)}>
+              <form
+                onSubmit={confirmarCita}
+                onClick={(e) => e.stopPropagation()}
+                className="w-full max-w-md rounded-3xl border border-[#FFDB65]/45 bg-surface p-6 space-y-4 shadow-2xl"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-[#FFDB65]">Solicitar cita B2B</p>
+                    <h3 className="text-lg font-bold text-text-1">{solicitando.mesa.nombre}</h3>
+                    <p className="text-xs text-text-2 mt-0.5">
+                      {solicitando.mesa.mesa ? `Mesa ${solicitando.mesa.mesa} · ` : ''}Horario: {solicitando.horaTexto}
+                    </p>
+                  </div>
+                  <button type="button" onClick={() => setSolicitando(null)} className="text-xs font-bold text-text-3 hover:text-text-1">Cerrar</button>
+                </div>
+
+                <input
+                  required
+                  value={formCita.nombre}
+                  onChange={(e) => setFormCita((f) => ({ ...f, nombre: e.target.value }))}
+                  placeholder="Tu nombre completo"
+                  className="input w-full"
+                />
+                <input
+                  value={formCita.empresa}
+                  onChange={(e) => setFormCita((f) => ({ ...f, empresa: e.target.value }))}
+                  placeholder="Empresa, proyecto o rol"
+                  className="input w-full"
+                />
+                <input
+                  value={formCita.boleta}
+                  onChange={(e) => setFormCita((f) => ({ ...f, boleta: e.target.value.toUpperCase() }))}
+                  placeholder="Código de tu boleta (opcional, ej. GTK-DEMO1)"
+                  className="input w-full font-mono"
+                />
+                <textarea
+                  rows={2}
+                  value={formCita.nota}
+                  onChange={(e) => setFormCita((f) => ({ ...f, nota: e.target.value }))}
+                  placeholder="Tema breve que quieres tratar en la reunión"
+                  className="input w-full"
+                />
+                <button type="submit" className="w-full rounded-2xl bg-[#FFDB65] text-[#141417] py-2.5 text-sm font-bold hover:opacity-90">
+                  Confirmar solicitud de cita
+                </button>
+              </form>
+            </div>
+          )}
         </>
       )}
     </section>
   );
 }
 
-function Mesa({ m }) {
+function Mesa({ m, misCitas = [], onElegirHora }) {
   const libres = m.horarios.filter(h => h.libre);
 
   return (
@@ -229,21 +330,36 @@ function Mesa({ m }) {
             mesa está llena a las diez es tan útil como saber que a las once
             hay sitio, y esconderlas haría parecer que el día es más corto. */}
         <div className="flex flex-wrap gap-1.5">
-          {m.horarios.map(h => (
-            /* Libre u ocupado se decía sólo con el tachado y el color, que es
-               decir nada a quien usa un lector de pantalla: oía las doce horas
-               iguales y se llevaba una lista de huecos que no existen. El
-               `title` lo dice al pasar el ratón; el `sr-only`, en voz alta. */
-            <span key={h.id}
-              title={h.libre ? 'Libre' : 'Ocupado'}
-              className={`text-[11px] px-2 py-0.5 rounded-full border ${
-                h.libre
-                  ? 'border-success/40 bg-success/10 text-text-1'
-                  : 'border-border text-text-3 line-through'}`}>
-              {new Date(h.inicio).toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' })}
-              <span className="sr-only">{h.libre ? ' · libre' : ' · ocupado'}</span>
-            </span>
-          ))}
+          {m.horarios.map((h, idx) => {
+            const horaTexto = h.inicio
+              ? new Date(h.inicio).toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' })
+              : (h.hora || `Turno ${idx + 1}`);
+            const yaPedida = misCitas.some((c) => c.mesaId === m.id && c.hora === horaTexto);
+            if (!h.libre && !yaPedida) {
+              return (
+                <span key={h.id || idx} title="Ocupado" className="text-[11.5px] px-2.5 py-1 rounded-full border border-border text-text-3 line-through">
+                  {horaTexto}
+                  <span className="sr-only">{h.libre ? ' · libre' : ' · ocupado'}</span>
+                </span>
+              );
+            }
+            return (
+              <button
+                key={h.id || idx}
+                type="button"
+                onClick={() => onElegirHora?.(h, horaTexto)}
+                title={yaPedida ? 'Cita solicitada' : 'Libre'}
+                className={`text-[11.5px] px-2.5 py-1 rounded-full border font-semibold transition-all cursor-pointer ${
+                  yaPedida
+                    ? 'border-[#FFDB65] bg-[#FFDB65] text-[#141417]'
+                    : 'border-emerald-500/45 bg-emerald-500/12 text-emerald-300 hover:border-[#FFDB65] hover:bg-[#FFDB65]/20 hover:text-text-1'
+                }`}
+              >
+                {horaTexto}{yaPedida ? ' · Tu cita' : ''}
+                <span className="sr-only">{h.libre ? ' · libre' : ' · ocupado'}</span>
+              </button>
+            );
+          })}
         </div>
       </div>
 

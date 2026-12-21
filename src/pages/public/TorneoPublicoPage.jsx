@@ -50,6 +50,33 @@ export default function TorneoPublicoPage() {
   const [torneosLista, setTorneosLista] = useState([]);
   const [selId, setSelId] = useState(null);
   const [error, setError] = useState('');
+  const [abrirInscripcion, setAbrirInscripcion] = useState(false);
+  const [formEquipo, setFormEquipo] = useState({ nombre: '', capitan: '', boleta: '' });
+  const [equiposLocales, setEquiposLocales] = useState([]);
+
+  useEffect(() => {
+    if (!selId) return;
+    try {
+      const raw = localStorage.getItem(`gestek-torneo-equipos-v1:${slug}:${selId}`);
+      setEquiposLocales(raw ? JSON.parse(raw) : []);
+    } catch { setEquiposLocales([]); }
+  }, [slug, selId]);
+
+  const inscribirEquipo = (e) => {
+    e.preventDefault();
+    if (!formEquipo.nombre.trim() || !selId) return;
+    const nuevo = {
+      id: `loc-${Date.now()}`,
+      nombre: formEquipo.nombre.trim(),
+      capitan: formEquipo.capitan.trim(),
+      boleta: formEquipo.boleta.trim().toUpperCase(),
+    };
+    const next = [nuevo, ...equiposLocales];
+    setEquiposLocales(next);
+    try { localStorage.setItem(`gestek-torneo-equipos-v1:${slug}:${selId}`, JSON.stringify(next)); } catch { /* modo privado */ }
+    setFormEquipo({ nombre: '', capitan: '', boleta: '' });
+    setAbrirInscripcion(false);
+  };
 
   useEffect(() => {
     const usarDemoSofa = () => {
@@ -111,7 +138,8 @@ export default function TorneoPublicoPage() {
   }
 
   const { torneo, equipos, partidos, cuando } = data;
-  const equipoPorId = new Map(equipos.map(e => [e.id, e]));
+  const todosLosEquipos = [...equiposLocales, ...(equipos || [])];
+  const equipoPorId = new Map(todosLosEquipos.map(e => [e.id, e]));
   const nombreFormato = torneo.formato === 'eliminacion' ? 'Eliminación'
     : torneo.formato === 'liga' ? 'Liga' : 'Grupos + Eliminación';
 
@@ -144,9 +172,16 @@ export default function TorneoPublicoPage() {
                 <Icono nombre="pin" className="w-3.5 h-3.5 text-text-3" />{cuando.ubicacion}
               </span>
             )}
-            {equipos.length > 0 && (
-              <span className="text-text-3">{equipos.length} equipos</span>
+            {todosLosEquipos.length > 0 && (
+              <span className="text-text-3">{todosLosEquipos.length} equipos</span>
             )}
+            <button
+              type="button"
+              onClick={() => setAbrirInscripcion(true)}
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#FFDB65] px-4 py-1.5 text-xs font-bold text-[#141417] hover:opacity-90 transition-opacity"
+            >
+              Inscribirme al torneo
+            </button>
             <Link
               to={`/explorar/${slug}/mapa`}
               className="inline-flex items-center gap-1.5 rounded-full border border-[#FFDB65]/45 bg-[#FFDB65]/12 px-3 py-1 text-xs font-bold text-[#FFDB65] hover:bg-[#FFDB65] hover:text-[#141417] transition-colors"
@@ -155,7 +190,58 @@ export default function TorneoPublicoPage() {
             </Link>
           </div>
         )}
+
+        {equiposLocales.length > 0 && (
+          <div className="mt-4 rounded-2xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-3 flex items-center justify-between gap-3 flex-wrap">
+            <p className="text-[13.5px] font-semibold text-emerald-300">
+              Inscripción confirmada en {torneo.nombre}: {equiposLocales.map((x) => x.nombre).join(', ')}
+            </p>
+            <span className="text-[11.5px] font-bold uppercase tracking-wider text-emerald-400">Cupo registrado</span>
+          </div>
+        )}
       </div>
+
+      {abrirInscripcion && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 backdrop-blur-sm p-4" onClick={() => setAbrirInscripcion(false)}>
+          <form
+            onSubmit={inscribirEquipo}
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-md rounded-3xl border border-[#FFDB65]/45 bg-surface p-6 space-y-4 shadow-2xl"
+          >
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <p className="text-[11px] font-bold uppercase tracking-wider text-[#FFDB65]">Inscripción abierta</p>
+                <h2 className="text-lg font-bold text-text-1">{torneo.nombre}</h2>
+                <p className="text-xs text-text-2 mt-0.5">{torneo.disciplina || 'Torneo oficial'}</p>
+              </div>
+              <button type="button" onClick={() => setAbrirInscripcion(false)} className="text-xs font-bold text-text-3 hover:text-text-1">Cerrar</button>
+            </div>
+            <input
+              required
+              value={formEquipo.nombre}
+              onChange={(e) => setFormEquipo((f) => ({ ...f, nombre: e.target.value }))}
+              placeholder="Nombre de tu equipo o gamertag"
+              className="input w-full"
+            />
+            <input
+              required
+              value={formEquipo.capitan}
+              onChange={(e) => setFormEquipo((f) => ({ ...f, capitan: e.target.value }))}
+              placeholder="Nombre del capitán o jugador"
+              className="input w-full"
+            />
+            <input
+              value={formEquipo.boleta}
+              onChange={(e) => setFormEquipo((f) => ({ ...f, boleta: e.target.value.toUpperCase() }))}
+              placeholder="Código de boleta (opcional, ej. GTK-DEMO1)"
+              className="input w-full font-mono"
+            />
+            <button type="submit" className="w-full rounded-2xl bg-[#FFDB65] text-[#141417] py-2.5 text-sm font-bold hover:opacity-90">
+              Confirmar inscripción
+            </button>
+          </form>
+        </div>
+      )}
 
       {/* Selector cuando el evento tiene varios torneos */}
       {torneosLista.length > 1 && (

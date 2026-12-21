@@ -147,7 +147,7 @@ export default function PlanoInteractivo2D({
           )}
         </svg>
 
-        {/* Pines interactivos clicables de todos los lugares */}
+        {/* Pines compactos y limpios (nunca se superponen entre sí; el detalle completo abre a la derecha) */}
         {lugares.map((lugar) => {
           const activo = seleccionado?.id === lugar.id;
           const esOrigen = origen?.id === lugar.id;
@@ -158,25 +158,25 @@ export default function PlanoInteractivo2D({
               type="button"
               onClick={() => onSeleccionar?.(lugar)}
               style={{ left: `${lugar.x}%`, top: `${lugar.y}%` }}
-              className={`-translate-x-1/2 -translate-y-1/2 absolute flex items-center gap-1.5 whitespace-nowrap rounded-full border-2 px-2.5 py-1.5 text-[12px] font-bold shadow-[0_8px_22px_rgba(0,0,0,0.6)] transition-transform cursor-pointer ${
+              className={`group -translate-x-1/2 -translate-y-1/2 absolute flex items-center gap-1.5 whitespace-nowrap rounded-full border-2 px-2.5 py-1 text-[11.5px] font-bold shadow-[0_6px_18px_rgba(0,0,0,0.65)] transition-all cursor-pointer ${
                 activo
-                  ? 'z-30 scale-110 border-[#141417] bg-[#FFDB65] text-[#141417]'
+                  ? 'z-30 scale-115 border-[#141417] bg-[#FFDB65] text-[#141417] ring-4 ring-[#FFDB65]/30'
                   : visitada
-                    ? 'z-20 border-emerald-400 bg-[#0B221B] text-emerald-300 hover:scale-105'
+                    ? 'z-20 border-emerald-400 bg-[#0B221B] text-emerald-300 hover:scale-110 hover:z-30'
                     : esOrigen
-                      ? 'z-20 border-white bg-[#14644E] text-white'
-                      : 'z-10 border-[#384664] bg-[#111827]/95 text-white hover:border-[#FFDB65] hover:scale-105'
+                      ? 'z-20 border-white bg-[#14644E] text-white hover:scale-110 hover:z-30'
+                      : 'z-10 border-[#384664] bg-[#111827]/95 text-white hover:border-[#FFDB65] hover:scale-110 hover:z-30'
               }`}
               title={`${lugar.nombre} (${ETIQUETA_CATEGORIA[lugar.tipo] || 'Punto'})`}
             >
               <span
-                className="h-2.5 w-2.5 rounded-full shrink-0"
+                className="h-2 w-2 rounded-full shrink-0"
                 style={{ backgroundColor: activo ? '#141417' : visitada ? '#10B981' : lugar.color }}
                 aria-hidden="true"
               />
               <span>{lugar.codigo}</span>
-              <span className="hidden md:inline max-w-[125px] truncate">
-                {lugar.nombre.split('·')[0].trim()}
+              <span className="pointer-events-none hidden group-hover:block absolute -top-9 left-1/2 -translate-x-1/2 rounded-lg bg-[#0B101B] border border-[#FFDB65]/50 px-2.5 py-1 text-[11.5px] font-semibold text-white shadow-xl whitespace-nowrap">
+                {lugar.nombre}
               </span>
             </button>
           );

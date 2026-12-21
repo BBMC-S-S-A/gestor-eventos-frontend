@@ -460,52 +460,59 @@ export default function MapaDualRecinto({
         </div>
       )}
 
-      {/* Directorio rápido de lugares filtrados */}
+      {/* Directorio compacto agrupado (no ocupa toda la pantalla con 14 tarjetas gigantes) */}
       {filtrados.length > 0 && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-          {filtrados.map((p) => {
-            const visitada = visitadasSet.has(p.id);
-            return (
-              <div
-                key={p.id}
-                className={`rounded-2xl border p-4 transition-colors flex flex-col justify-between gap-3 ${
-                  seleccionadoObj?.id === p.id
-                    ? 'border-[#FFDB65] bg-[#FFDB65]/12'
-                    : 'border-border-2 bg-surface hover:border-border'
-                }`}
-              >
-                <div className="space-y-1">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-bold text-[15px] text-text-1 truncate">{p.nombre}</span>
-                    <span className="rounded-full bg-surface-2 px-2.5 py-0.5 text-[11.5px] font-semibold text-text-2 shrink-0">
-                      {ETIQUETA_CATEGORIA[p.tipo] || 'Punto'}
-                    </span>
+        <div className="rounded-2xl border border-border-2 bg-surface/70 p-4 space-y-3">
+          <div className="flex items-center justify-between gap-2 flex-wrap">
+            <p className="text-[12px] font-bold uppercase tracking-wider text-text-3">
+              Directorio rápido ({filtrados.length} lugares)
+            </p>
+            <span className="text-[12px] text-text-3">Toca un lugar para ubicarlo al instante</span>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+            {filtrados.map((p) => {
+              const visitada = visitadasSet.has(p.id);
+              const activo = seleccionadoObj?.id === p.id;
+              return (
+                <button
+                  key={p.id}
+                  type="button"
+                  onClick={() => {
+                    setSeleccionadoId(p.id);
+                    if (modo === '3d' && ingreso.validado) {
+                      caminarEn3DHacia(p);
+                    } else {
+                      setModo('2d');
+                    }
+                  }}
+                  className={`text-left rounded-xl border px-3 py-2.5 transition-all flex items-center justify-between gap-2 ${
+                    activo
+                      ? 'border-[#FFDB65] bg-[#FFDB65]/15'
+                      : 'border-border-2 bg-bg/60 hover:border-[#FFDB65]/50'
+                  }`}
+                >
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5">
+                      <span
+                        className="h-2 w-2 rounded-full shrink-0"
+                        style={{ backgroundColor: visitada ? '#10B981' : p.color }}
+                        aria-hidden="true"
+                      />
+                      <span className="font-bold text-[13px] text-text-1 truncate">
+                        {p.nombre.split('·')[0].trim()}
+                      </span>
+                    </div>
+                    <p className="text-[11.5px] text-text-3 truncate mt-0.5">
+                      {p.codigo} · {p.zona}
+                    </p>
                   </div>
-                  <p className="text-[13px] text-text-2 line-clamp-2">{p.destacado}</p>
-                  <p className="text-[12px] text-text-3">
-                    {p.zona} · {p.concurrencia} personas {visitada ? '· Visitada' : ''}
-                  </p>
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => { setSeleccionadoId(p.id); setModo('2d'); }}
-                    className="flex-1 rounded-xl border border-border-2 bg-bg/70 px-3 py-1.5 text-[12.5px] font-bold text-text-1 hover:border-[#FFDB65]"
-                  >
-                    Ver en 2D
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => caminarEn3DHacia(p)}
-                    className="flex-1 rounded-xl bg-[#FFDB65]/20 border border-[#FFDB65]/45 px-3 py-1.5 text-[12.5px] font-bold text-[#FFDB65] hover:bg-[#FFDB65] hover:text-[#141417] transition-colors"
-                  >
-                    Ir en 3D
-                  </button>
-                </div>
-              </div>
-            );
-          })}
+                  <span className="rounded-lg bg-surface-2 px-2 py-0.5 text-[10.5px] font-bold text-text-2 shrink-0">
+                    {visitada ? 'Visitada' : ETIQUETA_CATEGORIA[p.tipo] || 'Punto'}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
         </div>
       )}
     </div>
