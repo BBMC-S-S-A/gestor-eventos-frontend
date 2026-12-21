@@ -91,7 +91,7 @@ export default function ColaOfflinePanel({ evento }) {
         <div>
           <h2 className="text-xl font-bold">Cola sin conexión y reconciliación</h2>
           <p className="text-[13px] text-text-2">
-            Pendientes: <b>{pendientesCount}</b> · Conflictos 409: <b className={conflictosCount ? 'text-[#9D3432]' : ''}>{conflictosCount}</b> · Total en dispositivo: <b>{cola.length}</b>
+            Pendientes: <b>{pendientesCount}</b> · Conflictos 409: <b className={conflictosCount ? 'text-[#9D3432] dark:text-[#FCA5A5]' : ''}>{conflictosCount}</b> · Total en dispositivo: <b>{cola.length}</b>
           </p>
         </div>
         <div className="flex gap-2 flex-wrap">
@@ -130,7 +130,7 @@ export default function ColaOfflinePanel({ evento }) {
           placeholder="Puerta (ej. Puerta Norte)"
           className="cristal-field border border-border-1 bg-surface px-3.5 py-2 text-[14px]"
         />
-        <button type="submit" className="cristal-touch cristal-press rounded-2xl bg-[#141417] text-white text-[14px] font-semibold">
+        <button type="submit" className="cristal-touch cristal-press rounded-2xl bg-[#141417] text-white dark:bg-[#FFDB65] dark:text-[#141417] text-[14px] font-semibold">
           Guardar lectura en cola local
         </button>
       </form>
@@ -150,9 +150,9 @@ export default function ColaOfflinePanel({ evento }) {
             </div>
             <span className={`rounded-full px-3 py-1 text-[12px] font-semibold ${
               item.estado === 'confirmado' || item.estado === 'idempotente'
-                ? 'bg-[#14644E]/15 text-[#14644E]'
+                ? 'bg-[#14644E]/15 text-[#14644E] dark:text-[#6EE7B7]'
                 : item.estado === 'conflicto'
-                  ? 'bg-[#9D3432]/15 text-[#9D3432]'
+                  ? 'bg-[#9D3432]/15 text-[#9D3432] dark:text-[#FCA5A5]'
                   : 'bg-[#FFDB65]/40 text-[#141417]'
             }`}>
               {item.estado}

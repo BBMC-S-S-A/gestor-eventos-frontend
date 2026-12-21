@@ -113,7 +113,7 @@ export default function JuradoArenaWorkspace({ evento, vista = 'llaves', soyOwne
           </div>
           <input value={form.ganador} onChange={(e) => setForm((f) => ({ ...f, ganador: e.target.value }))} placeholder="Ganador oficial" className="cristal-field w-full border border-border-1 bg-surface px-3.5 py-2 text-[14px]" />
           <textarea value={form.observaciones} onChange={(e) => setForm((f) => ({ ...f, observaciones: e.target.value }))} rows={2} placeholder="Observaciones arbitrales" className="w-full rounded-2xl border border-border-1 bg-surface px-3.5 py-2 text-[14px]" />
-          <button type="submit" className="cristal-touch cristal-press w-full rounded-2xl bg-[#141417] text-white py-2.5 text-[14px] font-semibold">
+          <button type="submit" className="cristal-touch cristal-press w-full rounded-2xl bg-[#141417] text-white dark:bg-[#FFDB65] dark:text-[#141417] py-2.5 text-[14px] font-semibold">
             Guardar y firmar acta
           </button>
         </form>
@@ -155,7 +155,9 @@ export default function JuradoArenaWorkspace({ evento, vista = 'llaves', soyOwne
                   {a.partido_id} <span className="font-mono text-[12px] text-text-2">v{a.version}</span>
                 </div>
                 <span className={`rounded-full px-2.5 py-0.5 text-[12px] font-semibold ${
-                  a.estado === 'impugnada' ? 'bg-[#9D3432]/15 text-[#9D3432]' : 'bg-[#14644E]/15 text-[#14644E]'
+                  a.estado === 'impugnada'
+                    ? 'bg-[#9D3432]/15 text-[#9D3432] dark:text-[#FCA5A5]'
+                    : 'bg-[#14644E]/15 text-[#14644E] dark:text-[#6EE7B7]'
                 }`}>
                   {a.estado}
                 </span>
@@ -164,7 +166,7 @@ export default function JuradoArenaWorkspace({ evento, vista = 'llaves', soyOwne
                 {a.equipo_a || 'A'} <b>{a.marcador_a} : {a.marcador_b}</b> {a.equipo_b || 'B'}
                 {a.ganador ? ` · Ganador: ${a.ganador}` : ''}
               </div>
-              {a.reclamo_motivo && <p className="text-[12px] text-[#9D3432]">Reclamo: {a.reclamo_motivo}</p>}
+              {a.reclamo_motivo && <p className="text-[12px] text-[#9D3432] dark:text-[#FCA5A5]">Reclamo: {a.reclamo_motivo}</p>}
               {a.premio_comprobante ? (
                 <div className="rounded-xl bg-[#FFDB65]/30 px-3 py-2 text-[12px] font-semibold">
                   Premio entregado: {a.premio_descripcion} · Comprobante {a.premio_comprobante}
@@ -183,7 +185,7 @@ export default function JuradoArenaWorkspace({ evento, vista = 'llaves', soyOwne
                       <button
                         type="button"
                         onClick={() => setAccionActa({ id: a.id, tipo: 'reclamo' })}
-                        className="rounded-xl border border-[#9D3432]/40 text-[#9D3432] px-3 py-1.5 text-[12px] font-semibold"
+                        className="rounded-xl border border-[#9D3432]/40 dark:border-[#FCA5A5]/45 text-[#9D3432] dark:text-[#FCA5A5] px-3 py-1.5 text-[12px] font-semibold"
                       >
                         Registrar reclamo
                       </button>
@@ -247,7 +249,7 @@ export default function JuradoArenaWorkspace({ evento, vista = 'llaves', soyOwne
         </div>
 
         {/* Marcador independiente en vivo */}
-        <div className="rounded-3xl bg-[#141417] text-white p-6 flex items-center justify-around gap-4 text-center">
+        <div className="rounded-3xl border border-white/10 bg-[#141417] text-white p-6 flex items-center justify-around gap-4 text-center">
           <div>
             <div className="text-[13px] text-white/70">Equipo A</div>
             <div className="text-xl font-bold mt-1">{ultimaActa?.equipo_a || 'Por definir'}</div>

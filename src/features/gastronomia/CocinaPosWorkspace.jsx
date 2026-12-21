@@ -297,7 +297,7 @@ export default function CocinaPosWorkspace({ evento, vista = 'tablero' }) {
               className="cristal-field border border-border-1 bg-surface px-3.5 py-2 text-[14px]"
             />
           </div>
-          <button type="submit" className="cristal-touch cristal-press rounded-2xl bg-[#141417] text-white px-5 py-2.5 text-[14px] font-semibold">
+          <button type="submit" className="cristal-touch cristal-press rounded-2xl bg-[#141417] text-white dark:bg-[#FFDB65] dark:text-[#141417] px-5 py-2.5 text-[14px] font-semibold">
             Crear y activar local
           </button>
         </form>
@@ -397,7 +397,7 @@ export default function CocinaPosWorkspace({ evento, vista = 'tablero' }) {
                         <button
                           type="button"
                           onClick={() => moverEstado(ped.id, col.siguiente)}
-                          className="cristal-touch cristal-press w-full rounded-xl bg-[#141417] text-white py-2 text-[13px] font-semibold"
+                          className="cristal-touch cristal-press w-full rounded-xl bg-[#141417] text-white dark:bg-[#FFDB65] dark:text-[#141417] py-2 text-[13px] font-semibold"
                         >
                           {col.btn}
                         </button>
@@ -469,7 +469,9 @@ export default function CocinaPosWorkspace({ evento, vista = 'tablero' }) {
           </div>
           {resultadoEntrega && (
             <div className={`rounded-2xl p-4 text-[14px] font-semibold ${
-              resultadoEntrega.ok ? 'bg-[#14644E]/15 text-[#14644E]' : 'bg-[#9D3432]/15 text-[#9D3432]'
+              resultadoEntrega.ok
+                ? 'bg-[#14644E]/15 text-[#14644E] dark:text-[#6EE7B7]'
+                : 'bg-[#9D3432]/15 text-[#9D3432] dark:text-[#FCA5A5]'
             }`}>
               {resultadoEntrega.mensaje}
             </div>
@@ -511,7 +513,7 @@ export default function CocinaPosWorkspace({ evento, vista = 'tablero' }) {
                 className="cristal-field border border-border-1 bg-surface px-3.5 py-2 text-[14px]"
               />
             </div>
-            <button type="submit" className="cristal-touch cristal-press rounded-2xl bg-[#141417] text-white px-5 py-2.5 text-[14px] font-semibold">
+            <button type="submit" className="cristal-touch cristal-press rounded-2xl bg-[#141417] text-white dark:bg-[#FFDB65] dark:text-[#141417] px-5 py-2.5 text-[14px] font-semibold">
               Guardar plato
             </button>
 
@@ -533,7 +535,7 @@ export default function CocinaPosWorkspace({ evento, vista = 'tablero' }) {
               Conecta la cuenta de Wompi o Mercado Pago de este negocio para recibir pagos desde la app sin intermediación.
             </p>
             {pasarelas.length > 0 && (
-              <div className="rounded-xl bg-[#14644E]/15 text-[#14644E] p-3 text-[13px] font-semibold">
+              <div className="rounded-xl bg-[#14644E]/15 text-[#14644E] dark:text-[#6EE7B7] p-3 text-[13px] font-semibold">
                 Conectadas: {pasarelas.map((g) => g.proveedor.toUpperCase()).join(', ')}
               </div>
             )}
@@ -555,14 +557,14 @@ export default function CocinaPosWorkspace({ evento, vista = 'tablero' }) {
               type="password"
               value={pasarelaForm.access_token}
               onChange={(e) => setPasarelaForm((s) => ({ ...s, access_token: e.target.value }))}
-              placeholder="Access Token / Private Key"
+              placeholder="Access Token o llave privada"
               className="cristal-field w-full border border-border-1 bg-surface px-3.5 py-2 text-[14px]"
             />
             <input
               type="password"
               value={pasarelaForm.integrity_secret}
               onChange={(e) => setPasarelaForm((s) => ({ ...s, integrity_secret: e.target.value }))}
-              placeholder="Integrity / Events Secret"
+              placeholder="Secreto de integridad de eventos"
               className="cristal-field w-full border border-border-1 bg-surface px-3.5 py-2 text-[14px]"
             />
             <button type="submit" className="cristal-touch cristal-press rounded-2xl bg-[#FFDB65] text-[#141417] px-5 py-2.5 text-[14px] font-bold">
@@ -588,7 +590,7 @@ export default function CocinaPosWorkspace({ evento, vista = 'tablero' }) {
                     <div className="flex items-center gap-2">
                       <button type="button" onClick={() => setMostradorCarrito((c) => ({ ...c, [p.id]: Math.max(0, qty - 1) }))} className="cristal-touch rounded-lg border px-2.5">−</button>
                       <span className="w-5 text-center font-bold">{qty}</span>
-                      <button type="button" onClick={() => setMostradorCarrito((c) => ({ ...c, [p.id]: qty + 1 }))} className="cristal-touch rounded-lg bg-[#141417] text-white px-2.5">+</button>
+                      <button type="button" onClick={() => setMostradorCarrito((c) => ({ ...c, [p.id]: qty + 1 }))} className="cristal-touch rounded-lg bg-[#141417] text-white dark:bg-[#FFDB65] dark:text-[#141417] px-2.5">+</button>
                     </div>
                   </div>
                 );
@@ -596,7 +598,7 @@ export default function CocinaPosWorkspace({ evento, vista = 'tablero' }) {
             </div>
             <div className="flex gap-2">
               {['efectivo', 'datafono'].map((m) => (
-                <button key={m} type="button" onClick={() => setMedioMostrador(m)} className={`flex-1 rounded-xl border py-2 text-[13px] font-semibold ${medioMostrador === m ? 'bg-[#141417] text-white' : ''}`}>
+                <button key={m} type="button" onClick={() => setMedioMostrador(m)} className={`flex-1 rounded-xl border py-2 text-[13px] font-semibold ${medioMostrador === m ? 'bg-[#141417] text-white dark:bg-[#FFDB65] dark:text-[#141417] border-transparent' : 'border-border-2 text-text-2'}`}>
                   {m === 'efectivo' ? 'Efectivo' : 'Datáfono'}
                 </button>
               ))}

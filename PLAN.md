@@ -167,6 +167,9 @@
 - [x] [Fase G] Blindar datos demo SOFA fuera de sofa-demo-2026 y persistir recibo QR de Plazoleta POS ante recargas !alta @2026-12-21 #fase-g #frontend
   - [x] Centralizar esEventoDemo.js y aislar fallbacks demo en mapas, visitante, cadena, inicio y rueda
   - [x] Guardar recibo activo de Plazoleta POS en localStorage con botón Nuevo pedido y acceso al mapa
+- [x] [Fase G] Corregir contraste en modo oscuro en los 7 espacios operativos (Cocina POS, Plazoleta, Stands, Logística, Puerta Offline, Jurado y Visitante) !alta @2026-12-21 #fase-g #frontend
+  - [x] Adaptar botones primarios #141417 a oro Gestek #FFDB65 en tema oscuro
+  - [x] Elevar contraste de insignias y alertas verdes (#6EE7B7) y rojas (#FCA5A5) en modo oscuro
 - [ ] [Fase G] Conectar endpoints MySQL reales para inscripciones públicas de Torneos, citas B2B y Paradas QR cuando backend publique rutas !alta @2026-12-28 #fase-g #frontend
   - [ ] Reemplazar persistencia local en TorneoPublicoPage y RuedaPublicaPage por llamadas REST
   - [ ] Sincronizar Paradas coleccionables y conexiones QR con backend cPanel

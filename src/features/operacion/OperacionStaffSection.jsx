@@ -339,7 +339,7 @@ export default function OperacionStaffSection({ evento }) {
                       <button type="button" onClick={() => devolver(a.id, false)} className="rounded-xl bg-[#14644E] text-white px-3 py-1.5 text-[12px] font-semibold">
                         Recibir devuelto
                       </button>
-                      <button type="button" onClick={() => devolver(a.id, true)} className="rounded-xl border border-[#9D3432]/40 text-[#9D3432] px-3 py-1.5 text-[12px] font-semibold">
+                      <button type="button" onClick={() => devolver(a.id, true)} className="rounded-xl border border-[#9D3432]/40 dark:border-[#FCA5A5]/45 text-[#9D3432] dark:text-[#FCA5A5] px-3 py-1.5 text-[12px] font-semibold">
                         Novedad
                       </button>
                     </div>
@@ -479,7 +479,7 @@ export default function OperacionStaffSection({ evento }) {
                     </div>
                     {restantes > 0 && (
                       <div className="flex gap-1.5">
-                        <button type="button" onClick={() => entregarLote(s.id, Math.min(10, restantes))} className="rounded-xl bg-[#141417] text-white px-3 py-1.5 text-[12px] font-semibold">
+                        <button type="button" onClick={() => entregarLote(s.id, Math.min(10, restantes))} className="rounded-xl bg-[#141417] text-white dark:bg-[#FFDB65] dark:text-[#141417] px-3 py-1.5 text-[12px] font-semibold">
                           +{Math.min(10, restantes)}
                         </button>
                         <button type="button" onClick={() => entregarLote(s.id, restantes)} className="rounded-xl border border-border-1 px-3 py-1.5 text-[12px] font-semibold">

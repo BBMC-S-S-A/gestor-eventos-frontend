@@ -96,7 +96,7 @@ export default function StandShellWorkspace({ evento, vista = 'ficha' }) {
           ))}
         </div>
 
-        <Link to={`/explorar/${evento.slug}/conectar`} className="cristal-touch cristal-press inline-flex items-center justify-center rounded-2xl bg-[#141417] text-white px-5 py-2.5 text-[14px] font-semibold">
+        <Link to={`/explorar/${evento.slug}/conectar`} className="cristal-touch cristal-press inline-flex items-center justify-center rounded-2xl bg-[#141417] text-white dark:bg-[#FFDB65] dark:text-[#141417] px-5 py-2.5 text-[14px] font-semibold">
           Abrir escáner Conectar
         </Link>
       </div>
@@ -147,7 +147,7 @@ export default function StandShellWorkspace({ evento, vista = 'ficha' }) {
             placeholder="Correo autorizado"
             className="cristal-field border border-border-1 bg-surface px-3 py-2 text-[13px]"
           />
-          <button type="submit" className="cristal-touch cristal-press rounded-2xl bg-[#141417] text-white px-4 py-2 text-[13px] font-semibold">
+          <button type="submit" className="cristal-touch cristal-press rounded-2xl bg-[#141417] text-white dark:bg-[#FFDB65] dark:text-[#141417] px-4 py-2 text-[13px] font-semibold">
             + Guardar lead
           </button>
         </form>
@@ -159,7 +159,7 @@ export default function StandShellWorkspace({ evento, vista = 'ficha' }) {
                 <p className="font-semibold text-text-1 truncate">{l.nombre} <span className="font-normal text-text-2">· {l.empresa}</span></p>
                 <p className="text-[12px] text-text-2 truncate">{[l.correo, l.nota].filter(Boolean).join(' · ')}</p>
               </div>
-              <span className="rounded-full bg-[#14644E]/15 text-[#14644E] px-2.5 py-0.5 text-[11px] font-semibold shrink-0">
+              <span className="rounded-full bg-[#14644E]/15 text-[#14644E] dark:text-[#6EE7B7] px-2.5 py-0.5 text-[11px] font-semibold shrink-0">
                 Consentido
               </span>
             </div>

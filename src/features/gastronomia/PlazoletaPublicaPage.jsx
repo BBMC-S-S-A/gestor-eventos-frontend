@@ -416,7 +416,7 @@ export default function PlazoletaPublicaPage() {
                 )}
 
                 {error && (
-                  <div className="rounded-xl border border-[#9D3432]/30 bg-[#9D3432]/10 p-3 text-[13px] text-[#9D3432]">{error}</div>
+                  <div className="rounded-xl border border-[#9D3432]/30 dark:border-[#FCA5A5]/40 bg-[#9D3432]/10 p-3 text-[13px] text-[#9D3432] dark:text-[#FCA5A5]">{error}</div>
                 )}
 
                 <input

@@ -167,9 +167,9 @@ export default function ExperienciaVisitantePage() {
                   <p className="text-[15px] text-text-2 leading-relaxed line-clamp-3">{evento.descripcion}</p>
                 )}
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-2">
-                  <button type="button" onClick={() => setVista('pase')} className="cristal-touch cristal-press rounded-2xl bg-[#141417] text-white p-3.5 text-left">
+                  <button type="button" onClick={() => setVista('pase')} className="cristal-touch cristal-press rounded-2xl bg-[#141417] text-white border border-white/15 dark:bg-surface-2 dark:text-text-1 p-3.5 text-left">
                     <div className="text-[14px] font-bold">Mi pase QR</div>
-                    <div className="text-[12px] text-white/75 mt-0.5">Cadena y entrada</div>
+                    <div className="text-[12px] text-white/75 dark:text-text-2 mt-0.5">Cadena y entrada</div>
                   </button>
                   <button type="button" onClick={() => setVista('mapa')} className="cristal-touch cristal-press rounded-2xl bg-[#FFDB65] text-[#141417] p-3.5 text-left">
                     <div className="text-[14px] font-bold">Mapa 2D y 3D</div>
@@ -336,7 +336,7 @@ export default function ExperienciaVisitantePage() {
                 />
               </div>
               {codigoPase.trim() ? (
-                <Link to={`/mi-ticket/${codigoPase.trim()}`} className="cristal-touch cristal-press rounded-2xl bg-[#141417] text-white px-5 py-2.5 text-[14px] font-semibold inline-flex items-center justify-center">
+                <Link to={`/mi-ticket/${codigoPase.trim()}`} className="cristal-touch cristal-press rounded-2xl bg-[#141417] text-white dark:bg-[#FFDB65] dark:text-[#141417] px-5 py-2.5 text-[14px] font-semibold inline-flex items-center justify-center">
                   Abrir pase completo
                 </Link>
               ) : (
@@ -443,7 +443,9 @@ export default function ExperienciaVisitantePage() {
                       onClick={() => marcarSello(sid)}
                       disabled={listo}
                       className={`cristal-touch cristal-press rounded-2xl px-3.5 py-2 text-[13px] font-semibold ${
-                        listo ? 'bg-[#14644E]/15 text-[#14644E]' : 'bg-[#141417] text-white'
+                        listo
+                          ? 'bg-[#14644E]/15 text-[#14644E] dark:text-[#6EE7B7]'
+                          : 'bg-[#141417] text-white dark:bg-[#FFDB65] dark:text-[#141417]'
                       }`}
                     >
                       {listo ? 'Sellado' : 'Registrar'}
