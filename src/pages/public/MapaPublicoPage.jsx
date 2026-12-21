@@ -16,11 +16,21 @@ export default function MapaPublicoPage() {
   const { slug } = useParams();
   const [searchParams] = useSearchParams();
   const standQrId = searchParams.get('stand');
+  const destinoParam = searchParams.get('destino') || searchParams.get('zona') || '';
 
   const [evento, setEvento] = useState(undefined);
   const [calor, setCalor] = useState(null);
   const [fichaStand, setFichaStand] = useState(null);
-  const [zonaSeleccionada, setZonaSeleccionada] = useState('');
+  const [zonaSeleccionada, setZonaSeleccionada] = useState(destinoParam);
+
+  useEffect(() => {
+    if (!destinoParam) return;
+    setZonaSeleccionada(destinoParam);
+    const timer = window.setTimeout(() => {
+      document.getElementById('mapa-interactivo-recinto')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 180);
+    return () => window.clearTimeout(timer);
+  }, [destinoParam]);
 
   useEffect(() => {
     let vivo = true;

@@ -1239,7 +1239,7 @@ function HeroPreview({ data, isEditor }) {
         {data.cta_texto && enlaceSeguro(data.cta_url) && (
           <a href={enlaceSeguro(data.cta_url)} target="_blank" rel="noreferrer noopener"
             className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-text-1 text-bg hover:bg-white text-sm font-semibold transition-all hover:scale-[1.02]">
-            {data.cta_texto} →
+            {data.cta_texto}
           </a>
         )}
       </div>
@@ -1523,7 +1523,7 @@ function ActividadDeLaZona({ s, evento, isEditor }) {
       <a href={`/explorar/${evento.slug}/agenda?sesion=${encodeURIComponent(s.id)}`}
          className="block -mx-2 px-2 py-1.5 rounded-lg hover:bg-surface-2/70 transition-colors">
         {dentro}
-        <span className="text-[11px] text-primary-light">Ver la actividad →</span>
+        <span className="text-[11px] text-primary-light">Ver la actividad</span>
       </a>
     </li>
   );

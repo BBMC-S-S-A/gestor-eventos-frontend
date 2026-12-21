@@ -1,7 +1,7 @@
 {
   "version": 1,
   "titulo": "Gestek v2 · Remodelación Cristal A (cPanel + MySQL)",
-  "actualizadoEn": "2026-12-15T20:10:00.000Z",
+  "actualizadoEn": "2026-12-21T11:30:00.000Z",
   "nodos": [
     {
       "id": "fe-cristal",
@@ -14,7 +14,7 @@
       "id": "fe-publico",
       "titulo": "Sitio Público Marca Blanca",
       "capa": "cliente",
-      "detalle": "Landing personalizable 100% marca blanca, compra y formularios por boleta, mapa público con concurrencia exacta y animación de fuego, y Tarjeta QR editable vía /mi-ticket sin iniciar sesión.",
+      "detalle": "Landing personalizable 100% marca blanca con EventoPublicoShell persistente y drawer móvil, Mapa 2D y 3D con Avatar y Paradas coleccionables, enlaces profundos ?destino=, Plazoleta POS con recibo persistente, desbloqueo QR entre dispositivos y tematización por evento (manual y MCP).",
       "color": "#0ea5e9"
     },
     {
@@ -94,6 +94,7 @@
     { "id": "req-z4", "tipo": "Funcional", "texto": "Unificar Recinto, mapa y aforo (+ Puertas y Puestos numerados), QR descargable por Stand, mapa con concurrencia exacta y fuego en vivo, y Gastronomía POS en 2 escalas." },
     { "id": "req-z5", "tipo": "Funcional", "texto": "Renombrar a Gestión de ingreso separando vista de Admin y Staff, mover puntos/canjes a Stands, añadir Manillas NFC y Tarjeta QR marca blanca editable sin iniciar sesión." },
     { "id": "req-z6", "tipo": "Funcional", "texto": "Scrumban vivo con /modulo, @menciones e hilos conectados a Chats, auto-archivo de PDFs de GestBot en Documentos, almuerzos delegados al staff y custodia con rastreo asistido de equipos." },
+    { "id": "req-z7", "tipo": "Funcional", "texto": "Tematización dinámica por evento (manual y MCP) para Mapa 2D/3D, Torneos, Rueda B2B y Plazoleta POS, sincronización de ingreso QR entre dispositivos y aislamiento estricto de datos demo fuera de sofa-demo-2026." },
     { "id": "req-nf1", "tipo": "No funcional", "texto": "Despliegue 100% compatible con cPanel + MySQL sin Render, Docker ni Supabase; contraste alto en modo claro y oscuro y cero flechas, rayas o emojis fuera de tema." }
   ]
 }

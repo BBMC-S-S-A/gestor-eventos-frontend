@@ -202,7 +202,7 @@ export default function TorneoPublicoPage() {
               </button>
             )}
             <Link
-              to={`/explorar/${slug}/mapa`}
+              to={`/explorar/${slug}/mapa?destino=${encodeURIComponent(data?.cuando?.ubicacion || 'Arena')}`}
               style={{ borderColor: `${temaTorneo.acento}73`, backgroundColor: `${temaTorneo.acento}1F`, color: temaTorneo.acento }}
               className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold hover:opacity-90 transition-opacity"
             >

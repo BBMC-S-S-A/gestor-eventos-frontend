@@ -150,3 +150,26 @@
 - [x] [Fase F] Ejecutar suite completa de pruebas frontend, backend y build PWA verificando contrastes claro y oscuro !urgente @2027-02-07 #fase-f #frontend
   - [x] Ejecutar pruebas unitarias, integración y compilación PWA sin advertencias críticas
   - [x] Realizar revisión visual completa en modo claro y oscuro en escritorio y móvil
+
+## Fase G · Experiencia Pública Unificada, Tematización por Evento y Blindaje Marca Blanca
+- [x] [Fase G] Unificar navegación pública en EventoPublicoShell persistente con menú hamburguesa móvil y drawer superpuesto !urgente @2026-12-21 #fase-g #frontend
+  - [x] Montar rutas públicas hijas con Outlet sin recargar la barra superior entre pestañas
+  - [x] Implementar drawer móvil superpuesto con cierre por Escape, bloqueo de scroll e icono de Plazoleta POS
+- [x] [Fase G] Conectar Mapa 2D arquitectónico y Recinto 3D con Avatar GestBot, Paradas coleccionables y enlaces profundos por destino !alta @2026-12-21 #fase-g #frontend
+  - [x] Separar tarjetas de proximidad y visitantes cercanos fuera del lienzo 3D
+  - [x] Enlazar Programa, Torneos, Rueda B2B y Plazoleta POS directo al destino en el mapa vía ?destino=
+- [x] [Fase G] Sincronizar validación de ingreso QR entre dispositivos para desbloquear Recorrido 3D y Plazoleta POS !urgente @2026-12-21 #fase-g #frontend
+  - [x] Agregar sondeo automático con ticketByCode en estadoIngresoRecinto.js y guardado al abrir /mi-ticket
+  - [x] Permitir verificación manual de código de boleta escaneada en Mapa 3D y Plazoleta POS
+- [x] [Fase G] Implementar tematización dinámica por evento (manual y MCP) para Mapa, Torneos, Rueda B2B y Plazoleta POS !alta @2026-12-21 #fase-g #frontend
+  - [x] Crear temaModulosEvento.js y SelectorTematicaModulo.jsx montado en MapaSection, TorneoTab y NetworkingTab
+  - [x] Aplicar acentos, encabezados, subtítulos y banderas de inscripción y citas en todas las vistas públicas
+- [x] [Fase G] Blindar datos demo SOFA fuera de sofa-demo-2026 y persistir recibo QR de Plazoleta POS ante recargas !alta @2026-12-21 #fase-g #frontend
+  - [x] Centralizar esEventoDemo.js y aislar fallbacks demo en mapas, visitante, cadena, inicio y rueda
+  - [x] Guardar recibo activo de Plazoleta POS en localStorage con botón Nuevo pedido y acceso al mapa
+- [ ] [Fase G] Conectar endpoints MySQL reales para inscripciones públicas de Torneos, citas B2B y Paradas QR cuando backend publique rutas !alta @2026-12-28 #fase-g #frontend
+  - [ ] Reemplazar persistencia local en TorneoPublicoPage y RuedaPublicaPage por llamadas REST
+  - [ ] Sincronizar Paradas coleccionables y conexiones QR con backend cPanel
+- [ ] [Fase G] Verificar esquema MCP extendido (mapa.tema, torneoTema, ruedaTema) contra backend cPanel antes de pasar a main !media @2026-12-29 #fase-g #frontend
+  - [ ] Regenerar temaEsquema.js una vez backend actualice lib/temaPagina.js
+  - [ ] Probar flujo completo en entorno local antes de promover update hacia main

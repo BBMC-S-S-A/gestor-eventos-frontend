@@ -185,7 +185,7 @@ export default function RuedaPublicaPage() {
           <p className="text-sm text-text-2 mt-1">{temaRueda.subtitulo || datos.evento?.titulo}</p>
         </div>
         <Link
-          to={`/explorar/${slug}/mapa`}
+          to={`/explorar/${slug}/mapa?destino=Rueda`}
           style={{ borderColor: `${temaRueda.acento}73`, backgroundColor: `${temaRueda.acento}1F`, color: temaRueda.acento }}
           className="inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-bold hover:opacity-90 transition-opacity"
         >

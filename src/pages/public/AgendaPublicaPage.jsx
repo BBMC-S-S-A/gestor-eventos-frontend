@@ -469,7 +469,7 @@ export default function AgendaPublicaPage() {
                 </button>
               )}
               <Link
-                to={`/explorar/${slug}/mapa`}
+                to={`/explorar/${slug}/mapa?destino=${encodeURIComponent(detalleSesion.ubicacion || detalleSesion.titulo || '')}`}
                 onClick={() => setDetalleSesion(null)}
                 className="rounded-2xl border border-border-2 bg-bg px-4 py-2.5 text-sm font-bold text-text-1 hover:border-[#FFDB65]"
               >

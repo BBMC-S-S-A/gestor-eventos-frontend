@@ -2,7 +2,7 @@
  * Carrito estricto de UN solo local, pago directo a la pasarela del local y recibo con QR POS. */
 
 import { useState, useEffect, useMemo } from 'react';
-import { useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { QRCodeSVG } from 'qrcode.react';
 import { eventosApi } from '../../api/eventos.js';
 import { gastronomiaApi } from '../../api/gastronomia.js';
@@ -11,12 +11,26 @@ import {
   activarIngresoRecinto,
 } from '../../lib/estadoIngresoRecinto.js';
 import { permiteSimulacionDemo } from '../../lib/esEventoDemo.js';
+import { colorAcentoEvento, textoContraste } from '../../lib/temaModulosEvento.js';
 import GLoader from '../../components/ui/GLoader.jsx';
 import BarraEvento from '../../components/public/BarraEvento.jsx';
 import EventoNoEncontrado from '../../components/public/EventoNoEncontrado.jsx';
 import GestBotChefEscena from './GestBotChefEscena.jsx';
 
 const cop = (n) => `$${Number(n || 0).toLocaleString('es-CO')}`;
+const CLAVE_RECIBO = (slug) => `gestek-pos-recibo-v1:${slug}`;
+
+function leerReciboGuardado(slug) {
+  if (!slug) return null;
+  try {
+    const raw = localStorage.getItem(CLAVE_RECIBO(slug));
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    return parsed?.pedido ? parsed : null;
+  } catch {
+    return null;
+  }
+}
 
 export default function PlazoletaPublicaPage() {
   const { slug } = useParams();
@@ -30,8 +44,48 @@ export default function PlazoletaPublicaPage() {
   const [medioPago, setMedioPago] = useState('wompi');
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState(null);
-  const [recibo, setRecibo] = useState(null);
+  const [recibo, setRecibo] = useState(() => leerReciboGuardado(slug));
   const [qrPantallaCompleta, setQrPantallaCompleta] = useState(false);
+  const [codigoValidar, setCodigoValidar] = useState('');
+  const [errorValidar, setErrorValidar] = useState('');
+  const [validandoQr, setValidandoQr] = useState(false);
+
+  const acento = colorAcentoEvento(evento);
+  const textoAcento = textoContraste(acento);
+
+  useEffect(() => {
+    setRecibo(leerReciboGuardado(slug));
+  }, [slug]);
+
+  const guardarRecibo = (data) => {
+    setRecibo(data);
+    try {
+      if (data) localStorage.setItem(CLAVE_RECIBO(slug), JSON.stringify(data));
+      else localStorage.removeItem(CLAVE_RECIBO(slug));
+    } catch { /* almacenamiento no disponible */ }
+  };
+
+  const verificarCodigoIngreso = async (e) => {
+    e.preventDefault();
+    const cod = codigoValidar.trim().toUpperCase();
+    if (!cod) return;
+    setValidandoQr(true);
+    setErrorValidar('');
+    try {
+      const d = await eventosApi.ticketByCode(cod);
+      const tk = d?.ticket;
+      if (tk && (tk.usado_puerta || tk.estado === 'usado' || tk.checked_in_at)) {
+        activarIngresoRecinto(slug, { codigo: tk.codigo, nombre: tk.guest_nombre || '' });
+        setCodigoValidar('');
+      } else {
+        setErrorValidar('Esta boleta aún no ha sido escaneada en la puerta de ingreso.');
+      }
+    } catch {
+      setErrorValidar('No encontramos esa boleta. Pide en puerta que escaneen tu QR.');
+    } finally {
+      setValidandoQr(false);
+    }
+  };
 
   useEffect(() => {
     let vivo = true;
@@ -105,6 +159,7 @@ export default function PlazoletaPublicaPage() {
         medio_pago: medioPago,
       });
       setRecibo(res);
+      try { localStorage.setItem(CLAVE_RECIBO(slug), JSON.stringify(res)); } catch { /* almacenamiento no disponible */ }
       setCarrito({});
     } catch (err) {
       setError(err?.response?.data?.error || 'No se pudo iniciar el pedido.');
@@ -128,24 +183,48 @@ export default function PlazoletaPublicaPage() {
       </div>
 
       {!ingreso.validado ? (
-        <div className="rounded-2xl border border-[#FFDB65]/45 bg-[#FFDB65]/10 px-4 py-3.5 flex items-center justify-between gap-3 flex-wrap">
-          <div>
-            <p className="text-[13.5px] font-bold text-text-1">
-              Los pedidos se activan al validar tu entrada QR en puerta
-            </p>
-            <p className="text-[12.5px] text-text-2">
-              Puedes explorar la carta y precios ahora; en cuanto ingreses al recinto podrás enviar pedidos sin fila.
-            </p>
+        <div
+          className="rounded-2xl border px-4 py-4 space-y-3"
+          style={{ borderColor: `${acento}73`, backgroundColor: `${acento}1A` }}
+        >
+          <div className="flex items-center justify-between gap-3 flex-wrap">
+            <div>
+              <p className="text-[13.5px] font-bold text-text-1">
+                Los pedidos se activan al validar tu entrada QR en puerta
+              </p>
+              <p className="text-[12.5px] text-text-2">
+                Puedes explorar la carta y precios ahora; en cuanto ingreses al recinto podrás enviar pedidos sin fila.
+              </p>
+            </div>
+            {permiteSimulacionDemo(slug) && (
+              <button
+                type="button"
+                onClick={() => activarIngresoRecinto(slug, { codigo: 'MESA-04', nombre: 'Valeria Mendoza' })}
+                style={{ backgroundColor: acento, color: textoAcento }}
+                className="rounded-xl px-3.5 py-2 text-[13px] font-bold shrink-0"
+              >
+                Simular ingreso en puerta (demo)
+              </button>
+            )}
           </div>
-          {permiteSimulacionDemo(slug) && (
+          <form onSubmit={verificarCodigoIngreso} className="flex flex-col sm:flex-row gap-2 max-w-md">
+            <input
+              type="text"
+              value={codigoValidar}
+              onChange={(e) => setCodigoValidar(e.target.value.toUpperCase())}
+              placeholder="Código de tu boleta ya escaneada"
+              className="flex-1 rounded-xl border border-border-2 bg-bg px-3.5 py-2 text-[13.5px] font-mono text-text-1"
+            />
             <button
-              type="button"
-              onClick={() => activarIngresoRecinto(slug, { codigo: 'MESA-04', nombre: 'Valeria Mendoza' })}
-              className="rounded-xl bg-[#FFDB65] text-[#141417] px-3.5 py-2 text-[13px] font-bold shrink-0"
+              type="submit"
+              disabled={validandoQr}
+              style={{ backgroundColor: acento, color: textoAcento }}
+              className="rounded-xl px-4 py-2 text-[13px] font-bold disabled:opacity-50"
             >
-              Simular ingreso en puerta (demo)
+              {validandoQr ? 'Verificando…' : 'Verificar ingreso'}
             </button>
-          )}
+          </form>
+          {errorValidar && <p className="text-[12.5px] text-danger">{errorValidar}</p>}
         </div>
       ) : (
         <div className="rounded-2xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-2.5 text-[13px] font-semibold text-emerald-300">
@@ -166,9 +245,10 @@ export default function PlazoletaPublicaPage() {
                 key={l.id}
                 type="button"
                 onClick={() => elegirLocal(l.id)}
+                style={l.id === localId ? { borderColor: acento, backgroundColor: `${acento}30` } : undefined}
                 className={`cristal-press shrink-0 rounded-2xl border px-4 py-3 text-left ${
                   l.id === localId
-                    ? 'border-[#141417] bg-[#FFDB65]/30 text-text-1'
+                    ? 'text-text-1'
                     : 'border-border-1 bg-surface text-text-2 hover:text-text-1'
                 }`}
               >
@@ -201,13 +281,31 @@ export default function PlazoletaPublicaPage() {
                 <div className="font-mono text-[13.5px] text-text-2">
                   {recibo.pedido?.codigo_qr} · Total {cop(recibo.pedido?.total_cop)}
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setQrPantallaCompleta(true)}
-                  className="rounded-xl bg-[#FFDB65] text-[#141417] px-4 py-2 text-[13.5px] font-bold hover:opacity-90 transition"
-                >
-                  Mostrar QR en mostrador
-                </button>
+                <div className="flex items-center gap-2 flex-wrap">
+                  {localActivo && (
+                    <Link
+                      to={`/explorar/${slug}/mapa?destino=${encodeURIComponent(localActivo.nombre)}`}
+                      className="rounded-xl border border-border-2 bg-bg px-3.5 py-2 text-[13px] font-bold text-text-1 hover:opacity-90"
+                    >
+                      Ubicar en el mapa
+                    </Link>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => guardarRecibo(null)}
+                    className="rounded-xl border border-border-2 bg-bg px-3.5 py-2 text-[13px] font-semibold text-text-2 hover:text-text-1"
+                  >
+                    Nuevo pedido
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setQrPantallaCompleta(true)}
+                    style={{ backgroundColor: acento, color: textoAcento }}
+                    className="rounded-xl px-4 py-2 text-[13.5px] font-bold hover:opacity-90 transition"
+                  >
+                    Mostrar QR en mostrador
+                  </button>
+                </div>
               </div>
             </div>
           )}
@@ -254,6 +352,21 @@ export default function PlazoletaPublicaPage() {
             <div className="grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-5 items-start">
               {/* Carta del local */}
               <div className="space-y-3">
+                <div className="flex items-center justify-between gap-2 flex-wrap">
+                  <div className="min-w-0">
+                    <h2 className="text-[18px] font-bold text-text-1 truncate">{localActivo.nombre}</h2>
+                    {localActivo.punto_codigo && (
+                      <p className="text-[12.5px] text-text-3">Punto de retiro {localActivo.punto_codigo}</p>
+                    )}
+                  </div>
+                  <Link
+                    to={`/explorar/${slug}/mapa?destino=${encodeURIComponent(localActivo.nombre)}`}
+                    style={{ borderColor: `${acento}73`, backgroundColor: `${acento}1F`, color: acento }}
+                    className="rounded-full border px-3 py-1 text-[12px] font-bold hover:opacity-90 shrink-0"
+                  >
+                    Ubicar en el mapa
+                  </Link>
+                </div>
                 {(localActivo.platos || []).map((plato) => {
                   const qty = Number(carrito[plato.id] || 0);
                   return (
@@ -268,7 +381,12 @@ export default function PlazoletaPublicaPage() {
                           <button type="button" onClick={() => sumarPlato(plato.id, -1)} className="cristal-touch rounded-xl border border-border-1 px-3 py-1 font-bold">−</button>
                         )}
                         {qty > 0 && <span className="w-6 text-center font-semibold">{qty}</span>}
-                        <button type="button" onClick={() => sumarPlato(plato.id, 1)} className="cristal-touch rounded-xl bg-[#FFDB65] text-[#141417] px-3.5 py-1.5 font-bold text-[13.5px]">
+                        <button
+                          type="button"
+                          onClick={() => sumarPlato(plato.id, 1)}
+                          style={{ backgroundColor: acento, color: textoAcento }}
+                          className="cristal-touch rounded-xl px-3.5 py-1.5 font-bold text-[13.5px]"
+                        >
                           {qty > 0 ? '+' : 'Agregar'}
                         </button>
                       </div>
@@ -322,8 +440,9 @@ export default function PlazoletaPublicaPage() {
                       key={prov}
                       type="button"
                       onClick={() => setMedioPago(prov)}
+                      style={medioPago === prov ? { borderColor: acento, backgroundColor: acento, color: textoAcento } : undefined}
                       className={`cristal-press flex-1 rounded-xl border py-2 text-[13.5px] font-bold ${
-                        medioPago === prov ? 'border-[#FFDB65] bg-[#FFDB65] text-[#141417]' : 'border-border-2 bg-surface text-text-2'
+                        medioPago === prov ? '' : 'border-border-2 bg-surface text-text-2'
                       }`}
                     >
                       {prov === 'wompi' ? 'Wompi' : 'Mercado Pago'}
@@ -334,7 +453,8 @@ export default function PlazoletaPublicaPage() {
                 <button
                   type="submit"
                   disabled={!ingreso.validado || enviando || resumenCarrito.items.length === 0}
-                  className="cristal-touch cristal-press w-full rounded-2xl bg-[#FFDB65] text-[#141417] font-bold py-3 text-[15px] disabled:opacity-50"
+                  style={{ backgroundColor: acento, color: textoAcento }}
+                  className="cristal-touch cristal-press w-full rounded-2xl font-bold py-3 text-[15px] disabled:opacity-50"
                 >
                   {!ingreso.validado
                     ? 'Valida tu entrada QR en puerta para pedir'
