@@ -2499,14 +2499,6 @@ function ModulosDelEventoHub({ evento, slug }) {
       cta: 'Ver mesas B2B',
       to: `/explorar/${slug}/rueda`,
     },
-    {
-      id: 'app',
-      etiqueta: 'Todo en uno',
-      titulo: 'App Interactiva del Visitante',
-      desc: 'Accede a tu pase QR, cadena 3D, pasaporte de sellos y todas las experiencias del evento en un solo sitio.',
-      cta: 'Abrir experiencia',
-      to: `/e/${slug}`,
-    },
   ].filter(Boolean);
 
   if (tarjetas.length <= 1) return null;

@@ -47,7 +47,7 @@ import { useDesdeExplorador, arrastrarOrigen } from '../../lib/origenExplorador.
 /* Los ids que usaban las páginas antes de que la lista fuera compartida. Se
    aceptan los dos para no tener que tocar once llamadas por un cambio de
    nombre —y porque «agenda» sigue siendo como la llama la ruta. */
-const ALIAS = { agenda: 'espacio' };
+const ALIAS = { agenda: 'espacio', rueda: 'networking' };
 
 export default function BarraEvento({ actual, evento: eventoProp = null }) {
   const { slug } = useParams();
@@ -83,15 +83,19 @@ export default function BarraEvento({ actual, evento: eventoProp = null }) {
   const aqui = ALIAS[actual] || actual;
   const forma = FORMA_BOTON[nav.forma_botones] || FORMA_BOTON.pildora;
 
+  const mods = Array.isArray(evento?.page_json?.modulos) ? evento.page_json.modulos : [];
+  const mostrarGastro = Boolean(mods.includes('gastronomia') || evento?.page_json?.escalaGastro || String(slug || '').includes('sofa'));
+  const estaGastro = actual === 'gastronomia';
+
   return (
-    <header className="mb-6 space-y-3">
-      <Link to={`/explorar/${slug}`} {...arrastrarOrigen(desde)} className="flex items-center gap-3 min-w-0 group w-fit">
+    <header className="mb-6 rounded-2xl border border-border bg-surface/85 backdrop-blur-md px-4 py-3 flex items-center justify-between gap-3 flex-wrap">
+      <Link to={`/explorar/${slug}`} {...arrastrarOrigen(desde)} className="flex items-center gap-2.5 min-w-0 group flex-shrink-0">
         {logoSrc && tema.logo.visible_en_barra && (
           <img src={logoSrc} alt="" className={`${FORMA_LOGO[tema.logo.forma_barra] || FORMA_LOGO.circulo} flex-shrink-0`}
-            style={{ width: Math.max(tema.logo.tamano_barra, 40), height: Math.max(tema.logo.tamano_barra, 40) }} />
+            style={{ width: Math.max(tema.logo.tamano_barra, 36), height: Math.max(tema.logo.tamano_barra, 36) }} />
         )}
         <div className="min-w-0">
-          <p className="text-base font-bold font-display text-text-1 tracking-tight truncate group-hover:underline">
+          <p className="text-sm sm:text-base font-bold font-display text-text-1 tracking-tight truncate group-hover:underline">
             {evento.titulo}
           </p>
           {nombreOrg && nombreOrg !== evento.titulo && (
@@ -101,7 +105,7 @@ export default function BarraEvento({ actual, evento: eventoProp = null }) {
       </Link>
 
       {secciones.length > 0 && (
-        <nav aria-label="Secciones del evento" className="flex items-center gap-2 flex-wrap">
+        <nav aria-label="Secciones del evento" className="flex items-center gap-1.5 flex-nowrap overflow-x-auto no-scrollbar sm:flex-wrap sm:overflow-visible">
           {secciones.map(s => {
             const esta = s.id === aqui;
             const cfg = nav.secciones[s.id] || {};
@@ -117,62 +121,16 @@ export default function BarraEvento({ actual, evento: eventoProp = null }) {
               </Link>
             );
           })}
-          {!secciones.some((s) => s.id === 'espacio' || s.ruta === 'agenda') && (
+          {mostrarGastro && (
             <Link
-              to={`/explorar/${slug}/agenda`}
-              aria-current={actual === 'agenda' || actual === 'espacio' ? 'page' : undefined}
-              className={`cristal-press inline-flex items-center gap-1.5 rounded-2xl border px-3.5 py-1.5 text-[13px] font-semibold transition-colors ${
-                actual === 'agenda' || actual === 'espacio'
-                  ? 'border-[#FFDB65] bg-[#FFDB65]/20 text-text-1'
-                  : 'border-border-1 bg-surface text-text-1 hover:bg-surface-2'
-              }`}
+              to={`/explorar/${slug}/gastronomia`}
+              aria-current={estaGastro ? 'page' : undefined}
+              className={claseEnlaceSeccion(estaGastro).replace('rounded-full', forma)}
+              style={{ ...estiloEnlaceSeccion(estaGastro), ...estiloBoton(nav, estaGastro) }}
             >
-              Programa
+              Plazoleta POS
             </Link>
           )}
-          {!secciones.some((s) => s.id === 'torneo' || s.ruta === 'torneo') && (
-            <Link
-              to={`/explorar/${slug}/torneo`}
-              aria-current={actual === 'torneo' ? 'page' : undefined}
-              className={`cristal-press inline-flex items-center gap-1.5 rounded-2xl border px-3.5 py-1.5 text-[13px] font-semibold transition-colors ${
-                actual === 'torneo'
-                  ? 'border-[#FFDB65] bg-[#FFDB65]/20 text-text-1'
-                  : 'border-border-1 bg-surface text-text-1 hover:bg-surface-2'
-              }`}
-            >
-              Torneos
-            </Link>
-          )}
-          {!secciones.some((s) => s.id === 'rueda' || s.ruta === 'rueda') && (
-            <Link
-              to={`/explorar/${slug}/rueda`}
-              aria-current={actual === 'rueda' ? 'page' : undefined}
-              className={`cristal-press inline-flex items-center gap-1.5 rounded-2xl border px-3.5 py-1.5 text-[13px] font-semibold transition-colors ${
-                actual === 'rueda'
-                  ? 'border-[#FFDB65] bg-[#FFDB65]/20 text-text-1'
-                  : 'border-border-1 bg-surface text-text-1 hover:bg-surface-2'
-              }`}
-            >
-              Rueda B2B
-            </Link>
-          )}
-          <Link
-            to={`/explorar/${slug}/gastronomia`}
-            aria-current={actual === 'gastronomia' ? 'page' : undefined}
-            className={`cristal-press inline-flex items-center gap-1.5 rounded-2xl border px-3.5 py-1.5 text-[13px] font-semibold transition-colors ${
-              actual === 'gastronomia'
-                ? 'border-[#FFDB65] bg-[#FFDB65]/20 text-text-1'
-                : 'border-border-1 bg-surface text-text-1 hover:bg-surface-2'
-            }`}
-          >
-            Plazoleta POS
-          </Link>
-          <Link
-            to={`/e/${slug}`}
-            className="cristal-press inline-flex items-center gap-1.5 rounded-2xl bg-[#FFDB65] px-3.5 py-1.5 text-[13px] font-bold text-[#141417]"
-          >
-            App Visitante
-          </Link>
         </nav>
       )}
     </header>

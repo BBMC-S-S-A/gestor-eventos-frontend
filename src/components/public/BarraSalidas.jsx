@@ -96,7 +96,7 @@ export default function BarraEvento({
 
   const navLegado = { secciones: Object.fromEntries(Object.keys(TEMA_DEFECTO.navbar.secciones).filter(k => nav.secciones[k]?.modo).map(k => [k, nav.secciones[k].modo])) };
   const secciones = nav.secciones.visible
-    ? seccionesDe(evento, navLegado).filter(x => x.id !== 'inicio')
+    ? seccionesDe(evento, navLegado)
     : [];
 
   const exploraHref = enlaceSeguro(nav.explorar.url || '') || (conSesion ? '/app/explorar' : '/explorar');
@@ -165,12 +165,15 @@ export default function BarraEvento({
     secciones: () => {
       const mods = Array.isArray(evento?.page_json?.modulos) ? evento.page_json.modulos : [];
       const items = secciones.map(x => {
+        const esta = x.id === 'inicio';
         const cfg = nav.secciones[x.id] || {};
         const base = TEMA_DEFECTO.navbar.secciones[x.id]?.texto;
         const texto = cfg.texto && cfg.texto !== base ? cfg.texto : x.label;
         return (
-          <Link key={x.id} to={`/explorar/${slug}/${x.ruta}`} {...arrastrarOrigen(desdeExplorador)}
-            className={claseEnlaceSeccion(false).replace('rounded-full', forma)} style={{ ...estiloEnlaceSeccion(false), ...estiloBtn }}>
+          <Link key={x.id} to={`/explorar/${slug}${x.ruta ? `/${x.ruta}` : ''}`} {...arrastrarOrigen(desdeExplorador)}
+            aria-current={esta ? 'page' : undefined}
+            className={claseEnlaceSeccion(esta).replace('rounded-full', forma)}
+            style={{ ...estiloEnlaceSeccion(esta), ...estiloBoton(nav, esta) }}>
             <IconoTema nombre={cfg.icono || 'por_defecto'} porDefecto={x.icono} />{texto}
           </Link>
         );
@@ -180,14 +183,6 @@ export default function BarraEvento({
           <Link key="gastronomia" to={`/explorar/${slug}/gastronomia`} {...arrastrarOrigen(desdeExplorador)}
             className={claseEnlaceSeccion(false).replace('rounded-full', forma)} style={{ ...estiloEnlaceSeccion(false), ...estiloBtn }}>
             Plazoleta POS
-          </Link>,
-        );
-      }
-      if (items.length > 0) {
-        items.push(
-          <Link key="app-visitante" to={`/e/${slug}`}
-            className={`inline-flex items-center gap-1.5 px-3.5 py-2 ${forma} bg-[#FFDB65] text-[#141417] text-sm font-bold flex-shrink-0 whitespace-nowrap hover:opacity-90 transition-opacity`}>
-            App Visitante
           </Link>,
         );
       }
@@ -222,9 +217,12 @@ export default function BarraEvento({
 
   return (
     <div data-tema-barra
-      className={`${nav.fija ? 'sticky top-0 z-30' : 'relative z-30'} -mx-5 sm:-mx-8 px-5 sm:px-8 py-3 mb-6 ${claseFondo}
-                  flex items-center ${DISTRIBUCION[nav.distribucion] || DISTRIBUCION.entre} gap-2 sm:gap-4 flex-nowrap sm:flex-wrap`}
+      className={`${nav.fija ? 'sticky top-0 z-30' : 'relative z-30'} mb-6 rounded-2xl border border-border bg-surface/85 backdrop-blur-md px-4 py-3 ${claseFondo}
+                  flex items-center ${DISTRIBUCION[nav.distribucion] || DISTRIBUCION.entre} gap-2 sm:gap-3 flex-nowrap sm:flex-wrap`}
       style={estiloFondo}>
+      <Link to={`/explorar/${slug}`} className="text-sm sm:text-base font-bold font-display text-text-1 tracking-tight truncate flex-shrink-0 mr-1">
+        {evento?.titulo}
+      </Link>
       {piezas}
     </div>
   );
