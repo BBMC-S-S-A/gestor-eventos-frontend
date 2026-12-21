@@ -117,10 +117,53 @@ export default function BarraEvento({ actual, evento: eventoProp = null }) {
               </Link>
             );
           })}
+          {!secciones.some((s) => s.id === 'espacio' || s.ruta === 'agenda') && (
+            <Link
+              to={`/explorar/${slug}/agenda`}
+              aria-current={actual === 'agenda' || actual === 'espacio' ? 'page' : undefined}
+              className={`cristal-press inline-flex items-center gap-1.5 rounded-2xl border px-3.5 py-1.5 text-[13px] font-semibold transition-colors ${
+                actual === 'agenda' || actual === 'espacio'
+                  ? 'border-[#FFDB65] bg-[#FFDB65]/20 text-text-1'
+                  : 'border-border-1 bg-surface text-text-1 hover:bg-surface-2'
+              }`}
+            >
+              Programa
+            </Link>
+          )}
+          {!secciones.some((s) => s.id === 'torneo' || s.ruta === 'torneo') && (
+            <Link
+              to={`/explorar/${slug}/torneo`}
+              aria-current={actual === 'torneo' ? 'page' : undefined}
+              className={`cristal-press inline-flex items-center gap-1.5 rounded-2xl border px-3.5 py-1.5 text-[13px] font-semibold transition-colors ${
+                actual === 'torneo'
+                  ? 'border-[#FFDB65] bg-[#FFDB65]/20 text-text-1'
+                  : 'border-border-1 bg-surface text-text-1 hover:bg-surface-2'
+              }`}
+            >
+              Torneos
+            </Link>
+          )}
+          {!secciones.some((s) => s.id === 'rueda' || s.ruta === 'rueda') && (
+            <Link
+              to={`/explorar/${slug}/rueda`}
+              aria-current={actual === 'rueda' ? 'page' : undefined}
+              className={`cristal-press inline-flex items-center gap-1.5 rounded-2xl border px-3.5 py-1.5 text-[13px] font-semibold transition-colors ${
+                actual === 'rueda'
+                  ? 'border-[#FFDB65] bg-[#FFDB65]/20 text-text-1'
+                  : 'border-border-1 bg-surface text-text-1 hover:bg-surface-2'
+              }`}
+            >
+              Rueda B2B
+            </Link>
+          )}
           <Link
             to={`/explorar/${slug}/gastronomia`}
             aria-current={actual === 'gastronomia' ? 'page' : undefined}
-            className="cristal-press inline-flex items-center gap-1.5 rounded-2xl border border-border-1 bg-surface px-3.5 py-1.5 text-[13px] font-semibold text-text-1 hover:bg-surface-2"
+            className={`cristal-press inline-flex items-center gap-1.5 rounded-2xl border px-3.5 py-1.5 text-[13px] font-semibold transition-colors ${
+              actual === 'gastronomia'
+                ? 'border-[#FFDB65] bg-[#FFDB65]/20 text-text-1'
+                : 'border-border-1 bg-surface text-text-1 hover:bg-surface-2'
+            }`}
           >
             Plazoleta POS
           </Link>

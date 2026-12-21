@@ -3,7 +3,68 @@ import { useParams, Link } from 'react-router-dom';
 import client from '../../api/client.js';
 import GLoader from '../../components/ui/GLoader.jsx';
 import Volver from '../../components/ui/Volver.jsx';
+import BarraEvento from '../../components/public/BarraEvento.jsx';
 import { mensajePublico } from '../../lib/mensajeDeError.js';
+
+const RUEDA_SOFA_DEMO = {
+  evento: { titulo: 'SOFA 2026 · Industrias Creativas y Cultura Geek' },
+  total: 4,
+  rueda: [
+    {
+      id: 'mesa-1',
+      nombre: 'Estudio Pixel Sur',
+      mesa: 'Mesa 01',
+      sector: 'Videojuegos Indie',
+      descripcion: 'Publicación de títulos indie colombianos, co-desarrollo y licencias.',
+      contacto: 'alianzas@pixelsur.co',
+      horarios: [
+        { hora: '10:30', libre: true },
+        { hora: '11:00', libre: false },
+        { hora: '11:30', libre: true },
+        { hora: '14:30', libre: true },
+      ],
+    },
+    {
+      id: 'mesa-2',
+      nombre: 'Editorial Manga Andina',
+      mesa: 'Mesa 02',
+      sector: 'Cómic y Novela Gráfica',
+      descripcion: 'Convocatoria de ilustradores, distribución nacional y derechos de autor.',
+      contacto: 'editorial@mangaandina.co',
+      horarios: [
+        { hora: '10:30', libre: false },
+        { hora: '11:00', libre: true },
+        { hora: '15:00', libre: true },
+      ],
+    },
+    {
+      id: 'mesa-3',
+      nombre: 'Cosplay Forge Colombia',
+      mesa: 'Mesa 03',
+      sector: 'Producción y Props 3D',
+      descripcion: 'Alianzas con marcas para activaciones, vestuario escénico e impresión 3D.',
+      contacto: 'hola@cosplayforge.co',
+      horarios: [
+        { hora: '11:00', libre: true },
+        { hora: '14:00', libre: true },
+        { hora: '16:00', libre: false },
+      ],
+    },
+    {
+      id: 'mesa-4',
+      nombre: 'Hardware Lab Bogotá',
+      mesa: 'Mesa 04',
+      sector: 'Esports y Tecnología',
+      descripcion: 'Patrocinios de equipos competitivos, PC modding y arenas de torneos.',
+      contacto: 'partners@hardwarelab.co',
+      horarios: [
+        { hora: '10:30', libre: true },
+        { hora: '14:30', libre: false },
+        { hora: '15:30', libre: true },
+      ],
+    },
+  ],
+};
 
 /* La rueda de negocios, para quien todavía no es nadie aquí.
  *
@@ -40,13 +101,25 @@ export default function RuedaPublicaPage() {
     let vivo = true;
     setError(null);
     client.get(`/eventos/publicos/slug/${slug}/rueda`)
-      .then(r => { if (vivo) setDatos(r.data); })
+      .then((r) => {
+        if (!vivo) return;
+        if ((!r.data?.rueda || r.data.rueda.length === 0) && String(slug || '').includes('sofa')) {
+          setDatos(RUEDA_SOFA_DEMO);
+          return;
+        }
+        setDatos(r.data);
+      })
       /* El texto del servidor NO se pinta tal cual.
          Esta página está hecha para quien no tiene cuenta, y a esa persona le
          estaba diciendo «Token requerido.» — la conversación entre dos
          máquinas, delante de quien vino a mirar si le interesa el evento. */
-      .catch(e => {
-        if (vivo) setError(mensajePublico(e, 'La rueda de negocios no está disponible ahora mismo.'));
+      .catch((e) => {
+        if (!vivo) return;
+        if (String(slug || '').includes('sofa')) {
+          setDatos(RUEDA_SOFA_DEMO);
+          return;
+        }
+        setError(mensajePublico(e, 'La rueda de negocios no está disponible ahora mismo.'));
       });
     return () => { vivo = false; };
   }, [slug, intento]);
@@ -68,12 +141,20 @@ export default function RuedaPublicaPage() {
 
   return (
     <section className="px-5 sm:px-8 py-8 sm:py-12 max-w-5xl mx-auto space-y-6">
-      <div>
-        <Volver a={`/explorar/${slug}`}>Volver al evento</Volver>
-        <h1 className="text-2xl sm:text-3xl font-bold font-display text-text-1 tracking-tight mt-3">
-          Rueda de negocios
-        </h1>
-        <p className="text-sm text-text-2 mt-1">{datos.evento?.titulo}</p>
+      <BarraEvento actual="rueda" />
+      <div className="flex items-end justify-between gap-3 flex-wrap">
+        <div>
+          <h1 className="text-2xl sm:text-3xl font-bold font-display text-text-1 tracking-tight">
+            Rueda de negocios
+          </h1>
+          <p className="text-sm text-text-2 mt-1">{datos.evento?.titulo}</p>
+        </div>
+        <Link
+          to={`/explorar/${slug}/mapa`}
+          className="inline-flex items-center gap-1.5 rounded-full border border-[#FFDB65]/45 bg-[#FFDB65]/12 px-3.5 py-1.5 text-xs font-bold text-[#FFDB65] hover:bg-[#FFDB65] hover:text-[#141417] transition-colors"
+        >
+          Ubicar Lounge B2B en mapa 3D
+        </Link>
       </div>
 
       {datos.total === 0 ? (

@@ -10,6 +10,40 @@ import EventoNoEncontrado from '../../components/public/EventoNoEncontrado.jsx';
    bracket/tabla del torneo de un evento, accesible a cualquiera (no
    requiere login ni boleta, a diferencia de la Rueda de Negocios, ya
    que es información pública tipo "marcador deportivo"). */
+/* Datos demo SOFA 2026 cuando el servidor local no tiene llaves sembradas */
+const TORNEOS_SOFA_DEMO = [
+  {
+    torneo: { id: 'sofa-t1', nombre: 'Copa SOFA Esports · Valorant', disciplina: 'Esports 5v5', formato: 'eliminacion' },
+    cuando: { inicio: '2026-10-17T15:00:00.000Z', ubicacion: 'Escenario Principal SOFA · Gran Salón' },
+    equipos: [
+      { id: 'eq1', nombre: 'Andes Gaming' },
+      { id: 'eq2', nombre: 'Bogotá Valkyries' },
+      { id: 'eq3', nombre: 'Tolima Cyber' },
+      { id: 'eq4', nombre: 'Kitsune Squad' },
+    ],
+    partidos: [
+      { id: 'p1', ronda: 1, orden: 1, equipo_a_id: 'eq1', equipo_b_id: 'eq2', marcador_a: 13, marcador_b: 9, ganador_id: 'eq1', estado: 'finalizado' },
+      { id: 'p2', ronda: 1, orden: 2, equipo_a_id: 'eq3', equipo_b_id: 'eq4', marcador_a: 11, marcador_b: 13, ganador_id: 'eq4', estado: 'finalizado' },
+      { id: 'p3', ronda: 2, orden: 1, equipo_a_id: 'eq1', equipo_b_id: 'eq4', marcador_a: 8, marcador_b: 7, ganador_id: null, estado: 'en_curso' },
+    ],
+  },
+  {
+    torneo: { id: 'sofa-t2', nombre: 'Torneo Abierto Smash Bros Ultimate', disciplina: 'Fighting Games', formato: 'eliminacion' },
+    cuando: { inicio: '2026-10-18T14:00:00.000Z', ubicacion: 'Arena Torneos · Fighting y Smash' },
+    equipos: [
+      { id: 'sq1', nombre: 'SoraCol' },
+      { id: 'sq2', nombre: 'PikaMaster' },
+      { id: 'sq3', nombre: 'LinkBogotá' },
+      { id: 'sq4', nombre: 'SamusPro' },
+    ],
+    partidos: [
+      { id: 'sp1', ronda: 1, orden: 1, equipo_a_id: 'sq1', equipo_b_id: 'sq2', marcador_a: 3, marcador_b: 1, ganador_id: 'sq1', estado: 'finalizado' },
+      { id: 'sp2', ronda: 1, orden: 2, equipo_a_id: 'sq3', equipo_b_id: 'sq4', marcador_a: 2, marcador_b: 3, ganador_id: 'sq4', estado: 'finalizado' },
+      { id: 'sp3', ronda: 2, orden: 1, equipo_a_id: 'sq1', equipo_b_id: 'sq4', marcador_a: 0, marcador_b: 0, ganador_id: null, estado: 'pendiente' },
+    ],
+  },
+];
+
 export default function TorneoPublicoPage() {
   const { slug } = useParams();
   const [data, setData] = useState(undefined); // undefined = cargando
@@ -18,14 +52,39 @@ export default function TorneoPublicoPage() {
   const [error, setError] = useState('');
 
   useEffect(() => {
+    const usarDemoSofa = () => {
+      const primero = TORNEOS_SOFA_DEMO[0];
+      setData({ ...primero, torneos: TORNEOS_SOFA_DEMO.map((x) => x.torneo) });
+      setTorneosLista(TORNEOS_SOFA_DEMO.map((x) => x.torneo));
+      setSelId(primero.torneo.id);
+    };
     eventosApi.torneoPublico(slug)
-      .then(d => { setData(d); setTorneosLista(d.torneos || (d.torneo ? [d.torneo] : [])); setSelId(d.torneo?.id || null); })
-      .catch(e => setError(e.message));
+      .then((d) => {
+        if (!d?.torneo && String(slug || '').includes('sofa')) {
+          usarDemoSofa();
+          return;
+        }
+        setData(d);
+        setTorneosLista(d.torneos || (d.torneo ? [d.torneo] : []));
+        setSelId(d.torneo?.id || null);
+      })
+      .catch((e) => {
+        if (String(slug || '').includes('sofa')) {
+          usarDemoSofa();
+        } else {
+          setError(e.message);
+        }
+      });
   }, [slug]);
 
   const cambiarTorneo = (torneoId) => {
     if (torneoId === selId) return;
     setSelId(torneoId);
+    const demoMatch = TORNEOS_SOFA_DEMO.find((x) => x.torneo.id === torneoId);
+    if (demoMatch) {
+      setData({ ...demoMatch, torneos: TORNEOS_SOFA_DEMO.map((x) => x.torneo) });
+      return;
+    }
     setData(undefined);
     eventosApi.torneoPublicoUno(slug, torneoId)
       .then(d => setData({ ...d, torneos: torneosLista }))

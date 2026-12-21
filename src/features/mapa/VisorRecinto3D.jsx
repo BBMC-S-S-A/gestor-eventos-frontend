@@ -428,67 +428,61 @@ export default function VisorRecinto3D({
 
   return (
     <div className="space-y-3" data-testid="visor-recinto-3d">
-      {/* Barra superior del modo Explorador 3D: Pasaporte, GPS/Flechas, Cámara y Avatar */}
-      <div className="flex items-center justify-between gap-2.5 flex-wrap rounded-2xl border border-border-2 bg-surface px-4 py-3">
-        <div className="flex items-center gap-2.5 flex-wrap">
-          <span className="inline-flex items-center gap-2 rounded-full bg-[#FFDB65]/18 border border-[#FFDB65]/45 px-3.5 py-1 text-[13px] font-bold text-text-1">
-            <span className="h-2.5 w-2.5 rounded-full bg-[#FFDB65]" aria-hidden="true" />
-            Paradas {visitadas.length} de {totalParadas} · {puntosTotales} pts
-          </span>
+      {/* Barra superior compacta en 1 sola fila desplazable en móvil */}
+      <div className="flex items-center gap-2 overflow-x-auto pb-1 rounded-2xl border border-border-2 bg-surface px-3 py-2.5">
+        <span className="shrink-0 inline-flex items-center gap-1.5 rounded-full bg-[#FFDB65]/18 border border-[#FFDB65]/45 px-3 py-1 text-[12.5px] font-bold text-text-1">
+          <span className="h-2 w-2 rounded-full bg-[#FFDB65]" aria-hidden="true" />
+          Paradas {visitadas.length} de {totalParadas} · {puntosTotales} pts
+        </span>
+        <button
+          type="button"
+          onClick={() => { setAbrirAvatarModal((v) => !v); setAbrirConexiones(false); }}
+          className="cristal-press shrink-0 rounded-xl border border-border-2 bg-surface-2/80 px-3 py-1 text-[12.5px] font-bold text-text-1 hover:border-[#FFDB65]"
+        >
+          Avatar: {perfilAvatar.apodo || 'Mi GestBot'}
+        </button>
+        <button
+          type="button"
+          onClick={() => { setAbrirConexiones((v) => !v); setAbrirAvatarModal(false); }}
+          className={`cristal-press shrink-0 rounded-xl border px-3 py-1 text-[12.5px] font-bold transition-colors ${
+            abrirConexiones
+              ? 'border-[#38BDF8] bg-[#38BDF8]/18 text-[#7DD3FC]'
+              : 'border-border-2 bg-surface-2/80 text-text-1 hover:border-[#38BDF8]'
+          }`}
+        >
+          Conexiones ({conexiones.length})
+        </button>
+        <div className="shrink-0 inline-flex rounded-xl border border-border-2 bg-bg p-0.5 ml-auto">
           <button
             type="button"
-            onClick={() => { setAbrirAvatarModal((v) => !v); setAbrirConexiones(false); }}
-            className="cristal-press rounded-xl border border-border-2 bg-surface-2/80 px-3.5 py-1.5 text-[13px] font-bold text-text-1 hover:border-[#FFDB65]"
-          >
-            Avatar: {perfilAvatar.apodo || 'Mi GestBot'}
-          </button>
-          <button
-            type="button"
-            onClick={() => { setAbrirConexiones((v) => !v); setAbrirAvatarModal(false); }}
-            className={`cristal-press rounded-xl border px-3.5 py-1.5 text-[13px] font-bold transition-colors ${
-              abrirConexiones
-                ? 'border-[#38BDF8] bg-[#38BDF8]/18 text-[#7DD3FC]'
-                : 'border-border-2 bg-surface-2/80 text-text-1 hover:border-[#38BDF8]'
+            onClick={() => setModoControl('explorar')}
+            className={`rounded-lg px-2.5 py-1 text-[12px] font-bold transition-colors ${
+              modoControl === 'explorar' ? 'bg-[#FFDB65] text-[#141417]' : 'text-text-2 hover:text-text-1'
             }`}
           >
-            Conexiones QR ({conexiones.length})
+            Flechas
           </button>
-        </div>
-
-        <div className="flex items-center gap-2 flex-wrap">
-          <div className="inline-flex rounded-xl border border-border-2 bg-bg p-0.5">
-            <button
-              type="button"
-              onClick={() => setModoControl('explorar')}
-              className={`rounded-lg px-3 py-1 text-[12.5px] font-bold transition-colors ${
-                modoControl === 'explorar' ? 'bg-[#FFDB65] text-[#141417]' : 'text-text-2 hover:text-text-1'
-              }`}
-            >
-              Explorar (Flechas)
-            </button>
-            <button
-              type="button"
-              onClick={() => setModoControl('gps')}
-              className={`rounded-lg px-3 py-1 text-[12.5px] font-bold transition-colors ${
-                modoControl === 'gps' ? 'bg-emerald-500 text-[#0B120E]' : 'text-text-2 hover:text-text-1'
-              }`}
-            >
-              Ubicación GPS
-            </button>
-          </div>
-
           <button
             type="button"
-            onClick={() => setSeguirAvatar((v) => !v)}
-            className={`rounded-xl border px-3 py-1.5 text-[12.5px] font-bold transition-colors ${
-              seguirAvatar
-                ? 'border-[#38BDF8]/50 bg-[#38BDF8]/15 text-[#7DD3FC]'
-                : 'border-border-2 bg-surface-2 text-text-2'
+            onClick={() => setModoControl('gps')}
+            className={`rounded-lg px-2.5 py-1 text-[12px] font-bold transition-colors ${
+              modoControl === 'gps' ? 'bg-emerald-500 text-[#0B120E]' : 'text-text-2 hover:text-text-1'
             }`}
           >
-            {seguirAvatar ? 'Cámara: Sigue avatar' : 'Cámara: Libre'}
+            GPS
           </button>
         </div>
+        <button
+          type="button"
+          onClick={() => setSeguirAvatar((v) => !v)}
+          className={`shrink-0 rounded-xl border px-2.5 py-1 text-[12px] font-bold transition-colors ${
+            seguirAvatar
+              ? 'border-[#38BDF8]/50 bg-[#38BDF8]/15 text-[#7DD3FC]'
+              : 'border-border-2 bg-surface-2 text-text-2'
+          }`}
+        >
+          {seguirAvatar ? 'Seguir' : 'Libre'}
+        </button>
       </div>
 
       {/* Personalizador rápido de Avatar (inline, sin bloquear el mapa) */}
@@ -672,80 +666,7 @@ export default function VisorRecinto3D({
           </div>
         )}
 
-        {/* Tarjeta flotante de proximidad cuando el avatar llega a una Parada o lugar */}
-        {estado === 'listo' && cercano && (
-          <div className="absolute bottom-3 left-3 right-3 sm:right-auto sm:w-[370px] z-20 rounded-2xl border border-[#FFDB65]/60 bg-[#0E1424]/95 p-4 text-white shadow-2xl backdrop-blur-md space-y-2.5">
-            <div className="flex items-center justify-between gap-2">
-              <span className="rounded-full bg-white/10 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-[#FFDB65]">
-                {ETIQUETA_CATEGORIA[cercano.tipo] || 'Lugar'} · {cercano.codigo}
-              </span>
-              <span className="text-[12px] font-semibold text-emerald-400">
-                {cercano.concurrencia} personas aquí
-              </span>
-            </div>
-            <div>
-              <h4 className="text-[17px] font-bold leading-tight">{cercano.nombre}</h4>
-              <p className="text-[13px] text-white/75 mt-0.5">{cercano.destacado}</p>
-            </div>
-            <div className="flex items-center gap-2 pt-1 flex-wrap">
-              {cercano.esParada && !visitadasSet.has(cercano.id) && (
-                <button
-                  type="button"
-                  onClick={() => reclamarParada(cercano)}
-                  className="rounded-xl bg-[#FFDB65] text-[#141417] px-3.5 py-2 text-[13px] font-bold hover:opacity-90"
-                >
-                  Desbloquear Parada (+{cercano.puntosParada} pts)
-                </button>
-              )}
-              {cercano.esParada && visitadasSet.has(cercano.id) && (
-                <span className="rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 px-3 py-1.5 text-[12.5px] font-bold">
-                  Parada visitada
-                </span>
-              )}
-              {onVerEn2D && (
-                <button
-                  type="button"
-                  onClick={() => onVerEn2D(cercano)}
-                  className="rounded-xl border border-white/20 bg-white/10 px-3 py-2 text-[12.5px] font-semibold text-white hover:bg-white/20"
-                >
-                  Ver ficha completa
-                </button>
-              )}
-            </div>
-          </div>
-        )}
-
-        {/* Tarjeta flotante cuando el avatar se acerca a otro visitante en el recinto */}
-        {estado === 'listo' && personaCercana && (
-          <div className="absolute top-20 right-3 z-20 w-[300px] max-w-[calc(100%-24px)] rounded-2xl border border-[#38BDF8]/60 bg-[#0D1628]/95 p-4 text-white shadow-2xl backdrop-blur-md space-y-2">
-            <div className="flex items-center justify-between gap-2">
-              <span className="rounded-full bg-[#38BDF8]/20 text-[#7DD3FC] px-2.5 py-0.5 text-[11px] font-bold uppercase">
-                Visitante cercano
-              </span>
-              <span className="text-[11.5px] font-mono text-white/65">{personaCercana.codigoQr}</span>
-            </div>
-            <div>
-              <h4 className="text-[16px] font-bold leading-tight">{personaCercana.nombre}</h4>
-              <p className="text-[12.5px] text-[#7DD3FC]">{personaCercana.rol}</p>
-              <p className="text-[12.5px] text-white/75 mt-1">{personaCercana.bio}</p>
-            </div>
-            {conectadasSet.has(personaCercana.id) ? (
-              <span className="inline-block rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 px-3 py-1.5 text-[12px] font-bold">
-                Ya están conectados en SOFA
-              </span>
-            ) : (
-              <button
-                type="button"
-                onClick={() => conectarCon(personaCercana)}
-                className="w-full rounded-xl bg-[#38BDF8] text-[#0B1220] px-3.5 py-2 text-[13px] font-bold hover:opacity-90"
-              >
-                Conectar tarjeta QR
-              </button>
-            )}
-          </div>
-        )}
-
-        {/* Mando direccional táctil (D-Pad) en la esquina inferior derecha */}
+        {/* Mando direccional táctil (D-Pad) limpio en la esquina inferior derecha */}
         {estado === 'listo' && (
           <div className="absolute bottom-3 right-3 z-20 grid grid-cols-3 gap-1.5 p-2 rounded-2xl border border-white/15 bg-[#0D1322]/85 backdrop-blur-md select-none">
             <div />
@@ -757,6 +678,82 @@ export default function VisorRecinto3D({
           </div>
         )}
       </div>
+
+      {/* Tarjetas de proximidad fuera del lienzo 3D: nunca se superponen ni tapan el mapa ni el mando */}
+      {estado === 'listo' && (cercano || personaCercana) && (
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          {cercano && (
+            <div className="rounded-2xl border border-[#FFDB65]/55 bg-surface p-4 space-y-2.5 shadow-lg">
+              <div className="flex items-center justify-between gap-2">
+                <span className="rounded-full bg-[#FFDB65]/18 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-[#FFDB65]">
+                  {ETIQUETA_CATEGORIA[cercano.tipo] || 'Lugar'} · {cercano.codigo}
+                </span>
+                <span className="text-[12px] font-semibold text-emerald-400">
+                  {cercano.concurrencia} personas aquí
+                </span>
+              </div>
+              <div>
+                <h4 className="text-[16px] font-bold text-text-1 leading-tight">{cercano.nombre}</h4>
+                <p className="text-[13px] text-text-2 mt-0.5">{cercano.destacado}</p>
+              </div>
+              <div className="flex items-center gap-2 pt-1 flex-wrap">
+                {cercano.esParada && !visitadasSet.has(cercano.id) && (
+                  <button
+                    type="button"
+                    onClick={() => reclamarParada(cercano)}
+                    className="rounded-xl bg-[#FFDB65] text-[#141417] px-3.5 py-2 text-[13px] font-bold hover:opacity-90"
+                  >
+                    Desbloquear Parada (+{cercano.puntosParada} pts)
+                  </button>
+                )}
+                {cercano.esParada && visitadasSet.has(cercano.id) && (
+                  <span className="rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 px-3 py-1.5 text-[12.5px] font-bold">
+                    Parada visitada
+                  </span>
+                )}
+                {onVerEn2D && (
+                  <button
+                    type="button"
+                    onClick={() => onVerEn2D(cercano)}
+                    className="rounded-xl border border-border-2 bg-bg px-3 py-2 text-[12.5px] font-semibold text-text-1 hover:border-[#FFDB65]"
+                  >
+                    Ver ficha en 2D
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
+
+          {personaCercana && (
+            <div className="rounded-2xl border border-[#38BDF8]/55 bg-surface p-4 space-y-2.5 shadow-lg">
+              <div className="flex items-center justify-between gap-2">
+                <span className="rounded-full bg-[#38BDF8]/20 text-[#7DD3FC] px-2.5 py-0.5 text-[11px] font-bold uppercase">
+                  Visitante cercano
+                </span>
+                <span className="text-[11.5px] font-mono text-text-3">{personaCercana.codigoQr}</span>
+              </div>
+              <div>
+                <h4 className="text-[16px] font-bold text-text-1 leading-tight">{personaCercana.nombre}</h4>
+                <p className="text-[12.5px] text-[#7DD3FC]">{personaCercana.rol}</p>
+                <p className="text-[12.5px] text-text-2 mt-0.5">{personaCercana.bio}</p>
+              </div>
+              {conectadasSet.has(personaCercana.id) ? (
+                <span className="inline-block rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 px-3 py-1.5 text-[12px] font-bold">
+                  Ya están conectados en SOFA
+                </span>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => conectarCon(personaCercana)}
+                  className="rounded-xl bg-[#38BDF8] text-[#0B1220] px-4 py-2 text-[13px] font-bold hover:opacity-90"
+                >
+                  Conectar tarjeta QR
+                </button>
+              )}
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Accesos rápidos para caminar automáticamente a cualquier zona principal en 3D */}
       <div className="flex items-center gap-2 overflow-x-auto pb-1">

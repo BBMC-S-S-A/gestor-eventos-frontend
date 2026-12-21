@@ -16,7 +16,6 @@ import LandingHomePage from './pages/public/LandingHomePage.jsx';
 import AuthPage from './pages/AuthPage.jsx';
 
 const ComoFuncionaPage   = lazy(() => import('./pages/public/ComoFuncionaPage.jsx'));
-const AnimacionesShowcasePage = lazy(() => import('./pages/public/AnimacionesShowcasePage.jsx'));
 const CasosPage          = lazy(() => import('./pages/public/CasosPage.jsx'));
 const PreciosPage        = lazy(() => import('./pages/public/PreciosPage.jsx'));
 const CasoExitoPage      = lazy(() => import('./pages/public/CasoExitoPage.jsx'));
@@ -123,7 +122,6 @@ export default function App() {
                     contara. */}
                 <Route path="/"                  element={<PublicOnlyRoute><LandingHomePage /></PublicOnlyRoute>} />
                 <Route path="/como-funciona"     element={<ComoFuncionaPage />} />
-                <Route path="/animaciones"       element={<AnimacionesShowcasePage />} />
                 <Route path="/producto"          element={<ProductoPage />} />
                 <Route path="/precios"           element={<PreciosPage />} />
                 <Route path="/casos"             element={<CasosPage />} />
