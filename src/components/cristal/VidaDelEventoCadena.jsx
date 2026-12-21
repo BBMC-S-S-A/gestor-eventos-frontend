@@ -383,13 +383,15 @@ export default function VidaDelEventoCadena({
                     Rellenar con GestBot
                   </button>
 
-                  <button
-                    type="button"
-                    onClick={() => setModalUnion(true)}
-                    className="cristal-press rounded-full border border-white/25 bg-white/10 hover:bg-white/20 px-4 py-2.5 text-[14px] font-semibold text-white"
-                  >
-                    Ver unión 3D
-                  </button>
+                  {interactivoDemo && (
+                    <button
+                      type="button"
+                      onClick={() => setModalUnion(true)}
+                      className="cristal-press rounded-full border border-white/25 bg-white/10 hover:bg-white/20 px-4 py-2.5 text-[14px] font-semibold text-white"
+                    >
+                      Ver unión 3D
+                    </button>
+                  )}
 
                   {seleccionado.id === 'boleteria' && onVerBoletas && (
                     <button
@@ -401,7 +403,7 @@ export default function VidaDelEventoCadena({
                     </button>
                   )}
 
-                  {(interactivoDemo || !onConfigurar || !seleccionado.listo) && (
+                  {interactivoDemo && (
                     <button
                       type="button"
                       onClick={() => forjarEslabon(activoIdx)}
@@ -1186,35 +1188,48 @@ function DetalleVisualEslabon({
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          {lista.map((s) => (
-            <div
-              key={s.id || s.titulo}
-              className="rounded-[18px] bg-white/[0.06] border border-white/10 p-3.5 flex items-start gap-3"
-            >
-              <div className="rounded-[12px] bg-[#FFDC86]/15 border border-[#FFDC86]/30 px-2.5 py-1.5 text-center shrink-0 min-w-[68px]">
-                <span className="block text-[11.5px] font-bold text-[#FFDE94]">{formatoFechaCorta(s.inicio)}</span>
-                <span className="block text-[12px] font-semibold text-white tabular-nums">{formatoHora(s.inicio) || 'Todo el día'}</span>
-              </div>
-              <div className="min-w-0 flex-1">
-                <strong className="block text-[14.5px] font-semibold text-white truncate">{s.titulo}</strong>
-                <p className="text-[12.5px] text-[#CBD4E4] truncate mt-0.5">
-                  {s.ubicacion || 'Escenario por confirmar'}
-                </p>
-                <div className="flex items-center gap-2 mt-2 flex-wrap">
-                  {s.tipo && (
-                    <span className="rounded-full bg-white/10 px-2.5 py-0.5 text-[11.5px] text-white capitalize">
-                      {s.tipo}
-                    </span>
-                  )}
-                  {s.cupo > 0 && (
-                    <span className="text-[12px] text-[#9FF2D3] tabular-nums">
-                      {Number(s.inscritos || 0)} de {Number(s.cupo)} cupos
-                    </span>
-                  )}
+          {lista.map((s) => {
+            const txt = `${s.titulo || ''} ${s.tipo || ''}`.toLowerCase();
+            const destinoTab = txt.includes('torneo') || txt.includes('final')
+              ? { s: 'actividades', t: 'torneos' }
+              : txt.includes('rueda') || txt.includes('negocio')
+                ? { s: 'actividades', t: 'rueda' }
+                : { s: 'actividades', t: 'agenda' };
+            return (
+              <button
+                key={s.id || s.titulo}
+                type="button"
+                onClick={() => onNavegar?.(destinoTab)}
+                className="text-left rounded-[18px] bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 hover:border-[#FFDC86]/55 p-3.5 flex items-start gap-3 transition-all cursor-pointer"
+              >
+                <div className="rounded-[12px] bg-[#FFDC86]/15 border border-[#FFDC86]/30 px-2.5 py-1.5 text-center shrink-0 min-w-[68px]">
+                  <span className="block text-[11.5px] font-bold text-[#FFDE94]">{formatoFechaCorta(s.inicio)}</span>
+                  <span className="block text-[12px] font-semibold text-white tabular-nums">{formatoHora(s.inicio) || 'Todo el día'}</span>
                 </div>
-              </div>
-            </div>
-          ))}
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <strong className="block text-[14.5px] font-semibold text-white truncate">{s.titulo}</strong>
+                    <span className="text-[11.5px] font-semibold text-[#FFDE94] shrink-0">Abrir</span>
+                  </div>
+                  <p className="text-[12.5px] text-[#CBD4E4] truncate mt-0.5">
+                    {s.ubicacion || 'Escenario por confirmar'}
+                  </p>
+                  <div className="flex items-center gap-2 mt-2 flex-wrap">
+                    {s.tipo && (
+                      <span className="rounded-full bg-white/10 px-2.5 py-0.5 text-[11.5px] text-white capitalize">
+                        {s.tipo}
+                      </span>
+                    )}
+                    {s.cupo > 0 && (
+                      <span className="text-[12px] text-[#9FF2D3] tabular-nums">
+                        {Number(s.inscritos || 0)} de {Number(s.cupo)} cupos
+                      </span>
+                    )}
+                  </div>
+                </div>
+              </button>
+            );
+          })}
         </div>
       </div>
     );
@@ -1252,10 +1267,20 @@ function DetalleVisualEslabon({
           />
         </div>
         <div className="flex flex-wrap gap-2 pt-1">
-          {['Entrada', 'Reingreso', 'Entregas y kits', 'Puntos de feria'].map((modo) => (
-            <span key={modo} className="rounded-full bg-white/10 px-2.5 py-1 text-[12px] text-[#DCE3F1]">
-              {modo}
-            </span>
+          {[
+            { label: 'Entrada',        dest: { s: 'asistentes', t: 'checkin' } },
+            { label: 'Reingreso',      dest: { s: 'asistentes', t: 'checkin' } },
+            { label: 'Entregas y kits',dest: { s: 'equipo',     t: 'operacion' } },
+            { label: 'Puntos de feria',dest: { s: 'zonas',      t: 'stands' } },
+          ].map((modo) => (
+            <button
+              key={modo.label}
+              type="button"
+              onClick={() => onNavegar?.(modo.dest)}
+              className="rounded-full bg-white/10 hover:bg-[#FFDC86]/25 border border-transparent hover:border-[#FFDC86]/50 px-3 py-1 text-[12px] font-semibold text-[#DCE3F1] hover:text-white transition-all cursor-pointer"
+            >
+              {modo.label}
+            </button>
           ))}
         </div>
       </div>
@@ -1269,9 +1294,11 @@ function DetalleVisualEslabon({
         </div>
         <div className="space-y-2">
           {listaPuertas.map((p) => (
-            <div
+            <button
               key={p.id || p.codigo}
-              className="rounded-[14px] bg-white/[0.06] border border-white/10 px-3.5 py-2.5 flex items-center justify-between gap-3"
+              type="button"
+              onClick={() => onNavegar?.({ s: 'asistentes', t: 'checkin' })}
+              className="w-full text-left rounded-[14px] bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 hover:border-[#FFDC86]/55 px-3.5 py-2.5 flex items-center justify-between gap-3 transition-all cursor-pointer"
             >
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
@@ -1286,9 +1313,9 @@ function DetalleVisualEslabon({
               </div>
               <span className="shrink-0 inline-flex items-center gap-1.5 text-[12px] font-semibold text-[#9FF2D3]">
                 <span className="w-2 h-2 rounded-full bg-[#39D38C]" />
-                Operativa
+                Abrir puerta
               </span>
-            </div>
+            </button>
           ))}
         </div>
       </div>
