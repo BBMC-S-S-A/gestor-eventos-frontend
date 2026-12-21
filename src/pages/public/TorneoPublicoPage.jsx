@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import Icono from '../../components/ui/Iconos.jsx';
-import { useParams } from 'react-router-dom';
+import { useParams, Link } from 'react-router-dom';
 import { eventosApi } from '../../api/eventos.js';
 import GLoader from '../../components/ui/GLoader.jsx';
 import BarraEvento from '../../components/public/BarraEvento.jsx';
@@ -88,6 +88,12 @@ export default function TorneoPublicoPage() {
             {equipos.length > 0 && (
               <span className="text-text-3">{equipos.length} equipos</span>
             )}
+            <Link
+              to={`/explorar/${slug}/mapa`}
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#FFDB65]/45 bg-[#FFDB65]/12 px-3 py-1 text-xs font-bold text-[#FFDB65] hover:bg-[#FFDB65] hover:text-[#141417] transition-colors"
+            >
+              Ubicar arena en mapa 3D
+            </Link>
           </div>
         )}
       </div>

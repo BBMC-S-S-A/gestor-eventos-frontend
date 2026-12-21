@@ -16,6 +16,8 @@ import {
   guardarPerfilAvatar,
   cargarParadasVisitadas,
   guardarParadasVisitadas,
+  cargarConexionesEvento,
+  guardarConexionesEvento,
 } from './catalogoRecintoDemo.js';
 import PlanoInteractivo2D from './PlanoInteractivo2D.jsx';
 
@@ -45,6 +47,7 @@ export default function MapaDualRecinto({
 
   const [perfilAvatar, setPerfilAvatar] = useState(() => cargarPerfilAvatar());
   const [visitadas, setVisitadas] = useState(() => cargarParadasVisitadas(claveEvento));
+  const [conexiones, setConexiones] = useState(() => cargarConexionesEvento(claveEvento));
 
   const visitadasSet = useMemo(() => new Set(visitadas), [visitadas]);
 
@@ -59,6 +62,16 @@ export default function MapaDualRecinto({
       if (prev.includes(lugar.id)) return prev;
       const next = [...prev, lugar.id];
       guardarParadasVisitadas(claveEvento, next);
+      return next;
+    });
+  };
+
+  const conectarPersona = (persona) => {
+    if (!persona?.id) return;
+    setConexiones((prev) => {
+      if (prev.some((p) => p.id === persona.id)) return prev;
+      const next = [persona, ...prev];
+      guardarConexionesEvento(claveEvento, next);
       return next;
     });
   };
@@ -198,10 +211,12 @@ export default function MapaDualRecinto({
           <VisorRecinto3D
             lugares={filtrados.length > 0 ? filtrados : lugares}
             visitadas={visitadas}
+            conexiones={conexiones}
             perfilAvatar={perfilAvatar}
             destinoCaminar={destinoCaminar3D}
             onCambiarAvatar={actualizarAvatar}
             onDesbloquearParada={desbloquearParada}
+            onConectarPersona={conectarPersona}
             onVerEn2D={(lugar) => {
               setSeleccionadoId(lugar.id);
               setModo('2d');

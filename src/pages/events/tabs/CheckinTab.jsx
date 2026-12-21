@@ -928,7 +928,7 @@ export default function CheckinTab({
             ? <p className="text-[11px] text-text-3">Cargando sub-eventos…</p>
             : sesiones.length === 0
               ? <p className="text-[11px] text-warning">
-                  Ningún sub-evento pide inscripción todavía. Actívala en <b>Espacio del evento → Calendario</b>: sin inscripción no hay a quién marcarle asistencia.
+                  Ningún sub-evento pide inscripción todavía. Actívala en <b>Programa y Calendario</b>: sin inscripción no hay a quién marcarle asistencia.
                 </p>
               : <p className="text-[11px] text-text-3">
                   La persona tiene que estar inscrita en este sub-evento. Si no lo está, se registra primero y se vuelve a escanear.
@@ -954,7 +954,7 @@ export default function CheckinTab({
             <p className="text-[11px] text-text-3">Cargando motivos…</p>
           ) : motivos.length === 0 ? (
             <p className="text-[11px] text-warning">
-              No hay motivos definidos. Créalos en <b>Espacio del evento → Stands</b>: sin motivo no se sabe por qué se dieron los puntos, y el historial queda sin explicación.
+              No hay motivos definidos. Créalos en <b>Stands y Expositores</b>: sin motivo no se sabe por qué se dieron los puntos, y el historial queda sin explicación.
             </p>
           ) : (
             <div className="flex flex-wrap gap-2">

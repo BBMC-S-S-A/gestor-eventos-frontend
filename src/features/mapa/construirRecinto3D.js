@@ -494,3 +494,45 @@ export function construirAvatar3D(perfil = {}) {
 
   return { root, cuerpoGrupo, pulsoRadar };
 }
+
+/* Construye avatares amigables en el recinto para probar conexiones sociales QR opt-in */
+export function construirAvataresAmbiente3D(scene, personas = [], conectadasSet = new Set()) {
+  const grupo = new THREE.Group();
+  grupo.name = 'avatares-ambiente';
+  const referencias = [];
+
+  personas.forEach((persona, idx) => {
+    const { wx, wz } = aMundo3D(persona.x, persona.y);
+    const av = construirAvatar3D({
+      estiloId: persona.estiloId || 'gestbot-cian',
+      accesorioId: persona.accesorioId || 'ninguno',
+    });
+    av.root.position.set(wx, 0, wz);
+    av.root.rotation.y = (idx * 1.4) % (Math.PI * 2);
+
+    const conectada = conectadasSet.has(persona.id);
+    const sprite = crearEtiquetaSprite(
+      persona.nombre,
+      conectada ? 'Conectado en SOFA' : 'Acércate para conectar QR',
+      conectada ? '#10B981' : '#38BDF8',
+    );
+    if (sprite) {
+      sprite.position.y = 3.05;
+      sprite.scale.set(4.1, 1.02, 1);
+      av.root.add(sprite);
+    }
+
+    grupo.add(av.root);
+    referencias.push({
+      id: persona.id,
+      persona,
+      wx,
+      wz,
+      avatar: av,
+      conectada,
+    });
+  });
+
+  scene.add(grupo);
+  return { grupo, referencias };
+}

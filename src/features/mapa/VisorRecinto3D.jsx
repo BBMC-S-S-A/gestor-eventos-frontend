@@ -12,12 +12,14 @@ import {
   aMundo3D,
   AVATAR_ESTILOS,
   AVATAR_ACCESORIOS,
+  AVATARES_AMBIENTE_SOFA,
   ETIQUETA_CATEGORIA,
 } from './catalogoRecintoDemo.js';
 import {
   construirArquitecturaRecinto3D,
   construirParadas3D,
   construirAvatar3D,
+  construirAvataresAmbiente3D,
 } from './construirRecinto3D.js';
 
 const VELOCIDAD_CAMINATA = 8.4; // unidades 3D por segundo
@@ -26,10 +28,12 @@ const RADIO_PROXIMIDAD = 3.5;   // distancia para activar la tarjeta de Parada c
 export default function VisorRecinto3D({
   lugares = [],
   visitadas = [],
+  conexiones = [],
   perfilAvatar = { estiloId: 'gestbot-oro', accesorioId: 'ninguno', apodo: 'Mi GestBot' },
   destinoCaminar = null,
   onCambiarAvatar = null,
   onDesbloquearParada = null,
+  onConectarPersona = null,
   onVerEn2D = null,
   onFallback2D = null,
 }) {
@@ -45,11 +49,16 @@ export default function VisorRecinto3D({
   const [gpsEstado, setGpsEstado] = useState('');
   const [seguirAvatar, setSeguirAvatar] = useState(true);
   const [cercano, setCercano] = useState(null);
+  const [personaCercana, setPersonaCercana] = useState(null);
   const [mostrarTutorial, setMostrarTutorial] = useState(true);
   const [abrirAvatarModal, setAbrirAvatarModal] = useState(false);
+  const [abrirConexiones, setAbrirConexiones] = useState(false);
+  const [compartirZona, setCompartirZona] = useState(false);
+  const [codigoAmigo, setCodigoAmigo] = useState('');
   const [mensajeLogro, setMensajeLogro] = useState('');
 
   const visitadasSet = useMemo(() => new Set(visitadas), [visitadas]);
+  const conectadasSet = useMemo(() => new Set(conexiones.map((c) => c.id)), [conexiones]);
   const totalParadas = useMemo(() => lugares.filter((l) => l.esParada).length, [lugares]);
   const puntosTotales = useMemo(
     () => lugares.reduce((acc, l) => (visitadasSet.has(l.id) ? acc + (l.puntosParada || 0) : acc), 0),
@@ -181,6 +190,7 @@ export default function VisorRecinto3D({
 
       construirArquitecturaRecinto3D(scene);
       const { referencias } = construirParadas3D(scene, lugares, visitadasSet);
+      const { referencias: personasRef } = construirAvataresAmbiente3D(scene, AVATARES_AMBIENTE_SOFA, conectadasSet);
       const avatar = construirAvatar3D(perfilAvatar);
       avatar.root.position.copy(posAvatarRef.current);
       scene.add(avatar.root);
@@ -249,6 +259,7 @@ export default function VisorRecinto3D({
 
       let ultimo = performance.now();
       let ultimoCercanoId = null;
+      let ultimaPersonaId = null;
 
       const loop = (ahora) => {
         if (cancelado) return;
@@ -331,6 +342,23 @@ export default function VisorRecinto3D({
           setCercano(masCercano);
         }
 
+        /* 2b. Avatares amigables en el recinto para conexión social QR */
+        let personaMasCerca = null;
+        let minDistPersona = 3.2;
+        for (let i = 0; i < personasRef.length; i += 1) {
+          const pr = personasRef[i];
+          pr.avatar.cuerpoGrupo.position.y = Math.sin(t * 2.4 + i) * 0.05;
+          const dp = Math.hypot(posAvatarRef.current.x - pr.wx, posAvatarRef.current.z - pr.wz);
+          if (dp < minDistPersona) {
+            minDistPersona = dp;
+            personaMasCerca = pr.persona;
+          }
+        }
+        if ((personaMasCerca?.id || null) !== ultimaPersonaId) {
+          ultimaPersonaId = personaMasCerca?.id || null;
+          setPersonaCercana(personaMasCerca);
+        }
+
         /* 3. Cámara tercera persona siguiendo suavemente al avatar */
         if (seguirCamaraRef.current) {
           const objetivo = new THREE.Vector3(posAvatarRef.current.x, 1.15, posAvatarRef.current.z);
@@ -358,7 +386,7 @@ export default function VisorRecinto3D({
       setEstado('error');
       return undefined;
     }
-  }, [lugares, visitadasSet, perfilAvatar]);
+  }, [lugares, visitadasSet, conectadasSet, perfilAvatar]);
 
   const setDir = useCallback((dir, activo) => {
     teclasRef.current[dir] = activo;
@@ -373,6 +401,31 @@ export default function VisorRecinto3D({
     setTimeout(() => setMensajeLogro(''), 3400);
   };
 
+  const conectarCon = (persona) => {
+    if (!persona || !onConectarPersona) return;
+    onConectarPersona(persona);
+    setMensajeLogro(`Conectaste tu tarjeta QR con ${persona.nombre}`);
+    try { navigator.vibrate?.([35, 35, 70]); } catch { /* dispositivo sin vibración */ }
+    setTimeout(() => setMensajeLogro(''), 3400);
+  };
+
+  const agregarPorCodigo = (e) => {
+    e.preventDefault();
+    const cod = codigoAmigo.trim().toUpperCase();
+    if (!cod) return;
+    const match = AVATARES_AMBIENTE_SOFA.find((p) => p.codigoQr === cod);
+    conectarCon(match || {
+      id: `qr-${cod}`,
+      codigoQr: cod,
+      nombre: `Visitante ${cod}`,
+      rol: 'Asistente SOFA 2026',
+      zona: 'Recinto Corferias',
+      estiloId: 'gestbot-oro',
+      bio: 'Conexión agregada manualmente por código QR.',
+    });
+    setCodigoAmigo('');
+  };
+
   return (
     <div className="space-y-3" data-testid="visor-recinto-3d">
       {/* Barra superior del modo Explorador 3D: Pasaporte, GPS/Flechas, Cámara y Avatar */}
@@ -384,10 +437,21 @@ export default function VisorRecinto3D({
           </span>
           <button
             type="button"
-            onClick={() => setAbrirAvatarModal((v) => !v)}
+            onClick={() => { setAbrirAvatarModal((v) => !v); setAbrirConexiones(false); }}
             className="cristal-press rounded-xl border border-border-2 bg-surface-2/80 px-3.5 py-1.5 text-[13px] font-bold text-text-1 hover:border-[#FFDB65]"
           >
             Avatar: {perfilAvatar.apodo || 'Mi GestBot'}
+          </button>
+          <button
+            type="button"
+            onClick={() => { setAbrirConexiones((v) => !v); setAbrirAvatarModal(false); }}
+            className={`cristal-press rounded-xl border px-3.5 py-1.5 text-[13px] font-bold transition-colors ${
+              abrirConexiones
+                ? 'border-[#38BDF8] bg-[#38BDF8]/18 text-[#7DD3FC]'
+                : 'border-border-2 bg-surface-2/80 text-text-1 hover:border-[#38BDF8]'
+            }`}
+          >
+            Conexiones QR ({conexiones.length})
           </button>
         </div>
 
@@ -498,6 +562,59 @@ export default function VisorRecinto3D({
         </div>
       )}
 
+      {/* Panel de Conexiones QR del evento (opt-in y no invasivo) */}
+      {abrirConexiones && (
+        <div className="rounded-2xl border border-[#38BDF8]/40 bg-surface p-4 space-y-3.5">
+          <div className="flex items-center justify-between gap-2 flex-wrap">
+            <div>
+              <p className="text-[11px] font-bold uppercase tracking-wider text-[#38BDF8]">Red social del evento · Privacidad opt-in</p>
+              <h3 className="text-[16px] font-bold text-text-1">Tus conexiones QR en SOFA 2026 ({conexiones.length})</h3>
+            </div>
+            <label className="inline-flex items-center gap-2 text-[12.5px] font-semibold text-text-2 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={compartirZona}
+                onChange={(e) => setCompartirZona(e.target.checked)}
+                className="h-4 w-4 accent-[#38BDF8]"
+              />
+              Mostrar en qué zona estoy a mis amigos
+            </label>
+          </div>
+
+          <form onSubmit={agregarPorCodigo} className="flex flex-col sm:flex-row gap-2">
+            <input
+              type="text"
+              value={codigoAmigo}
+              onChange={(e) => setCodigoAmigo(e.target.value.toUpperCase())}
+              placeholder="Código QR de amigo (ej. SOFA-VAL01 o MESA-04)"
+              className="flex-1 rounded-xl border border-border-2 bg-bg px-3.5 py-2 text-[13.5px] font-mono text-text-1"
+            />
+            <button type="submit" className="rounded-xl bg-[#38BDF8] text-[#0B1220] px-4 py-2 text-[13px] font-bold">
+              Agregar conexión QR
+            </button>
+          </form>
+
+          {conexiones.length === 0 ? (
+            <p className="text-[13px] text-text-3">
+              Aún no tienes conexiones en este evento. Camina en el mapa 3D cerca de Valentina, Mateo o Camila, o ingresa su código QR arriba.
+            </p>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              {conexiones.map((c) => (
+                <div key={c.id} className="rounded-xl border border-border-2 bg-bg/70 p-3 space-y-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <strong className="text-[14px] text-text-1 truncate">{c.nombre}</strong>
+                    <span className="rounded-full bg-emerald-500/15 text-emerald-400 px-2 py-0.5 text-[10.5px] font-bold">QR</span>
+                  </div>
+                  <p className="text-[12px] text-text-2">{c.rol}</p>
+                  <p className="text-[11.5px] text-text-3">{c.zona}</p>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
       {/* Aviso de GPS en vivo si está activo */}
       {gpsEstado && (
         <div className="rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-4 py-2 text-[13px] font-medium text-emerald-300">
@@ -595,6 +712,36 @@ export default function VisorRecinto3D({
                 </button>
               )}
             </div>
+          </div>
+        )}
+
+        {/* Tarjeta flotante cuando el avatar se acerca a otro visitante en el recinto */}
+        {estado === 'listo' && personaCercana && (
+          <div className="absolute top-20 right-3 z-20 w-[300px] max-w-[calc(100%-24px)] rounded-2xl border border-[#38BDF8]/60 bg-[#0D1628]/95 p-4 text-white shadow-2xl backdrop-blur-md space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <span className="rounded-full bg-[#38BDF8]/20 text-[#7DD3FC] px-2.5 py-0.5 text-[11px] font-bold uppercase">
+                Visitante cercano
+              </span>
+              <span className="text-[11.5px] font-mono text-white/65">{personaCercana.codigoQr}</span>
+            </div>
+            <div>
+              <h4 className="text-[16px] font-bold leading-tight">{personaCercana.nombre}</h4>
+              <p className="text-[12.5px] text-[#7DD3FC]">{personaCercana.rol}</p>
+              <p className="text-[12.5px] text-white/75 mt-1">{personaCercana.bio}</p>
+            </div>
+            {conectadasSet.has(personaCercana.id) ? (
+              <span className="inline-block rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 px-3 py-1.5 text-[12px] font-bold">
+                Ya están conectados en SOFA
+              </span>
+            ) : (
+              <button
+                type="button"
+                onClick={() => conectarCon(personaCercana)}
+                className="w-full rounded-xl bg-[#38BDF8] text-[#0B1220] px-3.5 py-2 text-[13px] font-bold hover:opacity-90"
+              >
+                Conectar tarjeta QR
+              </button>
+            )}
           </div>
         )}
 

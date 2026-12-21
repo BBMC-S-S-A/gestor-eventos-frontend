@@ -16,7 +16,16 @@ import EventoNoEncontrado from '../../components/public/EventoNoEncontrado.jsx';
 import MobileBottomNav from '../../components/ui/MobileBottomNav.jsx';
 import ForjaCadenaQR from '../../components/cristal/ForjaCadenaQR.jsx';
 import MapaDualRecinto from '../mapa/MapaDualRecinto.jsx';
+import { combinarLugaresRecinto } from '../mapa/catalogoRecintoDemo.js';
 import { PERSPECTIVAS_EVENTO } from '../../app/navigation.config.js';
+
+const PROGRAMA_SOFA_DEMO = [
+  { id: 'sofa-s1', titulo: 'Apertura y Pasarela Nacional Cosplay', ubicacion: 'Escenario Principal SOFA', hora: '10:30' },
+  { id: 'sofa-s2', titulo: 'Clasificatorias Smash Bros y Street Fighter', ubicacion: 'Arena Torneos · Fighting y Smash', hora: '12:00' },
+  { id: 'sofa-s3', titulo: 'Taller de Armaduras 3D y Props', ubicacion: 'Cosplay Forge · Taller y Fotos', hora: '14:00' },
+  { id: 'sofa-s4', titulo: 'Rueda de Negocios Industrias Creativas', ubicacion: 'Rueda de Negocios · Industrias Creativas', hora: '15:30' },
+  { id: 'sofa-s5', titulo: 'Final Copa SOFA Esports en Pantalla Gigante', ubicacion: 'Escenario Principal SOFA', hora: '18:00' },
+];
 
 const CLAVE_FAVS = (slug) => `gestek:visita:favs:${slug}`;
 const CLAVE_SELLOS = (slug) => `gestek:visita:sellos:${slug}`;
@@ -35,6 +44,7 @@ export default function ExperienciaVisitantePage() {
   const { slug } = useParams();
   const [evento, setEvento] = useState(undefined);
   const [localesAbiertos, setLocalesAbiertos] = useState([]);
+  const [sesionesAgenda, setSesionesAgenda] = useState([]);
   const [destinoMapa, setDestinoMapa] = useState('');
   const [vista, setVista] = useState('portada'); // portada | mapa | pase | agenda | sellos
   const [menuMas, setMenuMas] = useState(false);
@@ -50,8 +60,14 @@ export default function ExperienciaVisitantePage() {
         const ev = d.evento || null;
         setEvento(ev);
         if (ev?.id) {
-          const g = await gastronomiaApi.plazoletaPublica(ev.id).catch(() => ({ locales: [] }));
-          if (vivo) setLocalesAbiertos(g?.locales || []);
+          const [g, ag] = await Promise.all([
+            gastronomiaApi.plazoletaPublica(ev.id).catch(() => ({ locales: [] })),
+            eventosApi.agendaPublica(slug).catch(() => ({ sessions: [] })),
+          ]);
+          if (vivo) {
+            setLocalesAbiertos(g?.locales || []);
+            setSesionesAgenda(Array.isArray(ag?.sessions) ? ag.sessions : []);
+          }
         }
       })
       .catch(() => { if (vivo) setEvento(null); });
@@ -76,8 +92,8 @@ export default function ExperienciaVisitantePage() {
   };
 
   const standsMapa = useMemo(() => {
-    const m = evento?.page_json?.mapa?.marcadores;
-    return Array.isArray(m) ? m.filter((x) => x.tipo === 'expositor' || x.tipo === 'punto') : [];
+    const todos = combinarLugaresRecinto(evento?.page_json?.mapa?.marcadores || []);
+    return todos.filter((x) => x.esParada);
   }, [evento]);
 
   if (evento === undefined) {
@@ -86,7 +102,10 @@ export default function ExperienciaVisitantePage() {
   if (!evento) return <EventoNoEncontrado />;
 
   const mapa = evento.page_json?.mapa || {};
-  const sesiones = Array.isArray(evento.agenda_sessions) ? evento.agenda_sessions : [];
+  const sesiones = sesionesAgenda.length > 0
+    ? sesionesAgenda
+    : (Array.isArray(evento.agenda_sessions) && evento.agenda_sessions.length > 0 ? evento.agenda_sessions : PROGRAMA_SOFA_DEMO);
+  const boletasDisponibles = Array.isArray(evento.ticket_types) ? evento.ticket_types.filter((t) => t.activo !== false) : [];
 
   return (
     <div className="min-h-screen bg-bg text-text-1 flex flex-col">
@@ -111,7 +130,7 @@ export default function ExperienciaVisitantePage() {
               </button>
             ))}
             <Link
-              to={`/explorar/${slug}/comida`}
+              to={`/explorar/${slug}/gastronomia`}
               className="cristal-press rounded-2xl px-4 py-2 text-[14px] font-semibold text-text-2 hover:text-text-1"
             >
               Plazoleta ({localesAbiertos.length})
@@ -164,6 +183,42 @@ export default function ExperienciaVisitantePage() {
                 </div>
               </div>
             </div>
+
+            {/* Boletería oficial del evento directo en la portada */}
+            {boletasDisponibles.length > 0 && (
+              <div className="cristal-surface p-5 sm:p-6 space-y-4">
+                <div className="flex items-center justify-between gap-3 flex-wrap">
+                  <div>
+                    <p className="text-[12px] font-bold uppercase tracking-wider text-[#FFDB65]">Boletería oficial</p>
+                    <h3 className="text-[20px] font-bold text-text-1 mt-0.5">Entradas y pases disponibles</h3>
+                  </div>
+                  <Link to={`/explorar/${slug}`} className="gk-btn gk-btn-gold !px-5 !py-2.5 !text-[14px]">
+                    Ver página web completa
+                  </Link>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  {boletasDisponibles.map((tt) => (
+                    <div key={tt.id} className="rounded-2xl border border-border-2 bg-bg/70 p-4 flex flex-col justify-between gap-3">
+                      <div>
+                        <p className="text-[15.5px] font-bold text-text-1">{tt.nombre}</p>
+                        <p className="text-[18px] font-bold text-[#FFDB65] mt-1 tabular-nums">
+                          {Number(tt.precio || 0) > 0 ? `$${Number(tt.precio).toLocaleString('es-CO')} COP` : 'Entrada libre'}
+                        </p>
+                        <p className="text-[12px] text-text-3 mt-0.5">
+                          {Math.max(0, Number(tt.cupo || 0) - Number(tt.vendidos || 0))} cupos disponibles
+                        </p>
+                      </div>
+                      <Link
+                        to={`/explorar/${slug}`}
+                        className="w-full text-center rounded-xl bg-[#FFDB65] text-[#141417] py-2 px-3 text-[13px] font-bold hover:opacity-90"
+                      >
+                        Comprar pase
+                      </Link>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
 
             {/* Locales de comida abiertos en el recinto (directo en la página del evento) */}
             {localesAbiertos.length > 0 && (
@@ -282,9 +337,18 @@ export default function ExperienciaVisitantePage() {
                   Abrir pase completo
                 </Link>
               ) : (
-                <Link to="/recuperar-compra" className="cristal-touch cristal-press rounded-2xl border border-border-1 px-5 py-2.5 text-[14px] font-semibold inline-flex items-center justify-center">
-                  Recuperar por correo
-                </Link>
+                <div className="flex items-center gap-2 flex-wrap">
+                  <button
+                    type="button"
+                    onClick={() => setCodigoPase('GTK-DEMO1')}
+                    className="cristal-touch cristal-press rounded-2xl bg-[#FFDB65] text-[#141417] px-4 py-2.5 text-[13.5px] font-bold"
+                  >
+                    Cargar pase demo
+                  </button>
+                  <Link to="/recuperar-compra" className="cristal-touch cristal-press rounded-2xl border border-border-1 px-4 py-2.5 text-[13.5px] font-semibold inline-flex items-center justify-center">
+                    Recuperar por correo
+                  </Link>
+                </div>
               )}
             </div>
           </div>
@@ -311,20 +375,31 @@ export default function ExperienciaVisitantePage() {
                 {sesiones.map((s) => {
                   const esFav = favs.includes(s.id);
                   return (
-                    <div key={s.id} className="cristal-surface p-4 flex items-center justify-between gap-3">
+                    <div key={s.id} className="cristal-surface p-4 flex items-center justify-between gap-3 flex-wrap">
                       <div className="min-w-0">
                         <div className="font-semibold text-[15px] truncate">{s.titulo}</div>
-                        <div className="text-[13px] text-text-2">{s.ubicacion || 'Recinto'}</div>
+                        <div className="text-[13px] text-text-2">
+                          {s.hora ? `${s.hora} · ` : ''}{s.ubicacion || 'Recinto SOFA'}
+                        </div>
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => toggleFav(s.id)}
-                        className={`cristal-touch cristal-press rounded-2xl px-4 py-2 text-[13px] font-semibold ${
-                          esFav ? 'bg-[#FFDB65] text-[#141417]' : 'border border-border-1 bg-surface text-text-1'
-                        }`}
-                      >
-                        {esFav ? 'Guardada' : 'Guardar'}
-                      </button>
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => { setDestinoMapa(s.ubicacion || s.titulo); setVista('mapa'); }}
+                          className="cristal-touch cristal-press rounded-2xl border border-border-1 bg-bg px-3.5 py-2 text-[13px] font-semibold text-text-1 hover:border-[#FFDB65]"
+                        >
+                          Ubicar en mapa
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => toggleFav(s.id)}
+                          className={`cristal-touch cristal-press rounded-2xl px-4 py-2 text-[13px] font-semibold ${
+                            esFav ? 'bg-[#FFDB65] text-[#141417]' : 'border border-border-1 bg-surface text-text-1'
+                          }`}
+                        >
+                          {esFav ? 'Guardada' : 'Guardar'}
+                        </button>
+                      </div>
                     </div>
                   );
                 })}
@@ -341,7 +416,7 @@ export default function ExperienciaVisitantePage() {
                 <p className="text-[13px] text-text-2">Visita stands del recorrido y registra tus sellos para desbloquear recompensas.</p>
               </div>
               <span className="rounded-full bg-[#14644E] px-3.5 py-1 text-[13px] font-semibold text-white">
-                {sellos.length} / {Math.max(standsMapa.length, 4)} sellos
+                {sellos.length} de {Math.max(standsMapa.length, 4)} sellos
               </span>
             </div>
 

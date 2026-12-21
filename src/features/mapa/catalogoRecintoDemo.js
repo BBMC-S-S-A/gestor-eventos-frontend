@@ -386,6 +386,62 @@ export function guardarParadasVisitadas(claveEvento = 'demo', lista = []) {
   } catch { /* modo privado sin almacenamiento */ }
 }
 
+/* Visitantes amigables presentes en zonas clave de SOFA 2026 para probar conexiones QR */
+export const AVATARES_AMBIENTE_SOFA = [
+  {
+    id: 'conn-valentina',
+    codigoQr: 'SOFA-VAL01',
+    nombre: 'Valentina Ríos',
+    rol: 'Cosmaker · Cosplay Forge',
+    zona: 'Pabellón Cultura Geek',
+    estiloId: 'explorador',
+    accesorioId: 'corona',
+    x: 31,
+    y: 44,
+    bio: 'Armaduras impresas en 3D y props para pasarela nacional SOFA.',
+  },
+  {
+    id: 'conn-mateo',
+    codigoQr: 'SOFA-MAT02',
+    nombre: 'Mateo Herrera',
+    rol: 'Desarrollador Indie · Artist Alley',
+    zona: 'Pabellón Cultura Geek',
+    estiloId: 'gestbot-cian',
+    accesorioId: 'visor',
+    x: 19,
+    y: 31,
+    bio: 'Creador de videojuegos pixel art y demos jugables en Corferias.',
+  },
+  {
+    id: 'conn-camila',
+    codigoQr: 'SOFA-CAM03',
+    nombre: 'Camila Duarte',
+    rol: 'Caster Oficial · Arena Esports',
+    zona: 'Arena Principal',
+    estiloId: 'gamer-neon',
+    accesorioId: 'ninguno',
+    x: 42,
+    y: 34,
+    bio: 'Narradora de finales Fighting Games y Copa SOFA Esports.',
+  },
+];
+
+export function cargarConexionesEvento(claveEvento = 'demo') {
+  try {
+    const raw = localStorage.getItem(`gestek-conexiones-qr-v1:${claveEvento}`);
+    const arr = raw ? JSON.parse(raw) : [];
+    return Array.isArray(arr) ? arr : [];
+  } catch {
+    return [];
+  }
+}
+
+export function guardarConexionesEvento(claveEvento = 'demo', lista = []) {
+  try {
+    localStorage.setItem(`gestek-conexiones-qr-v1:${claveEvento}`, JSON.stringify(lista));
+  } catch { /* modo privado sin almacenamiento */ }
+}
+
 /* Fusiona marcadores personalizados del evento con el catálogo detallado del recinto */
 export function combinarLugaresRecinto(marcadores = []) {
   if (!Array.isArray(marcadores) || marcadores.length === 0) {
