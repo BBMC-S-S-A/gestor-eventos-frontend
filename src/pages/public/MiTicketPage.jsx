@@ -18,6 +18,7 @@ import Volver from '../../components/ui/Volver.jsx';
 import PerfilQrSinLoginCard from '../../components/public/PerfilQrSinLoginCard.jsx';
 import { mensajePublico } from '../../lib/mensajeDeError.js';
 import { textoVence, textoQueda } from '../../lib/vigenciaDuracion.js';
+import { activarIngresoRecinto, useIngresoRecinto } from '../../lib/estadoIngresoRecinto.js';
 
 /* Página pública /mi-ticket/:codigo
    Cualquiera con el código puede ver su QR. */
@@ -48,7 +49,17 @@ export default function MiTicketPage() {
 
   const cargar = () => {
     eventosApi.ticketByCode(codigo)
-      .then(d => setTicket(d.ticket))
+      .then((d) => {
+        setTicket(d.ticket);
+        const tk = d?.ticket;
+        const yaEntro = Boolean(tk?.usado_puerta || tk?.estado === 'usado' || tk?.checked_in_at);
+        if (yaEntro && tk?.evento?.slug) {
+          activarIngresoRecinto(tk.evento.slug, {
+            codigo: tk.codigo,
+            nombre: tk.guest_nombre || '',
+          });
+        }
+      })
       /* Es la pantalla que alguien abre EN LA PUERTA, con el móvil, para
          enseñar su entrada. Decirle «tu código no existe» porque parpadeó el
          wifi la manda a la fila de incidencias con una boleta que está bien.
@@ -72,6 +83,11 @@ export default function MiTicketPage() {
       lock?.release?.().catch(() => {});
     };
   }, [modoPuerta]);
+
+  const ingresoRecinto = useIngresoRecinto(ticket?.evento?.slug || '');
+  const yaIngresoPuerta = Boolean(
+    ticket?.usado_puerta || ticket?.estado === 'usado' || ticket?.checked_in_at || ingresoRecinto.validado,
+  );
 
   if (loading) return (
     <section className="px-5 py-20 max-w-md mx-auto"><GLoader message="Buscando tu entrada..." /></section>
@@ -234,6 +250,30 @@ export default function MiTicketPage() {
 
           {vistaPase === 'qr' ? (
             <div className="order-[-2] sm:order-none rounded-3xl border border-border-2 bg-surface/65 p-5 sm:p-6 flex flex-col items-center space-y-4">
+              {yaIngresoPuerta && ticket.evento?.slug && (
+                <div className="w-full rounded-2xl border border-emerald-500/45 bg-emerald-500/12 p-4 space-y-2.5 text-left">
+                  <p className="text-[11.5px] font-bold uppercase tracking-wider text-emerald-400">
+                    Ingreso validado en puerta
+                  </p>
+                  <p className="text-[14.5px] font-bold text-text-1">
+                    Ya estás dentro: tu recorrido 3D con Avatar y la Plazoleta Gastronómica están activos.
+                  </p>
+                  <div className="flex flex-wrap gap-2 pt-0.5">
+                    <Link
+                      to={`/explorar/${ticket.evento.slug}/mapa`}
+                      className="rounded-xl bg-[#FFDB65] text-[#141417] px-4 py-2 text-[13px] font-bold hover:opacity-90"
+                    >
+                      Iniciar recorrido 3D
+                    </Link>
+                    <Link
+                      to={`/explorar/${ticket.evento.slug}/gastronomia`}
+                      className="rounded-xl border border-emerald-400/45 bg-emerald-500/15 text-emerald-300 px-4 py-2 text-[13px] font-bold hover:bg-emerald-500/25"
+                    >
+                      Pedir en Plazoleta POS
+                    </Link>
+                  </div>
+                </div>
+              )}
               <ForjaCadenaQR
                 codigo={ticket.codigo}
                 qrValue={qrValue}

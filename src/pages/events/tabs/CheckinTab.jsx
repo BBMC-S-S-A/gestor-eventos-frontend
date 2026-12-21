@@ -14,6 +14,7 @@ import { leerQr } from '../../../lib/qrEscaneado.js';
 import { trazabilidadApi } from '../../../api/trazabilidad.js';
 import { iniciarLecturaNfc, soportaWebNfc } from '../../../lib/webNfc.js';
 import TarjetaQrOverlay from '../workspace/asistentes/TarjetaQrOverlay.jsx';
+import { activarIngresoRecinto } from '../../../lib/estadoIngresoRecinto.js';
 
 /* Tab Escanear — el ÚNICO sitio donde se pasa una escarapela por un móvil.
 
@@ -124,6 +125,12 @@ export default function CheckinTab({
             });
             if (resp?.ticket) {
               setLast({ ok: true, ticket: resp.ticket, mensaje: 'Manilla NFC validada' });
+              if (evento?.slug) {
+                activarIngresoRecinto(evento.slug, {
+                  codigo: resp.ticket.codigo,
+                  nombre: resp.ticket.nombre || resp.ticket.guest_nombre || '',
+                });
+              }
               setHistorial((prev) => [{
                 ok: true,
                 codigo: resp.ticket.codigo,
@@ -312,6 +319,12 @@ export default function CheckinTab({
     try {
       const r = await clientesApi.checkin(evento.id, { ...payload, acceso_id: puertaRef.current || undefined });
       setLast({ ok: true, ...r });
+      if (evento?.slug && r?.ticket) {
+        activarIngresoRecinto(evento.slug, {
+          codigo: r.ticket.codigo || payload.codigo || '',
+          nombre: r.ticket.guest_nombre || r.ticket.nombre || '',
+        });
+      }
       setHistorial(h => [{ ...r.ticket, at: new Date(), ok: true }, ...h].slice(0, 10));
       bumpOptimista();
     } catch (e) {

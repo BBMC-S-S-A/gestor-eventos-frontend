@@ -6,6 +6,10 @@ import { useParams } from 'react-router-dom';
 import { QRCodeSVG } from 'qrcode.react';
 import { eventosApi } from '../../api/eventos.js';
 import { gastronomiaApi } from '../../api/gastronomia.js';
+import {
+  useIngresoRecinto,
+  activarIngresoRecinto,
+} from '../../lib/estadoIngresoRecinto.js';
 import GLoader from '../../components/ui/GLoader.jsx';
 import BarraEvento from '../../components/public/BarraEvento.jsx';
 import EventoNoEncontrado from '../../components/public/EventoNoEncontrado.jsx';
@@ -15,6 +19,7 @@ const cop = (n) => `$${Number(n || 0).toLocaleString('es-CO')}`;
 
 export default function PlazoletaPublicaPage() {
   const { slug } = useParams();
+  const ingreso = useIngresoRecinto(slug);
   const [evento, setEvento] = useState(undefined);
   const [locales, setLocales] = useState([]);
   const [localId, setLocalId] = useState(null);
@@ -120,6 +125,32 @@ export default function PlazoletaPublicaPage() {
           Elige un local, arma tu pedido y paga directo a la cuenta del negocio. Cada pedido genera su propio QR de entrega.
         </p>
       </div>
+
+      {!ingreso.validado ? (
+        <div className="rounded-2xl border border-[#FFDB65]/45 bg-[#FFDB65]/10 px-4 py-3.5 flex items-center justify-between gap-3 flex-wrap">
+          <div>
+            <p className="text-[13.5px] font-bold text-text-1">
+              Los pedidos se activan al validar tu entrada QR en puerta
+            </p>
+            <p className="text-[12.5px] text-text-2">
+              Puedes explorar la carta y precios ahora; en cuanto ingreses al recinto podrás enviar pedidos sin fila.
+            </p>
+          </div>
+          {String(slug || '').includes('sofa') && (
+            <button
+              type="button"
+              onClick={() => activarIngresoRecinto(slug, { codigo: 'MESA-04', nombre: 'Valeria Mendoza' })}
+              className="rounded-xl bg-[#FFDB65] text-[#141417] px-3.5 py-2 text-[13px] font-bold shrink-0"
+            >
+              Simular ingreso en puerta (demo)
+            </button>
+          )}
+        </div>
+      ) : (
+        <div className="rounded-2xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-2.5 text-[13px] font-semibold text-emerald-300">
+          Ingreso validado en puerta {ingreso.codigo ? `(${ingreso.codigo})` : ''} · Pedidos en Plazoleta POS activos.
+        </div>
+      )}
 
       {locales.length === 0 ? (
         <div className="cristal-surface p-8 text-center text-sm text-text-2">
@@ -301,10 +332,14 @@ export default function PlazoletaPublicaPage() {
 
                 <button
                   type="submit"
-                  disabled={enviando || resumenCarrito.items.length === 0}
+                  disabled={!ingreso.validado || enviando || resumenCarrito.items.length === 0}
                   className="cristal-touch cristal-press w-full rounded-2xl bg-[#FFDB65] text-[#141417] font-bold py-3 text-[15px] disabled:opacity-50"
                 >
-                  {enviando ? 'Creando pedido…' : `Pagar ${cop(resumenCarrito.total)}`}
+                  {!ingreso.validado
+                    ? 'Valida tu entrada QR en puerta para pedir'
+                    : enviando
+                      ? 'Creando pedido…'
+                      : `Pagar ${cop(resumenCarrito.total)}`}
                 </button>
               </form>
             </div>

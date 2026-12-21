@@ -8,6 +8,12 @@
 import { useState, useMemo, useEffect, lazy, Suspense } from 'react';
 import GLoader from '../../components/ui/GLoader.jsx';
 import { calcularRutaRecinto } from '../../lib/rutaRecinto.js';
+import { eventosApi } from '../../api/eventos.js';
+import {
+  useIngresoRecinto,
+  activarIngresoRecinto,
+  revocarIngresoRecinto,
+} from '../../lib/estadoIngresoRecinto.js';
 import {
   CATEGORIAS_MAPA,
   ETIQUETA_CATEGORIA,
@@ -37,7 +43,41 @@ export default function MapaDualRecinto({
     [mapa],
   );
 
-  const [modo, setModo] = useState(modoInicial || '3d');
+  const ingreso = useIngresoRecinto(claveEvento);
+  const [modo, setModo] = useState(modoInicial || (ingreso.validado ? '3d' : '2d'));
+  const [codigoValidar, setCodigoValidar] = useState('');
+  const [errorValidar, setErrorValidar] = useState('');
+  const [validandoQr, setValidandoQr] = useState(false);
+
+  /* Si el staff escanea el QR en Puerta (incluso en otra pestaña), activamos el recorrido 3D al instante */
+  useEffect(() => {
+    if (ingreso.validado && !modoInicial) {
+      setModo('3d');
+    }
+  }, [ingreso.validado, modoInicial]);
+
+  const verificarCodigoIngreso = async (e) => {
+    e.preventDefault();
+    const cod = codigoValidar.trim().toUpperCase();
+    if (!cod) return;
+    setValidandoQr(true);
+    setErrorValidar('');
+    try {
+      const d = await eventosApi.ticketByCode(cod);
+      const tk = d?.ticket;
+      if (tk && (tk.usado_puerta || tk.estado === 'usado' || tk.checked_in_at)) {
+        activarIngresoRecinto(claveEvento, { codigo: tk.codigo, nombre: tk.guest_nombre || '' });
+        setCodigoValidar('');
+        setModo('3d');
+      } else {
+        setErrorValidar('Esta boleta aún no ha sido escaneada en la puerta de ingreso.');
+      }
+    } catch {
+      setErrorValidar('No encontramos esa boleta. Pide en puerta que escaneen tu QR.');
+    } finally {
+      setValidandoQr(false);
+    }
+  };
   const [busqueda, setBusqueda] = useState('');
   const [filtroTipo, setFiltroTipo] = useState('todos');
   const [zoom, setZoom] = useState(1);
@@ -205,8 +245,79 @@ export default function MapaDualRecinto({
         </div>
       </div>
 
-      {/* MODO 1: Mapa 3D Interactivo con Avatar caminante y Paradas */}
+      {/* Estado de activación en recinto tras escanear QR en puerta */}
+      {ingreso.validado && (
+        <div className="rounded-2xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-2.5 flex items-center justify-between gap-3 flex-wrap">
+          <p className="text-[13.5px] font-semibold text-emerald-300">
+            Ingreso validado en puerta {ingreso.codigo ? `(${ingreso.codigo})` : ''} · Recorrido 3D, Paradas y Conexiones QR activos.
+          </p>
+          {String(claveEvento).includes('sofa') && (
+            <button
+              type="button"
+              onClick={() => revocarIngresoRecinto(claveEvento)}
+              className="text-[12px] font-semibold text-text-3 hover:text-text-1 underline"
+            >
+              Ver estado antes de entrar
+            </button>
+          )}
+        </div>
+      )}
+
+      {/* MODO 1: Mapa 3D Interactivo con Avatar caminante y Paradas (activo tras validar QR en puerta) */}
       {modo === '3d' ? (
+        !ingreso.validado ? (
+          <div className="cristal-surface p-6 sm:p-8 max-w-2xl mx-auto text-center space-y-4">
+            <span className="inline-block rounded-full bg-[#FFDB65]/20 border border-[#FFDB65]/45 px-3.5 py-1 text-[12px] font-bold uppercase tracking-wider text-[#FFDB65]">
+              Se activa al ingresar al recinto
+            </span>
+            <h3 className="text-[22px] font-bold text-text-1">
+              Escanea tu boleta QR en puerta para activar el recorrido 3D
+            </h3>
+            <p className="text-[14.5px] text-text-2 leading-relaxed">
+              Cuando el equipo de puerta valide tu entrada, se desbloquearán automáticamente tu avatar caminante, las Paradas coleccionables de cada stand y las conexiones QR. Mientras tanto puedes consultar todo en el Mapa 2D.
+            </p>
+
+            <form onSubmit={verificarCodigoIngreso} className="flex flex-col sm:flex-row gap-2 max-w-md mx-auto pt-1">
+              <input
+                type="text"
+                value={codigoValidar}
+                onChange={(e) => setCodigoValidar(e.target.value.toUpperCase())}
+                placeholder="Tu código ya validado (ej. MESA-04)"
+                className="flex-1 rounded-xl border border-border-2 bg-bg px-3.5 py-2.5 text-[14px] font-mono text-text-1"
+              />
+              <button
+                type="submit"
+                disabled={validandoQr}
+                className="rounded-xl bg-[#FFDB65] text-[#141417] px-4 py-2.5 text-[13.5px] font-bold disabled:opacity-50"
+              >
+                {validandoQr ? 'Verificando…' : 'Verificar ingreso'}
+              </button>
+            </form>
+            {errorValidar && <p className="text-[13px] text-danger">{errorValidar}</p>}
+
+            <div className="flex items-center justify-center gap-3 pt-2 flex-wrap">
+              <button
+                type="button"
+                onClick={() => setModo('2d')}
+                className="rounded-xl border border-border-2 bg-surface px-4 py-2 text-[13.5px] font-bold text-text-1 hover:border-[#FFDB65]"
+              >
+                Ver Mapa 2D informativo
+              </button>
+              {String(claveEvento).includes('sofa') && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    activarIngresoRecinto(claveEvento, { codigo: 'MESA-04', nombre: 'Valeria Mendoza' });
+                    setModo('3d');
+                  }}
+                  className="rounded-xl border border-emerald-500/45 bg-emerald-500/15 text-emerald-300 px-4 py-2 text-[13.5px] font-bold hover:bg-emerald-500/25"
+                >
+                  Simular visto bueno en puerta (demo)
+                </button>
+              )}
+            </div>
+          </div>
+        ) : (
         <Suspense fallback={<div className="cristal-surface p-10"><GLoader message="Cargando recinto 3D y avatar…" /></div>}>
           <VisorRecinto3D
             lugares={filtrados.length > 0 ? filtrados : lugares}
@@ -224,6 +335,7 @@ export default function MapaDualRecinto({
             onFallback2D={() => setModo('2d')}
           />
         </Suspense>
+        )
       ) : (
         /* MODO 2: Mapa 2D Arquitectónico de Navegación Instantánea */
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
