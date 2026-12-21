@@ -174,6 +174,7 @@ export default function MapaDualRecinto({
   mapa = {},
   tituloEvento = '',
   modoInicial = null,
+  destinoExterno = '',
 }) {
   const rawImagen = mapa?.imagen_url || '';
   /* Solo usamos imagen externa si el organizador subió una foto o plano real (no placeholders SVG blancos) */
@@ -240,6 +241,23 @@ export default function MapaDualRecinto({
     setProgresoRuta(0);
     setLlego(false);
   }, [origenObj?.key, destinoObj?.key]);
+
+  /* Cuando se toca una zona desde Concurrencia en vivo, la selecciona y traza ruta */
+  useEffect(() => {
+    if (!destinoExterno || !puntosNormalizados.length) return;
+    const q = String(destinoExterno).toLowerCase().trim();
+    const match = puntosNormalizados.find((p) => (
+      p.nombre.toLowerCase().includes(q)
+      || q.includes(p.nombre.toLowerCase())
+      || (q.includes('arena') && p.nombre.toLowerCase().includes('arena'))
+      || (q.includes('expositor') && (p.nombre.toLowerCase().includes('stand') || p.tipo === 'expositor'))
+      || (q.includes('plazoleta') && (p.nombre.toLowerCase().includes('plazoleta') || p.nombre.toLowerCase().includes('ramen') || p.nombre.toLowerCase().includes('café')))
+    ));
+    if (match) {
+      setDestinoKey(match.key);
+      setModo('2d');
+    }
+  }, [destinoExterno, puntosNormalizados]);
 
   useEffect(() => {
     if (!navegando || !ruta) return undefined;

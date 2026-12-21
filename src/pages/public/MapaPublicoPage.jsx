@@ -19,6 +19,7 @@ export default function MapaPublicoPage() {
   const [evento, setEvento] = useState(undefined);
   const [calor, setCalor] = useState(null);
   const [fichaStand, setFichaStand] = useState(null);
+  const [zonaSeleccionada, setZonaSeleccionada] = useState('');
 
   useEffect(() => {
     let vivo = true;
@@ -110,44 +111,56 @@ export default function MapaPublicoPage() {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-            {zonasEnVivo.map((z) => (
-              <div
-                key={z.zona_id}
-                className={`rounded-2xl p-3.5 border transition-all flex items-center justify-between gap-3 ${
-                  z.en_fuego
-                    ? 'border-[#F59E0B]/60 bg-gradient-to-br from-[#FFF8E1] to-[#FFEDD5]/70 dark:from-[#F59E0B]/15 dark:to-[#EF4444]/10 shadow-sm'
-                    : 'border-border bg-surface-2/60'
-                }`}
-              >
-                <div className="min-w-0">
-                  <div className="flex items-center gap-1.5">
-                    {z.en_fuego && <span className="text-[#EF4444] dark:text-[#FBBF24] animate-pulse shrink-0"><FlameIcon /></span>}
-                    <p className="text-sm font-semibold text-text-1 truncate">{z.nombre}</p>
+            {zonasEnVivo.map((z) => {
+              const activa = zonaSeleccionada === z.nombre;
+              return (
+                <button
+                  key={z.zona_id}
+                  type="button"
+                  onClick={() => {
+                    setZonaSeleccionada(z.nombre);
+                    document.getElementById('mapa-interactivo-recinto')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                  }}
+                  className={`text-left rounded-2xl p-4 border transition-all flex items-center justify-between gap-3 cursor-pointer hover:scale-[1.01] ${
+                    activa
+                      ? 'border-[#FFDB65] ring-2 ring-[#FFDB65]/40 bg-[#FFDB65]/15'
+                      : z.en_fuego
+                        ? 'border-[#F59E0B]/60 bg-gradient-to-br from-[#FFF8E1] to-[#FFEDD5]/70 dark:from-[#F59E0B]/15 dark:to-[#EF4444]/10 shadow-sm'
+                        : 'border-border bg-surface-2/60 hover:border-border-2'
+                  }`}
+                >
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5">
+                      {z.en_fuego && <span className="text-[#EF4444] dark:text-[#FBBF24] animate-pulse shrink-0"><FlameIcon /></span>}
+                      <p className="text-[15px] font-bold text-text-1 truncate">{z.nombre}</p>
+                    </div>
+                    <p className="text-[12.5px] text-text-3 mt-0.5 tabular-nums">
+                      {z.aforo_max ? `Ocupación ${Number(z.ocupacion_pct || 0)}%` : 'Zona abierta'}
+                      {z.visitas_qr > 0 ? ` · ${z.visitas_qr} visitas QR` : ''} · Toca para ubicar
+                    </p>
                   </div>
-                  <p className="text-xs text-text-3 mt-0.5 tabular-nums">
-                    {z.aforo_max ? `Ocupación ${Number(z.ocupacion_pct || 0)}%` : 'Zona abierta'}
-                    {z.visitas_qr > 0 ? ` · ${z.visitas_qr} visitas QR` : ''}
-                  </p>
-                </div>
-                <div className="text-right shrink-0">
-                  <span className="text-lg font-bold text-text-1 tabular-nums">
-                    {Number(z.personas_en_vivo || 0).toLocaleString('es-CO')}
-                  </span>
-                  <span className="block text-[10.5px] uppercase tracking-wider text-text-3">personas</span>
-                </div>
-              </div>
-            ))}
+                  <div className="text-right shrink-0">
+                    <span className="text-lg font-bold text-text-1 tabular-nums">
+                      {Number(z.personas_en_vivo || 0).toLocaleString('es-CO')}
+                    </span>
+                    <span className="block text-[10.5px] uppercase tracking-wider text-text-3">personas</span>
+                  </div>
+                </button>
+              );
+            })}
           </div>
         </div>
       )}
 
-      {tieneMapa
-        ? <MapaDualRecinto mapa={mapa} tituloEvento={evento.titulo} />
-        : (
-          <div className="rounded-3xl border border-border bg-surface/40 px-6 py-16 text-center">
-            <p className="text-sm text-text-3">Este evento todavía no publicó su mapa.</p>
-          </div>
-        )}
+      <div id="mapa-interactivo-recinto">
+        {tieneMapa
+          ? <MapaDualRecinto mapa={mapa} tituloEvento={evento.titulo} destinoExterno={zonaSeleccionada} />
+          : (
+            <div className="rounded-3xl border border-border bg-surface/40 px-6 py-16 text-center">
+              <p className="text-sm text-text-3">Este evento todavía no publicó su mapa.</p>
+            </div>
+          )}
+      </div>
     </section>
   );
 }

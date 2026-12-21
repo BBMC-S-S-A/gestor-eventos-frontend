@@ -62,7 +62,7 @@ export default function PerspectiveSwitcher({
       {abierto && (
         <div
           role="listbox"
-          className="cristal-glass absolute right-0 mt-2 w-80 max-w-[90vw] rounded-3xl p-2 z-50"
+          className="absolute right-0 mt-2 w-80 max-w-[90vw] rounded-3xl border border-border-2 bg-surface shadow-[0_24px_64px_rgba(0,0,0,0.65)] p-2.5 z-50"
         >
           <div className="px-3 py-1.5 text-[12px] font-medium text-text-2">
             Perspectiva dentro del evento

@@ -10,6 +10,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { eventosApi } from '../../api/eventos.js';
+import { gastronomiaApi } from '../../api/gastronomia.js';
 import GLoader from '../../components/ui/GLoader.jsx';
 import EventoNoEncontrado from '../../components/public/EventoNoEncontrado.jsx';
 import MobileBottomNav from '../../components/ui/MobileBottomNav.jsx';
@@ -33,6 +34,8 @@ function leerListaLocal(clave) {
 export default function ExperienciaVisitantePage() {
   const { slug } = useParams();
   const [evento, setEvento] = useState(undefined);
+  const [localesAbiertos, setLocalesAbiertos] = useState([]);
+  const [destinoMapa, setDestinoMapa] = useState('');
   const [vista, setVista] = useState('portada'); // portada | mapa | pase | agenda | sellos
   const [menuMas, setMenuMas] = useState(false);
   const [favs, setFavs] = useState(() => leerListaLocal(CLAVE_FAVS(slug)));
@@ -42,7 +45,15 @@ export default function ExperienciaVisitantePage() {
   useEffect(() => {
     let vivo = true;
     eventosApi.publicoBySlug(slug)
-      .then((d) => { if (vivo) setEvento(d.evento || null); })
+      .then(async (d) => {
+        if (!vivo) return;
+        const ev = d.evento || null;
+        setEvento(ev);
+        if (ev?.id) {
+          const g = await gastronomiaApi.plazoletaPublica(ev.id).catch(() => ({ locales: [] }));
+          if (vivo) setLocalesAbiertos(g?.locales || []);
+        }
+      })
       .catch(() => { if (vivo) setEvento(null); });
     return () => { vivo = false; };
   }, [slug]);
@@ -81,9 +92,9 @@ export default function ExperienciaVisitantePage() {
     <div className="min-h-screen bg-bg text-text-1 flex flex-col">
       {/* Cabecera Cristal A */}
       <header className="cristal-glass sticky top-0 z-30 border-b border-border-1 px-4 py-3">
-        <div className="mx-auto flex max-w-5xl items-center justify-between gap-3">
+        <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-3">
           <div className="min-w-0">
-            <div className="text-[12px] font-medium text-text-2 truncate">Experiencia visitante</div>
+            <div className="text-[12px] font-medium text-text-2 truncate">Página oficial del evento</div>
             <h1 className="text-[18px] sm:text-xl font-bold tracking-tight truncate">{evento.titulo}</h1>
           </div>
           <div className="hidden md:flex items-center gap-1.5">
@@ -92,18 +103,24 @@ export default function ExperienciaVisitantePage() {
                 key={item.id}
                 type="button"
                 onClick={() => setVista(item.vista)}
-                className={`cristal-press rounded-2xl px-4 py-2 text-[14px] font-medium ${
-                  vista === item.vista ? 'bg-[#141417] text-white' : 'text-text-2 hover:text-text-1'
+                className={`cristal-press rounded-2xl px-4 py-2 text-[14px] font-semibold ${
+                  vista === item.vista ? 'bg-[#FFDB65] text-[#141417]' : 'text-text-2 hover:text-text-1'
                 }`}
               >
                 {item.label}
               </button>
             ))}
+            <Link
+              to={`/explorar/${slug}/comida`}
+              className="cristal-press rounded-2xl px-4 py-2 text-[14px] font-semibold text-text-2 hover:text-text-1"
+            >
+              Plazoleta ({localesAbiertos.length})
+            </Link>
             <button
               type="button"
               onClick={() => setVista('sellos')}
-              className={`cristal-press rounded-2xl px-4 py-2 text-[14px] font-medium ${
-                vista === 'sellos' ? 'bg-[#FFDB65] text-[#141417] font-semibold' : 'text-text-2 hover:text-text-1'
+              className={`cristal-press rounded-2xl px-4 py-2 text-[14px] font-semibold ${
+                vista === 'sellos' ? 'bg-[#FFDB65] text-[#141417]' : 'text-text-2 hover:text-text-1'
               }`}
             >
               Sellos ({sellos.length})
@@ -112,7 +129,7 @@ export default function ExperienciaVisitantePage() {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-5xl flex-1 p-4 sm:p-6 space-y-6 cristal-has-bottom-nav cristal-route-enter">
+      <main className="mx-auto w-full max-w-[1440px] flex-1 p-4 sm:p-6 space-y-6 cristal-has-bottom-nav cristal-route-enter">
         {vista === 'portada' && (
           <div className="space-y-5">
             <div className="cristal-surface overflow-hidden">
@@ -133,8 +150,8 @@ export default function ExperienciaVisitantePage() {
                     <div className="text-[12px] text-white/75 mt-0.5">Cadena y entrada</div>
                   </button>
                   <button type="button" onClick={() => setVista('mapa')} className="cristal-touch cristal-press rounded-2xl bg-[#FFDB65] text-[#141417] p-3.5 text-left">
-                    <div className="text-[14px] font-bold">Mapa 2D / 3D</div>
-                    <div className="text-[12px] text-[#141417]/75 mt-0.5">Caminar al stand</div>
+                    <div className="text-[14px] font-bold">Mapa 2D y 3D</div>
+                    <div className="text-[12px] text-[#141417]/75 mt-0.5">Ruta en vivo por el recinto</div>
                   </button>
                   <button type="button" onClick={() => setVista('agenda')} className="cristal-touch cristal-press rounded-2xl border border-border-1 bg-surface p-3.5 text-left">
                     <div className="text-[14px] font-bold">Mi agenda</div>
@@ -147,6 +164,75 @@ export default function ExperienciaVisitantePage() {
                 </div>
               </div>
             </div>
+
+            {/* Locales de comida abiertos en el recinto (directo en la página del evento) */}
+            {localesAbiertos.length > 0 && (
+              <div className="cristal-surface p-5 sm:p-6 space-y-4">
+                <div className="flex items-center justify-between gap-3 flex-wrap">
+                  <div>
+                    <p className="text-[12px] font-bold uppercase tracking-wider text-emerald-400">Plazoleta gastronómica abierta</p>
+                    <h3 className="text-[20px] font-bold text-text-1 mt-0.5">Pide comida sin hacer fila</h3>
+                  </div>
+                  <Link to={`/explorar/${slug}/comida`} className="gk-btn gk-btn-gold !px-5 !py-2.5 !text-[14px]">
+                    Ver toda la carta
+                  </Link>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                  {localesAbiertos.map((loc) => (
+                    <div key={loc.id} className="rounded-2xl border border-border-2 bg-bg/70 p-4 flex flex-col gap-3">
+                      <div className="flex items-start justify-between gap-2">
+                        <div>
+                          <p className="text-[16px] font-bold text-text-1">{loc.nombre}</p>
+                          <p className="text-[13px] text-text-2 mt-0.5">
+                            {loc.punto_codigo ? `Punto ${loc.punto_codigo} · ` : ''}~{loc.tiempo_estimado_min || 12} min
+                          </p>
+                        </div>
+                        <span className="rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/35 px-2.5 py-0.5 text-[11.5px] font-bold">
+                          Abierto
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-2 mt-auto pt-1">
+                        <Link to={`/explorar/${slug}/comida`} className="flex-1 text-center rounded-xl bg-[#FFDB65] text-[#141417] py-2 px-3 text-[13px] font-bold">
+                          Pedir ahora
+                        </Link>
+                        <button
+                          type="button"
+                          onClick={() => { setDestinoMapa(loc.nombre); setVista('mapa'); }}
+                          className="rounded-xl border border-border-2 bg-surface py-2 px-3 text-[13px] font-semibold text-text-1 hover:border-[#FFDB65]"
+                        >
+                          Cómo llegar
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Stands y puntos del recinto con ruta en 1 toque */}
+            {standsMapa.length > 0 && (
+              <div className="cristal-surface p-5 sm:p-6 space-y-3">
+                <div className="flex items-center justify-between gap-2 flex-wrap">
+                  <h3 className="text-[19px] font-bold text-text-1">Lugares y stands del recinto</h3>
+                  <button type="button" onClick={() => setVista('mapa')} className="text-[13.5px] font-semibold text-primary hover:underline">
+                    Abrir mapa completo
+                  </button>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+                  {standsMapa.slice(0, 8).map((st) => (
+                    <button
+                      key={st.id || st.codigo || st.nombre}
+                      type="button"
+                      onClick={() => { setDestinoMapa(st.nombre); setVista('mapa'); }}
+                      className="text-left rounded-2xl border border-border-2 bg-bg/65 hover:border-[#FFDB65] p-3.5 transition-colors"
+                    >
+                      <p className="text-[14.5px] font-bold text-text-1 truncate">{st.nombre}</p>
+                      <p className="text-[12px] text-text-2 mt-0.5">Toca para trazar ruta en el mapa</p>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <Link to={`/explorar/${slug}/torneo`} className="cristal-surface cristal-press p-4 block">
@@ -166,7 +252,7 @@ export default function ExperienciaVisitantePage() {
         )}
 
         {vista === 'mapa' && (
-          <MapaDualRecinto mapa={mapa} tituloEvento={evento.titulo} />
+          <MapaDualRecinto mapa={mapa} tituloEvento={evento.titulo} destinoExterno={destinoMapa} />
         )}
 
         {vista === 'pase' && (

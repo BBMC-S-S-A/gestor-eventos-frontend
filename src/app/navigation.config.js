@@ -24,7 +24,7 @@ export const GLOBAL_MOBILE_BAR = ['inicio', 'eventos', 'explorar', 'boletas'];
 export const PERSPECTIVAS_EVENTO = {
   admin: {
     id: 'admin',
-    label: 'Producción / Organizador',
+    label: 'Producción y Organizador',
     shortLabel: 'Admin',
     descripcion: 'Panel completo filtrado por los módulos activos del evento',
     rutaDirecta: (slug) => `/e/${slug}/admin`,
@@ -54,9 +54,9 @@ export const PERSPECTIVAS_EVENTO = {
   },
   cocina: {
     id: 'cocina',
-    label: 'Gastronomía / POS',
+    label: 'Gastronomía y POS',
     shortLabel: 'Cocina',
-    descripcion: 'Tablero de cocina en vivo, validar QR de entrega, menú/stock y caja',
+    descripcion: 'Tablero de cocina en vivo, validar QR de entrega, menú, stock y caja',
     rutaDirecta: (slug) => `/e/${slug}/cocina`,
     rutaWorkspace: (id) => `/eventos/${id}?p=cocina`,
     permisosRequeridos: ['gestionar_gastronomia', 'operar_pos'],
@@ -84,7 +84,7 @@ export const PERSPECTIVAS_EVENTO = {
   },
   stand: {
     id: 'stand',
-    label: 'Expositor / Stand',
+    label: 'Expositor y Stand',
     shortLabel: 'Stand',
     descripcion: 'Ficha del stand, escarapela, agenda de citas B2B y contactos escaneados',
     rutaDirecta: (slug) => `/e/${slug}/stand`,
@@ -99,9 +99,9 @@ export const PERSPECTIVAS_EVENTO = {
   },
   visitante: {
     id: 'visitante',
-    label: 'Visitante / Experiencia',
+    label: 'Visitante y Experiencia',
     shortLabel: 'Visita',
-    descripcion: 'Mi pase y Cadena QR, mapa 2D/3D, agenda personal, plazoleta y Arena',
+    descripcion: 'Mi pase y Cadena QR, mapa 2D y 3D, agenda personal, plazoleta y Arena',
     rutaDirecta: (slug) => `/explorar/${slug}`,
     rutaWorkspace: (_id, slug) => (slug ? `/explorar/${slug}` : '/app/explorar'),
     permisosRequeridos: null,

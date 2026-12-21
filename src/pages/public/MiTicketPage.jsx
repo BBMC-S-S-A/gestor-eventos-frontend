@@ -44,6 +44,7 @@ export default function MiTicketPage() {
   const [intento, setIntento] = useState(0);
   const [formularioListo, setFormularioListo] = useState(false);
   const [modoPuerta, setModoPuerta] = useState(false);
+  const [vistaPase, setVistaPase] = useState('qr'); // qr | escarapela
 
   const cargar = () => {
     eventosApi.ticketByCode(codigo)
@@ -150,7 +151,7 @@ export default function MiTicketPage() {
   const pagoSinTerminar = sinPagar && !volviendoDePagar;
 
   return (
-    <section className="px-5 py-12 max-w-md mx-auto animate-[fadeUp_0.4s_ease_both] flex flex-col sm:block">
+    <section className="px-4 sm:px-6 lg:px-10 py-8 sm:py-12 max-w-[1280px] mx-auto animate-[fadeUp_0.4s_ease_both] flex flex-col sm:block space-y-6">
       {confirmando && (
         <div className="order-[-5] sm:order-none mb-6 rounded-2xl border-2 border-primary/40 bg-primary/10 px-4 py-3.5">
           <p className="text-sm text-text-1 font-semibold">Estamos confirmando tu pago.</p>
@@ -179,195 +180,222 @@ export default function MiTicketPage() {
         </div>
       )}
 
-      {/* Header con cover del evento */}
-      {ticket.evento?.cover_url && (
-        <div className="order-[-4] sm:order-none aspect-[3/1] sm:aspect-video rounded-3xl overflow-hidden border border-border mb-6">
-          <img src={ticket.evento.cover_url} alt={ticket.evento.titulo} className="w-full h-full object-cover" />
+      {/* Encabezado limpio de ancho completo */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-5">
+        <div>
+          <p className="text-[12px] uppercase tracking-widest text-text-3 font-semibold">Tu entrada oficial</p>
+          <h1 className="text-[28px] sm:text-[38px] font-bold font-display tracking-tight text-text-1 leading-tight mt-1">
+            {ticket.evento?.titulo}
+          </h1>
+          <p className="text-[14.5px] text-text-2 mt-1">
+            {[fecha, ticket.evento?.location_nombre].filter(Boolean).join(' · ')}
+          </p>
         </div>
-      )}
-
-      {/* En móvil el QR sube justo tras el título (order) para verse sin scroll */}
-      <div className="order-[-3] sm:order-none text-center">
-        <p className="text-xs uppercase tracking-widest text-text-3 font-semibold mb-2">Tu entrada</p>
-        <h1 className="text-2xl sm:text-3xl font-bold font-display tracking-tight text-text-1 mb-2">{ticket.evento?.titulo}</h1>
-        <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border ${estado.cls}`}>
-          {estado.label}
-        </span>
-      </div>
-
-      {/* Si la boleta trae un equipo de torneo, el capitán lo completa por aquí.
-
-          Sin este enlace, el equipo se queda con lo único que el trigger sabía
-          al crearlo —el nombre de quien compró— y los datos que el torneo pide
-          acaban llegando por WhatsApp a alguien del staff. */}
-      {ticket.tipo?.crea === 'equipo' && (
-        <Link to={`/equipo/${ticket.codigo}`}
-          className="mt-6 flex items-center justify-between gap-3 rounded-2xl border border-accent/30 bg-accent/5 px-4 py-3 hover:bg-accent/10 transition-colors">
-          <span className="text-sm text-text-1">
-            <Icono nombre="trofeo" className="w-4 h-4 inline-block align-[-3px]" />{' '}
-            <strong>Tienes un equipo.</strong> Completa sus datos y mira cuándo juegas.
+        <div className="flex items-center gap-2.5 flex-wrap">
+          <span className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[13px] font-bold border ${estado.cls}`}>
+            {estado.label}
           </span>
-          <span className="text-accent-light text-sm font-medium whitespace-nowrap">Abrir</span>
-        </Link>
-      )}
-
-      {/* El otro uso del mismo QR: presentarse. Abierto desde el registro con
-          los datos de contacto que eligió el organizador, y con la salida a un
-          toque. La lista la resuelve el servidor (`tarjeta_contacto`). */}
-      <TarjetaDeContacto
-        codigo={ticket.codigo}
-        campos={ticket.tarjeta_contacto?.campos || []}
-        ocultoInicial={ticket.tarjeta_contacto?.oculto}
-        slug={ticket.evento?.slug}
-      />
-
-      {/* Si es una boleta de stand, la empresa edita su ficha de expositor */}
-      {ticket.tipo?.es_expositor && (
-        <Link to={`/expositor/${ticket.codigo}`}
-          className="mt-6 flex items-center justify-between gap-3 rounded-2xl border border-accent/30 bg-accent/5 px-4 py-3 hover:bg-accent/10 transition-colors">
-          <span className="text-sm text-text-1"><Icono nombre="empresa" className="w-4 h-4 inline-block align-[-3px]" /> <strong>Tienes un stand.</strong> Edita tu ficha de expositor.</span>
-          <span className="text-accent-light text-sm font-medium whitespace-nowrap">Editar</span>
-        </Link>
-      )}
-
-      {/* Lo que hay que hacer antes del evento, ENCIMA de la tarjeta.
-       *
-       * Ésta es la pantalla que alguien abre desde el correo tres semanas
-       * después, y es cuando de verdad se lee «dónde tengo que presentarme».
-       * Antes eso sólo salía en el momento de registrarse, así que lo veía una
-       * vez y con prisa.
-       *
-       * Las del tipo de boleta primero: son las específicas. Debajo, el mensaje
-       * general del evento — y sólo si el organizador escribió uno, para no
-       * repetir dos veces lo mismo cuando puso el mismo texto en los dos. */}
-      <Instrucciones texto={ticket.tipo?.instrucciones} className="mt-6" />
-      {ticket.evento?.page_json?.checkout?.confirmacion_texto?.trim()
-        && ticket.evento.page_json.checkout.confirmacion_texto.trim() !== String(ticket.tipo?.instrucciones || '').trim()
-        && <Instrucciones texto={ticket.evento.page_json.checkout.confirmacion_texto} className="mt-3" />}
-
-      {/* Tarjeta wallet (diseño del organizador · gamificación) = escarapela digital */}
-      <div className="mt-6">
-        <WalletCard
-          design={disenoDeEntrada(ticket.evento?.page_json, ticket.tipo?.nombre)}
-          evento={ticket.evento || {}} ticket={ticket} puntos={ticket.puntos ?? null} />
-        <div className="mt-3 flex items-center justify-center gap-4 flex-wrap">
-          <button onClick={() => window.print()}
-            className="inline-flex items-center justify-center gap-2 text-sm text-text-1 border border-border rounded-full px-4 py-2.5 hover:bg-surface-2/60 transition-colors">
-            <Icono nombre="imprimir" className="w-4 h-4" />Imprimir mi escarapela
-          </button>
-          {/* Eran tres acciones sueltas para el mismo objeto —«Descargar mi
-              tarjeta» y «Descargar boleta (PDF)»—, que es justo lo que M6 quitó
-              de la confirmación del registro y no llegó aquí. Y aquí es donde
-              más se usa: quien vuelve por el enlace el día del evento. */}
-          <DescargarEntrada
-            evento={ticket.evento || {}} ticket={ticket} qrValue={qrValue}
-            respuestas={ticket.respuestas} campos={ticket.evento?.campos_formulario}
-            etiqueta="Descargar mi entrada"
-            className="inline-flex items-center justify-center gap-2 text-sm text-text-1 border border-border rounded-full px-4 py-2.5 hover:bg-surface-2/60 transition-colors disabled:opacity-60"
-          />
-          {/* Sólo donde el navegador sabe compartir (móviles sobre todo) */}
-          {typeof navigator !== 'undefined' && typeof navigator.share === 'function' && (
-            <button
-              // Cancelar el panel de compartir lanza AbortError: no es un fallo
-              onClick={() => navigator.share({ title: ticket.evento?.titulo || 'Mi entrada', url: window.location.href }).catch(() => {})}
-              className="inline-flex items-center justify-center gap-2 text-sm text-text-1 border border-border rounded-full px-4 py-2.5 hover:bg-surface-2/60 transition-colors">
-              Compartir
-            </button>
+          {ticket.evento?.slug && (
+            <Link to={`/explorar/${ticket.evento.slug}`} className="gk-btn gk-btn-gold !px-5 !py-2.5 !text-[14px]">
+              Ir a la página del evento
+            </Link>
           )}
         </div>
-        <p className="text-[11px] text-text-3 text-center mt-1">
-          {/* Sin prometer lo que no es: mientras no esté pagada, este QR
-              todavía no da derecho a entrar. */}
-          {sinPagar
-            ? 'Este código es el de tu reserva. Todavía no da entrada.'
-            : 'Guárdala en el móvil o imprímela: tu QR sirve para entrar y para los stands.'}
-        </p>
       </div>
 
-      {/* QR principal con Forja Cadena QR Cristal A (audio silenciable + modo rápido en puerta) */}
-      <div className="order-[-2] sm:order-none mt-6 sm:mt-8 w-full max-w-md mx-auto flex flex-col items-center">
-        <ForjaCadenaQR
-          codigo={ticket.codigo}
-          qrValue={qrValue}
-          titular={ticket.guest_nombre || 'Titular del pase'}
-          tipoPase={ticket.tipo?.nombre || 'Pase general'}
-          eventoNombre={ticket.evento?.titulo?.split('—')[0]?.trim() || 'Evento'}
-          modoRapidoInicial={true}
-          mostrarComparador={false}
-          altura3D={320}
-        />
-        <div className="mt-3 flex justify-center gap-2 flex-wrap">
-          {!sinPagar && (
+      {/* Layout de 2 columnas en escritorio: Izquierda = QR / Escarapela separados · Derecha = Información y accesos */}
+      <div className="grid grid-cols-1 lg:grid-cols-[0.95fr_1.05fr] gap-8 items-start">
+        <div className="space-y-5">
+          {/* Selector claro para separar Pase de Puerta QR vs Escarapela imprimible */}
+          <div className="grid grid-cols-2 rounded-2xl border border-border-2 bg-surface p-1.5 gap-1.5">
             <button
               type="button"
-              onClick={() => setModoPuerta(true)}
-              className="cristal-press rounded-2xl bg-[#141417] text-white dark:bg-white dark:text-[#141417] px-4 py-2 text-[13px] font-bold"
+              onClick={() => setVistaPase('qr')}
+              className={`rounded-xl py-2.5 px-3 text-[14px] font-bold transition-all ${
+                vistaPase === 'qr'
+                  ? 'bg-[#FFDB65] text-[#141417]'
+                  : 'text-text-2 hover:text-text-1'
+              }`}
             >
-              Modo puerta (Brillo)
+              Pase QR y Cadena 3D
             </button>
-          )}
-          {ticket.evento?.slug && (
-            <>
-              <Link to={`/e/${ticket.evento.slug}`} className="cristal-press rounded-2xl bg-[#FFDB65] text-[#141417] px-4 py-2 text-[13px] font-bold">
-                Abrir App del evento
-              </Link>
-              <Link to={`/explorar/${ticket.evento.slug}/mapa`} className="cristal-press rounded-2xl border border-border-1 bg-surface px-4 py-2 text-[13px] font-semibold text-text-1">
-                Mapa 2D y 3D
-              </Link>
-            </>
+            <button
+              type="button"
+              onClick={() => setVistaPase('escarapela')}
+              className={`rounded-xl py-2.5 px-3 text-[14px] font-bold transition-all ${
+                vistaPase === 'escarapela'
+                  ? 'bg-[#FFDB65] text-[#141417]'
+                  : 'text-text-2 hover:text-text-1'
+              }`}
+            >
+              Escarapela imprimible
+            </button>
+          </div>
+
+          {vistaPase === 'qr' ? (
+            <div className="order-[-2] sm:order-none rounded-3xl border border-border-2 bg-surface/65 p-5 sm:p-6 flex flex-col items-center space-y-4">
+              <ForjaCadenaQR
+                codigo={ticket.codigo}
+                qrValue={qrValue}
+                titular={ticket.guest_nombre || 'Titular del pase'}
+                tipoPase={ticket.tipo?.nombre || 'Pase general'}
+                eventoNombre={ticket.evento?.titulo?.split('—')[0]?.trim() || 'Evento'}
+                modoRapidoInicial={true}
+                mostrarComparador={false}
+                altura3D={320}
+              />
+              <div className="flex justify-center gap-2.5 flex-wrap w-full">
+                {!sinPagar && (
+                  <button
+                    type="button"
+                    onClick={() => setModoPuerta(true)}
+                    className="gk-btn gk-btn-gold !px-5 !py-2.5 !text-[14px]"
+                  >
+                    Modo puerta (Brillo máximo)
+                  </button>
+                )}
+                <DescargarEntrada
+                  evento={ticket.evento || {}} ticket={ticket} qrValue={qrValue}
+                  respuestas={ticket.respuestas} campos={ticket.evento?.campos_formulario}
+                  etiqueta="Descargar entrada"
+                  className="gk-btn !px-5 !py-2.5 !text-[14px]"
+                />
+              </div>
+              <p className="text-[12.5px] text-text-3 text-center">
+                {sinPagar
+                  ? 'Este código es el de tu reserva. Todavía no da entrada.'
+                  : 'Guárdala en el móvil o imprímela: tu QR sirve para entrar y para los stands.'}
+              </p>
+            </div>
+          ) : (
+            <div className="rounded-3xl border border-border-2 bg-surface/65 p-5 sm:p-6 space-y-4">
+              <WalletCard
+                design={disenoDeEntrada(ticket.evento?.page_json, ticket.tipo?.nombre)}
+                evento={ticket.evento || {}} ticket={ticket} puntos={ticket.puntos ?? null} />
+              <div className="flex items-center justify-center gap-2.5 flex-wrap">
+                <button onClick={() => window.print()}
+                  className="inline-flex items-center justify-center gap-2 text-sm font-semibold text-[#141417] bg-[#FFDB65] rounded-full px-4 py-2.5 hover:opacity-90 transition-opacity">
+                  <Icono nombre="imprimir" className="w-4 h-4" /> Imprimir escarapela
+                </button>
+                {typeof navigator !== 'undefined' && typeof navigator.share === 'function' && (
+                  <button
+                    // Cancelar el panel de compartir lanza AbortError: no es un fallo
+                    onClick={() => navigator.share({ title: ticket.evento?.titulo || 'Mi entrada', url: window.location.href }).catch(() => {})}
+                    className="gk-btn !px-5 !py-2.5 !text-[14px]">
+                    Compartir
+                  </button>
+                )}
+              </div>
+              <p className="text-[12.5px] text-text-3 text-center">
+                Credencial visual para imprimir o guardar como identificación del evento.
+              </p>
+            </div>
           )}
         </div>
 
-        {modoPuerta && (
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-label="QR en modo puerta"
-            className="fixed inset-0 z-[9998] bg-white text-[#141417] flex flex-col items-center justify-between p-6 sm:p-10 animate-[fadeIn_0.2s_ease_both]"
-          >
-            <div className="w-full max-w-md flex items-center justify-between gap-3">
-              <span className="inline-flex items-center gap-2 rounded-full bg-emerald-100 text-emerald-900 px-3.5 py-1.5 text-[13px] font-bold">
-                <span className="h-2.5 w-2.5 rounded-full bg-emerald-500 animate-pulse" />
-                Listo para escanear
+        {/* Columna derecha: Detalles del evento, accesos rápidos y tarjeta networking */}
+        <div className="space-y-5">
+          {ticket.evento?.cover_url && (
+            <div className="aspect-[3/1] sm:aspect-video rounded-3xl overflow-hidden border border-border">
+              <img src={ticket.evento.cover_url} alt={ticket.evento.titulo} className="w-full h-full object-cover" />
+            </div>
+          )}
+
+          {ticket.evento?.slug && (
+            <div className="rounded-3xl border border-border-2 bg-surface/65 p-5 space-y-3">
+              <p className="text-[12px] font-bold uppercase tracking-wider text-primary">Servicios del evento</p>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <Link to={`/explorar/${ticket.evento.slug}/mapa`} className="rounded-2xl border border-border-2 bg-bg/70 hover:border-[#FFDB65] p-3.5 transition-colors">
+                  <p className="text-[15px] font-bold text-text-1">Mapa y ruta</p>
+                  <p className="text-[12.5px] text-text-2 mt-0.5">Navega 2D y 3D</p>
+                </Link>
+                <Link to={`/explorar/${ticket.evento.slug}/comida`} className="rounded-2xl border border-border-2 bg-bg/70 hover:border-[#FFDB65] p-3.5 transition-colors">
+                  <p className="text-[15px] font-bold text-text-1">Plazoleta POS</p>
+                  <p className="text-[12.5px] text-text-2 mt-0.5">Pide comida sin fila</p>
+                </Link>
+                <Link to={`/e/${ticket.evento.slug}`} className="rounded-2xl border border-border-2 bg-bg/70 hover:border-[#FFDB65] p-3.5 transition-colors">
+                  <p className="text-[15px] font-bold text-text-1">App del evento</p>
+                  <p className="text-[12.5px] text-text-2 mt-0.5">Agenda y torneos</p>
+                </Link>
+              </div>
+            </div>
+          )}
+
+          {ticket.tipo?.crea === 'equipo' && (
+            <Link to={`/equipo/${ticket.codigo}`}
+              className="flex items-center justify-between gap-3 rounded-2xl border border-accent/30 bg-accent/5 px-4 py-3 hover:bg-accent/10 transition-colors">
+              <span className="text-sm text-text-1">
+                <Icono nombre="trofeo" className="w-4 h-4 inline-block align-[-3px]" />{' '}
+                <strong>Tienes un equipo.</strong> Completa sus datos y mira cuándo juegas.
               </span>
-              <button
-                type="button"
-                onClick={() => setModoPuerta(false)}
-                className="rounded-full border border-black/15 px-4 py-2 text-[14px] font-bold text-[#141417] hover:bg-black/5"
-              >
-                Cerrar
-              </button>
+              <span className="text-accent-light text-sm font-medium whitespace-nowrap">Abrir</span>
+            </Link>
+          )}
+
+          <TarjetaDeContacto
+            codigo={ticket.codigo}
+            campos={ticket.tarjeta_contacto?.campos || []}
+            ocultoInicial={ticket.tarjeta_contacto?.oculto}
+            slug={ticket.evento?.slug}
+          />
+
+          {ticket.tipo?.es_expositor && (
+            <Link to={`/expositor/${ticket.codigo}`}
+              className="flex items-center justify-between gap-3 rounded-2xl border border-accent/30 bg-accent/5 px-4 py-3 hover:bg-accent/10 transition-colors">
+              <span className="text-sm text-text-1"><Icono nombre="empresa" className="w-4 h-4 inline-block align-[-3px]" /> <strong>Tienes un stand.</strong> Edita tu ficha de expositor.</span>
+              <span className="text-accent-light text-sm font-medium whitespace-nowrap">Editar</span>
+            </Link>
+          )}
+
+          <Instrucciones texto={ticket.tipo?.instrucciones} />
+          {ticket.evento?.page_json?.checkout?.confirmacion_texto?.trim()
+            && ticket.evento.page_json.checkout.confirmacion_texto.trim() !== String(ticket.tipo?.instrucciones || '').trim()
+            && <Instrucciones texto={ticket.evento.page_json.checkout.confirmacion_texto} />}
+
+          {modoPuerta && (
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-label="QR en modo puerta"
+              className="fixed inset-0 z-[9998] bg-white text-[#141417] flex flex-col items-center justify-between p-6 sm:p-10 animate-[fadeIn_0.2s_ease_both]"
+            >
+              <div className="w-full max-w-md flex items-center justify-between gap-3">
+                <span className="inline-flex items-center gap-2 rounded-full bg-emerald-100 text-emerald-900 px-3.5 py-1.5 text-[13px] font-bold">
+                  <span className="h-2.5 w-2.5 rounded-full bg-emerald-500 animate-pulse" />
+                  Listo para escanear
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setModoPuerta(false)}
+                  className="rounded-full border border-black/15 px-4 py-2 text-[14px] font-bold text-[#141417] hover:bg-black/5"
+                >
+                  Cerrar
+                </button>
+              </div>
+              <div className="w-full max-w-md flex flex-col items-center text-center space-y-5 my-auto">
+                <div>
+                  <p className="text-[12.5px] font-bold uppercase tracking-wider text-neutral-500">
+                    {ticket.tipo?.nombre || 'Pase de ingreso'}
+                  </p>
+                  <h2 className="text-[24px] sm:text-[28px] font-bold font-display text-[#141417] leading-tight mt-1">
+                    {ticket.evento?.titulo}
+                  </h2>
+                </div>
+                <div className="rounded-3xl border-4 border-[#141417] bg-white p-5 shadow-xl">
+                  <QRCodeSVG value={qrValue} size={260} level="M" includeMargin={false} />
+                </div>
+                <div className="space-y-1">
+                  <p className="font-mono text-[26px] font-bold tracking-[0.18em] text-[#141417]">{ticket.codigo}</p>
+                  {ticket.guest_nombre && (
+                    <p className="text-[16px] font-semibold text-neutral-700">{ticket.guest_nombre}</p>
+                  )}
+                </div>
+              </div>
+              <p className="text-[13px] text-neutral-500 text-center">
+                Brillo alto y pantalla activa para escaneo rápido en puerta.
+              </p>
             </div>
-            <div className="w-full max-w-md flex flex-col items-center text-center space-y-5 my-auto">
-              <div>
-                <p className="text-[12.5px] font-bold uppercase tracking-wider text-neutral-500">
-                  {ticket.tipo?.nombre || 'Pase de ingreso'}
-                </p>
-                <h2 className="text-[24px] sm:text-[28px] font-bold font-display text-[#141417] leading-tight mt-1">
-                  {ticket.evento?.titulo}
-                </h2>
-              </div>
-              <div className="rounded-3xl border-4 border-[#141417] bg-white p-5 shadow-xl">
-                <QRCodeSVG value={qrValue} size={260} level="M" includeMargin={false} />
-              </div>
-              <div className="space-y-1">
-                <p className="font-mono text-[26px] font-bold tracking-[0.18em] text-[#141417]">{ticket.codigo}</p>
-                {ticket.guest_nombre && (
-                  <p className="text-[16px] font-semibold text-neutral-700">{ticket.guest_nombre}</p>
-                )}
-              </div>
-            </div>
-            <p className="text-[13px] text-neutral-500 text-center">
-              Brillo alto y pantalla activa para escaneo rápido en puerta.
-            </p>
-          </div>
-        )}
-        {/* Aquí había un cuarto botón, «Descargar el QR como imagen». Con las
-            otras tres arriba eran CUATRO acciones en la misma página para el
-            mismo objeto. El QR suelto sigue estando —es lo que se reenvía por
-            WhatsApp—, pero como un formato de «Descargar mi entrada», que es
-            donde se busca. */}
-      </div>
+          )}
 
       {/* Pasaporte gamificado */}
       {ticket.pasaporte?.activo && <PasaporteCard p={ticket.pasaporte} />}
@@ -493,8 +521,10 @@ export default function MiTicketPage() {
 
       <div className="mt-4 text-center no-print">
         <Link to={`/explorar/${ticket.evento?.slug}`} className="text-sm text-text-2 hover:text-text-1 transition-colors">
-          Ver evento
+          Ver página del evento
         </Link>
+      </div>
+        </div>
       </div>
 
       {/* Escarapela imprimible: oculta en pantalla, aparece SOLO al imprimir.

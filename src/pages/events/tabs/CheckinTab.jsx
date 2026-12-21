@@ -69,7 +69,7 @@ export default function CheckinTab({
   const puedeEntrar   = mandaTodo || permisos.includes('checkin');
   const puedeEntregar = mandaTodo || permisos.includes('entregar');
 
-  const [mode, setMode]       = useState(() => {
+  const [mode] = useState(() => {
     /* En el móvil lo normal es escanear con la cámara; se recuerda la elección. */
     try {
       const g = localStorage.getItem('gestek-modo-escaneo');
@@ -89,6 +89,10 @@ export default function CheckinTab({
   const [working, setWorking] = useState(false);
   const [last, setLast]       = useState(null); // { ok, ticket, error, sound }
   const [historial, setHistorial] = useState([]); // últimos check-ins de esta sesión
+
+  useEffect(() => {
+    try { localStorage.setItem('gestek-modo-escaneo', mode); } catch { /* modo privado */ }
+  }, [mode]);
 
   useEffect(() => () => {
     detenerNfcRef.current?.();
@@ -847,25 +851,21 @@ export default function CheckinTab({
               </div>
             </div>
           ))}
-          <div className="flex items-center gap-1 bg-surface-2 border border-border rounded-xl p-1">
-            {[['manual', 'Código'], ['camara', 'Cámara']].map(([k, l]) => (
-              <button key={k} onClick={() => { setMode(k); try { localStorage.setItem('gestek-modo-escaneo', k); } catch { /* noop */ } }}
-                className={`min-h-10 sm:min-h-0 px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${mode === k ? 'bg-surface-3 text-text-1' : 'text-text-3 hover:text-text-2'}`}>
-                {l}
+          {Boolean(evento?.page_json?.nfcActivo || evento?.modulos?.nfc) && (
+            <div className="flex items-center gap-1 bg-surface-2 border border-border rounded-xl p-1">
+              <button
+                type="button"
+                onClick={alternarLecturaNfc}
+                className={`min-h-10 sm:min-h-0 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                  nfcEscuchando
+                    ? 'bg-[#FFDB65] text-[#141417]'
+                    : 'text-text-2 hover:text-text-1 hover:bg-surface-3/60'
+                }`}
+              >
+                {nfcEscuchando ? 'NFC activo' : 'Manilla NFC'}
               </button>
-            ))}
-            <button
-              type="button"
-              onClick={alternarLecturaNfc}
-              className={`min-h-10 sm:min-h-0 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-                nfcEscuchando
-                  ? 'bg-[#FFDB65] text-[#141417]'
-                  : 'text-text-2 hover:text-text-1 hover:bg-surface-3/60'
-              }`}
-            >
-              {nfcEscuchando ? 'NFC activo' : 'Manilla NFC'}
-            </button>
-          </div>
+            </div>
+          )}
         </div>
       </div>
 
@@ -1027,16 +1027,19 @@ export default function CheckinTab({
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-5">
-        {/* Scanner / input */}
+        {/* Cámara QR y código manual juntos en la misma vista */}
         <div className="space-y-4">
-          {mode === 'camara'
-            ? <QrScanner onScan={onScanQr} overlay={last ? <TarjetaResultado result={last} compact onCanjear={confirmarCanje} /> : null} />
-            : <ManualInput onSubmit={onSubmitCodigo} disabled={working} />
-          }
+          <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 items-stretch">
+            <QrScanner
+              onScan={onScanQr}
+              overlay={last ? <TarjetaResultado result={last} compact onCanjear={confirmarCanje} /> : null}
+            />
+            <div className="flex flex-col justify-center">
+              <ManualInput onSubmit={onSubmitCodigo} disabled={working} />
+            </div>
+          </div>
 
-          {/* Resultado del último scan (solo se muestra aquí fuera de pantalla completa,
-              ya que en modo cámara el resultado aparece flotando sobre el video) */}
-          {mode !== 'camara' && last && <TarjetaResultado result={last} onCanjear={confirmarCanje} />}
+          {last && <TarjetaResultado result={last} onCanjear={confirmarCanje} />}
         </div>
 
         {/* Historial */}

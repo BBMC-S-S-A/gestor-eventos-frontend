@@ -55,17 +55,20 @@ export default function TorneoTab({ evento, soyOwner }) {
       setTorneos(arr);
       const target = [preferId, selId].find(id => id && arr.some(t => t.id === id)) || arr[0]?.id || null;
       setSelId(target);
-      if (target) await cargarDetalle(target);
+      if (target) await cargarDetalle(target, arr);
       else setDetalle(null);
     } catch (e) { toastErr(e.response?.data?.error || e.message); setTorneos([]); }
   };
 
-  const cargarDetalle = async (torneoId) => {
+  const cargarDetalle = async (torneoId, listaRef = null) => {
     setCargandoDetalle(true);
     try {
       const d = await torneosApi.getOne(evento.id, torneoId);
-      setDetalle({ torneo: d.torneo, equipos: d.equipos || [], partidos: d.partidos || [] });
-    } catch (e) { toastErr(e.response?.data?.error || e.message); }
+      const fuente = Array.isArray(listaRef) ? listaRef : (torneos || []);
+      const fallback = fuente.find((t) => String(t.id) === String(torneoId)) || null;
+      const torneoObj = d?.torneo || fallback;
+      setDetalle(torneoObj ? { torneo: torneoObj, equipos: d?.equipos || [], partidos: d?.partidos || [] } : null);
+    } catch (e) { toastErr(e.response?.data?.error || e.message); setDetalle(null); }
     finally { setCargandoDetalle(false); }
   };
 
@@ -186,7 +189,7 @@ export default function TorneoTab({ evento, soyOwner }) {
           categoriaSugerida={ramaSel}
           onCreado={(t) => { setCreando(false); refrescar(t?.id); }}
           onCancelar={torneos.length > 0 ? () => setCreando(false) : null} />
-      ) : cargandoDetalle || !detalle ? (
+      ) : cargandoDetalle || !detalle?.torneo ? (
         <GLoader message="Cargando torneo..." />
       ) : (
         <TorneoView
