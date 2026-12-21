@@ -29,6 +29,7 @@ export default function VisorRecinto3D({
   lugares = [],
   visitadas = [],
   conexiones = [],
+  temaMapa = null,
   perfilAvatar = { estiloId: 'gestbot-oro', accesorioId: 'ninguno', apodo: 'Mi GestBot' },
   destinoCaminar = null,
   onCambiarAvatar = null,
@@ -167,8 +168,9 @@ export default function VisorRecinto3D({
       const alto = contenedor.clientHeight || 500;
 
       scene = new THREE.Scene();
-      scene.background = new THREE.Color('#090E1A');
-      scene.fog = new THREE.FogExp2('#090E1A', 0.014);
+      const colorFondo = temaMapa?.fondo || '#090E1A';
+      scene.background = new THREE.Color(colorFondo);
+      scene.fog = new THREE.FogExp2(colorFondo, 0.014);
 
       camera = new THREE.PerspectiveCamera(46, ancho / alto, 0.1, 300);
       camera.position.set(posAvatarRef.current.x, 12.5, posAvatarRef.current.z + 13.5);
@@ -188,7 +190,7 @@ export default function VisorRecinto3D({
       dir.position.set(16, 28, 18);
       scene.add(dir);
 
-      construirArquitecturaRecinto3D(scene);
+      construirArquitecturaRecinto3D(scene, temaMapa);
       const { referencias } = construirParadas3D(scene, lugares, visitadasSet);
       const { referencias: personasRef } = construirAvataresAmbiente3D(scene, AVATARES_AMBIENTE_SOFA, conectadasSet);
       const avatar = construirAvatar3D(perfilAvatar);
@@ -386,7 +388,7 @@ export default function VisorRecinto3D({
       setEstado('error');
       return undefined;
     }
-  }, [lugares, visitadasSet, conectadasSet, perfilAvatar]);
+  }, [lugares, visitadasSet, conectadasSet, perfilAvatar, temaMapa]);
 
   const setDir = useCallback((dir, activo) => {
     teclasRef.current[dir] = activo;

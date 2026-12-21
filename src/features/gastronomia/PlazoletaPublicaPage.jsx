@@ -10,6 +10,7 @@ import {
   useIngresoRecinto,
   activarIngresoRecinto,
 } from '../../lib/estadoIngresoRecinto.js';
+import { permiteSimulacionDemo } from '../../lib/esEventoDemo.js';
 import GLoader from '../../components/ui/GLoader.jsx';
 import BarraEvento from '../../components/public/BarraEvento.jsx';
 import EventoNoEncontrado from '../../components/public/EventoNoEncontrado.jsx';
@@ -136,7 +137,7 @@ export default function PlazoletaPublicaPage() {
               Puedes explorar la carta y precios ahora; en cuanto ingreses al recinto podrás enviar pedidos sin fila.
             </p>
           </div>
-          {String(slug || '').includes('sofa') && (
+          {permiteSimulacionDemo(slug) && (
             <button
               type="button"
               onClick={() => activarIngresoRecinto(slug, { codigo: 'MESA-04', nombre: 'Valeria Mendoza' })}

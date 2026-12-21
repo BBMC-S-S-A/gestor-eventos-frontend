@@ -54,15 +54,20 @@ function crearEtiquetaSprite(texto, subtexto = '', colorBorde = '#FFDB65') {
   return sprite;
 }
 
-/* Construye la arquitectura detallada del recinto 3D (Corferias Gran Salón) */
-export function construirArquitecturaRecinto3D(scene) {
+/* Construye la arquitectura detallada del recinto 3D usando la temática del evento */
+export function construirArquitecturaRecinto3D(scene, temaMapa = null) {
   const grupo = new THREE.Group();
   grupo.name = 'recinto-arquitectonico';
 
-  /* Piso principal oscuro con textura sutil de losas */
+  const colorPiso = new THREE.Color(temaMapa?.piso || '#0E1525');
+  const colorPasillos = new THREE.Color(temaMapa?.pasillos || '#1B2742');
+  const colorParedes = new THREE.Color(temaMapa?.paredes || '#1F2B44');
+  const colorAcento = new THREE.Color(temaMapa?.acento || '#FFDB65');
+
+  /* Piso principal con tono temático */
   const pisoGeo = new THREE.PlaneGeometry(48, 32);
   const pisoMat = new THREE.MeshStandardMaterial({
-    color: 0x0e1525,
+    color: colorPiso,
     roughness: 0.85,
     metalness: 0.15,
   });
@@ -72,13 +77,13 @@ export function construirArquitecturaRecinto3D(scene) {
   grupo.add(piso);
 
   /* Cuadrícula arquitectónica fina */
-  const grid = new THREE.GridHelper(46, 46, 0x263552, 0x172136);
+  const grid = new THREE.GridHelper(46, 46, colorParedes, colorPiso);
   grid.position.y = 0.015;
   grupo.add(grid);
 
   /* Perímetro arquitectónico del pabellón */
-  const bordeMat = new THREE.MeshStandardMaterial({ color: 0x1f2b44, roughness: 0.6, metalness: 0.35 });
-  const trimMat = new THREE.MeshStandardMaterial({ color: 0xffdb65, emissive: 0xffdb65, emissiveIntensity: 0.35 });
+  const bordeMat = new THREE.MeshStandardMaterial({ color: colorParedes, roughness: 0.6, metalness: 0.35 });
+  const trimMat = new THREE.MeshStandardMaterial({ color: colorAcento, emissive: colorAcento, emissiveIntensity: 0.35 });
 
   const muros = [
     { w: 44, h: 1.4, d: 0.5, x: 0, z: -14.2 },
@@ -94,8 +99,8 @@ export function construirArquitecturaRecinto3D(scene) {
   });
 
   /* Corredores peatonales iluminados (alineados 1 a 1 con el plano 2D) */
-  const pasilloMat = new THREE.MeshStandardMaterial({ color: 0x1b2742, roughness: 0.7 });
-  const lineaGuiaMat = new THREE.MeshBasicMaterial({ color: 0xffdb65, transparent: true, opacity: 0.35 });
+  const pasilloMat = new THREE.MeshStandardMaterial({ color: colorPasillos, roughness: 0.7 });
+  const lineaGuiaMat = new THREE.MeshBasicMaterial({ color: colorAcento, transparent: true, opacity: 0.35 });
 
   const corredores = [
     { w: 38, d: 2.6, x: 0, z: 9.8 },   // Corredor Central Sur (y ~ 85)
@@ -131,13 +136,13 @@ export function construirArquitecturaRecinto3D(scene) {
   tarima.position.set(0, 0.55, -10.5);
   grupo.add(tarima);
 
-  /* Pantalla LED gigante dorada */
+  /* Pantalla LED gigante temática */
   const pantallaLed = new THREE.Mesh(
     new THREE.BoxGeometry(8.2, 3.2, 0.25),
     new THREE.MeshStandardMaterial({
-      color: 0xffdb65,
-      emissive: 0xffb800,
-      emissiveIntensity: 0.55,
+      color: colorAcento,
+      emissive: colorAcento,
+      emissiveIntensity: 0.5,
       roughness: 0.2,
     }),
   );

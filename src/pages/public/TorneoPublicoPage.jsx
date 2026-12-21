@@ -5,6 +5,9 @@ import { eventosApi } from '../../api/eventos.js';
 import GLoader from '../../components/ui/GLoader.jsx';
 import BarraEvento from '../../components/public/BarraEvento.jsx';
 import EventoNoEncontrado from '../../components/public/EventoNoEncontrado.jsx';
+import { esEventoDemo } from '../../lib/esEventoDemo.js';
+import { eventoPublico } from '../../lib/eventoPublicoCache.js';
+import { resolverTemaModulo } from '../../lib/temaModulosEvento.js';
 
 /* Página pública /explorar/:slug/torneo — vista de SOLO LECTURA del
    bracket/tabla del torneo de un evento, accesible a cualquiera (no
@@ -50,6 +53,7 @@ export default function TorneoPublicoPage() {
   const [torneosLista, setTorneosLista] = useState([]);
   const [selId, setSelId] = useState(null);
   const [error, setError] = useState('');
+  const [eventoInfo, setEventoInfo] = useState(null);
   const [abrirInscripcion, setAbrirInscripcion] = useState(false);
   const [formEquipo, setFormEquipo] = useState({ nombre: '', capitan: '', boleta: '' });
   const [equiposLocales, setEquiposLocales] = useState([]);
@@ -79,6 +83,11 @@ export default function TorneoPublicoPage() {
   };
 
   useEffect(() => {
+    let vivo = true;
+    eventoPublico(slug)
+      .then((ev) => { if (vivo) setEventoInfo(ev || null); })
+      // Tema del torneo usa valores por defecto si no responde el metadata del evento
+      .catch(() => {});
     const usarDemoSofa = () => {
       const primero = TORNEOS_SOFA_DEMO[0];
       setData({ ...primero, torneos: TORNEOS_SOFA_DEMO.map((x) => x.torneo) });
@@ -87,7 +96,7 @@ export default function TorneoPublicoPage() {
     };
     eventosApi.torneoPublico(slug)
       .then((d) => {
-        if (!d?.torneo && String(slug || '').includes('sofa')) {
+        if (!d?.torneo && esEventoDemo(slug)) {
           usarDemoSofa();
           return;
         }
@@ -96,18 +105,19 @@ export default function TorneoPublicoPage() {
         setSelId(d.torneo?.id || null);
       })
       .catch((e) => {
-        if (String(slug || '').includes('sofa')) {
+        if (esEventoDemo(slug)) {
           usarDemoSofa();
         } else {
           setError(e.message);
         }
       });
+    return () => { vivo = false; };
   }, [slug]);
 
   const cambiarTorneo = (torneoId) => {
     if (torneoId === selId) return;
     setSelId(torneoId);
-    const demoMatch = TORNEOS_SOFA_DEMO.find((x) => x.torneo.id === torneoId);
+    const demoMatch = esEventoDemo(slug) ? TORNEOS_SOFA_DEMO.find((x) => x.torneo.id === torneoId) : null;
     if (demoMatch) {
       setData({ ...demoMatch, torneos: TORNEOS_SOFA_DEMO.map((x) => x.torneo) });
       return;
@@ -138,6 +148,7 @@ export default function TorneoPublicoPage() {
   }
 
   const { torneo, equipos, partidos, cuando } = data;
+  const temaTorneo = resolverTemaModulo(eventoInfo, 'torneo');
   const todosLosEquipos = [...equiposLocales, ...(equipos || [])];
   const equipoPorId = new Map(todosLosEquipos.map(e => [e.id, e]));
   const nombreFormato = torneo.formato === 'eliminacion' ? 'Eliminación'
@@ -147,12 +158,17 @@ export default function TorneoPublicoPage() {
     <section className="px-4 sm:px-6 lg:px-10 py-10 max-w-[1440px] mx-auto animate-[fadeUp_0.4s_ease_both]">
       <BarraEvento actual="torneo" />
       <div className="mb-6">
-        <p className="text-xs uppercase tracking-widest text-text-3 font-semibold mb-1">Torneo</p>
+        <p className="text-xs uppercase tracking-widest font-semibold mb-1" style={{ color: temaTorneo.acento }}>
+          {temaTorneo.encabezado || 'Torneo'}
+        </p>
         <div className="flex items-center gap-2 flex-wrap">
           <h1 className="text-2xl sm:text-3xl font-bold font-display tracking-tight text-text-1">{torneo.nombre}</h1>
           {torneo.disciplina && <span className="text-[10px] uppercase tracking-wide bg-surface-3 text-text-2 px-2 py-0.5 rounded">{torneo.disciplina}</span>}
           <span className="badge badge-blue text-[10px]">{nombreFormato}</span>
         </div>
+        {temaTorneo.subtitulo && (
+          <p className="text-sm text-text-2 mt-1">{temaTorneo.subtitulo}</p>
+        )}
 
         {/* Cuándo y dónde. Esta página enseñaba el nombre, la disciplina, el
             formato y poco más — y es la que abre alguien para decidir si le
@@ -175,16 +191,20 @@ export default function TorneoPublicoPage() {
             {todosLosEquipos.length > 0 && (
               <span className="text-text-3">{todosLosEquipos.length} equipos</span>
             )}
-            <button
-              type="button"
-              onClick={() => setAbrirInscripcion(true)}
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#FFDB65] px-4 py-1.5 text-xs font-bold text-[#141417] hover:opacity-90 transition-opacity"
-            >
-              Inscribirme al torneo
-            </button>
+            {temaTorneo.permitirInscripcion && (
+              <button
+                type="button"
+                onClick={() => setAbrirInscripcion(true)}
+                style={{ backgroundColor: temaTorneo.acento, color: temaTorneo.textoBoton }}
+                className="inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-bold hover:opacity-90 transition-opacity"
+              >
+                Inscribirme al torneo
+              </button>
+            )}
             <Link
               to={`/explorar/${slug}/mapa`}
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#FFDB65]/45 bg-[#FFDB65]/12 px-3 py-1 text-xs font-bold text-[#FFDB65] hover:bg-[#FFDB65] hover:text-[#141417] transition-colors"
+              style={{ borderColor: `${temaTorneo.acento}73`, backgroundColor: `${temaTorneo.acento}1F`, color: temaTorneo.acento }}
+              className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold hover:opacity-90 transition-opacity"
             >
               Ubicar arena en mapa 3D
             </Link>

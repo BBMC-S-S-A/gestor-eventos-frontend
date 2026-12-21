@@ -47,6 +47,7 @@ import AvisoYaRegistrado from '../../components/public/AvisoYaRegistrado.jsx';
 import { sinBoletaQueMostrar } from '../../lib/confirmacionReserva.js';
 import { loQueQueda, textoDeLoQueFalta } from '../../lib/loQueFalta.js';
 import Volver from '../../components/ui/Volver.jsx';
+import { esEventoDemo } from '../../lib/esEventoDemo.js';
 
 /* Tamaño del recuadro de compra/confirmación, configurable por el organizador en
    Event Experience → Proceso de compra (`page_json.checkout.modal_ancho` /
@@ -2464,7 +2465,7 @@ function TraerMisDatos({ slug, campos, onEncontrado }) {
  * justo debajo de la boletería para que todo el evento esté unido en un solo lugar. */
 function ModulosDelEventoHub({ evento, slug }) {
   const mods = Array.isArray(evento?.page_json?.modulos) ? evento.page_json.modulos : [];
-  const esSofa = String(slug || evento?.slug || '').includes('sofa');
+  const esSofa = esEventoDemo(slug || evento?.slug);
   const tieneMapa = Boolean(evento?.page_json?.mapa || mods.includes('mapa') || esSofa);
   const tieneTorneos = Boolean(evento?.tiene_torneo || mods.includes('torneos') || esSofa);
   const tieneGastro = Boolean(mods.includes('gastronomia') || evento?.page_json?.escalaGastro || esSofa);

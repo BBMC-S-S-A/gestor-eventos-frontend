@@ -6,10 +6,13 @@
  *   - Recorrido 3D con Avatar, Paradas coleccionables y Conexiones QR
  *   - Pedidos activos en la Plazoleta Gastronómica POS
  *
- * Sincroniza entre pestañas del navegador vía evento `storage` y dentro de la
- * misma pestaña vía `CustomEvent('gestek:ingreso-recinto')`. */
+ * Sincroniza entre pestañas del navegador vía evento `storage`, dentro de la
+ * misma pestaña vía `CustomEvent('gestek:ingreso-recinto')`, y entre dos
+ * dispositivos distintos consultando el estado real de la boleta en el servidor. */
 
 import { useEffect, useState } from 'react';
+import { eventosApi } from '../api/eventos.js';
+import { codigoDeBoletaConocida } from '../components/public/BoletaConocida.jsx';
 
 const EVENTO_DOM = 'gestek:ingreso-recinto';
 const claveDe = (slug) => `gestek-ingreso-recinto-v1:${slug || 'default'}`;
@@ -54,7 +57,7 @@ export function revocarIngresoRecinto(slug) {
   } catch { /* modo privado sin almacenamiento */ }
   try {
     window.dispatchEvent(new CustomEvent(EVENTO_DOM, { detail: { slug, validado: false } }));
-  } catch { /* entorno sin window */ }
+  } catch { /* entorno sin window (tests node) */ }
 }
 
 export function useIngresoRecinto(slug) {
@@ -79,6 +82,51 @@ export function useIngresoRecinto(slug) {
       window.removeEventListener('storage', onStorage);
     };
   }, [slug]);
+
+  return estado;
+}
+
+/* Sincroniza en segundo plano entre dos celulares distintos: si el navegador
+ * conoce la boleta del visitante y todavía no se ha activado el ingreso, consulta
+ * el servidor cada 8 s hasta que puerta valide el QR (usado_puerta / usado). */
+export function useSincronizarIngresoServidor(slug) {
+  const estado = useIngresoRecinto(slug);
+
+  useEffect(() => {
+    if (!slug || estado.validado) return undefined;
+    let vivo = true;
+
+    const comprobar = () => {
+      if (!vivo) return;
+      if (typeof document !== 'undefined' && document.hidden) return;
+      const cod = codigoDeBoletaConocida(slug);
+      if (!cod) return;
+
+      eventosApi.ticketByCode(cod)
+        .then((d) => {
+          if (!vivo) return;
+          const tk = d?.ticket;
+          if (!tk) return;
+          if (tk.evento?.slug && tk.evento.slug !== slug) return;
+          const yaEntro = Boolean(tk.usado_puerta || tk.estado === 'usado' || tk.checked_in_at);
+          if (yaEntro) {
+            activarIngresoRecinto(slug, {
+              codigo: tk.codigo || cod,
+              nombre: tk.guest_nombre || '',
+            });
+          }
+        })
+        // Error de red o 404 temporal al verificar estado de ingreso en segundo plano
+        .catch(() => {});
+    };
+
+    comprobar();
+    const timer = window.setInterval(comprobar, 8000);
+    return () => {
+      vivo = false;
+      window.clearInterval(timer);
+    };
+  }, [slug, estado.validado]);
 
   return estado;
 }

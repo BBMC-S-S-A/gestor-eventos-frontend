@@ -14,6 +14,8 @@ import {
   activarIngresoRecinto,
   revocarIngresoRecinto,
 } from '../../lib/estadoIngresoRecinto.js';
+import { permiteSimulacionDemo } from '../../lib/esEventoDemo.js';
+import { resolverTemaModulo } from '../../lib/temaModulosEvento.js';
 import {
   CATEGORIAS_MAPA,
   ETIQUETA_CATEGORIA,
@@ -31,16 +33,21 @@ const VisorRecinto3D = lazy(() => import('./VisorRecinto3D.jsx'));
 
 export default function MapaDualRecinto({
   mapa = {},
+  evento = null,
   tituloEvento = '',
   modoInicial = null,
   destinoExterno = '',
   slugEvento = 'sofa-2026',
 }) {
   const claveEvento = slugEvento || tituloEvento || 'sofa-2026';
+  const temaMapa = useMemo(
+    () => resolverTemaModulo(evento || { page_json: { mapa } }, 'mapa'),
+    [evento, mapa],
+  );
 
   const lugares = useMemo(
-    () => combinarLugaresRecinto(Array.isArray(mapa?.marcadores) ? mapa.marcadores : []),
-    [mapa],
+    () => combinarLugaresRecinto(Array.isArray(mapa?.marcadores) ? mapa.marcadores : [], claveEvento),
+    [mapa, claveEvento],
   );
 
   const ingreso = useIngresoRecinto(claveEvento);
@@ -187,12 +194,12 @@ export default function MapaDualRecinto({
       <div className="flex items-center justify-between gap-3 flex-wrap">
         <div>
           <h2 className="text-[22px] sm:text-[26px] font-bold font-display tracking-tight text-text-1">
-            Mapa del recinto {tituloEvento ? `· ${tituloEvento}` : ''}
+            {temaMapa.encabezado || `Mapa del recinto${tituloEvento ? ` · ${tituloEvento}` : ''}`}
           </h2>
           <p className="text-[14.5px] text-text-2">
-            {modo === '3d'
+            {temaMapa.subtitulo || (modo === '3d'
               ? 'Recorre el lugar en 3D con tu avatar, usa flechas o GPS y desbloquea Paradas en cada stand.'
-              : 'Toca cualquier stand, local de comida, escenario o puerta para ver al instante qué hay allí.'}
+              : 'Toca cualquier stand, local de comida, escenario o puerta para ver al instante qué hay allí.')}
           </p>
         </div>
 
@@ -200,8 +207,9 @@ export default function MapaDualRecinto({
           <button
             type="button"
             onClick={() => setModo('3d')}
+            style={modo === '3d' ? { backgroundColor: temaMapa.acento, color: temaMapa.textoBoton } : undefined}
             className={`cristal-press rounded-xl px-4 py-2 text-[14px] font-bold ${
-              modo === '3d' ? 'bg-[#FFDB65] text-[#141417]' : 'text-text-2 hover:text-text-1'
+              modo === '3d' ? '' : 'text-text-2 hover:text-text-1'
             }`}
           >
             Mapa 3D · Avatar
@@ -209,8 +217,9 @@ export default function MapaDualRecinto({
           <button
             type="button"
             onClick={() => setModo('2d')}
+            style={modo === '2d' ? { backgroundColor: temaMapa.acento, color: temaMapa.textoBoton } : undefined}
             className={`cristal-press rounded-xl px-4 py-2 text-[14px] font-bold ${
-              modo === '2d' ? 'bg-[#FFDB65] text-[#141417]' : 'text-text-2 hover:text-text-1'
+              modo === '2d' ? '' : 'text-text-2 hover:text-text-1'
             }`}
           >
             Mapa 2D · Qué hay
@@ -252,7 +261,7 @@ export default function MapaDualRecinto({
             <span className="h-2 w-2 rounded-full bg-emerald-400 shrink-0" aria-hidden="true" />
             Ingreso validado {ingreso.codigo ? `(${ingreso.codigo})` : ''} · Recorrido 3D activo
           </span>
-          {String(claveEvento).includes('sofa') && (
+          {permiteSimulacionDemo(claveEvento) && (
             <button
               type="button"
               onClick={() => revocarIngresoRecinto(claveEvento)}
@@ -304,7 +313,7 @@ export default function MapaDualRecinto({
               >
                 Ver Mapa 2D informativo
               </button>
-              {String(claveEvento).includes('sofa') && (
+              {permiteSimulacionDemo(claveEvento) && (
                 <button
                   type="button"
                   onClick={() => {
@@ -324,6 +333,7 @@ export default function MapaDualRecinto({
             lugares={filtrados.length > 0 ? filtrados : lugares}
             visitadas={visitadas}
             conexiones={conexiones}
+            temaMapa={temaMapa}
             perfilAvatar={perfilAvatar}
             destinoCaminar={destinoCaminar3D}
             onCambiarAvatar={actualizarAvatar}
@@ -371,6 +381,8 @@ export default function MapaDualRecinto({
               rutaSvg1000={rutaSvg1000}
               visitadasSet={visitadasSet}
               zoom={zoom}
+              temaMapa={temaMapa}
+              imagenPlanoUrl={mapa?.imagen_url || ''}
               onSeleccionar={(lugar) => setSeleccionadoId(lugar.id)}
             />
           </div>

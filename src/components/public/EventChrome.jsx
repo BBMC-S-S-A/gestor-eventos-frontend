@@ -9,6 +9,8 @@
    no se desincronicen el orden ni el navbar.
    ────────────────────────────────────────────────────────────────── */
 
+import { esEventoDemo } from '../../lib/esEventoDemo.js';
+
 /* Resuelve el branding del evento igual en editor y público:
    el White Label del evento (page_json.branding) pisa el del organizador. */
 export function resolveBranding(evento) {
@@ -177,7 +179,7 @@ export function EventNavbar({ evento, pages, activeIdx = 0, onNav }) {
  * condición, y la usan tanto la portada como todas las sub-páginas. Cambiar el
  * conjunto es cambiar este array.
  */
-const esDemoSofa = (e) => String(e?.slug || '').includes('sofa');
+const esDemoSofa = (e) => esEventoDemo(e?.slug);
 
 export const SECCIONES_PUBLICAS = [
   { id: 'inicio',     ruta: '',           label: 'Inicio',              icono: 'estrella',   hay: () => true },

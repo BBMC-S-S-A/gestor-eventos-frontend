@@ -7,6 +7,7 @@ import { temaDe, TEMA_DEFECTO, FORMA_LOGO, FORMA_BOTON, estiloBoton } from '../.
 import { claseEnlaceSeccion, estiloEnlaceSeccion } from '../../lib/enlaceSeccion.js';
 import { useDesdeExplorador, arrastrarOrigen } from '../../lib/origenExplorador.js';
 import { useEnEventoShell } from './EventoPublicoShell.jsx';
+import { esEventoDemo } from '../../lib/esEventoDemo.js';
 
 /* GESTEK — El marco del evento: lo que hace que sus páginas se sientan una sola.
  *
@@ -86,7 +87,7 @@ export default function BarraEvento({ actual, evento: eventoProp = null }) {
   const forma = FORMA_BOTON[nav.forma_botones] || FORMA_BOTON.pildora;
 
   const mods = Array.isArray(evento?.page_json?.modulos) ? evento.page_json.modulos : [];
-  const mostrarGastro = Boolean(mods.includes('gastronomia') || evento?.page_json?.escalaGastro || String(slug || '').includes('sofa'));
+  const mostrarGastro = Boolean(mods.includes('gastronomia') || evento?.page_json?.escalaGastro || esEventoDemo(slug));
   const estaGastro = actual === 'gastronomia';
 
   return (

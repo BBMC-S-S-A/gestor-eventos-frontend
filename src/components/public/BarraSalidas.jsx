@@ -19,6 +19,7 @@ import { claseEnlaceSeccion, estiloEnlaceSeccion } from '../../lib/enlaceSeccion
 import { enlaceSeguro, enlaceExterno } from '../../lib/enlaceSeguro.js';
 import { TEMA_DEFECTO, FORMA_BOTON, FORMA_LOGO, DISTRIBUCION, estiloBarra, estiloBoton } from '../../lib/temaPagina.js';
 import { useEnEventoShell } from './EventoPublicoShell.jsx';
+import { esEventoDemo } from '../../lib/esEventoDemo.js';
 
 const GRUPOS_INTERNOS = new Set(['enlaces', 'secciones', 'compartir']);
 const ORDEN_BASE = TEMA_DEFECTO.navbar.orden;
@@ -180,7 +181,7 @@ export default function BarraEvento({
           </Link>
         );
       });
-      if (mods.includes('gastronomia') || evento?.page_json?.escalaGastro || String(slug || '').includes('sofa')) {
+      if (mods.includes('gastronomia') || evento?.page_json?.escalaGastro || esEventoDemo(slug)) {
         items.push(
           <Link key="gastronomia" to={`/explorar/${slug}/gastronomia`} {...arrastrarOrigen(desdeExplorador)}
             className={claseEnlaceSeccion(false).replace('rounded-full', forma)} style={{ ...estiloEnlaceSeccion(false), ...estiloBtn }}>

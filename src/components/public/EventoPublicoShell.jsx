@@ -11,7 +11,9 @@ import { eventoPublico } from '../../lib/eventoPublicoCache.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { resolveBranding, seccionesDe } from './EventChrome.jsx';
 import { temaDe, TEMA_DEFECTO } from '../../lib/temaPagina.js';
-import { useIngresoRecinto } from '../../lib/estadoIngresoRecinto.js';
+import { useSincronizarIngresoServidor } from '../../lib/estadoIngresoRecinto.js';
+import { esEventoDemo } from '../../lib/esEventoDemo.js';
+import { colorAcentoEvento, textoContraste } from '../../lib/temaModulosEvento.js';
 import Icono from '../ui/Iconos.jsx';
 import GLoader from '../ui/GLoader.jsx';
 
@@ -25,7 +27,7 @@ export default function EventoPublicoShell() {
   const { slug } = useParams();
   const [params] = useSearchParams();
   const { token } = useAuth();
-  const ingreso = useIngresoRecinto(slug);
+  const ingreso = useSincronizarIngresoServidor(slug);
   const [evento, setEvento] = useState(null);
   const [copiado, setCopiado] = useState(false);
   const [menuAbierto, setMenuAbierto] = useState(false);
@@ -61,7 +63,9 @@ export default function EventoPublicoShell() {
   const { logoUrl } = evento ? resolveBranding(evento) : { logoUrl: '' };
   const logoSrc = tema.logo?.imagen_url || logoUrl;
   const mods = Array.isArray(evento?.page_json?.modulos) ? evento.page_json.modulos : [];
-  const esSofa = String(slug || '').includes('sofa');
+  const esSofa = esEventoDemo(slug);
+  const acento = colorAcentoEvento(evento);
+  const textoAcento = textoContraste(acento);
 
   const navLegado = {
     secciones: Object.fromEntries(
@@ -150,9 +154,10 @@ export default function EventoPublicoShell() {
                       key={tab.id}
                       to={tab.to}
                       end={tab.end}
+                      style={({ isActive }) => (isActive ? { backgroundColor: acento, borderColor: acento, color: textoAcento } : undefined)}
                       className={({ isActive }) => `inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[13.5px] whitespace-nowrap flex-shrink-0 transition-all border ${
                         isActive
-                          ? 'bg-[#FFDB65] text-[#141417] border-[#FFDB65] font-bold shadow-sm'
+                          ? 'font-bold shadow-sm'
                           : 'border-transparent text-text-2 hover:text-text-1 hover:bg-surface-2 font-medium'
                       }`}
                     >
@@ -175,7 +180,8 @@ export default function EventoPublicoShell() {
                 {token && !isStandalone && (
                   <Link
                     to="/inicio"
-                    className="hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[#FFDB65]/40 bg-[#FFDB65]/12 text-[12.5px] font-bold text-[#FFDB65] hover:bg-[#FFDB65]/20 transition-colors"
+                    style={{ borderColor: `${acento}66`, backgroundColor: `${acento}1F`, color: acento }}
+                    className="hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-[12.5px] font-bold hover:opacity-90 transition-opacity"
                   >
                     Mi panel
                   </Link>
@@ -228,10 +234,11 @@ export default function EventoPublicoShell() {
                     to={tab.to}
                     end={tab.end}
                     onClick={() => setMenuAbierto(false)}
+                    style={({ isActive }) => (isActive ? { backgroundColor: acento, borderColor: acento, color: textoAcento } : undefined)}
                     className={({ isActive }) => `flex items-center gap-3 px-4 py-3 rounded-2xl text-[15px] transition-all border ${
                       isActive
-                        ? 'bg-[#FFDB65] text-[#141417] border-[#FFDB65] font-bold shadow-sm'
-                        : 'border-border-2 bg-surface/70 text-text-1 hover:border-[#FFDB65]/50 font-medium'
+                        ? 'font-bold shadow-sm'
+                        : 'border-border-2 bg-surface/70 text-text-1 hover:border-border font-medium'
                     }`}
                   >
                     <IconoTab nombre={tab.icono} className="w-4 h-4 shrink-0" />

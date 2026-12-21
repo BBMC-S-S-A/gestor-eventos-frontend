@@ -19,6 +19,7 @@ import PerfilQrSinLoginCard from '../../components/public/PerfilQrSinLoginCard.j
 import { mensajePublico } from '../../lib/mensajeDeError.js';
 import { textoVence, textoQueda } from '../../lib/vigenciaDuracion.js';
 import { activarIngresoRecinto, useIngresoRecinto } from '../../lib/estadoIngresoRecinto.js';
+import { guardarBoleta } from '../../components/public/BoletaConocida.jsx';
 
 /* Página pública /mi-ticket/:codigo
    Cualquiera con el código puede ver su QR. */
@@ -52,6 +53,9 @@ export default function MiTicketPage() {
       .then((d) => {
         setTicket(d.ticket);
         const tk = d?.ticket;
+        if (tk?.evento?.slug && tk?.codigo) {
+          guardarBoleta(tk.evento.slug, tk.codigo);
+        }
         const yaEntro = Boolean(tk?.usado_puerta || tk?.estado === 'usado' || tk?.checked_in_at);
         if (yaEntro && tk?.evento?.slug) {
           activarIngresoRecinto(tk.evento.slug, {

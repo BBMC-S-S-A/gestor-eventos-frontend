@@ -13,6 +13,7 @@ import BarraEvento from '../../components/public/BarraEvento.jsx';
 import EventoNoEncontrado from '../../components/public/EventoNoEncontrado.jsx';
 import { useTemaEvento } from '../../components/public/useTemaEvento.js';
 import { ESTILO_TARJETA, ESTILO_CONTENEDOR, estiloEspacio } from '../../lib/temaPagina.js';
+import { esEventoDemo } from '../../lib/esEventoDemo.js';
 
 /* Página pública /explorar/:slug/agenda — "Espacio del evento": el calendario
    público de todo lo que pasa dentro (charlas, stands, competencias, shows…),
@@ -162,16 +163,16 @@ export default function AgendaPublicaPage() {
   useEffect(() => {
     eventosApi.agendaPublica(slug)
       .then(d => {
-        setEvento({ id: d.evento_id || 'ev-sofa-demo', timezone: d.evento?.timezone || 'America/Bogota' });
+        setEvento({ id: d.evento_id || (esEventoDemo(slug) ? 'ev-sofa-demo' : null), timezone: d.evento?.timezone || 'America/Bogota' });
         const abierta = d.inscripcion_lista !== false;
         const lista = Array.isArray(d.sessions) && d.sessions.length > 0
           ? d.sessions
-          : (String(slug || '').includes('sofa') ? AGENDA_SOFA_DEMO : []);
+          : (esEventoDemo(slug) ? AGENDA_SOFA_DEMO : []);
         setSessions(lista.map(x => ({ ...x, inscripcion_abierta: abierta })));
         setPreguntas(d.preguntas || {});
       })
       .catch(e => {
-        if (String(slug || '').includes('sofa')) {
+        if (esEventoDemo(slug)) {
           setEvento({ id: 'ev-sofa-demo', timezone: 'America/Bogota' });
           setSessions(AGENDA_SOFA_DEMO);
         } else {

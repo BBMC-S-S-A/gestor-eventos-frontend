@@ -10,6 +10,7 @@ import GLoader from '../../../components/ui/GLoader.jsx';
 import { numeroDeStand } from '../../../lib/expositoresUi.js';
 import ParrillaRueda from './ParrillaRueda.jsx';
 import ImportarRueda from './ImportarRueda.jsx';
+import SelectorTematicaModulo from '../../../components/evento/SelectorTematicaModulo.jsx';
 
 /* Tab Rueda de Negocios.
  *
@@ -106,6 +107,8 @@ export default function NetworkingTab({ evento, soyOwner, puedeGestionar }) {
           </button>
         </div>
       </div>
+
+      {soyOwner && <SelectorTematicaModulo evento={evento} modulo="rueda" />}
 
       {sub === 'parrilla' && gestiona && <ParrillaRueda evento={evento} soyOwner={gestiona} />}
       {sub === 'informe'  && gestiona && <InformeRueda evento={evento} />}

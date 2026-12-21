@@ -10,6 +10,7 @@ import GLoader from '../../components/ui/GLoader.jsx';
 import BarraEvento from '../../components/public/BarraEvento.jsx';
 import EventoNoEncontrado from '../../components/public/EventoNoEncontrado.jsx';
 import MapaDualRecinto from '../../features/mapa/MapaDualRecinto.jsx';
+import { esEventoDemo } from '../../lib/esEventoDemo.js';
 
 export default function MapaPublicoPage() {
   const { slug } = useParams();
@@ -63,7 +64,7 @@ export default function MapaPublicoPage() {
 
   const mapa = evento.page_json?.mapa || {};
   const tieneMapa = Boolean(
-    String(slug || '').includes('sofa')
+    esEventoDemo(slug)
     || mapa.imagen_url
     || mapa.modelo_3d_url
     || (mapa.marcadores && mapa.marcadores.length > 0),
@@ -159,7 +160,7 @@ export default function MapaPublicoPage() {
 
       <div id="mapa-interactivo-recinto">
         {tieneMapa
-          ? <MapaDualRecinto mapa={mapa} tituloEvento={evento.titulo} destinoExterno={zonaSeleccionada} slugEvento={slug} />
+          ? <MapaDualRecinto mapa={mapa} evento={evento} tituloEvento={evento.titulo} destinoExterno={zonaSeleccionada} slugEvento={slug} />
           : (
             <div className="rounded-3xl border border-border bg-surface/40 px-6 py-16 text-center">
               <p className="text-sm text-text-3">Este evento todavía no publicó su mapa.</p>

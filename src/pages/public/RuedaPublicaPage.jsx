@@ -5,6 +5,9 @@ import GLoader from '../../components/ui/GLoader.jsx';
 import Volver from '../../components/ui/Volver.jsx';
 import BarraEvento from '../../components/public/BarraEvento.jsx';
 import { mensajePublico } from '../../lib/mensajeDeError.js';
+import { esEventoDemo } from '../../lib/esEventoDemo.js';
+import { eventoPublico } from '../../lib/eventoPublicoCache.js';
+import { resolverTemaModulo } from '../../lib/temaModulosEvento.js';
 
 const RUEDA_SOFA_DEMO = {
   evento: { titulo: 'SOFA 2026 · Industrias Creativas y Cultura Geek' },
@@ -96,6 +99,7 @@ export default function RuedaPublicaPage() {
   const [datos, setDatos] = useState(null);
   const [error, setError] = useState(null);
   const [intento, setIntento] = useState(0);
+  const [eventoInfo, setEventoInfo] = useState(null);
   const [solicitando, setSolicitando] = useState(null); // { mesa, horario, horaTexto }
   const [formCita, setFormCita] = useState({ nombre: '', empresa: '', boleta: '', nota: '' });
   const [misCitas, setMisCitas] = useState(() => {
@@ -129,22 +133,22 @@ export default function RuedaPublicaPage() {
   useEffect(() => {
     let vivo = true;
     setError(null);
+    eventoPublico(slug)
+      .then((ev) => { if (vivo) setEventoInfo(ev || null); })
+      // Si el metadata del evento no responde se usan valores visuales por defecto
+      .catch(() => {});
     client.get(`/eventos/publicos/slug/${slug}/rueda`)
       .then((r) => {
         if (!vivo) return;
-        if ((!r.data?.rueda || r.data.rueda.length === 0) && String(slug || '').includes('sofa')) {
+        if ((!r.data?.rueda || r.data.rueda.length === 0) && esEventoDemo(slug)) {
           setDatos(RUEDA_SOFA_DEMO);
           return;
         }
         setDatos(r.data);
       })
-      /* El texto del servidor NO se pinta tal cual.
-         Esta página está hecha para quien no tiene cuenta, y a esa persona le
-         estaba diciendo «Token requerido.» — la conversación entre dos
-         máquinas, delante de quien vino a mirar si le interesa el evento. */
       .catch((e) => {
         if (!vivo) return;
-        if (String(slug || '').includes('sofa')) {
+        if (esEventoDemo(slug)) {
           setDatos(RUEDA_SOFA_DEMO);
           return;
         }
@@ -168,19 +172,22 @@ export default function RuedaPublicaPage() {
   );
   if (!datos) return <GLoader message="Cargando la rueda…" />;
 
+  const temaRueda = resolverTemaModulo(eventoInfo, 'rueda');
+
   return (
     <section className="px-4 sm:px-6 lg:px-10 py-8 sm:py-10 max-w-[1440px] mx-auto space-y-6">
       <BarraEvento actual="rueda" />
       <div className="flex items-end justify-between gap-3 flex-wrap">
         <div>
           <h1 className="text-2xl sm:text-3xl font-bold font-display text-text-1 tracking-tight">
-            Rueda de negocios
+            {temaRueda.encabezado || 'Rueda de negocios'}
           </h1>
-          <p className="text-sm text-text-2 mt-1">{datos.evento?.titulo}</p>
+          <p className="text-sm text-text-2 mt-1">{temaRueda.subtitulo || datos.evento?.titulo}</p>
         </div>
         <Link
           to={`/explorar/${slug}/mapa`}
-          className="inline-flex items-center gap-1.5 rounded-full border border-[#FFDB65]/45 bg-[#FFDB65]/12 px-3.5 py-1.5 text-xs font-bold text-[#FFDB65] hover:bg-[#FFDB65] hover:text-[#141417] transition-colors"
+          style={{ borderColor: `${temaRueda.acento}73`, backgroundColor: `${temaRueda.acento}1F`, color: temaRueda.acento }}
+          className="inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-bold hover:opacity-90 transition-opacity"
         >
           Ubicar Lounge B2B en mapa 3D
         </Link>
@@ -235,7 +242,9 @@ export default function RuedaPublicaPage() {
                 key={m.id}
                 m={m}
                 misCitas={misCitas}
-                onElegirHora={(horario, horaTexto) => setSolicitando({ mesa: m, horario, horaTexto })}
+                onElegirHora={(horario, horaTexto) => {
+                  if (temaRueda.permitirCitas) setSolicitando({ mesa: m, horario, horaTexto });
+                }}
               />
             ))}
           </div>

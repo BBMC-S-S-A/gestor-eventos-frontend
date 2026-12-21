@@ -12,14 +12,31 @@ export default function PlanoInteractivo2D({
   rutaSvg1000 = '',
   visitadasSet = new Set(),
   zoom = 1,
+  temaMapa = null,
+  imagenPlanoUrl = '',
   onSeleccionar = null,
 }) {
+  const fondo = temaMapa?.fondo || '#0A0F1A';
+  const piso = temaMapa?.piso || '#0F1728';
+  const pasillos = temaMapa?.pasillos || '#1B2742';
+  const paredes = temaMapa?.paredes || '#2D3C5C';
+  const acento = temaMapa?.acento || '#FFDB65';
+  const textoAcento = temaMapa?.textoBoton || '#141417';
+  const usarImagenPropia = Boolean(imagenPlanoUrl && !String(imagenPlanoUrl).startsWith('data:image/svg'));
+
   return (
-    <div className="relative overflow-auto rounded-2xl border border-[#24304A] bg-[#0B101B]">
+    <div className="relative overflow-auto rounded-2xl border" style={{ borderColor: paredes, backgroundColor: fondo }}>
       <div
         className="relative mx-auto aspect-[16/10] transition-all"
         style={{ width: `${zoom * 100}%`, minWidth: '100%' }}
       >
+        {usarImagenPropia ? (
+          <img
+            src={imagenPlanoUrl}
+            alt="Plano del recinto"
+            className="block w-full h-full object-cover select-none"
+          />
+        ) : (
         <svg
           viewBox="0 0 1000 625"
           className="block w-full h-full select-none"
@@ -27,27 +44,27 @@ export default function PlanoInteractivo2D({
         >
           <defs>
             <pattern id="gk-sofa-grid" width="28" height="28" patternUnits="userSpaceOnUse">
-              <path d="M 28 0 L 0 0 0 28" fill="none" stroke="#1E293B" strokeWidth="1" opacity="0.5" />
+              <path d="M 28 0 L 0 0 0 28" fill="none" stroke={paredes} strokeWidth="1" opacity="0.4" />
             </pattern>
             <radialGradient id="gk-sofa-glow" cx="50%" cy="22%" r="46%">
-              <stop offset="0%" stopColor="#FFDB65" stopOpacity="0.2" />
-              <stop offset="100%" stopColor="#FFDB65" stopOpacity="0" />
+              <stop offset="0%" stopColor={acento} stopOpacity="0.2" />
+              <stop offset="100%" stopColor={acento} stopOpacity="0" />
             </radialGradient>
           </defs>
 
           {/* Base arquitectónica nocturna */}
-          <rect width="1000" height="625" fill="#0A0F1A" />
+          <rect width="1000" height="625" fill={fondo} />
           <rect width="1000" height="625" fill="url(#gk-sofa-grid)" />
           <rect width="1000" height="625" fill="url(#gk-sofa-glow)" />
 
-          {/* Perímetro del Gran Salón Corferias */}
-          <rect x="28" y="24" width="944" height="576" rx="28" fill="#0F1728" stroke="#2D3C5C" strokeWidth="2.5" />
+          {/* Perímetro del recinto */}
+          <rect x="28" y="24" width="944" height="576" rx="28" fill={piso} stroke={paredes} strokeWidth="2.5" />
 
           {/* Red de corredores peatonales iluminados */}
           <path
             d="M 105 535 L 895 535 M 500 220 L 500 535 M 200 130 L 200 535 M 800 130 L 800 535 M 200 350 L 800 350"
             fill="none"
-            stroke="#1B2742"
+            stroke={pasillos}
             strokeWidth="34"
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -55,18 +72,18 @@ export default function PlanoInteractivo2D({
           <path
             d="M 105 535 L 895 535 M 500 220 L 500 535 M 200 130 L 200 535 M 800 130 L 800 535 M 200 350 L 800 350"
             fill="none"
-            stroke="#3B4D73"
+            stroke={paredes}
             strokeWidth="1.5"
             strokeDasharray="8 8"
             strokeLinecap="round"
           />
 
-          {/* ZONA 1: Escenario Principal SOFA y Arena Torneos (Norte Centro) */}
+          {/* ZONA 1: Escenario Principal y Arena Torneos (Norte Centro) */}
           <g>
-            <rect x="342" y="48" width="316" height="252" rx="22" fill="#171E32" stroke="#FFDB65" strokeWidth="2" strokeOpacity="0.65" />
-            <rect x="392" y="64" width="216" height="42" rx="10" fill="#FFDB65" fillOpacity="0.18" stroke="#FFDB65" strokeWidth="1.5" />
-            <text x="500" y="90" textAnchor="middle" fill="#FFDB65" fontSize="13" fontWeight="700" letterSpacing="1.5">
-              ESCENARIO PRINCIPAL SOFA
+            <rect x="342" y="48" width="316" height="252" rx="22" fill="#171E32" fillOpacity="0.65" stroke={acento} strokeWidth="2" strokeOpacity="0.65" />
+            <rect x="392" y="64" width="216" height="42" rx="10" fill={acento} fillOpacity="0.18" stroke={acento} strokeWidth="1.5" />
+            <text x="500" y="90" textAnchor="middle" fill={acento} fontSize="13" fontWeight="700" letterSpacing="1.5">
+              ESCENARIO PRINCIPAL
             </text>
             <path d="M 382 138 Q 500 170 618 138" fill="none" stroke="#64748B" strokeWidth="2" strokeDasharray="5 5" />
             <path d="M 370 164 Q 500 198 630 164" fill="none" stroke="#475569" strokeWidth="2" strokeDasharray="5 5" />
@@ -128,7 +145,7 @@ export default function PlanoInteractivo2D({
               <polyline
                 points={rutaSvg1000}
                 fill="none"
-                stroke="#FFDB65"
+                stroke={acento}
                 strokeWidth="16"
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -137,7 +154,7 @@ export default function PlanoInteractivo2D({
               <polyline
                 points={rutaSvg1000}
                 fill="none"
-                stroke="#FFDB65"
+                stroke={acento}
                 strokeWidth="5.5"
                 strokeDasharray="12 9"
                 strokeLinecap="round"
@@ -146,6 +163,15 @@ export default function PlanoInteractivo2D({
             </g>
           )}
         </svg>
+        )}
+
+        {/* Capa de ruta sobre plano subido por el organizador */}
+        {usarImagenPropia && rutaSvg1000 && (
+          <svg viewBox="0 0 1000 625" className="pointer-events-none absolute inset-0 w-full h-full">
+            <polyline points={rutaSvg1000} fill="none" stroke={acento} strokeWidth="16" strokeLinecap="round" strokeLinejoin="round" opacity="0.25" />
+            <polyline points={rutaSvg1000} fill="none" stroke={acento} strokeWidth="5.5" strokeDasharray="12 9" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        )}
 
         {/* Pines compactos y limpios (nunca se superponen entre sí; el detalle completo abre a la derecha) */}
         {lugares.map((lugar) => {
@@ -157,15 +183,19 @@ export default function PlanoInteractivo2D({
               key={lugar.id}
               type="button"
               onClick={() => onSeleccionar?.(lugar)}
-              style={{ left: `${lugar.x}%`, top: `${lugar.y}%` }}
+              style={{
+                left: `${lugar.x}%`,
+                top: `${lugar.y}%`,
+                ...(activo ? { backgroundColor: acento, color: textoAcento, borderColor: fondo } : {}),
+              }}
               className={`group -translate-x-1/2 -translate-y-1/2 absolute flex items-center gap-1.5 whitespace-nowrap rounded-full border-2 px-2.5 py-1 text-[11.5px] font-bold shadow-[0_6px_18px_rgba(0,0,0,0.65)] transition-all cursor-pointer ${
                 activo
-                  ? 'z-30 scale-115 border-[#141417] bg-[#FFDB65] text-[#141417] ring-4 ring-[#FFDB65]/30'
+                  ? 'z-30 scale-115 ring-4 ring-white/20'
                   : visitada
                     ? 'z-20 border-emerald-400 bg-[#0B221B] text-emerald-300 hover:scale-110 hover:z-30'
                     : esOrigen
                       ? 'z-20 border-white bg-[#14644E] text-white hover:scale-110 hover:z-30'
-                      : 'z-10 border-[#384664] bg-[#111827]/95 text-white hover:border-[#FFDB65] hover:scale-110 hover:z-30'
+                      : 'z-10 border-[#384664] bg-[#111827]/95 text-white hover:scale-110 hover:z-30'
               }`}
               title={`${lugar.nombre} (${ETIQUETA_CATEGORIA[lugar.tipo] || 'Punto'})`}
             >

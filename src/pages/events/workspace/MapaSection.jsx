@@ -8,6 +8,7 @@ import { useToast } from '../../../context/ToastContext.jsx';
 import ImagePicker from '../../../components/ui/ImagePicker.jsx';
 import GLoader from '../../../components/ui/GLoader.jsx';
 import MarcadorMapa from '../../../components/mapa/MarcadorMapa.jsx';
+import SelectorTematicaModulo from '../../../components/evento/SelectorTematicaModulo.jsx';
 import { useSondeo } from '../../../hooks/useSondeo.js';
 
 /* Mapa del evento — plano del recinto con las UBICACIONES de todo.
@@ -84,6 +85,7 @@ export default function MapaSection({ evento }) {
      pantalla: un número viejo sin avisar es peor que no tenerlo. */
   const [aforoFresco, setAforoFresco] = useState(true);
   const [mostrarAforo, setMostrarAforo] = useState(Boolean(evento.page_json?.mapa?.mostrar_aforo));
+  const [temaMapaLocal, setTemaMapaLocal] = useState(() => evento.page_json?.mapa?.tema || null);
   const mapRef = useRef(null);
   const drag = useRef(null);
 
@@ -205,6 +207,7 @@ export default function MapaSection({ evento }) {
           camaras_sillas: camarasSillas,
           marcadores: limpios,
           mostrar_aforo: mostrarAforo,
+          ...(temaMapaLocal ? { tema: temaMapaLocal } : {}),
         },
       };
       await eventosApi.update(evento.id, { page_json: parche });
@@ -238,6 +241,12 @@ export default function MapaSection({ evento }) {
           </p>
         </div>
       )}
+
+      <SelectorTematicaModulo
+        evento={evento}
+        modulo="mapa"
+        onGuardado={(parche) => setTemaMapaLocal(parche?.mapa?.tema || null)}
+      />
 
       <div className="card">
         <div className="card-body space-y-4">

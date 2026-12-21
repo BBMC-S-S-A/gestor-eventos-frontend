@@ -8,6 +8,8 @@
  *         wz = (y - 50) * 0.28  (rango -14 a +14)
  */
 
+import { esEventoDemo } from '../../lib/esEventoDemo.js';
+
 export const ESCALA_X_3D = 0.44;
 export const ESCALA_Z_3D = 0.28;
 
@@ -443,13 +445,16 @@ export function guardarConexionesEvento(claveEvento = 'demo', lista = []) {
 }
 
 /* Fusiona marcadores personalizados del evento con el catálogo detallado del recinto */
-export function combinarLugaresRecinto(marcadores = []) {
+export function combinarLugaresRecinto(marcadores = [], slug = '') {
+  const esDemo = esEventoDemo(slug);
   if (!Array.isArray(marcadores) || marcadores.length === 0) {
-    return LUGARES_RECINTO_DEMO.map((l) => ({ ...l, key: l.id, color: COLOR_CATEGORIA[l.tipo] || '#FFDB65' }));
+    return esDemo
+      ? LUGARES_RECINTO_DEMO.map((l) => ({ ...l, key: l.id, color: COLOR_CATEGORIA[l.tipo] || '#FFDB65' }))
+      : [];
   }
 
-  /* Si el evento trae los pocos marcadores básicos del demo (<= 6), los enriquecemos con el recinto completo */
-  const esDemoBasico = marcadores.length <= 6 && marcadores.some((m) => (
+  /* Si es el evento demo con los pocos marcadores básicos (<= 6), lo enriquecemos con el recinto completo */
+  const esDemoBasico = esDemo && marcadores.length <= 6 && marcadores.some((m) => (
     String(m.nombre || '').toLowerCase().includes('studio pixel')
     || String(m.nombre || '').toLowerCase().includes('puerta norte')
     || String(m.nombre || '').toLowerCase().includes('ramen distrito')

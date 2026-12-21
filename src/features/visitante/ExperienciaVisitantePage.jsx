@@ -92,9 +92,9 @@ export default function ExperienciaVisitantePage() {
   };
 
   const standsMapa = useMemo(() => {
-    const todos = combinarLugaresRecinto(evento?.page_json?.mapa?.marcadores || []);
+    const todos = combinarLugaresRecinto(evento?.page_json?.mapa?.marcadores || [], slug);
     return todos.filter((x) => x.esParada);
-  }, [evento]);
+  }, [evento, slug]);
 
   if (evento === undefined) {
     return <div className="min-h-screen bg-bg flex items-center justify-center"><GLoader message="Preparando tu experiencia…" /></div>;
@@ -307,7 +307,7 @@ export default function ExperienciaVisitantePage() {
         )}
 
         {vista === 'mapa' && (
-          <MapaDualRecinto mapa={mapa} tituloEvento={evento.titulo} destinoExterno={destinoMapa} slugEvento={slug} />
+          <MapaDualRecinto mapa={mapa} evento={evento} tituloEvento={evento.titulo} destinoExterno={destinoMapa} slugEvento={slug} />
         )}
 
         {vista === 'pase' && (

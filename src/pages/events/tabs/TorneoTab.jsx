@@ -12,6 +12,7 @@ import BracketView from './torneo/TorneoBracket.jsx';
 import LigaView from './torneo/TorneoLiga.jsx';
 import GruposView from './torneo/TorneoGrupos.jsx';
 import TorneoJurado from './torneo/TorneoJurado.jsx';
+import SelectorTematicaModulo from '../../../components/evento/SelectorTematicaModulo.jsx';
 
 /* Tab Torneo — VARIOS torneos por evento (Smash, Tekken, boxeo, fútbol…),
    cada uno con su disciplina. Disponible para cualquier evento (ya no solo
@@ -81,7 +82,12 @@ export default function TorneoTab({ evento, soyOwner }) {
   /* Sin torneos: owner ve el creador directo; visitante, un vacío. */
   if (torneos.length === 0 && !creando) {
     return soyOwner
-      ? <CrearTorneo eventoId={evento.id} categorias={categorias} onCreado={(t) => refrescar(t?.id)} onCancelar={null} />
+      ? (
+        <div className="space-y-5">
+          <SelectorTematicaModulo evento={evento} modulo="torneo" />
+          <CrearTorneo eventoId={evento.id} categorias={categorias} onCreado={(t) => refrescar(t?.id)} onCancelar={null} />
+        </div>
+      )
       : (
         <div className="rounded-3xl border border-border bg-surface/40 px-6 py-16 text-center">
           <p className="text-sm text-text-3">El organizador todavía no configuró torneos en este evento.</p>
@@ -100,6 +106,7 @@ export default function TorneoTab({ evento, soyOwner }) {
 
   return (
     <div className="space-y-5">
+      {soyOwner && <SelectorTematicaModulo evento={evento} modulo="torneo" />}
       {/* #48 · Navegación por categorías. Sólo aparece si hay árbol: con dos
           torneos sueltos, una fila de filtros vacía es ruido. */}
       {(categorias.length > 0 || soyOwner) && (
