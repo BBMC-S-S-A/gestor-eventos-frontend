@@ -43,6 +43,7 @@ export default function MiTicketPage() {
   const [error, setError] = useState(null);
   const [intento, setIntento] = useState(0);
   const [formularioListo, setFormularioListo] = useState(false);
+  const [modoPuerta, setModoPuerta] = useState(false);
 
   const cargar = () => {
     eventosApi.ticketByCode(codigo)
@@ -56,6 +57,20 @@ export default function MiTicketPage() {
   };
 
   useEffect(() => { setLoading(true); setError(null); cargar(); /* eslint-disable-next-line */ }, [codigo, intento]);
+
+  /* Mantiene activa la pantalla mientras enseñas el QR en la fila de ingreso */
+  useEffect(() => {
+    if (!modoPuerta || typeof navigator === 'undefined' || !navigator.wakeLock) return undefined;
+    let lock = null;
+    navigator.wakeLock.request('screen')
+      .then((l) => { lock = l; })
+      // Wake Lock puede estar restringido por el navegador o ahorro de batería
+      .catch(() => {});
+    return () => {
+      // Liberar Wake Lock al cerrar puede fallar si ya fue liberado por el sistema
+      lock?.release?.().catch(() => {});
+    };
+  }, [modoPuerta]);
 
   if (loading) return (
     <section className="px-5 py-20 max-w-md mx-auto"><GLoader message="Buscando tu entrada..." /></section>
@@ -281,14 +296,70 @@ export default function MiTicketPage() {
           mostrarComparador={false}
           altura3D={320}
         />
-        {ticket.evento?.slug && (
-          <div className="mt-3 flex justify-center gap-2 flex-wrap">
-            <Link to={`/e/${ticket.evento.slug}`} className="cristal-press rounded-2xl bg-[#FFDB65] text-[#141417] px-4 py-2 text-[13px] font-bold">
-              Abrir App del evento
-            </Link>
-            <Link to={`/explorar/${ticket.evento.slug}/mapa`} className="cristal-press rounded-2xl border border-border-1 bg-surface px-4 py-2 text-[13px] font-semibold text-text-1">
-              Mapa 2D / 3D
-            </Link>
+        <div className="mt-3 flex justify-center gap-2 flex-wrap">
+          {!sinPagar && (
+            <button
+              type="button"
+              onClick={() => setModoPuerta(true)}
+              className="cristal-press rounded-2xl bg-[#141417] text-white dark:bg-white dark:text-[#141417] px-4 py-2 text-[13px] font-bold"
+            >
+              Modo puerta (Brillo)
+            </button>
+          )}
+          {ticket.evento?.slug && (
+            <>
+              <Link to={`/e/${ticket.evento.slug}`} className="cristal-press rounded-2xl bg-[#FFDB65] text-[#141417] px-4 py-2 text-[13px] font-bold">
+                Abrir App del evento
+              </Link>
+              <Link to={`/explorar/${ticket.evento.slug}/mapa`} className="cristal-press rounded-2xl border border-border-1 bg-surface px-4 py-2 text-[13px] font-semibold text-text-1">
+                Mapa 2D y 3D
+              </Link>
+            </>
+          )}
+        </div>
+
+        {modoPuerta && (
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="QR en modo puerta"
+            className="fixed inset-0 z-[9998] bg-white text-[#141417] flex flex-col items-center justify-between p-6 sm:p-10 animate-[fadeIn_0.2s_ease_both]"
+          >
+            <div className="w-full max-w-md flex items-center justify-between gap-3">
+              <span className="inline-flex items-center gap-2 rounded-full bg-emerald-100 text-emerald-900 px-3.5 py-1.5 text-[13px] font-bold">
+                <span className="h-2.5 w-2.5 rounded-full bg-emerald-500 animate-pulse" />
+                Listo para escanear
+              </span>
+              <button
+                type="button"
+                onClick={() => setModoPuerta(false)}
+                className="rounded-full border border-black/15 px-4 py-2 text-[14px] font-bold text-[#141417] hover:bg-black/5"
+              >
+                Cerrar
+              </button>
+            </div>
+            <div className="w-full max-w-md flex flex-col items-center text-center space-y-5 my-auto">
+              <div>
+                <p className="text-[12.5px] font-bold uppercase tracking-wider text-neutral-500">
+                  {ticket.tipo?.nombre || 'Pase de ingreso'}
+                </p>
+                <h2 className="text-[24px] sm:text-[28px] font-bold font-display text-[#141417] leading-tight mt-1">
+                  {ticket.evento?.titulo}
+                </h2>
+              </div>
+              <div className="rounded-3xl border-4 border-[#141417] bg-white p-5 shadow-xl">
+                <QRCodeSVG value={qrValue} size={260} level="M" includeMargin={false} />
+              </div>
+              <div className="space-y-1">
+                <p className="font-mono text-[26px] font-bold tracking-[0.18em] text-[#141417]">{ticket.codigo}</p>
+                {ticket.guest_nombre && (
+                  <p className="text-[16px] font-semibold text-neutral-700">{ticket.guest_nombre}</p>
+                )}
+              </div>
+            </div>
+            <p className="text-[13px] text-neutral-500 text-center">
+              Brillo alto y pantalla activa para escaneo rápido en puerta.
+            </p>
           </div>
         )}
         {/* Aquí había un cuarto botón, «Descargar el QR como imagen». Con las

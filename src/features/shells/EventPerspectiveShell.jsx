@@ -122,14 +122,14 @@ export default function EventPerspectiveShell({ perspectiva = 'puerta' }) {
       <div className="min-h-screen bg-bg text-text-1 flex flex-col">
         {/* Encabezado Cristal A con selector de perspectiva */}
         <header className="cristal-glass sticky top-0 z-30 border-b border-border-1 px-4 py-3">
-          <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 flex-wrap">
+          <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-3 flex-wrap">
             <div className="min-w-0">
-              <div className="flex items-center gap-2 text-[12px] text-text-2">
-                <Link to={`/eventos/${evento.id}`} className="hover:text-text-1">Panel</Link>
-                <span>/</span>
-                <span className="truncate font-medium">{evento.titulo}</span>
+              <div className="flex items-center gap-2 text-[13px] text-text-2">
+                <Link to={`/eventos/${evento.id}`} className="hover:text-text-1 font-medium">Panel</Link>
+                <span className="w-1 h-1 rounded-full bg-text-3" aria-hidden="true" />
+                <span className="truncate font-semibold text-text-1">{evento.titulo}</span>
               </div>
-              <h1 className="text-lg sm:text-xl font-bold tracking-tight">{def.label}</h1>
+              <h1 className="text-[20px] sm:text-[24px] font-bold tracking-tight">{def.label}</h1>
             </div>
 
             <div className="flex items-center gap-2">
@@ -144,7 +144,7 @@ export default function EventPerspectiveShell({ perspectiva = 'puerta' }) {
           </div>
 
           {/* Navegación rápida en escritorio (en móvil vive en la barra inferior) */}
-          <div className="mx-auto mt-2.5 hidden md:flex max-w-6xl gap-1.5">
+          <div className="mx-auto mt-2.5 hidden md:flex max-w-[1440px] gap-1.5">
             {def.mobileBar.map((item) => (
               <button
                 key={item.id}
@@ -163,7 +163,7 @@ export default function EventPerspectiveShell({ perspectiva = 'puerta' }) {
         </header>
 
         {/* Contenido principal del shell */}
-        <main className="mx-auto w-full max-w-6xl flex-1 p-4 sm:p-6 cristal-has-bottom-nav cristal-route-enter">
+        <main className="mx-auto w-full max-w-[1440px] flex-1 p-4 sm:p-6 cristal-has-bottom-nav cristal-route-enter">
           <ErrorBoundary compact>
             <Suspense fallback={<GLoader message="Cargando herramienta..." />}>
               {perspectiva === 'puerta' && (
