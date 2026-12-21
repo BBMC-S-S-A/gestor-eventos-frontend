@@ -686,6 +686,9 @@ export default function EventoPublicoPage() {
         </div>
         )}
 
+        {/* Hub conectado del evento: muestra Mapa 3D/2D, Torneos, Plazoleta POS, Programa y Rueda directo en la página */}
+        {!completa && !kiosco && <ModulosDelEventoHub evento={evento} slug={slug} />}
+
         {/* Volver a explorar (oculto en modo standalone).
             El enlace va `inline-block` con aire: siendo `inline`, su caja medía
             sólo la altura del texto —15 px— y quedaba por debajo de cualquier
@@ -2439,5 +2442,124 @@ function TraerMisDatos({ slug, campos, onEncontrado }) {
         )
       )}
     </div>
+  );
+}
+
+/* Hub interactivo conectado dentro de la página oficial del evento:
+ * muestra mapa 3D/2D, torneos, plazoleta gastronómica, programa, rueda B2B y app visitante
+ * justo debajo de la boletería para que todo el evento esté unido en un solo lugar. */
+function ModulosDelEventoHub({ evento, slug }) {
+  const mods = Array.isArray(evento?.page_json?.modulos) ? evento.page_json.modulos : [];
+  const tieneMapa = Boolean(evento?.page_json?.mapa || mods.includes('mapa'));
+  const tieneTorneos = Boolean(evento?.tiene_torneo || mods.includes('torneos'));
+  const tieneGastro = Boolean(mods.includes('gastronomia'));
+  const tieneAgenda = Boolean(evento?.tiene_espacio || evento?.tiene_agenda || mods.includes('agenda'));
+  const tieneRueda = Boolean(evento?.tiene_networking || mods.includes('networking'));
+
+  const tarjetas = [
+    tieneMapa && {
+      id: 'mapa',
+      etiqueta: 'Recinto interactivo',
+      titulo: 'Mapa 3D con Avatar y Mapa 2D',
+      desc: 'Camina por el recinto con tu GestBot, desbloquea Paradas en los stands o toca el plano 2D para ver qué hay en cada lugar.',
+      cta: 'Abrir mapa',
+      to: `/explorar/${slug}/mapa`,
+      destacada: true,
+    },
+    tieneTorneos && {
+      id: 'torneo',
+      etiqueta: 'Competencias',
+      titulo: 'Torneos y Arena en vivo',
+      desc: 'Consulta llaves actualizadas, resultados en tiempo real, equipos inscritos y ubicación de la arena.',
+      cta: 'Ver torneos',
+      to: `/explorar/${slug}/torneo`,
+    },
+    tieneGastro && {
+      id: 'gastronomia',
+      etiqueta: 'Sin hacer fila',
+      titulo: 'Plazoleta Gastronómica POS',
+      desc: 'Explora los locales abiertos, pide desde tu celular y retira en barra mostrando tu código QR.',
+      cta: 'Pedir comida',
+      to: `/explorar/${slug}/gastronomia`,
+    },
+    tieneAgenda && {
+      id: 'agenda',
+      etiqueta: 'Cronograma',
+      titulo: 'Programa y Agenda',
+      desc: 'Revisa charlas, pasarelas, talleres y guarda tus actividades favoritas para organizar tu visita.',
+      cta: 'Ver programa',
+      to: `/explorar/${slug}/agenda`,
+    },
+    tieneRueda && {
+      id: 'rueda',
+      etiqueta: 'Networking',
+      titulo: 'Rueda de Negocios B2B',
+      desc: 'Conoce las empresas y mesas participantes, consulta horarios libres y conecta tu tarjeta QR.',
+      cta: 'Ver mesas B2B',
+      to: `/explorar/${slug}/rueda`,
+    },
+    {
+      id: 'app',
+      etiqueta: 'Todo en uno',
+      titulo: 'App Interactiva del Visitante',
+      desc: 'Accede a tu pase QR, cadena 3D, pasaporte de sellos y todas las experiencias del evento en un solo sitio.',
+      cta: 'Abrir experiencia',
+      to: `/e/${slug}`,
+    },
+  ].filter(Boolean);
+
+  if (tarjetas.length <= 1) return null;
+
+  return (
+    <section className="mt-12 max-w-5xl mx-auto space-y-5" aria-label="Experiencias dentro del evento">
+      <div className="space-y-1">
+        <p className="text-[12px] font-bold uppercase tracking-widest text-[#FFDB65]">
+          Dentro del evento
+        </p>
+        <h2 className="text-2xl sm:text-3xl font-bold font-display tracking-tight text-text-1">
+          Explora todo lo que pasa en {evento.titulo}
+        </h2>
+        <p className="text-[15px] text-text-2">
+          Todas las zonas, actividades y servicios del recinto conectados en una sola plataforma.
+        </p>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        {tarjetas.map((item) => (
+          <Link
+            key={item.id}
+            to={item.to}
+            className={`group rounded-3xl border p-5 flex flex-col justify-between gap-4 transition-all hover:scale-[1.01] ${
+              item.destacada
+                ? 'border-[#FFDB65]/60 bg-gradient-to-br from-[#FFDB65]/15 via-surface to-surface shadow-lg'
+                : 'border-border-2 bg-surface/80 hover:border-[#FFDB65]/50'
+            }`}
+          >
+            <div className="space-y-2">
+              <span className={`inline-block rounded-full px-3 py-0.5 text-[11px] font-bold uppercase tracking-wider ${
+                item.destacada
+                  ? 'bg-[#FFDB65] text-[#141417]'
+                  : 'bg-surface-2 text-text-2'
+              }`}>
+                {item.etiqueta}
+              </span>
+              <h3 className="text-[18px] font-bold text-text-1 leading-snug group-hover:text-[#FFDB65] transition-colors">
+                {item.titulo}
+              </h3>
+              <p className="text-[13.5px] text-text-2 leading-relaxed">
+                {item.desc}
+              </p>
+            </div>
+            <span className={`inline-flex items-center justify-center rounded-2xl px-4 py-2.5 text-[13.5px] font-bold transition-colors ${
+              item.destacada
+                ? 'bg-[#FFDB65] text-[#141417]'
+                : 'border border-border-2 bg-bg text-text-1 group-hover:border-[#FFDB65] group-hover:text-[#FFDB65]'
+            }`}>
+              {item.cta}
+            </span>
+          </Link>
+        ))}
+      </div>
+    </section>
   );
 }

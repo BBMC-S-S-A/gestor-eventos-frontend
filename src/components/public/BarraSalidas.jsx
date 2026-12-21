@@ -162,17 +162,37 @@ export default function BarraEvento({
 
     enlaces: () => nav.enlaces.map((l, i) => <EnlaceTema key={`e${i}`} l={l} forma={forma} estilo={estiloBtn} />),
 
-    secciones: () => secciones.map(x => {
-      const cfg = nav.secciones[x.id] || {};
-      const base = TEMA_DEFECTO.navbar.secciones[x.id]?.texto;
-      const texto = cfg.texto && cfg.texto !== base ? cfg.texto : x.label;
-      return (
-        <Link key={x.id} to={`/explorar/${slug}/${x.ruta}`} {...arrastrarOrigen(desdeExplorador)}
-          className={claseEnlaceSeccion(false).replace('rounded-full', forma)} style={{ ...estiloEnlaceSeccion(false), ...estiloBtn }}>
-          <IconoTema nombre={cfg.icono || 'por_defecto'} porDefecto={x.icono} />{texto}
-        </Link>
-      );
-    }),
+    secciones: () => {
+      const mods = Array.isArray(evento?.page_json?.modulos) ? evento.page_json.modulos : [];
+      const items = secciones.map(x => {
+        const cfg = nav.secciones[x.id] || {};
+        const base = TEMA_DEFECTO.navbar.secciones[x.id]?.texto;
+        const texto = cfg.texto && cfg.texto !== base ? cfg.texto : x.label;
+        return (
+          <Link key={x.id} to={`/explorar/${slug}/${x.ruta}`} {...arrastrarOrigen(desdeExplorador)}
+            className={claseEnlaceSeccion(false).replace('rounded-full', forma)} style={{ ...estiloEnlaceSeccion(false), ...estiloBtn }}>
+            <IconoTema nombre={cfg.icono || 'por_defecto'} porDefecto={x.icono} />{texto}
+          </Link>
+        );
+      });
+      if (mods.includes('gastronomia')) {
+        items.push(
+          <Link key="gastronomia" to={`/explorar/${slug}/gastronomia`} {...arrastrarOrigen(desdeExplorador)}
+            className={claseEnlaceSeccion(false).replace('rounded-full', forma)} style={{ ...estiloEnlaceSeccion(false), ...estiloBtn }}>
+            Plazoleta POS
+          </Link>,
+        );
+      }
+      if (items.length > 0) {
+        items.push(
+          <Link key="app-visitante" to={`/e/${slug}`}
+            className={`inline-flex items-center gap-1.5 px-3.5 py-2 ${forma} bg-[#FFDB65] text-[#141417] text-sm font-bold flex-shrink-0 whitespace-nowrap hover:opacity-90 transition-opacity`}>
+            App Visitante
+          </Link>,
+        );
+      }
+      return items;
+    },
 
     compartir: () => (nav.compartir.visible ? <BotonCompartir key="compartir" cfg={nav.compartir} forma={forma} estilo={estiloBtn} /> : null),
   };
