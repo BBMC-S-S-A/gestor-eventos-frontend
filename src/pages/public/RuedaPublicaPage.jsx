@@ -119,7 +119,7 @@ export default function RuedaPublicaPage() {
       mesaNum: solicitando.mesa.mesa || '',
       hora: solicitando.horaTexto,
       nombre: formCita.nombre.trim(),
-      empresa: formCita.empresa.trim() || 'Visitante SOFA',
+      empresa: formCita.empresa.trim() || 'Visitante',
       boleta: formCita.boleta.trim().toUpperCase(),
       nota: formCita.nota.trim(),
     };

@@ -14,7 +14,7 @@ import {
   activarIngresoRecinto,
   revocarIngresoRecinto,
 } from '../../lib/estadoIngresoRecinto.js';
-import { permiteSimulacionDemo } from '../../lib/esEventoDemo.js';
+import { esEventoDemo, permiteSimulacionDemo } from '../../lib/esEventoDemo.js';
 import { resolverTemaModulo } from '../../lib/temaModulosEvento.js';
 import {
   CATEGORIAS_MAPA,
@@ -37,9 +37,11 @@ export default function MapaDualRecinto({
   tituloEvento = '',
   modoInicial = null,
   destinoExterno = '',
-  slugEvento = 'sofa-2026',
+  slugEvento = '',
 }) {
-  const claveEvento = slugEvento || tituloEvento || 'sofa-2026';
+  const claveEvento = slugEvento || evento?.slug || '';
+  const esDemo = esEventoDemo(claveEvento);
+  const nombreEvento = tituloEvento || evento?.titulo || '';
   const temaMapa = useMemo(
     () => resolverTemaModulo(evento || { page_json: { mapa } }, 'mapa'),
     [evento, mapa],
@@ -228,6 +230,28 @@ export default function MapaDualRecinto({
       </div>
 
       {/* Buscador y filtros por tipo de lugar */}
+      {!esDemo && lugares.length === 0 ? (
+        <div className="cristal-surface p-6 sm:p-8 text-center space-y-4">
+          {mapa?.imagen_url && !String(mapa.imagen_url).startsWith('data:image/svg') && (
+            <div className="overflow-hidden rounded-2xl border border-border-2 max-w-4xl mx-auto">
+              <img
+                src={mapa.imagen_url}
+                alt={`Plano de ${nombreEvento || 'este evento'}`}
+                className="block w-full h-auto object-contain"
+              />
+            </div>
+          )}
+          <div className="space-y-1.5 max-w-lg mx-auto">
+            <h3 className="text-[19px] font-bold text-text-1">
+              Aún no hay zonas ni stands ubicados en el plano de este evento
+            </h3>
+            <p className="text-[14px] text-text-2">
+              Cuando el organizador agregue puertas, escenarios o stands al mapa, podrás explorarlos en 2D y recorrerlos en 3D desde aquí.
+            </p>
+          </div>
+        </div>
+      ) : (
+        <>
       <div className="flex flex-col sm:flex-row gap-2.5">
         <input
           type="search"
@@ -277,7 +301,14 @@ export default function MapaDualRecinto({
       {modo === '3d' ? (
         !ingreso.validado ? (
           <div className="cristal-surface p-6 sm:p-8 max-w-2xl mx-auto text-center space-y-4">
-            <span className="inline-block rounded-full bg-[#FFDB65]/20 border border-[#FFDB65]/45 px-3.5 py-1 text-[12px] font-bold uppercase tracking-wider text-[#FFDB65]">
+            <span
+              className="inline-block rounded-full border px-3.5 py-1 text-[12px] font-bold uppercase tracking-wider"
+              style={{
+                backgroundColor: `${temaMapa.acento}28`,
+                borderColor: `${temaMapa.acento}73`,
+                color: temaMapa.acento,
+              }}
+            >
               Se activa al ingresar al recinto
             </span>
             <h3 className="text-[22px] font-bold text-text-1">
@@ -298,7 +329,8 @@ export default function MapaDualRecinto({
               <button
                 type="submit"
                 disabled={validandoQr}
-                className="rounded-xl bg-[#FFDB65] text-[#141417] px-4 py-2.5 text-[13.5px] font-bold disabled:opacity-50"
+                style={{ backgroundColor: temaMapa.acento, color: temaMapa.textoBoton }}
+                className="rounded-xl px-4 py-2.5 text-[13.5px] font-bold disabled:opacity-50"
               >
                 {validandoQr ? 'Verificando…' : 'Verificar ingreso'}
               </button>
@@ -334,6 +366,8 @@ export default function MapaDualRecinto({
             visitadas={visitadas}
             conexiones={conexiones}
             temaMapa={temaMapa}
+            esDemo={esDemo}
+            tituloEvento={nombreEvento}
             perfilAvatar={perfilAvatar}
             destinoCaminar={destinoCaminar3D}
             onCambiarAvatar={actualizarAvatar}
@@ -382,6 +416,7 @@ export default function MapaDualRecinto({
               visitadasSet={visitadasSet}
               zoom={zoom}
               temaMapa={temaMapa}
+              esDemo={esDemo}
               imagenPlanoUrl={mapa?.imagen_url || ''}
               onSeleccionar={(lugar) => setSeleccionadoId(lugar.id)}
             />
@@ -527,6 +562,8 @@ export default function MapaDualRecinto({
             })}
           </div>
         </div>
+      )}
+        </>
       )}
     </div>
   );

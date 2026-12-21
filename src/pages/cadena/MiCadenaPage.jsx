@@ -29,7 +29,7 @@ export default function MiCadenaPage() {
       <div className="flex items-end justify-between gap-4 flex-wrap">
         <div>
           <p className="gk-kicker">
-            Mis boletas · {boleta?.evento?.titulo?.split('—')[0]?.trim() || 'SOFA'}
+            Mis boletas · {boleta?.evento?.titulo?.split('—')[0]?.trim() || 'Tu evento'}
           </p>
           <h1 className="gk-h1 text-text-1 mt-1">Mi cadena</h1>
         </div>
@@ -52,8 +52,11 @@ export default function MiCadenaPage() {
         mostrarComparador
         altura={420}
         onProbarPuerta={() => {
-          const slug = boleta?.evento?.slug || 'sofa-demo-2026';
-          navigate(`/e/${slug}/puerta`);
+          if (boleta?.evento?.slug) {
+            navigate(`/e/${boleta.evento.slug}/puerta`);
+          } else {
+            navigate('/mis-boletas');
+          }
         }}
       />
 

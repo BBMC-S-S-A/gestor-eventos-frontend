@@ -30,6 +30,8 @@ export default function VisorRecinto3D({
   visitadas = [],
   conexiones = [],
   temaMapa = null,
+  esDemo = false,
+  tituloEvento = '',
   perfilAvatar = { estiloId: 'gestbot-oro', accesorioId: 'ninguno', apodo: 'Mi GestBot' },
   destinoCaminar = null,
   onCambiarAvatar = null,
@@ -192,7 +194,11 @@ export default function VisorRecinto3D({
 
       construirArquitecturaRecinto3D(scene, temaMapa);
       const { referencias } = construirParadas3D(scene, lugares, visitadasSet);
-      const { referencias: personasRef } = construirAvataresAmbiente3D(scene, AVATARES_AMBIENTE_SOFA, conectadasSet);
+      const { referencias: personasRef } = construirAvataresAmbiente3D(
+        scene,
+        esDemo ? AVATARES_AMBIENTE_SOFA : [],
+        conectadasSet,
+      );
       const avatar = construirAvatar3D(perfilAvatar);
       avatar.root.position.copy(posAvatarRef.current);
       scene.add(avatar.root);
@@ -388,7 +394,7 @@ export default function VisorRecinto3D({
       setEstado('error');
       return undefined;
     }
-  }, [lugares, visitadasSet, conectadasSet, perfilAvatar, temaMapa]);
+  }, [lugares, visitadasSet, conectadasSet, perfilAvatar, temaMapa, esDemo]);
 
   const setDir = useCallback((dir, activo) => {
     teclasRef.current[dir] = activo;
@@ -415,25 +421,31 @@ export default function VisorRecinto3D({
     e.preventDefault();
     const cod = codigoAmigo.trim().toUpperCase();
     if (!cod) return;
-    const match = AVATARES_AMBIENTE_SOFA.find((p) => p.codigoQr === cod);
+    const match = esDemo ? AVATARES_AMBIENTE_SOFA.find((p) => p.codigoQr === cod) : null;
     conectarCon(match || {
       id: `qr-${cod}`,
       codigoQr: cod,
       nombre: `Visitante ${cod}`,
-      rol: 'Asistente SOFA 2026',
-      zona: 'Recinto Corferias',
+      rol: 'Asistente del evento',
+      zona: 'Recinto del evento',
       estiloId: 'gestbot-oro',
       bio: 'Conexión agregada manualmente por código QR.',
     });
     setCodigoAmigo('');
   };
 
+  const acento = temaMapa?.acento || '#FFDB65';
+  const textoAcento = temaMapa?.textoBoton || '#141417';
+
   return (
     <div className="space-y-3" data-testid="visor-recinto-3d">
       {/* Barra superior compacta en 1 sola fila desplazable en móvil */}
       <div className="flex items-center gap-2 overflow-x-auto pb-1 rounded-2xl border border-border-2 bg-surface px-3 py-2.5">
-        <span className="shrink-0 inline-flex items-center gap-1.5 rounded-full bg-[#FFDB65]/18 border border-[#FFDB65]/45 px-3 py-1 text-[12.5px] font-bold text-text-1">
-          <span className="h-2 w-2 rounded-full bg-[#FFDB65]" aria-hidden="true" />
+        <span
+          className="shrink-0 inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[12.5px] font-bold text-text-1"
+          style={{ backgroundColor: `${acento}2B`, borderColor: `${acento}73` }}
+        >
+          <span className="h-2 w-2 rounded-full" style={{ backgroundColor: acento }} aria-hidden="true" />
           Paradas {visitadas.length} de {totalParadas} · {puntosTotales} pts
         </span>
         <button
@@ -458,8 +470,9 @@ export default function VisorRecinto3D({
           <button
             type="button"
             onClick={() => setModoControl('explorar')}
+            style={modoControl === 'explorar' ? { backgroundColor: acento, color: textoAcento } : undefined}
             className={`rounded-lg px-2.5 py-1 text-[12px] font-bold transition-colors ${
-              modoControl === 'explorar' ? 'bg-[#FFDB65] text-[#141417]' : 'text-text-2 hover:text-text-1'
+              modoControl === 'explorar' ? '' : 'text-text-2 hover:text-text-1'
             }`}
           >
             Flechas
@@ -493,7 +506,9 @@ export default function VisorRecinto3D({
           <div className="flex items-center justify-between gap-2">
             <div>
               <p className="text-[11px] font-bold uppercase tracking-wider text-[#FFDB65]">Personaliza tu personaje</p>
-              <h3 className="text-[16px] font-bold text-text-1">Elige tu GestBot o avatar para recorrer SOFA</h3>
+              <h3 className="text-[16px] font-bold text-text-1">
+                Elige tu GestBot o avatar para recorrer {tituloEvento || 'el recinto'}
+              </h3>
             </div>
             <button
               type="button"
@@ -564,7 +579,9 @@ export default function VisorRecinto3D({
           <div className="flex items-center justify-between gap-2 flex-wrap">
             <div>
               <p className="text-[11px] font-bold uppercase tracking-wider text-[#38BDF8]">Red social del evento · Privacidad opt-in</p>
-              <h3 className="text-[16px] font-bold text-text-1">Tus conexiones QR en SOFA 2026 ({conexiones.length})</h3>
+              <h3 className="text-[16px] font-bold text-text-1">
+                Tus conexiones QR en {tituloEvento || 'el evento'} ({conexiones.length})
+              </h3>
             </div>
             <label className="inline-flex items-center gap-2 text-[12.5px] font-semibold text-text-2 cursor-pointer">
               <input
@@ -582,7 +599,7 @@ export default function VisorRecinto3D({
               type="text"
               value={codigoAmigo}
               onChange={(e) => setCodigoAmigo(e.target.value.toUpperCase())}
-              placeholder="Código QR de amigo (ej. SOFA-VAL01 o MESA-04)"
+              placeholder={esDemo ? 'Código QR de amigo (ej. SOFA-VAL01)' : 'Código QR de otro asistente'}
               className="flex-1 rounded-xl border border-border-2 bg-bg px-3.5 py-2 text-[13.5px] font-mono text-text-1"
             />
             <button type="submit" className="rounded-xl bg-[#38BDF8] text-[#0B1220] px-4 py-2 text-[13px] font-bold">
@@ -592,7 +609,9 @@ export default function VisorRecinto3D({
 
           {conexiones.length === 0 ? (
             <p className="text-[13px] text-text-3">
-              Aún no tienes conexiones en este evento. Camina en el mapa 3D cerca de Valentina, Mateo o Camila, o ingresa su código QR arriba.
+              {esDemo
+                ? 'Aún no tienes conexiones en este evento. Camina en el mapa 3D cerca de Valentina, Mateo o Camila, o ingresa su código QR arriba.'
+                : 'Aún no tienes conexiones en este evento. Ingresa el código QR de otro asistente para conectar.'}
             </p>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
@@ -703,7 +722,8 @@ export default function VisorRecinto3D({
                   <button
                     type="button"
                     onClick={() => reclamarParada(cercano)}
-                    className="rounded-xl bg-[#FFDB65] text-[#141417] px-3.5 py-2 text-[13px] font-bold hover:opacity-90"
+                    style={{ backgroundColor: acento, color: textoAcento }}
+                    className="rounded-xl px-3.5 py-2 text-[13px] font-bold hover:opacity-90"
                   >
                     Desbloquear Parada (+{cercano.puntosParada} pts)
                   </button>
@@ -741,7 +761,7 @@ export default function VisorRecinto3D({
               </div>
               {conectadasSet.has(personaCercana.id) ? (
                 <span className="inline-block rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 px-3 py-1.5 text-[12px] font-bold">
-                  Ya están conectados en SOFA
+                  Ya están conectados en este evento
                 </span>
               ) : (
                 <button

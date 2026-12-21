@@ -17,6 +17,7 @@ import MobileBottomNav from '../../components/ui/MobileBottomNav.jsx';
 import ForjaCadenaQR from '../../components/cristal/ForjaCadenaQR.jsx';
 import MapaDualRecinto from '../mapa/MapaDualRecinto.jsx';
 import { combinarLugaresRecinto } from '../mapa/catalogoRecintoDemo.js';
+import { esEventoDemo } from '../../lib/esEventoDemo.js';
 import { PERSPECTIVAS_EVENTO } from '../../app/navigation.config.js';
 
 const PROGRAMA_SOFA_DEMO = [
@@ -104,7 +105,9 @@ export default function ExperienciaVisitantePage() {
   const mapa = evento.page_json?.mapa || {};
   const sesiones = sesionesAgenda.length > 0
     ? sesionesAgenda
-    : (Array.isArray(evento.agenda_sessions) && evento.agenda_sessions.length > 0 ? evento.agenda_sessions : PROGRAMA_SOFA_DEMO);
+    : (Array.isArray(evento.agenda_sessions) && evento.agenda_sessions.length > 0
+      ? evento.agenda_sessions
+      : (esEventoDemo(slug) ? PROGRAMA_SOFA_DEMO : []));
   const boletasDisponibles = Array.isArray(evento.ticket_types) ? evento.ticket_types.filter((t) => t.activo !== false) : [];
 
   return (
@@ -379,7 +382,7 @@ export default function ExperienciaVisitantePage() {
                       <div className="min-w-0">
                         <div className="font-semibold text-[15px] truncate">{s.titulo}</div>
                         <div className="text-[13px] text-text-2">
-                          {s.hora ? `${s.hora} · ` : ''}{s.ubicacion || 'Recinto SOFA'}
+                          {s.hora ? `${s.hora} · ` : ''}{s.ubicacion || 'Recinto del evento'}
                         </div>
                       </div>
                       <div className="flex items-center gap-2">

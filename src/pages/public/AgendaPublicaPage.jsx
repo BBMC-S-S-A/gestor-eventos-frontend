@@ -641,7 +641,7 @@ function SesionRow({ evento, diseno, sesion, esFavorita, puedeMarcar, onToggle, 
       data-espacio-texto={comoTarjeta && D?.colores?.texto ? '' : undefined}>
       <div className="text-text-1 font-display font-bold tabular-nums text-base w-20 flex-shrink-0 leading-tight" style={acento}>
         {hi}
-        {hf && <span className="block text-xs text-text-3 font-sans font-normal mt-0.5">— {hf}</span>}
+        {hf && <span className="block text-xs text-text-3 font-sans font-normal mt-0.5">a {hf}</span>}
       </div>
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2 flex-wrap">

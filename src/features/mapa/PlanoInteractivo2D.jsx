@@ -13,6 +13,7 @@ export default function PlanoInteractivo2D({
   visitadasSet = new Set(),
   zoom = 1,
   temaMapa = null,
+  esDemo = false,
   imagenPlanoUrl = '',
   onSeleccionar = null,
 }) {
@@ -97,7 +98,7 @@ export default function PlanoInteractivo2D({
           <g>
             <rect x="54" y="54" width="266" height="352" rx="22" fill="#101D33" stroke="#38BDF8" strokeWidth="1.8" strokeOpacity="0.6" />
             <text x="187" y="84" textAnchor="middle" fill="#7DD3FC" fontSize="12.5" fontWeight="700" letterSpacing="1.4">
-              PABELLÓN CULTURA GEEK
+              {esDemo ? 'PABELLÓN CULTURA GEEK' : 'PABELLÓN DE EXPOSITORES'}
             </text>
             <rect x="74" y="106" width="102" height="72" rx="12" fill="#162846" stroke="#38BDF8" strokeOpacity="0.4" />
             <rect x="198" y="106" width="102" height="72" rx="12" fill="#162846" stroke="#38BDF8" strokeOpacity="0.4" />
@@ -105,7 +106,7 @@ export default function PlanoInteractivo2D({
             <rect x="198" y="196" width="102" height="72" rx="12" fill="#162846" stroke="#38BDF8" strokeOpacity="0.4" />
             <rect x="116" y="286" width="142" height="74" rx="12" fill="#162846" stroke="#38BDF8" strokeOpacity="0.5" />
             <text x="187" y="388" textAnchor="middle" fill="#94A3B8" fontSize="11" fontWeight="600">
-              ARTIST ALLEY · MANGA · ROL · COSPLAY · RETRO
+              {esDemo ? 'ARTIST ALLEY · MANGA · ROL · COSPLAY · RETRO' : 'STANDS · ACTIVACIONES · COMUNIDAD'}
             </text>
           </g>
 
@@ -135,7 +136,9 @@ export default function PlanoInteractivo2D({
           <g>
             <rect x="96" y="498" width="808" height="74" rx="18" fill="#141C2E" stroke="#475569" strokeWidth="1.5" strokeDasharray="6 6" />
             <text x="500" y="562" textAnchor="middle" fill="#94A3B8" fontSize="11.5" fontWeight="700" letterSpacing="1.5">
-              CORREDOR CENTRAL · PUERTA NORTE CORFERIAS · INFORMACIÓN · REINGRESO
+              {esDemo
+                ? 'CORREDOR CENTRAL · PUERTA NORTE CORFERIAS · INFORMACIÓN · REINGRESO'
+                : 'CORREDOR CENTRAL · ACCESOS · INFORMACIÓN · REINGRESO'}
             </text>
           </g>
 

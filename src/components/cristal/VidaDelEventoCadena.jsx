@@ -17,6 +17,7 @@ import { renderizarForjaEslabones } from '../../lib/motorCadena3D.js';
 import ForjaUnionModal from './ForjaUnionModal.jsx';
 import { TicketDesignCard, TicketDesignStudioModal } from './TicketDesignCard.jsx';
 import { ticketsApi } from '../../api/tickets.js';
+import { esEventoDemo } from '../../lib/esEventoDemo.js';
 import {
   CRISTAL_A,
   estaSilenciado,
@@ -630,12 +631,13 @@ function DetalleVisualEslabon({
   const [marcadorSelId, setMarcadorSelId] = useState(null);
   const [boletaDisenando, setBoletaDisenando] = useState(null);
   const [disenosLocales, setDisenosLocales] = useState({});
+  const esDemo = !evento || esEventoDemo(evento?.slug);
 
   const portada = evento?.cover_url || '/destacados/festech/01-ibague-latidos-de-futuro.webp';
-  const tituloEvento = evento?.titulo || 'SOFA 2026 · Salón del Ocio y la Fantasía';
-  const ciudad = evento?.location_ciudad || 'Bogotá, Colombia';
-  const lugar = evento?.location_nombre || 'Corferias · Gran Salón';
-  const slug = evento?.slug || 'sofa-demo-2026';
+  const tituloEvento = evento?.titulo || (esDemo ? 'SOFA 2026 · Salón del Ocio y la Fantasía' : 'Evento sin título');
+  const ciudad = evento?.location_ciudad || (esDemo ? 'Bogotá, Colombia' : 'Ciudad por definir');
+  const lugar = evento?.location_nombre || (esDemo ? 'Corferias · Gran Salón' : 'Recinto por definir');
+  const slug = evento?.slug || (esDemo ? 'sofa-demo-2026' : '');
   const estadoLabel = evento?.estado === 'en_curso'
     ? 'En curso'
     : evento?.estado === 'publicado'
@@ -654,8 +656,8 @@ function DetalleVisualEslabon({
   };
 
   if (id === 'evento') {
-    const aforoTotal = Number(evento?.aforo_total || evento?.capacidad || 5000);
-    const aforoVendido = Number(vendidas ?? evento?.aforo_vendido ?? 1420);
+    const aforoTotal = Number(evento?.aforo_total || evento?.capacidad || (esDemo ? 5000 : 0));
+    const aforoVendido = Number(vendidas ?? evento?.aforo_vendido ?? (esDemo ? 1420 : 0));
     const pct = aforoTotal > 0 ? Math.min(100, Math.round((aforoVendido / aforoTotal) * 100)) : 0;
     const dentro = Number(ingresados ?? evento?.checkins ?? 0);
     const fechaIni = formatoFechaCorta(evento?.fecha_inicio);
@@ -885,7 +887,26 @@ function DetalleVisualEslabon({
   }
 
   if (id === 'boleteria') {
-    const lista = ticketTypes.length > 0 ? ticketTypes : DEMO_BOLETAS;
+    const lista = ticketTypes.length > 0 ? ticketTypes : (esDemo ? DEMO_BOLETAS : []);
+    if (lista.length === 0) {
+      return (
+        <div className="pt-4 border-t border-white/10">
+          <div className="rounded-[18px] bg-white/[0.05] border border-white/10 p-6 text-center space-y-3">
+            <p className="text-[15px] font-semibold text-white">Aún no has creado tipos de boleta para este evento.</p>
+            <p className="text-[13px] text-[#CBD4E4]">Configura tus boletas, cupos y precios para activar la venta pública.</p>
+            {onNavegar && (
+              <button
+                type="button"
+                onClick={() => onNavegar({ s: 'comercial', t: 'boletas' })}
+                className="rounded-full bg-[#FFDB65] text-[#141417] px-5 py-2 text-[13px] font-bold hover:brightness-105 transition"
+              >
+                Crear primera boleta
+              </button>
+            )}
+          </div>
+        </div>
+      );
+    }
     const totalCupos = lista.reduce((acc, tt) => acc + Number(tt.cupo || tt.capacidad || 0), 0);
     const totalVendidos = lista.reduce((acc, tt) => acc + Number(tt.vendidos || 0), 0);
     const totalRecaudo = lista.reduce((acc, tt) => acc + Number(tt.vendidos || 0) * Number(tt.precio || 0), 0);
@@ -1172,7 +1193,26 @@ function DetalleVisualEslabon({
   }
 
   if (id === 'programa') {
-    const lista = Array.isArray(sesiones) && sesiones.length > 0 ? sesiones.slice(0, 4) : DEMO_SESIONES;
+    const lista = Array.isArray(sesiones) && sesiones.length > 0 ? sesiones.slice(0, 4) : (esDemo ? DEMO_SESIONES : []);
+    if (lista.length === 0) {
+      return (
+        <div className="pt-4 border-t border-white/10">
+          <div className="rounded-[18px] bg-white/[0.05] border border-white/10 p-6 text-center space-y-3">
+            <p className="text-[15px] font-semibold text-white">Aún no has programado actividades.</p>
+            <p className="text-[13px] text-[#CBD4E4]">Agrega charlas, talleres o torneos para mostrar la agenda del evento.</p>
+            {onNavegar && (
+              <button
+                type="button"
+                onClick={() => onNavegar({ s: 'actividades', t: 'calendario' })}
+                className="rounded-full bg-[#FFDB65] text-[#141417] px-5 py-2 text-[13px] font-bold hover:brightness-105 transition"
+              >
+                Ir a agenda
+              </button>
+            )}
+          </div>
+        </div>
+      );
+    }
 
     return (
       <div className="pt-4 border-t border-white/10 space-y-3">
@@ -1240,9 +1280,11 @@ function DetalleVisualEslabon({
   const puertas = marcadores.filter((m) => m.tipo === 'puerta');
   const listaPuertas = puertas.length > 0
     ? puertas
-    : [{ id: 'p-default', codigo: 'P-01', nombre: 'Puerta Norte principal', descripcion: 'Ingreso general y acreditación con escáner QR.' }];
-  const totalDentro = Number(ingresados ?? evento?.checkins ?? 618);
-  const totalEsperado = Math.max(totalDentro, Number(vendidas ?? evento?.aforo_vendido ?? 1420));
+    : (esDemo
+      ? [{ id: 'p-default', codigo: 'P-01', nombre: 'Puerta Norte principal', descripcion: 'Ingreso general y acreditación con escáner QR.' }]
+      : []);
+  const totalDentro = Number(ingresados ?? evento?.checkins ?? (esDemo ? 618 : 0));
+  const totalEsperado = Math.max(totalDentro, Number(vendidas ?? evento?.aforo_vendido ?? (esDemo ? 1420 : 0)));
   const pctIngreso = totalEsperado > 0 ? Math.min(100, Math.round((totalDentro / totalEsperado) * 100)) : 0;
 
   return (
@@ -1293,30 +1335,45 @@ function DetalleVisualEslabon({
           <span className="text-[12.5px] text-[#9FF2D3]">{listaPuertas.length} activa{listaPuertas.length === 1 ? '' : 's'}</span>
         </div>
         <div className="space-y-2">
-          {listaPuertas.map((p) => (
-            <button
-              key={p.id || p.codigo}
-              type="button"
-              onClick={() => onNavegar?.({ s: 'asistentes', t: 'checkin' })}
-              className="w-full text-left rounded-[14px] bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 hover:border-[#FFDC86]/55 px-3.5 py-2.5 flex items-center justify-between gap-3 transition-all cursor-pointer"
-            >
-              <div className="min-w-0">
-                <div className="flex items-center gap-2">
-                  <span className="rounded-md bg-[#FFDC86]/20 text-[#FFDE94] px-1.5 py-0.5 text-[11px] font-bold">
-                    {p.codigo || 'P-01'}
-                  </span>
-                  <span className="text-[14px] font-semibold text-white truncate">{p.nombre}</span>
+          {listaPuertas.length === 0 ? (
+            <div className="rounded-[14px] bg-white/[0.04] border border-white/10 p-4 text-center space-y-2.5">
+              <p className="text-[13px] text-[#CBD4E4]">Aún no hay puertas configuradas para este evento.</p>
+              {onNavegar && (
+                <button
+                  type="button"
+                  onClick={() => onNavegar({ s: 'zonas', t: 'accesos' })}
+                  className="rounded-full bg-[#FFDB65] text-[#141417] px-4 py-1.5 text-[12.5px] font-bold hover:brightness-105 transition"
+                >
+                  Configurar puertas
+                </button>
+              )}
+            </div>
+          ) : (
+            listaPuertas.map((p) => (
+              <button
+                key={p.id || p.codigo}
+                type="button"
+                onClick={() => onNavegar?.({ s: 'asistentes', t: 'checkin' })}
+                className="w-full text-left rounded-[14px] bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 hover:border-[#FFDC86]/55 px-3.5 py-2.5 flex items-center justify-between gap-3 transition-all cursor-pointer"
+              >
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2">
+                    <span className="rounded-md bg-[#FFDC86]/20 text-[#FFDE94] px-1.5 py-0.5 text-[11px] font-bold">
+                      {p.codigo || 'P-01'}
+                    </span>
+                    <span className="text-[14px] font-semibold text-white truncate">{p.nombre}</span>
+                  </div>
+                  {p.descripcion && (
+                    <p className="text-[12.5px] text-[#B8C2D4] truncate mt-0.5">{p.descripcion}</p>
+                  )}
                 </div>
-                {p.descripcion && (
-                  <p className="text-[12.5px] text-[#B8C2D4] truncate mt-0.5">{p.descripcion}</p>
-                )}
-              </div>
-              <span className="shrink-0 inline-flex items-center gap-1.5 text-[12px] font-semibold text-[#9FF2D3]">
-                <span className="w-2 h-2 rounded-full bg-[#39D38C]" />
-                Abrir puerta
-              </span>
-            </button>
-          ))}
+                <span className="shrink-0 inline-flex items-center gap-1.5 text-[12px] font-semibold text-[#9FF2D3]">
+                  <span className="w-2 h-2 rounded-full bg-[#39D38C]" />
+                  Abrir puerta
+                </span>
+              </button>
+            ))
+          )}
         </div>
       </div>
     </div>

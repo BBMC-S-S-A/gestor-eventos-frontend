@@ -20,6 +20,7 @@ import BotonCrearDesplegable from '../../components/cristal/BotonCrearDesplegabl
 import GLoader from '../../components/ui/GLoader.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useI18n } from '../../context/I18nContext.jsx';
+import { esEventoDemo } from '../../lib/esEventoDemo.js';
 import { useDesignStyle } from '../../context/DesignStyleContext.jsx';
 import VistaColaborador from '../../components/inicio/VistaColaborador.jsx';
 import { EspacioDataProvider } from '../../components/widgets/espacio/EspacioData.jsx';
@@ -104,8 +105,9 @@ function InicioContent() {
   const sinLeer = notifs.filter((n) => !n.leida).length;
 
   const eventoPrincipal = eventos.find((e) => ['publicado', 'en_curso'].includes(e.estado)) || eventos[0] || null;
+  const esPrincipalDemo = !eventoPrincipal || esEventoDemo(eventoPrincipal?.slug);
   const coverEvento = eventoPrincipal?.cover_url || '/destacados/festech/01-ibague-latidos-de-futuro.webp';
-  const modelo3d = eventoPrincipal?.page_json?.mapa?.modelo_3d_url || '/modelos/recinto-sofa-2026.glb';
+  const modelo3d = eventoPrincipal?.page_json?.mapa?.modelo_3d_url || (esPrincipalDemo ? '/modelos/recinto-sofa-2026.glb' : '');
   const camaras3d = Array.isArray(eventoPrincipal?.page_json?.mapa?.camaras_sillas) && eventoPrincipal.page_json.mapa.camaras_sillas.length > 0
     ? eventoPrincipal.page_json.mapa.camaras_sillas
     : CAMARAS_DEMO_3D;
@@ -210,7 +212,7 @@ function InicioContent() {
             <div className="rounded-[20px] bg-[#202126] text-white px-5 py-3.5 flex items-center justify-between gap-3 flex-wrap shadow-sm">
               <span className="text-[15px] font-medium flex items-center gap-2.5">
                 <span className="text-[#FFDB65]">●</span>
-                {eventoPrincipal.titulo.split('—')[0].trim()} · Plazoleta gastronómica y 6 perspectivas activas
+                {eventoPrincipal.titulo.split('—')[0].trim()} · Plazoleta gastronómica y operación POS activa
               </span>
               <div className="flex items-center gap-2 flex-wrap">
                 <Link
@@ -260,14 +262,14 @@ function InicioContent() {
                   </Link>
                   {eventoPrincipal?.slug && (
                     <Link
-                      to={`/e/${eventoPrincipal.slug}`}
+                      to={`/explorar/${eventoPrincipal.slug}`}
                       className="gk-btn !min-h-[42px] !text-white !border-white/40"
                       style={{
                         background: 'linear-gradient(125deg, rgba(255,255,255,0.28), rgba(255,255,255,0.10))',
                         backdropFilter: 'blur(20px)',
                       }}
                     >
-                      Ver feria
+                      Ver página pública
                     </Link>
                   )}
                 </div>
@@ -360,9 +362,28 @@ function InicioContent() {
 
             {tab3D === 'recinto' && (
               <div className="gk-sheet p-5">
-                <Suspense fallback={<div className="py-12"><GLoader message="Cargando recinto 3D…" /></div>}>
-                  <VisorRecinto3D modeloUrl={modelo3d} camaras={camaras3d} />
-                </Suspense>
+                {!modelo3d ? (
+                  <div className="py-10 text-center space-y-3">
+                    <p className="text-[16px] font-semibold text-text-1">
+                      Este evento aún no tiene modelo 3D (.glb) cargado.
+                    </p>
+                    <p className="text-[14px] text-text-2">
+                      Sube un archivo .glb desde el editor del mapa para recorrer el recinto en 3D.
+                    </p>
+                    {eventoPrincipal && (
+                      <Link
+                        to={`/eventos/${eventoPrincipal.id}?s=zonas&t=mapa`}
+                        className="gk-btn gk-btn-primary !min-h-[40px] inline-flex"
+                      >
+                        Subir modelo 3D
+                      </Link>
+                    )}
+                  </div>
+                ) : (
+                  <Suspense fallback={<div className="py-12"><GLoader message="Cargando recinto 3D…" /></div>}>
+                    <VisorRecinto3D modeloUrl={modelo3d} camaras={camaras3d} />
+                  </Suspense>
+                )}
               </div>
             )}
           </section>
@@ -381,24 +402,54 @@ function InicioContent() {
               </div>
 
               <div className="divide-y divide-border">
-                {ACTIVIDADES_DEMO.map((act) => (
-                  <button
-                    key={act.id}
-                    type="button"
-                    onClick={() => navigate(eventoPrincipal ? `/e/${eventoPrincipal.slug}` : '/app/explorar')}
-                    className="w-full py-3.5 flex items-center gap-4 text-left hover:bg-surface-2/40 rounded-xl px-2 -mx-2 transition-colors"
-                  >
-                    <img
-                      src={act.img}
-                      alt=""
-                      className="w-[62px] h-[50px] rounded-[12px] object-cover shrink-0"
-                    />
-                    <div className="flex-1 min-w-0">
-                      <strong className="block text-[16px] font-semibold text-text-1 truncate">{act.titulo}</strong>
-                      <small className="block text-[14px] text-text-2 mt-0.5 truncate">{act.hora} · {act.lugar}</small>
-                    </div>
-                  </button>
-                ))}
+                {esPrincipalDemo ? (
+                  ACTIVIDADES_DEMO.map((act) => (
+                    <button
+                      key={act.id}
+                      type="button"
+                      onClick={() => navigate(`/explorar/${eventoPrincipal?.slug || 'sofa-demo-2026'}/agenda`)}
+                      className="w-full py-3.5 flex items-center gap-4 text-left hover:bg-surface-2/40 rounded-xl px-2 -mx-2 transition-colors"
+                    >
+                      <img
+                        src={act.img}
+                        alt=""
+                        className="w-[62px] h-[50px] rounded-[12px] object-cover shrink-0"
+                      />
+                      <div className="flex-1 min-w-0">
+                        <strong className="block text-[16px] font-semibold text-text-1 truncate">{act.titulo}</strong>
+                        <small className="block text-[14px] text-text-2 mt-0.5 truncate">{act.hora} · {act.lugar}</small>
+                      </div>
+                    </button>
+                  ))
+                ) : Array.isArray(eventoPrincipal?.agenda_sessions) && eventoPrincipal.agenda_sessions.length > 0 ? (
+                  eventoPrincipal.agenda_sessions.slice(0, 3).map((s) => (
+                    <button
+                      key={s.id || s.titulo}
+                      type="button"
+                      onClick={() => navigate(`/explorar/${eventoPrincipal.slug}/agenda`)}
+                      className="w-full py-3.5 flex items-center gap-4 text-left hover:bg-surface-2/40 rounded-xl px-2 -mx-2 transition-colors"
+                    >
+                      <div className="flex-1 min-w-0">
+                        <strong className="block text-[16px] font-semibold text-text-1 truncate">{s.titulo}</strong>
+                        <small className="block text-[14px] text-text-2 mt-0.5 truncate">
+                          {s.ubicacion || 'Lugar por definir'}
+                        </small>
+                      </div>
+                    </button>
+                  ))
+                ) : (
+                  <div className="py-6 text-center space-y-3">
+                    <p className="text-[14px] text-text-2">Aún no has programado actividades para este evento.</p>
+                    {eventoPrincipal && (
+                      <Link
+                        to={`/eventos/${eventoPrincipal.id}?s=actividades&t=calendario`}
+                        className="gk-btn gk-btn-primary !min-h-[38px] inline-flex"
+                      >
+                        Programar actividades
+                      </Link>
+                    )}
+                  </div>
+                )}
               </div>
             </section>
 

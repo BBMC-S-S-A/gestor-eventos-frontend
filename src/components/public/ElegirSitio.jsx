@@ -295,7 +295,7 @@ function Cuenta({ expira }) {
 
   return (
     <span className={`text-[11px] tabular-nums ${seg <= 60 ? 'text-danger' : 'text-text-3'}`}>
-      {seg === 0 ? 'Se acabó el tiempo — vuelve a elegir' : `Reservado ${m}:${s}`}
+      {seg === 0 ? 'Se acabó el tiempo, vuelve a elegir' : `Reservado ${m}:${s}`}
     </span>
   );
 }
