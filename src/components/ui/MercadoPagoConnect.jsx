@@ -1,9 +1,8 @@
 import { useState, useEffect } from 'react';
 import { confirmDialog } from './Confirm.jsx';
-import { useAuth } from '../../context/AuthContext.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
 import Spinner from './Spinner.jsx';
-import { supabase } from '../../lib/supabase.js';
+import { meApi } from '../../api/me.js';
 import { pagosApi } from '../../api/pagos.js';
 
 /* Conexión de la cuenta de Mercado Pago del organizador.
@@ -12,7 +11,6 @@ import { pagosApi } from '../../api/pagos.js';
    conectarla aquí habilita el checkout online en TODOS los eventos del organizador.
    El access token nunca se expone: se guarda del lado servidor. */
 export default function MercadoPagoConnect({ compact = false }) {
-  const { usuario } = useAuth();
   const { success, error } = useToast();
 
   const [loading, setLoading] = useState(true);
@@ -25,19 +23,16 @@ export default function MercadoPagoConnect({ compact = false }) {
   const cargar = async () => {
     setLoading(true);
     try {
-      const { data, error: e } = await supabase
-        .from('profiles')
-        .select('mp_user_id, mp_public_key, mp_connected_at')
-        .eq('id', usuario.id).single();
-      if (e) throw e;
+      const resp = await meApi.perfil();
+      const data = resp?.profile || resp?.usuario || resp || {};
       setEstado({
         conectado: !!data?.mp_user_id,
-        mp_user_id: data?.mp_user_id,
+        mp_user_id: data?.mp_user_id || null,
         mp_public_key: data?.mp_public_key || '',
-        mp_connected_at: data?.mp_connected_at,
+        mp_connected_at: data?.mp_connected_at || null,
       });
       setPublicKey(data?.mp_public_key || '');
-    } catch (e) { error(e.message); }
+    } catch (e) { error(e?.response?.data?.error || e.message); }
     finally    { setLoading(false); }
   };
 

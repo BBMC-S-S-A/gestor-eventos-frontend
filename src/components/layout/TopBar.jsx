@@ -12,6 +12,7 @@ import { useI18n } from '../../context/I18nContext.jsx';
 import GestekMark from './GestekMark.jsx';
 import { notificacionesApi } from '../../api/notificaciones.js';
 import { eventosApi } from '../../api/eventos.js';
+import { leerPerspectiva, guardarPerspectiva } from '../../lib/perspectivaActiva.js';
 
 const CRUMBS = {
   '/inicio'        : [{ label: 'Mi espacio' }, { label: 'Dashboard' }],
@@ -171,13 +172,7 @@ export default function TopBar({ onMenu, eventoContexto = null, perspectivaActua
     window.dispatchEvent(new CustomEvent('gestek:abrir-soporte'));
   };
 
-  const rolDetectado = perspectivaActual
-    || (pathname.startsWith('/eventos/') ? 'admin'
-      : pathname.includes('/puerta') ? 'puerta'
-      : pathname.includes('/cocina') ? 'cocina'
-      : pathname.includes('/stand') ? 'stand'
-      : pathname.includes('/jurado') ? 'jurado'
-      : 'visitante');
+  const rolDetectado = perspectivaActual || leerPerspectiva(pathname);
 
   const rolInfo = PERSPECTIVAS_MENU.find((p) => p.id === rolDetectado) || PERSPECTIVAS_MENU[3];
   const RolIcon = rolInfo.icon;
@@ -282,6 +277,7 @@ export default function TopBar({ onMenu, eventoContexto = null, perspectivaActua
                         aria-selected={activo}
                         onClick={() => {
                           roleMenu.cerrarAhora();
+                          guardarPerspectiva(p.id);
                           navigate(p.ruta(eventoRef));
                         }}
                         className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-[16px] text-left transition-all ${

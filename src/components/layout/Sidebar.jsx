@@ -8,46 +8,140 @@ import { NavLink, Link, useLocation } from 'react-router-dom';
 import GestekMark from './GestekMark.jsx';
 import { useI18n } from '../../context/I18nContext.jsx';
 import { eventosApi } from '../../api/eventos.js';
+import { leerPerspectiva, EVENTO_PERSPECTIVA } from '../../lib/perspectivaActiva.js';
 
-const NAV_GRUPOS = [
-  {
-    id: 'principal',
-    label: 'Mi espacio',
-    items: [
-      { to: '/inicio',       icon: GridIcon,     label: 'Dashboard'   },
-      { to: '/eventos',      icon: CalendarIcon, label: 'Mis eventos' },
-      { to: '/app/explorar', icon: CompassIcon,  label: 'Explorar'    },
-      { to: '/mis-boletas',  icon: TicketIcon,   label: 'Mis boletas' },
-      { to: '/mi-cadena',    icon: ChainIcon,    label: 'Mi cadena'   },
-    ],
-  },
-  {
-    id: 'herramientas',
-    label: 'Herramientas',
-    items: [
-      { to: '/mi-espacio', icon: BriefcaseIcon, label: 'Mi trabajo'        },
-      { to: '/modulos',    icon: ModulesIcon,   label: 'Todos los módulos' },
-      { to: '/gestbot',    icon: SparkIcon,     label: 'GestBot'           },
-      { to: '/ajustes',    icon: SettingsIcon,  label: 'Ajustes e IA'      },
-    ],
-  },
-];
+const ETIQUETA_ROL = {
+  admin:     'Organizador',
+  visitante: 'Visitante',
+  puerta:    'Personal de acceso',
+  stand:     'Expositor',
+  cocina:    'Local de comida',
+  jurado:    'Jurado y arena',
+};
+
+function gruposPorPerspectiva(rol, slug) {
+  const baseSlug = slug ? `/e/${slug}` : '/app/explorar';
+  if (rol === 'visitante') {
+    return [
+      {
+        id: 'visitante',
+        label: 'Experiencia asistente',
+        items: [
+          { to: '/app/explorar', icon: CompassIcon, label: 'Explorar eventos' },
+          { to: '/mis-boletas',  icon: TicketIcon,  label: 'Mis boletas y QR' },
+          { to: '/mi-cadena',    icon: ChainIcon,   label: 'Mi cadena 3D' },
+          { to: baseSlug,        icon: GridIcon,    label: 'Recinto, mapa y comida' },
+        ],
+      },
+    ];
+  }
+  if (rol === 'puerta') {
+    return [
+      {
+        id: 'puerta',
+        label: 'Control de ingreso',
+        items: [
+          { to: slug ? `/e/${slug}/puerta` : '/eventos', icon: TicketIcon,    label: 'Escáner QR puerta' },
+          { to: '/mi-espacio',                           icon: BriefcaseIcon, label: 'Mi turno y trabajo' },
+        ],
+      },
+    ];
+  }
+  if (rol === 'stand') {
+    return [
+      {
+        id: 'stand',
+        label: 'Espacio expositor',
+        items: [
+          { to: slug ? `/e/${slug}/stand` : '/eventos', icon: GridIcon,      label: 'Mi stand y leads' },
+          { to: baseSlug,                               icon: CompassIcon,   label: 'Ver mapa del evento' },
+          { to: '/mi-espacio',                          icon: BriefcaseIcon, label: 'Mi trabajo' },
+        ],
+      },
+    ];
+  }
+  if (rol === 'cocina') {
+    return [
+      {
+        id: 'cocina',
+        label: 'Plazoleta POS',
+        items: [
+          { to: slug ? `/e/${slug}/cocina` : '/eventos', icon: GridIcon,      label: 'Cocina y pedidos POS' },
+          { to: '/mi-espacio',                           icon: BriefcaseIcon, label: 'Mi trabajo' },
+        ],
+      },
+    ];
+  }
+  if (rol === 'jurado') {
+    return [
+      {
+        id: 'jurado',
+        label: 'Arena y torneos',
+        items: [
+          { to: slug ? `/e/${slug}/jurado` : '/eventos', icon: GridIcon,      label: 'Llaves y actas' },
+          { to: '/mi-espacio',                           icon: BriefcaseIcon, label: 'Mi trabajo' },
+        ],
+      },
+    ];
+  }
+  /* Vista realista de Organizador (Admin) */
+  return [
+    {
+      id: 'principal',
+      label: 'Organizador',
+      items: [
+        { to: '/inicio',     icon: GridIcon,      label: 'Dashboard'   },
+        { to: '/eventos',    icon: CalendarIcon,  label: 'Mis eventos' },
+        { to: '/mi-espacio', icon: BriefcaseIcon, label: 'Mi trabajo'  },
+      ],
+    },
+    {
+      id: 'herramientas',
+      label: 'Herramientas',
+      items: [
+        { to: '/modulos', icon: ModulesIcon,  label: 'Todos los módulos' },
+        { to: '/gestbot', icon: SparkIcon,    label: 'GestBot'           },
+        { to: '/ajustes', icon: SettingsIcon, label: 'Ajustes e IA'      },
+      ],
+    },
+  ];
+}
 
 export default function Sidebar({ mobile = false, onClose, pinned = false, onTogglePin }) {
   const { t } = useI18n();
   const { pathname } = useLocation();
   const [eventoActivo, setEventoActivo] = useState(null);
+  const [perspectiva, setPerspectiva] = useState(() => leerPerspectiva(pathname));
   const [gruposAbiertos, setGruposAbiertos] = useState({
     principal: true,
     herramientas: true,
+    visitante: true,
+    puerta: true,
+    stand: true,
+    cocina: true,
+    jurado: true,
   });
 
   useEffect(() => {
-    const grupoRuta = NAV_GRUPOS.find((g) => g.items.some((it) => pathname.startsWith(it.to)));
+    setPerspectiva(leerPerspectiva(pathname));
+  }, [pathname]);
+
+  useEffect(() => {
+    const onCambio = (e) => {
+      if (e?.detail) setPerspectiva(e.detail);
+    };
+    window.addEventListener(EVENTO_PERSPECTIVA, onCambio);
+    return () => window.removeEventListener(EVENTO_PERSPECTIVA, onCambio);
+  }, []);
+
+  const navGrupos = gruposPorPerspectiva(perspectiva, eventoActivo?.slug);
+
+  useEffect(() => {
+    const grupoRuta = navGrupos.find((g) => g.items.some((it) => pathname.startsWith(it.to)));
     if (grupoRuta) {
       setGruposAbiertos((prev) => (prev[grupoRuta.id] ? prev : { ...prev, [grupoRuta.id]: true }));
     }
-  }, [pathname]);
+  }, [pathname, perspectiva]);
 
   const toggleGrupo = (gid) => {
     setGruposAbiertos((prev) => ({ ...prev, [gid]: !prev[gid] }));
@@ -109,22 +203,22 @@ export default function Sidebar({ mobile = false, onClose, pinned = false, onTog
         <span
           className="w-9 h-9 rounded-[11px] shrink-0 bg-cover bg-center border border-black/5"
           style={{
-            backgroundImage: `url("${eventoActivo?.cover_url || '/destacados/festech/01-ibague-latidos-de-futuro.webp'}")`,
+            backgroundImage: `url("${eventoActivo?.cover_url || '/destacados/festech/03-ibague-robot-publico.webp'}")`,
           }}
         />
         <span className="gk-rail-text min-w-0 flex-1 overflow-hidden">
           <strong className="block text-[14.5px] font-semibold text-text-1 truncate leading-tight">
             {eventoActivo?.titulo?.split('—')[0]?.trim() || 'Mis eventos'}
           </strong>
-          <small className="block text-[12.5px] text-text-2 truncate">
-            {eventoActivo?.location_ciudad?.split(',')[0] || eventoActivo?.location_nombre || 'Abrir panel'}
+          <small className="block text-[12px] text-primary font-semibold truncate">
+            Vista: {ETIQUETA_ROL[perspectiva] || 'Organizador'}
           </small>
         </span>
       </Link>
 
       {/* Navegación principal en secciones desplegables */}
       <nav className="flex-1 overflow-y-auto no-scrollbar space-y-1 py-0.5" aria-label="Navegación principal">
-        {NAV_GRUPOS.map((grupo) => {
+        {navGrupos.map((grupo) => {
           const abierto = Boolean(gruposAbiertos[grupo.id]);
           const tieneActivo = grupo.items.some((it) => pathname.startsWith(it.to));
           return (
