@@ -60,13 +60,13 @@ export default function RecuperarCompraPage() {
         </div>
 
         {error && (
-          <div role="alert" className="rounded-2xl border border-[#9D3432]/30 bg-[#9D3432]/10 px-4 py-3 text-[14px] text-[#9D3432] font-medium">
+          <div role="alert" className="rounded-2xl border border-[#9D3432]/30 dark:border-[#FCA5A5]/45 bg-[#9D3432]/10 px-4 py-3 text-[14px] text-[#9D3432] dark:text-[#FCA5A5] font-medium">
             {error}
           </div>
         )}
 
         {mensaje && (
-          <div role="status" className="rounded-2xl border border-[#14644E]/30 bg-[#14644E]/10 px-4 py-3 text-[14px] text-[#14644E] font-medium">
+          <div role="status" className="rounded-2xl border border-[#14644E]/30 dark:border-[#6EE7B7]/45 bg-[#14644E]/10 px-4 py-3 text-[14px] text-[#14644E] dark:text-[#6EE7B7] font-medium">
             {mensaje}
           </div>
         )}
@@ -118,7 +118,7 @@ export default function RecuperarCompraPage() {
             <button
               type="submit"
               disabled={enviando}
-              className="cristal-touch cristal-press w-full rounded-2xl bg-[#141417] text-white font-semibold py-3 text-[15px] disabled:opacity-60"
+              className="cristal-touch cristal-press w-full rounded-2xl bg-[#141417] text-white dark:bg-[#FFDB65] dark:text-[#141417] font-semibold py-3 text-[15px] disabled:opacity-60"
             >
               {enviando ? 'Enviando enlace...' : 'Enviar enlace de recuperación'}
             </button>

@@ -215,7 +215,7 @@ export default function CrearTorneo({ eventoId, onCreado, onCancelar, categorias
                   className="input rounded-xl py-2.5" required />
               </div>
               <p className="col-span-2 text-[11px] text-text-3 leading-relaxed">
-                Ej. 4 grupos, avanzan 2 por grupo → 8 equipos clasifican a cuartos de final.
+                Ej. 4 grupos, avanzan 2 por grupo, 8 equipos clasifican a cuartos de final.
               </p>
             </div>
           )}

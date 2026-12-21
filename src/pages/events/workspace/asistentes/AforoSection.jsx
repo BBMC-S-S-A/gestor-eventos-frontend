@@ -509,12 +509,12 @@ function FichaReporte({ z, intervalo }) {
   const datos = [
     ['Dentro ahora', z.dentro + (z.excedido > 0 ? ` (+${z.excedido})` : '')],
     ['Pico simultáneo', `${z.pico}${z.pico_at ? ` · ${hora(z.pico_at)}` : ''}${z.pico_pct != null ? ` · ${z.pico_pct}% del aforo` : ''}`],
-    ['Entradas / salidas', `${z.entradas} / ${z.salidas}`],
+    ['Entradas y salidas', `${z.entradas} entradas, ${z.salidas} salidas`],
     ['Personas distintas', z.personas],
     ['Conteo manual', z.manuales],
-    ['Estancia media', z.estancia_min != null ? `${z.estancia_min} min` : '—'],
-    ['Estancia máxima', z.estancia_max != null ? `${z.estancia_max} min` : '—'],
-    ['Actividad', z.primera_at ? `${hora(z.primera_at)} → ${hora(z.ultima_at)}` : '—'],
+    ['Estancia media', z.estancia_min != null ? `${z.estancia_min} min` : 'Sin datos'],
+    ['Estancia máxima', z.estancia_max != null ? `${z.estancia_max} min` : 'Sin datos'],
+    ['Actividad', z.primera_at ? `${hora(z.primera_at)} a ${hora(z.ultima_at)}` : 'Sin actividad'],
   ];
   return (
     <div className="rounded-2xl border border-border bg-surface/40 p-4 space-y-3">

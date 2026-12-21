@@ -260,7 +260,7 @@ function Franjas({ evento, derecho, onCambio }) {
       {(derecho.ventanas || []).map(v => (
         <div key={v.id} className="flex items-center gap-3 flex-wrap text-sm border border-border rounded-xl px-3 py-2">
           <span className="font-medium text-text-1">{v.nombre}</span>
-          <span className="text-text-3 text-xs">{hora(v.inicio)} → {hora(v.fin)}</span>
+          <span className="text-text-3 text-xs">{hora(v.inicio)} a {hora(v.fin)}</span>
           <label className="text-xs text-text-3 ml-auto flex items-center gap-1">
             Cupo
             <input type="number" min="0" defaultValue={v.cupo ?? ''} placeholder="sin tope"

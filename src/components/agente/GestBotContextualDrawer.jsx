@@ -52,6 +52,30 @@ function detectarContextoPantalla(pathname, search) {
       ],
     };
   }
+  if (enEvento && s === 'zonas' && t === 'mapa') {
+    return {
+      id: 'zona',
+      etiqueta: 'Recinto y mapa · 2D, 3D y temática',
+      saludo: 'Estás en Recinto y mapa. Puedes personalizar la temática 2D y 3D desde aquí o vía MCP (mapa.tema), ajustar puertas y zonas o arrastrar un PDF del plano.',
+      sugerencias: [
+        'Revisa el estado del mapa 2D y 3D con sus marcadores',
+        '¿Qué presets de temática existen para mapa.tema vía MCP?',
+        'Crea la zona Pabellón Innovación con capacidad para 600 personas',
+      ],
+    };
+  }
+  if (enEvento && s === 'zonas' && t === 'gastronomia') {
+    return {
+      id: 'zona',
+      etiqueta: 'Gastronomía y Plazoleta POS',
+      saludo: 'Estás en Gastronomía y Plazoleta POS. Te ayudo a organizar locales, cartas, elegir entre modo simple cafetería o plazoleta completa y revisar el arqueo diario.',
+      sugerencias: [
+        '¿Cómo está el arqueo de la plazoleta gastronómica POS?',
+        'Diferencia entre modo simple cafetería y plazoleta completa',
+        '¿Cómo funciona el QR de entrega y la pasarela propia de cada local?',
+      ],
+    };
+  }
   if (enEvento && s === 'zonas') {
     return {
       id: 'zona',
@@ -64,6 +88,30 @@ function detectarContextoPantalla(pathname, search) {
       ],
     };
   }
+  if (enEvento && s === 'actividades' && t === 'torneos') {
+    return {
+      id: 'sesion',
+      etiqueta: 'Actividades · Torneos y llaves',
+      saludo: 'Estás en Torneos. Puedo ayudarte a organizar brackets, revisar actas arbitrales y configurar la temática y la inscripción pública (torneoTema) manualmente o vía MCP.',
+      sugerencias: [
+        'Revisa las actas del torneo oficial',
+        '¿Cómo activar o cerrar la inscripción pública en torneoTema?',
+        'Propón una estructura de eliminatoria para 16 equipos',
+      ],
+    };
+  }
+  if (enEvento && s === 'actividades' && t === 'networking') {
+    return {
+      id: 'sesion',
+      etiqueta: 'Actividades · Rueda de negocios B2B',
+      saludo: 'Estás en Rueda de negocios B2B. Te ayudo a organizar mesas, franjas horarias y personalizar colores y permisos de citas (ruedaTema) manualmente o vía MCP.',
+      sugerencias: [
+        '¿Cómo organizar franjas de 20 minutos para 12 mesas B2B?',
+        '¿Cómo personalizar ruedaTema vía MCP o desde el panel?',
+        '¿Qué datos pedir en una solicitud de reunión B2B?',
+      ],
+    };
+  }
   if (enEvento && s === 'actividades') {
     return {
       id: 'sesion',
@@ -73,6 +121,18 @@ function detectarContextoPantalla(pathname, search) {
         'Revisa las actas del torneo oficial',
         'Propón una agenda de 3 bloques para feria tecnológica',
         '¿Qué actividades tienen más participación?',
+      ],
+    };
+  }
+  if (enEvento && s === 'asistentes') {
+    return {
+      id: 'evento',
+      etiqueta: 'Gestión de ingreso · QR y NFC',
+      saludo: 'Estás en Gestión de ingreso. Te ayudo a revisar el flujo por hora, la sincronización offline en puerta, las manillas Web NFC y el diseño de la Tarjeta QR marca blanca.',
+      sugerencias: [
+        '¿Cómo funciona la sincronización offline en puerta?',
+        'Verifica qué falta en los 6 eslabones de mi evento',
+        'Explica cómo el escaneo en puerta desbloquea el Mapa 3D y POS',
       ],
     };
   }
@@ -114,6 +174,10 @@ function detectarContextoPantalla(pathname, search) {
 const OCULTAR_ESCRITORIO_EN = [
   '/embed/',
   '/vista-previa/',
+  '/explorar/',
+  '/e/',
+  '/mi-ticket',
+  '/recuperar-compra',
   '/login',
   '/register',
   '/recuperar',

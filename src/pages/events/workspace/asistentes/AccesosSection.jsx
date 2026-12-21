@@ -348,9 +348,9 @@ export default function AccesosSection({ evento }) {
       <div className="border-t border-border pt-5">
         <Link to={`/eventos/${evento.id}?s=zonas&t=zonas`}
           className="block rounded-2xl border border-border bg-surface/40 p-4 hover:bg-surface-2/40 transition-colors">
-          <p className="text-base font-semibold text-text-1">Zonas de interés <span className="text-text-3 font-normal">→</span></p>
+          <p className="text-base font-semibold text-text-1">Zonas de interés</p>
           <p className="text-sm text-text-2 mt-1">
-            Las zonas del recinto —tarima, zona VIP, patio de comidas— se crean y se miran ahí:
+            Las zonas del recinto (tarima, zona VIP, patio de comidas) se crean y se miran ahí:
             cada una con su aforo en vivo, lo que ocurre dentro y los stands montados.
           </p>
         </Link>

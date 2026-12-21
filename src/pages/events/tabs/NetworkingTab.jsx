@@ -64,7 +64,7 @@ export default function NetworkingTab({ evento, soyOwner, puedeGestionar }) {
             Cada expositor de aquí es también un <b className="text-text-2">stand</b>: es la misma ficha
             vista por el otro lado. Su número de stand y su cuota de puntos se llevan en{' '}
             <a href={`/eventos/${evento.id}?s=zonas&t=stands`} className="text-primary-light hover:underline">
-              Zonas → Stands
+              Zonas y Stands
             </a>.
           </p>
         </div>

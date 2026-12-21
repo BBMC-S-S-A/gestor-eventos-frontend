@@ -191,7 +191,7 @@ function TimeSeries({ daily }) {
           </span>
         </div>
         <div className="text-text-3 tabular-nums w-full sm:w-auto">
-          {daily[0]?.fecha} → {daily[daily.length - 1]?.fecha}
+          {daily[0]?.fecha} al {daily[daily.length - 1]?.fecha}
         </div>
       </div>
     </div>
