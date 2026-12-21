@@ -2504,7 +2504,7 @@ function ModulosDelEventoHub({ evento, slug }) {
   if (tarjetas.length <= 1) return null;
 
   return (
-    <section className="mt-12 max-w-5xl mx-auto space-y-5" aria-label="Experiencias dentro del evento">
+    <section className="mt-12 max-w-[1440px] mx-auto space-y-5" aria-label="Experiencias dentro del evento">
       <div className="space-y-1">
         <p className="text-[12px] font-bold uppercase tracking-widest text-[#FFDB65]">
           Dentro del evento

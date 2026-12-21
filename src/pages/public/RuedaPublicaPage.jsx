@@ -140,7 +140,7 @@ export default function RuedaPublicaPage() {
   if (!datos) return <GLoader message="Cargando la rueda…" />;
 
   return (
-    <section className="px-5 sm:px-8 py-8 sm:py-12 max-w-5xl mx-auto space-y-6">
+    <section className="px-4 sm:px-6 lg:px-10 py-8 sm:py-10 max-w-[1440px] mx-auto space-y-6">
       <BarraEvento actual="rueda" />
       <div className="flex items-end justify-between gap-3 flex-wrap">
         <div>

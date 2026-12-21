@@ -116,7 +116,7 @@ export default function TorneoPublicoPage() {
     : torneo.formato === 'liga' ? 'Liga' : 'Grupos + Eliminación';
 
   return (
-    <section className="px-5 py-10 max-w-4xl mx-auto animate-[fadeUp_0.4s_ease_both]">
+    <section className="px-4 sm:px-6 lg:px-10 py-10 max-w-[1440px] mx-auto animate-[fadeUp_0.4s_ease_both]">
       <BarraEvento actual="torneo" />
       <div className="mb-6">
         <p className="text-xs uppercase tracking-widest text-text-3 font-semibold mb-1">Torneo</p>
