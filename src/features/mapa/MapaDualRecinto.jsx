@@ -245,17 +245,18 @@ export default function MapaDualRecinto({
         </div>
       </div>
 
-      {/* Estado de activación en recinto tras escanear QR en puerta */}
+      {/* Pill compacto de estado tras escanear QR en puerta (1 sola línea en móvil) */}
       {ingreso.validado && (
-        <div className="rounded-2xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-2.5 flex items-center justify-between gap-3 flex-wrap">
-          <p className="text-[13.5px] font-semibold text-emerald-300">
-            Ingreso validado en puerta {ingreso.codigo ? `(${ingreso.codigo})` : ''} · Recorrido 3D, Paradas y Conexiones QR activos.
-          </p>
+        <div className="rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-3.5 py-2 flex items-center justify-between gap-2 flex-wrap">
+          <span className="inline-flex items-center gap-2 text-[12.5px] font-semibold text-emerald-300">
+            <span className="h-2 w-2 rounded-full bg-emerald-400 shrink-0" aria-hidden="true" />
+            Ingreso validado {ingreso.codigo ? `(${ingreso.codigo})` : ''} · Recorrido 3D activo
+          </span>
           {String(claveEvento).includes('sofa') && (
             <button
               type="button"
               onClick={() => revocarIngresoRecinto(claveEvento)}
-              className="text-[12px] font-semibold text-text-3 hover:text-text-1 underline"
+              className="text-[11.5px] font-semibold text-text-3 hover:text-text-1 underline"
             >
               Ver estado antes de entrar
             </button>

@@ -30,6 +30,19 @@ export default function EventoPublicoShell() {
   const [copiado, setCopiado] = useState(false);
   const [menuAbierto, setMenuAbierto] = useState(false);
 
+  /* Cerrar menú móvil con tecla Escape y bloquear scroll de fondo mientras está abierto */
+  useEffect(() => {
+    if (!menuAbierto) return undefined;
+    const onKey = (e) => { if (e.key === 'Escape') setMenuAbierto(false); };
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [menuAbierto]);
+
   const isStandalone = params.get('standalone') === '1';
   const esKiosco = params.get('kiosco') === '1';
 
@@ -75,7 +88,7 @@ export default function EventoPublicoShell() {
       ? [{
         id: 'gastronomia',
         label: 'Plazoleta POS',
-        icono: null,
+        icono: 'gastronomia',
         to: `/explorar/${slug}/gastronomia`,
         end: false,
       }]
@@ -143,7 +156,7 @@ export default function EventoPublicoShell() {
                           : 'border-transparent text-text-2 hover:text-text-1 hover:bg-surface-2 font-medium'
                       }`}
                     >
-                      {tab.icono && <Icono nombre={tab.icono} className="w-3.5 h-3.5" />}
+                      {tab.icono && <IconoTab nombre={tab.icono} className="w-3.5 h-3.5" />}
                       {tab.label}
                     </NavLink>
                   ))}
@@ -174,7 +187,7 @@ export default function EventoPublicoShell() {
                   onClick={() => setMenuAbierto((v) => !v)}
                   aria-label={menuAbierto ? 'Cerrar menú del evento' : 'Abrir menú del evento'}
                   aria-expanded={menuAbierto}
-                  className="lg:hidden inline-flex items-center justify-center h-10 w-10 rounded-xl border border-border bg-surface text-text-1 hover:border-[#FFDB65] transition-colors"
+                  className="lg:hidden inline-flex items-center justify-center h-10 w-10 rounded-xl border border-border-2 bg-surface text-text-1 hover:border-[#FFDB65] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FFDB65] transition-colors"
                 >
                   {menuAbierto ? (
                     <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24" aria-hidden="true">
@@ -188,57 +201,65 @@ export default function EventoPublicoShell() {
                 </button>
               </div>
             </div>
-
-            {/* Menú desplegable de hamburguesa en celular */}
-            {menuAbierto && (
-              <div className="lg:hidden border-t border-border bg-surface/98 backdrop-blur-xl px-4 py-4 space-y-3 shadow-2xl">
-                {ingreso.validado && (
-                  <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/40 bg-emerald-500/15 px-3 py-1 text-[12px] font-bold text-emerald-300">
-                    <span className="h-2 w-2 rounded-full bg-emerald-400" aria-hidden="true" />
-                    En el recinto · Experiencia activa
-                  </div>
-                )}
-
-                <nav aria-label="Menú móvil del evento" className="grid grid-cols-1 gap-1.5">
-                  {tabs.map((tab) => (
-                    <NavLink
-                      key={tab.id}
-                      to={tab.to}
-                      end={tab.end}
-                      onClick={() => setMenuAbierto(false)}
-                      className={({ isActive }) => `flex items-center gap-2.5 px-4 py-3 rounded-2xl text-[15px] transition-all border ${
-                        isActive
-                          ? 'bg-[#FFDB65] text-[#141417] border-[#FFDB65] font-bold'
-                          : 'border-border-2 bg-bg/60 text-text-1 hover:border-[#FFDB65]/50 font-medium'
-                      }`}
-                    >
-                      {tab.icono && <Icono nombre={tab.icono} className="w-4 h-4" />}
-                      {tab.label}
-                    </NavLink>
-                  ))}
-                </nav>
-
-                <div className="flex items-center gap-2 pt-2 border-t border-border">
-                  <button
-                    type="button"
-                    onClick={() => { copiarEnlace(); setMenuAbierto(false); }}
-                    className="flex-1 rounded-xl border border-border bg-bg py-2.5 text-[13.5px] font-semibold text-text-1"
-                  >
-                    {copiado ? 'Enlace copiado' : 'Compartir evento'}
-                  </button>
-                  {token && !isStandalone && (
-                    <Link
-                      to="/inicio"
-                      onClick={() => setMenuAbierto(false)}
-                      className="flex-1 text-center rounded-xl border border-[#FFDB65]/45 bg-[#FFDB65]/15 py-2.5 text-[13.5px] font-bold text-[#FFDB65]"
-                    >
-                      Mi panel
-                    </Link>
-                  )}
-                </div>
-              </div>
-            )}
           </header>
+        )}
+
+        {/* Drawer superpuesto real en celular (no empuja la página hacia abajo; toca fuera para cerrar) */}
+        {!ocultarBarra && menuAbierto && (
+          <div
+            className="lg:hidden fixed inset-x-0 top-14 bottom-0 z-50 bg-black/65 backdrop-blur-sm flex flex-col"
+            onClick={() => setMenuAbierto(false)}
+          >
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="border-b border-border bg-bg/98 backdrop-blur-xl px-4 py-4 space-y-3 shadow-2xl max-h-[85vh] overflow-y-auto"
+            >
+              {ingreso.validado && (
+                <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/40 bg-emerald-500/15 px-3 py-1 text-[12px] font-bold text-emerald-300">
+                  <span className="h-2 w-2 rounded-full bg-emerald-400" aria-hidden="true" />
+                  En el recinto · Experiencia activa
+                </div>
+              )}
+
+              <nav aria-label="Menú móvil del evento" className="grid grid-cols-1 gap-1.5">
+                {tabs.map((tab) => (
+                  <NavLink
+                    key={tab.id}
+                    to={tab.to}
+                    end={tab.end}
+                    onClick={() => setMenuAbierto(false)}
+                    className={({ isActive }) => `flex items-center gap-3 px-4 py-3 rounded-2xl text-[15px] transition-all border ${
+                      isActive
+                        ? 'bg-[#FFDB65] text-[#141417] border-[#FFDB65] font-bold shadow-sm'
+                        : 'border-border-2 bg-surface/70 text-text-1 hover:border-[#FFDB65]/50 font-medium'
+                    }`}
+                  >
+                    <IconoTab nombre={tab.icono} className="w-4 h-4 shrink-0" />
+                    <span>{tab.label}</span>
+                  </NavLink>
+                ))}
+              </nav>
+
+              <div className="flex items-center gap-2 pt-2.5 border-t border-border">
+                <button
+                  type="button"
+                  onClick={() => { copiarEnlace(); setMenuAbierto(false); }}
+                  className="flex-1 rounded-xl border border-border-2 bg-surface py-2.5 text-[13.5px] font-semibold text-text-1"
+                >
+                  {copiado ? 'Enlace copiado' : 'Compartir evento'}
+                </button>
+                {token && !isStandalone && (
+                  <Link
+                    to="/inicio"
+                    onClick={() => setMenuAbierto(false)}
+                    className="flex-1 text-center rounded-xl border border-[#FFDB65]/45 bg-[#FFDB65]/15 py-2.5 text-[13.5px] font-bold text-[#FFDB65]"
+                  >
+                    Mi panel
+                  </Link>
+                )}
+              </div>
+            </div>
+          </div>
         )}
 
         <div className="flex-1">
@@ -249,4 +270,15 @@ export default function EventoPublicoShell() {
       </div>
     </EventoShellContext.Provider>
   );
+}
+
+function IconoTab({ nombre, className = 'w-4 h-4' }) {
+  if (nombre === 'gastronomia') {
+    return (
+      <svg className={className} fill="none" stroke="currentColor" strokeWidth="1.9" viewBox="0 0 24 24" aria-hidden="true">
+        <path strokeLinecap="round" strokeLinejoin="round" d="M4 3v7a3 3 0 003 3v8M7 3v4M10 3v7a3 3 0 01-3 3M16 3v18M16 3c2.5 0 4 2 4 5s-1.5 5-4 5" />
+      </svg>
+    );
+  }
+  return <Icono nombre={nombre} className={className} />;
 }

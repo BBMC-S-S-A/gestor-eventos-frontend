@@ -340,9 +340,17 @@ const CAMPOS_INFO = [
 
 function InfoPreview({ data = {}, evento, isEditor }) {
   const fecha = evento.fecha_fin
-    ? `${fmtFecha(evento.fecha_inicio, null, evento)} — ${fmtFecha(evento.fecha_fin, null, evento)}`
+    ? `${fmtFecha(evento.fecha_inicio, null, evento)} al ${fmtFecha(evento.fecha_fin, null, evento)}`
     : `${fmtFecha(evento.fecha_inicio, null, evento)} · ${fmtHora(evento.fecha_inicio, evento)}`;
-  const modalidad = { fisico: 'Físico', virtual: 'Virtual', hibrido: 'Híbrido' }[evento.modalidad] || evento.modalidad;
+  const modalidad = {
+    fisico: 'Presencial',
+    virtual: 'Virtual',
+    hibrido: 'Híbrido',
+    feria: 'Feria presencial',
+    congreso: 'Congreso',
+    festival: 'Festival',
+    taller: 'Taller',
+  }[evento.modalidad] || (evento.modalidad ? evento.modalidad.charAt(0).toUpperCase() + evento.modalidad.slice(1) : '');
   /* Por defecto se muestran los cuatro de siempre; aforo entra solo si se pide. */
   /* `edad` entra por defecto —es una condición para entrar, no un extra— y
      desaparece sola si el evento no la tiene. `aforo` sigue siendo opcional. */
@@ -770,7 +778,7 @@ function TarjetaBoleta({ t, evento, aforoLleno, data, onReservar, onWaitlist }) 
        los datos a la derecha: a todo el ancho medía medio metro de alto y
        empujaba el botón fuera de la pantalla. */
     <div data-diseno-boleta={D?.nombre || undefined}
-      className={`tarjeta-boleta min-w-0 p-4 ${B ? ESTILO_TARJETA[estiloB] || ESTILO_TARJETA.predeterminada : 'border border-border bg-surface/50'} ${B ? '' : 'rounded-2xl'} ${TT ? ALINEA_TEXTO[TT.alineacion] || '' : ''} ${tieneDiseno ? `con-diseno${E?.posicion === 'arriba' || dispB === 'vertical' ? ' diseno-arriba' : ''}${dispB === 'horizontal' ? ' diseno-lado' : ''}` : ''}`}
+      className={`tarjeta-boleta min-w-0 p-5 ${B ? ESTILO_TARJETA[estiloB] || ESTILO_TARJETA.predeterminada : 'border border-border bg-surface/50'} ${B ? '' : 'rounded-2xl'} ${TT ? ALINEA_TEXTO[TT.alineacion] || '' : ''} ${tieneDiseno ? `con-diseno${E?.posicion === 'arriba' || dispB === 'vertical' ? ' diseno-arriba' : ''}${dispB === 'horizontal' ? ' diseno-lado' : ''}` : ''}`}
       style={{ ...varsDeMarca(paleta), ...(B ? { borderRadius: radioDe(radioB === 'xl' ? 'lg' : radioB) } : {}), ...estiloTarjetaBoleta(coloresB), ...fondoImagen }}>
       {tieneDiseno && (
         <div className="tarjeta-boleta-diseno">
@@ -804,22 +812,31 @@ function TarjetaBoleta({ t, evento, aforoLleno, data, onReservar, onWaitlist }) 
           )}
         </div>
       </div>
-      <div className="flex flex-wrap items-end justify-between gap-3 mt-2">
+      <div className="flex flex-wrap items-end justify-between gap-3 mt-3 pt-3 border-t border-border/60">
         <div>
           {B && !B.mostrar_precio ? null : isFree
-            ? <p className="text-xl font-bold font-display text-text-1" style={cPrecio}>{TT?.etiqueta_gratis || 'Gratis'}</p>
+            ? <p className="text-2xl font-bold font-display text-emerald-400" style={cPrecio}>{TT?.etiqueta_gratis || 'Gratis'}</p>
             : (
               <div>
-                <p className="text-xl font-bold font-display text-text-1 tabular-nums leading-none" style={cPrecio}>${precio.toLocaleString('es-CO', { maximumFractionDigits: 0 })}</p>
-                {hasEarly && <p className="text-[10px] text-text-3 line-through mt-0.5">${Number(t.precio).toLocaleString('es-CO', { maximumFractionDigits: 0 })}</p>}
-                <p className="text-[10px] text-text-3 mt-0.5">{t.currency}</p>
+                <div className="flex items-baseline gap-1.5">
+                  <p className="text-2xl font-bold font-display text-[#FFDB65] tabular-nums leading-none" style={cPrecio}>
+                    ${precio.toLocaleString('es-CO', { maximumFractionDigits: 0 })}
+                  </p>
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-text-3">
+                    {t.currency || evento.currency || 'COP'}
+                  </span>
+                </div>
+                {hasEarly && <p className="text-[11px] text-text-3 line-through mt-0.5">${Number(t.precio).toLocaleString('es-CO', { maximumFractionDigits: 0 })}</p>}
+                {quedan != null && !agotado && (
+                  <p className="text-[11.5px] text-text-3 mt-1">{quedan.toLocaleString('es-CO')} cupos disponibles</p>
+                )}
               </div>
             )}
         </div>
         {agotado && !ventaCerr && onWaitlist ? (
           <button
             onClick={() => onWaitlist(t)}
-            className="whitespace-nowrap px-4 py-2 rounded-full text-xs font-semibold border border-warning/40 bg-warning/10 text-warning hover:bg-warning/20 transition-all"
+            className="whitespace-nowrap px-4 py-2.5 rounded-full text-xs font-semibold border border-warning/40 bg-warning/10 text-warning hover:bg-warning/20 transition-all"
           >
             Anotarme en lista
           </button>
@@ -827,9 +844,9 @@ function TarjetaBoleta({ t, evento, aforoLleno, data, onReservar, onWaitlist }) 
           <button
             disabled={agotado || ventaCerr}
             onClick={onReservar ? () => onReservar(t) : undefined}
-            className={B ? claseBotonBoleta(B.boton, paleta)
-              : `whitespace-nowrap px-4 py-2 rounded-full text-xs font-semibold transition-all disabled:bg-surface-3 disabled:text-text-3 disabled:cursor-not-allowed ${paleta ? 'btn-marca' : 'bg-text-1 text-bg hover:bg-white'}`}
-            style={B && !(agotado || ventaCerr) ? { ...estiloBotonBoleta(B.boton), ...botonPropio } : undefined}
+            className={B ? `${claseBotonBoleta(B.boton, paleta)} !bg-[#FFDB65] !text-[#141417] !font-bold`
+              : `whitespace-nowrap px-5 py-2.5 rounded-full text-sm font-bold transition-all disabled:bg-surface-3 disabled:text-text-3 disabled:cursor-not-allowed ${paleta ? 'btn-marca' : 'bg-[#FFDB65] text-[#141417] hover:opacity-90'}`}
+            style={B && !(agotado || ventaCerr) && Object.keys(botonPropio).length ? { ...estiloBotonBoleta(B.boton), ...botonPropio } : undefined}
           >
             {/* Agotado y Cerrado son ESTADO, no etiqueta: el texto
                 personalizado no debe taparlos.

@@ -111,6 +111,20 @@ export default function EventoPublicoPage() {
   const [sitioInicial, setSitioInicial] = useState(null);
   const [reservaOk,   setReservaOk]   = useState(null);
   const [waitlistTipo, setWaitlistTipo] = useState(null);
+  const [boletasEnVista, setBoletasEnVista] = useState(false);
+
+  /* Oculta la barra móvil "Entradas desde $X · Comprar" cuando el usuario ya está viendo las boletas */
+  useEffect(() => {
+    if (typeof IntersectionObserver === 'undefined') return undefined;
+    const el = document.getElementById('boletas-de-la-pagina');
+    if (!el) return undefined;
+    const io = new IntersectionObserver(
+      (entries) => setBoletasEnVista(Boolean(entries[0]?.isIntersecting)),
+      { threshold: 0.15 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [evento?.id, loading]);
 
   const isStandalone = params.get('standalone') === '1';
   /* Pantalla táctil del recinto. Ver `lib/kiosco.js`: la MISMA landing, sin
@@ -449,7 +463,7 @@ export default function EventoPublicoPage() {
         una pantalla del recinto no puede acabar en Instagram y quedarse ahí
         hasta que alguien del equipo lo note. */}
     <section {...atributosLienzo(tema)} style={estiloLienzo(tema)}
-      className={`${completa ? 'w-full' : 'px-5 sm:px-8 py-8 sm:py-12 max-w-6xl mx-auto'}${kiosco ? ' pantalla-kiosco' : ''}`}>
+      className={`${completa ? 'w-full' : 'px-4 sm:px-6 lg:px-10 py-5 sm:py-8 max-w-[1440px] mx-auto'}${kiosco ? ' pantalla-kiosco' : ''}`}>
 
     {/* La cuenta atrás, sólo mientras avisa. Tocar cualquier sitio la cancela
         —lo hace el propio `useVueltaAlInicio`—, así que esto sólo informa; no
@@ -730,12 +744,12 @@ export default function EventoPublicoPage() {
       {barraCompra && (
         <>
           <div className="sm:hidden h-24" aria-hidden="true" />
-          <div className="sm:hidden fixed inset-x-0 bottom-0 z-30 border-t border-border bg-bg/95 backdrop-blur-md px-4 pt-3 flex items-center gap-3"
+          <div className={`sm:hidden fixed inset-x-0 bottom-0 z-30 border-t border-border bg-bg/95 backdrop-blur-md px-4 pt-3 flex items-center gap-3 transition-all duration-200 ${boletasEnVista ? 'translate-y-full opacity-0 pointer-events-none' : 'translate-y-0 opacity-100'}`}
                style={{ paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 0.75rem)' }}>
             <div className="min-w-0 flex-1">
-              <p className="text-[10px] uppercase tracking-widest text-text-3 font-semibold">{barraCompra.desde > 0 ? 'Desde' : 'Entrada'}</p>
-              <p className="text-base font-bold text-text-1 truncate">
-                {barraCompra.desde > 0 ? `$${barraCompra.desde.toLocaleString('es-CO', { maximumFractionDigits: 0 })}` : 'Gratis'}
+              <p className="text-[10.5px] uppercase tracking-widest text-text-3 font-semibold">{barraCompra.desde > 0 ? 'Entradas desde' : 'Entrada'}</p>
+              <p className="text-lg font-bold text-[#FFDB65] tabular-nums truncate">
+                {barraCompra.desde > 0 ? `$${barraCompra.desde.toLocaleString('es-CO', { maximumFractionDigits: 0 })} COP` : 'Gratis'}
               </p>
             </div>
             <button type="button" onClick={irAComprar}

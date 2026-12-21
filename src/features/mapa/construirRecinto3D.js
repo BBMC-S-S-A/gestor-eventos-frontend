@@ -50,7 +50,7 @@ function crearEtiquetaSprite(texto, subtexto = '', colorBorde = '#FFDB65') {
   tex.colorSpace = THREE.SRGBColorSpace;
   const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false });
   const sprite = new THREE.Sprite(mat);
-  sprite.scale.set(4.6, 1.15, 1);
+  sprite.scale.set(3.2, 0.80, 1);
   return sprite;
 }
 
@@ -315,14 +315,15 @@ export function construirParadas3D(scene, lugares = [], visitadasSet = new Set()
       nodo.add(baliza);
     }
 
-    /* Etiqueta flotante del punto */
+    /* Etiqueta flotante limpia y corta del punto */
+    const nombreCorto = lugar.nombre.split('·')[0].trim();
     const sprite = crearEtiquetaSprite(
-      lugar.nombre,
-      visitada ? 'Parada desbloqueada' : lugar.esParada ? `${lugar.codigo} · +${lugar.puntosParada} pts` : lugar.codigo,
+      nombreCorto,
+      visitada ? 'Visitada' : lugar.esParada ? `${lugar.codigo} · +${lugar.puntosParada} pts` : lugar.codigo,
       colorHex,
     );
     if (sprite) {
-      sprite.position.y = lugar.esParada ? 4.45 : 3.2;
+      sprite.position.y = lugar.esParada ? 4.25 : 3.05;
       nodo.add(sprite);
     }
 
@@ -513,12 +514,12 @@ export function construirAvataresAmbiente3D(scene, personas = [], conectadasSet 
     const conectada = conectadasSet.has(persona.id);
     const sprite = crearEtiquetaSprite(
       persona.nombre,
-      conectada ? 'Conectado en SOFA' : 'Acércate para conectar QR',
+      conectada ? 'Conectado' : 'Conectar QR',
       conectada ? '#10B981' : '#38BDF8',
     );
     if (sprite) {
-      sprite.position.y = 3.05;
-      sprite.scale.set(4.1, 1.02, 1);
+      sprite.position.y = 2.85;
+      sprite.scale.set(2.8, 0.70, 1);
       av.root.add(sprite);
     }
 
