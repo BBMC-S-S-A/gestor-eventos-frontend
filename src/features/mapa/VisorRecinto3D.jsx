@@ -1,33 +1,150 @@
-/* src/features/mapa/VisorRecinto3D.jsx — Visor interactivo de recintos 3D (.glb / .gltf).
+/* src/features/mapa/VisorRecinto3D.jsx
+ * Mapa 3D Interactivo con Avatar caminante (GestBot por defecto o personalizable),
+ * control por flechas/WASD + D-Pad táctil + modo ubicación GPS en vivo, y Paradas
+ * coleccionables en cada stand del recinto.
  *
- * Se carga bajo demanda (`React.lazy`) para no añadir peso al bundle inicial.
- * Características:
- *   - Carga cualquier modelo `.glb` subido o enlazado por el organizador (GLTFLoader)
- *   - Controles orbitales táctiles y con ratón (OrbitControls) + encuadre automático
- *   - Selector de "Vista estimada desde la silla" (cámaras preconfiguradas) con
- *     aviso de estimación según el manual (pág. 98)
- *   - Liberación limpia de recursos WebGL al desmontar */
+ * Se carga bajo demanda (`React.lazy`) para no añadir peso al bundle inicial. */
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useMemo, useCallback } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import {
+  aMundo3D,
+  AVATAR_ESTILOS,
+  AVATAR_ACCESORIOS,
+  ETIQUETA_CATEGORIA,
+} from './catalogoRecintoDemo.js';
+import {
+  construirArquitecturaRecinto3D,
+  construirParadas3D,
+  construirAvatar3D,
+} from './construirRecinto3D.js';
+
+const VELOCIDAD_CAMINATA = 8.4; // unidades 3D por segundo
+const RADIO_PROXIMIDAD = 3.5;   // distancia para activar la tarjeta de Parada cercana
 
 export default function VisorRecinto3D({
-  modeloUrl,
-  camaras = [],
+  lugares = [],
+  visitadas = [],
+  perfilAvatar = { estiloId: 'gestbot-oro', accesorioId: 'ninguno', apodo: 'Mi GestBot' },
+  destinoCaminar = null,
+  onCambiarAvatar = null,
+  onDesbloquearParada = null,
+  onVerEn2D = null,
   onFallback2D = null,
 }) {
   const hostRef = useRef(null);
-  const camApiRef = useRef(null);
-  const [estado, setEstado] = useState('cargando'); // cargando | listo | error
-  const [progreso, setProgreso] = useState(0);
-  const [camaraActiva, setCamaraActiva] = useState('general');
-  const [mensajeError, setMensajeError] = useState('');
+  const teclasRef = useRef({ up: false, down: false, left: false, right: false });
+  const destinoAutoRef = useRef(null);
+  const seguirCamaraRef = useRef(true);
+  const posAvatarRef = useRef(new THREE.Vector3(-11.4, 0, 10.0)); // Empieza en Puerta Norte
+  const gpsRef = useRef({ activo: false, origenLat: null, origenLng: null });
+
+  const [estado, setEstado] = useState('cargando');
+  const [modoControl, setModoControl] = useState('explorar'); // explorar | gps
+  const [gpsEstado, setGpsEstado] = useState('');
+  const [seguirAvatar, setSeguirAvatar] = useState(true);
+  const [cercano, setCercano] = useState(null);
+  const [mostrarTutorial, setMostrarTutorial] = useState(true);
+  const [abrirAvatarModal, setAbrirAvatarModal] = useState(false);
+  const [mensajeLogro, setMensajeLogro] = useState('');
+
+  const visitadasSet = useMemo(() => new Set(visitadas), [visitadas]);
+  const totalParadas = useMemo(() => lugares.filter((l) => l.esParada).length, [lugares]);
+  const puntosTotales = useMemo(
+    () => lugares.reduce((acc, l) => (visitadasSet.has(l.id) ? acc + (l.puntosParada || 0) : acc), 0),
+    [lugares, visitadasSet],
+  );
 
   useEffect(() => {
+    seguirCamaraRef.current = seguirAvatar;
+  }, [seguirAvatar]);
+
+  /* Si el usuario eligió "Caminar aquí en 3D" desde el mapa 2D, fijamos destino automático */
+  useEffect(() => {
+    if (!destinoCaminar) return;
+    const { wx, wz } = aMundo3D(destinoCaminar.x, destinoCaminar.y);
+    destinoAutoRef.current = { x: wx, z: wz, lugar: destinoCaminar };
+    setSeguirAvatar(true);
+  }, [destinoCaminar]);
+
+  /* Teclado: Flechas y WASD para mover al avatar sin mover el scroll de la página */
+  useEffect(() => {
+    const mapTecla = (code) => {
+      if (code === 'ArrowUp' || code === 'KeyW') return 'up';
+      if (code === 'ArrowDown' || code === 'KeyS') return 'down';
+      if (code === 'ArrowLeft' || code === 'KeyA') return 'left';
+      if (code === 'ArrowRight' || code === 'KeyD') return 'right';
+      return null;
+    };
+
+    const onDown = (e) => {
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
+      const dir = mapTecla(e.code);
+      if (!dir) return;
+      e.preventDefault();
+      teclasRef.current[dir] = true;
+      destinoAutoRef.current = null; // El control manual cancela el piloto automático
+    };
+    const onUp = (e) => {
+      const dir = mapTecla(e.code);
+      if (dir) teclasRef.current[dir] = false;
+    };
+
+    window.addEventListener('keydown', onDown, { passive: false });
+    window.addEventListener('keyup', onUp);
+    return () => {
+      window.removeEventListener('keydown', onDown);
+      window.removeEventListener('keyup', onUp);
+    };
+  }, []);
+
+  /* Modo Ubicación Real (GPS) opcional: traduce lat/lng en metros dentro del recinto */
+  useEffect(() => {
+    if (modoControl !== 'gps') {
+      gpsRef.current = { activo: false, origenLat: null, origenLng: null };
+      setGpsEstado('');
+      return undefined;
+    }
+    if (!navigator.geolocation) {
+      setGpsEstado('Tu navegador no soporta GPS en vivo. Usa las flechas para explorar.');
+      return undefined;
+    }
+
+    gpsRef.current.activo = true;
+    setGpsEstado('Buscando señal GPS para ubicar tu avatar en el recinto…');
+
+    const watchId = navigator.geolocation.watchPosition(
+      (pos) => {
+        const { latitude, longitude, accuracy } = pos.coords;
+        if (gpsRef.current.origenLat == null) {
+          gpsRef.current.origenLat = latitude;
+          gpsRef.current.origenLng = longitude;
+        }
+        /* Escalamos desplazamiento real en metros al plano del recinto */
+        const dz = -(latitude - gpsRef.current.origenLat) * 111111 * 0.25;
+        const dx = (longitude - gpsRef.current.origenLng) * 111111 * Math.cos((latitude * Math.PI) / 180) * 0.25;
+        const clampedX = Math.max(-20, Math.min(20, dx));
+        const clampedZ = Math.max(-12.5, Math.min(12.5, 4 + dz));
+        destinoAutoRef.current = { x: clampedX, z: clampedZ, lugar: null };
+        setGpsEstado(`Ubicación activa (precisión aproximada ${Math.round(accuracy || 15)} m)`);
+      },
+      () => {
+        setGpsEstado('Sin permiso de ubicación. Puedes seguir moviendo el avatar con las flechas o el mando.');
+      },
+      { enableHighAccuracy: true, maximumAge: 3000, timeout: 10000 },
+    );
+
+    return () => {
+      gpsRef.current.activo = false;
+      navigator.geolocation.clearWatch(watchId);
+    };
+  }, [modoControl]);
+
+  /* Escena WebGL Three.js: Recinto + Paradas + Avatar caminante */
+  useEffect(() => {
     const contenedor = hostRef.current;
-    if (!contenedor || !modeloUrl) return undefined;
+    if (!contenedor) return undefined;
 
     let cancelado = false;
     let rafId = 0;
@@ -35,21 +152,17 @@ export default function VisorRecinto3D({
     let controls = null;
     let scene = null;
     let camera = null;
-    let vistaInicial = null;
-
-    setEstado('cargando');
-    setProgreso(0);
-    setMensajeError('');
 
     try {
-      const ancho = contenedor.clientWidth || 640;
-      const alto = contenedor.clientHeight || 420;
+      const ancho = contenedor.clientWidth || 720;
+      const alto = contenedor.clientHeight || 500;
 
       scene = new THREE.Scene();
-      scene.background = new THREE.Color('#141417');
+      scene.background = new THREE.Color('#090E1A');
+      scene.fog = new THREE.FogExp2('#090E1A', 0.014);
 
-      camera = new THREE.PerspectiveCamera(48, ancho / alto, 0.1, 2000);
-      camera.position.set(12, 10, 14);
+      camera = new THREE.PerspectiveCamera(46, ancho / alto, 0.1, 300);
+      camera.position.set(posAvatarRef.current.x, 12.5, posAvatarRef.current.z + 13.5);
 
       renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -58,202 +171,497 @@ export default function VisorRecinto3D({
       contenedor.innerHTML = '';
       contenedor.appendChild(renderer.domElement);
 
-      /* Iluminación equilibrada para interiores y exteriores de recinto */
-      scene.add(new THREE.AmbientLight(0xffffff, 0.9));
-      const hemi = new THREE.HemisphereLight(0xfff7e0, 0x26262c, 0.8);
+      /* Iluminación nocturna estilo feria tecnológica */
+      scene.add(new THREE.AmbientLight(0xdbeafe, 0.72));
+      const hemi = new THREE.HemisphereLight(0xfff7e0, 0x1e293b, 0.75);
       scene.add(hemi);
-      const dir = new THREE.DirectionalLight(0xffffff, 1.15);
-      dir.position.set(18, 28, 16);
+      const dir = new THREE.DirectionalLight(0xffffff, 1.05);
+      dir.position.set(16, 28, 18);
       scene.add(dir);
 
-      /* Piso de referencia sutil */
-      const grid = new THREE.GridHelper(40, 40, 0x44444d, 0x26262d);
-      scene.add(grid);
+      construirArquitecturaRecinto3D(scene);
+      const { referencias } = construirParadas3D(scene, lugares, visitadasSet);
+      const avatar = construirAvatar3D(perfilAvatar);
+      avatar.root.position.copy(posAvatarRef.current);
+      scene.add(avatar.root);
+
+      /* Línea guía dorada cuando el avatar camina hacia un destino automático */
+      const rutaGeo = new THREE.BufferGeometry().setFromPoints([
+        new THREE.Vector3(0, 0.14, 0),
+        new THREE.Vector3(0, 0.14, 0),
+      ]);
+      const rutaLinea = new THREE.Line(
+        rutaGeo,
+        new THREE.LineBasicMaterial({ color: 0xffdb65, transparent: true, opacity: 0.85 }),
+      );
+      rutaLinea.visible = false;
+      scene.add(rutaLinea);
 
       controls = new OrbitControls(camera, renderer.domElement);
       controls.enableDamping = true;
       controls.dampingFactor = 0.08;
-      controls.maxPolarAngle = Math.PI * 0.49;
+      controls.maxPolarAngle = Math.PI * 0.46;
+      controls.minDistance = 6;
+      controls.maxDistance = 42;
+      controls.target.set(posAvatarRef.current.x, 1.1, posAvatarRef.current.z);
+      controls.update();
 
-      /* Animación suave (lerp) al cambiar entre vistas de cámara / silla */
-      let animDestino = null;
-      const moverCamara = (pos, target, inmediato = false) => {
-        if (!camera || !controls) return;
-        if (inmediato) {
-          animDestino = null;
-          camera.position.set(pos[0], pos[1], pos[2]);
-          controls.target.set(target[0], target[1], target[2]);
-          controls.update();
-          return;
-        }
-        animDestino = {
-          pos: new THREE.Vector3(pos[0], pos[1], pos[2]),
-          target: new THREE.Vector3(target[0], target[1], target[2]),
-        };
+      /* Tocar o hacer clic en el piso 3D camina al avatar hacia ese punto */
+      const raycaster = new THREE.Raycaster();
+      const planoSuelo = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+      let pointerDownPos = { x: 0, y: 0 };
+
+      const onPointerDown = (e) => {
+        pointerDownPos = { x: e.clientX, y: e.clientY };
       };
-
-      camApiRef.current = {
-        irA(preset) {
-          if (!preset) {
-            if (vistaInicial) moverCamara(vistaInicial.pos, vistaInicial.target, false);
-            return;
-          }
-          moverCamara(preset.pos || [0, 5, 10], preset.target || [0, 1, 0], false);
-        },
-      };
-
-      const loader = new GLTFLoader();
-      loader.load(
-        modeloUrl,
-        (gltf) => {
-          if (cancelado) return;
-          const raiz = gltf.scene;
-          scene.add(raiz);
-
-          /* Centrar y encuadrar automáticamente el modelo */
-          const box = new THREE.Box3().setFromObject(raiz);
-          const center = box.getCenter(new THREE.Vector3());
-          const size = box.getSize(new THREE.Vector3());
-          const maxDim = Math.max(size.x, size.y, size.z, 1);
-          raiz.position.sub(center);
-          raiz.position.y += size.y / 2;
-
-          const dist = maxDim * 1.15;
-          vistaInicial = {
-            pos: [dist * 0.58, maxDim * 0.56, dist * 0.72],
-            target: [0, size.y * 0.25, 0],
+      const onPointerUp = (e) => {
+        const dist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
+        if (dist > 6) return; // Fue un drag de cámara, no un toque para caminar
+        const rect = renderer.domElement.getBoundingClientRect();
+        const ndc = new THREE.Vector2(
+          ((e.clientX - rect.left) / rect.width) * 2 - 1,
+          -((e.clientY - rect.top) / rect.height) * 2 + 1,
+        );
+        raycaster.setFromCamera(ndc, camera);
+        const punto = new THREE.Vector3();
+        if (raycaster.ray.intersectPlane(planoSuelo, punto)) {
+          destinoAutoRef.current = {
+            x: Math.max(-20.5, Math.min(20.5, punto.x)),
+            z: Math.max(-12.5, Math.min(12.5, punto.z)),
+            lugar: null,
           };
-          moverCamara(vistaInicial.pos, vistaInicial.target, true);
-          setEstado('listo');
-        },
-        (evt) => {
-          if (cancelado) return;
-          if (evt.total > 0) setProgreso(Math.min(99, Math.round((evt.loaded / evt.total) * 100)));
-        },
-        () => {
-          if (cancelado) return;
-          setEstado('error');
-          setMensajeError('No se pudo cargar el modelo 3D (.glb). Revisa que la URL sea accesible o vuelve al plano 2D.');
-        },
-      );
+        }
+      };
+      renderer.domElement.addEventListener('pointerdown', onPointerDown);
+      renderer.domElement.addEventListener('pointerup', onPointerUp);
 
       const onResize = () => {
         if (!contenedor || !renderer || !camera) return;
-        const w = contenedor.clientWidth || 640;
-        const h = contenedor.clientHeight || 420;
+        const w = contenedor.clientWidth || 720;
+        const h = contenedor.clientHeight || 500;
         camera.aspect = w / h;
         camera.updateProjectionMatrix();
         renderer.setSize(w, h);
       };
       window.addEventListener('resize', onResize);
 
-      const loop = () => {
+      setEstado('listo');
+
+      let ultimo = performance.now();
+      let ultimoCercanoId = null;
+
+      const loop = (ahora) => {
         if (cancelado) return;
         rafId = window.requestAnimationFrame(loop);
-        if (animDestino && camera && controls) {
-          camera.position.lerp(animDestino.pos, 0.08);
-          controls.target.lerp(animDestino.target, 0.08);
-          if (camera.position.distanceTo(animDestino.pos) < 0.08) animDestino = null;
+
+        const dt = Math.min(0.05, Math.max(0.001, (ahora - ultimo) / 1000));
+        ultimo = ahora;
+        const t = ahora * 0.001;
+
+        /* 1. Movimiento del avatar por teclado/D-Pad o destino automático */
+        let vx = 0;
+        let vz = 0;
+        if (teclasRef.current.left) vx -= 1;
+        if (teclasRef.current.right) vx += 1;
+        if (teclasRef.current.up) vz -= 1;
+        if (teclasRef.current.down) vz += 1;
+
+        let caminando = false;
+        if (vx !== 0 || vz !== 0) {
+          const mag = Math.hypot(vx, vz) || 1;
+          posAvatarRef.current.x = Math.max(-20.5, Math.min(20.5, posAvatarRef.current.x + (vx / mag) * VELOCIDAD_CAMINATA * dt));
+          posAvatarRef.current.z = Math.max(-12.5, Math.min(12.5, posAvatarRef.current.z + (vz / mag) * VELOCIDAD_CAMINATA * dt));
+          const ang = Math.atan2(vx, vz);
+          avatar.root.rotation.y += (Math.atan2(Math.sin(ang - avatar.root.rotation.y), Math.cos(ang - avatar.root.rotation.y))) * 0.22;
+          caminando = true;
+          rutaLinea.visible = false;
+        } else if (destinoAutoRef.current) {
+          const dx = destinoAutoRef.current.x - posAvatarRef.current.x;
+          const dz = destinoAutoRef.current.z - posAvatarRef.current.z;
+          const d = Math.hypot(dx, dz);
+          if (d > 0.35) {
+            const paso = Math.min(d, VELOCIDAD_CAMINATA * dt);
+            posAvatarRef.current.x += (dx / d) * paso;
+            posAvatarRef.current.z += (dz / d) * paso;
+            const ang = Math.atan2(dx, dz);
+            avatar.root.rotation.y += (Math.atan2(Math.sin(ang - avatar.root.rotation.y), Math.cos(ang - avatar.root.rotation.y))) * 0.22;
+            caminando = true;
+            rutaGeo.setFromPoints([
+              new THREE.Vector3(posAvatarRef.current.x, 0.16, posAvatarRef.current.z),
+              new THREE.Vector3(destinoAutoRef.current.x, 0.16, destinoAutoRef.current.z),
+            ]);
+            rutaLinea.visible = true;
+          } else {
+            destinoAutoRef.current = null;
+            rutaLinea.visible = false;
+          }
+        } else {
+          rutaLinea.visible = false;
         }
+
+        avatar.root.position.x = posAvatarRef.current.x;
+        avatar.root.position.z = posAvatarRef.current.z;
+
+        /* Animación de caminata y pulso sonar bajo el personaje */
+        avatar.cuerpoGrupo.position.y = caminando ? Math.abs(Math.sin(t * 11)) * 0.16 : Math.sin(t * 2.6) * 0.04;
+        const escalaPulso = 1 + ((t * 0.85) % 1) * 1.45;
+        avatar.pulsoRadar.scale.set(escalaPulso, escalaPulso, 1);
+        avatar.pulsoRadar.material.opacity = Math.max(0, 0.55 * (1 - ((t * 0.85) % 1)));
+
+        /* 2. Animación de balizas flotantes y detección de Parada cercana */
+        let masCercano = null;
+        let minDist = RADIO_PROXIMIDAD;
+        for (let i = 0; i < referencias.length; i += 1) {
+          const ref = referencias[i];
+          if (ref.baliza) {
+            ref.baliza.rotation.y = t * 1.35 + i * 0.4;
+            ref.baliza.position.y = 3.35 + Math.sin(t * 2.4 + i) * 0.18;
+          }
+          const d = Math.hypot(posAvatarRef.current.x - ref.wx, posAvatarRef.current.z - ref.wz);
+          if (d < minDist) {
+            minDist = d;
+            masCercano = ref.lugar;
+          }
+          const pulsoSuelo = d < RADIO_PROXIMIDAD ? 1.16 + Math.sin(t * 6) * 0.08 : 1;
+          ref.anilloSuelo.scale.set(pulsoSuelo, pulsoSuelo, 1);
+        }
+
+        if ((masCercano?.id || null) !== ultimoCercanoId) {
+          ultimoCercanoId = masCercano?.id || null;
+          setCercano(masCercano);
+        }
+
+        /* 3. Cámara tercera persona siguiendo suavemente al avatar */
+        if (seguirCamaraRef.current) {
+          const objetivo = new THREE.Vector3(posAvatarRef.current.x, 1.15, posAvatarRef.current.z);
+          const delta = objetivo.clone().sub(controls.target);
+          controls.target.lerp(objetivo, 0.1);
+          camera.position.addScaledVector(delta, 0.1);
+        }
+
         controls.update();
         renderer.render(scene, camera);
       };
-      loop();
+
+      rafId = window.requestAnimationFrame(loop);
 
       return () => {
         cancelado = true;
         window.cancelAnimationFrame(rafId);
         window.removeEventListener('resize', onResize);
+        renderer?.domElement?.removeEventListener('pointerdown', onPointerDown);
+        renderer?.domElement?.removeEventListener('pointerup', onPointerUp);
         controls?.dispose();
         renderer?.dispose();
       };
     } catch {
       setEstado('error');
-      setMensajeError('Tu navegador no tiene WebGL disponible para el recinto 3D.');
       return undefined;
     }
-  }, [modeloUrl]);
+  }, [lugares, visitadasSet, perfilAvatar]);
 
-  const seleccionarCamara = (id, preset) => {
-    setCamaraActiva(id);
-    camApiRef.current?.irA(preset || null);
+  const setDir = useCallback((dir, activo) => {
+    teclasRef.current[dir] = activo;
+    if (activo) destinoAutoRef.current = null;
+  }, []);
+
+  const reclamarParada = (lugar) => {
+    if (!lugar || !onDesbloquearParada) return;
+    onDesbloquearParada(lugar);
+    setMensajeLogro(`Parada desbloqueada: ${lugar.nombre} (+${lugar.puntosParada} pts)`);
+    try { navigator.vibrate?.([40, 40, 80]); } catch { /* dispositivo sin vibración */ }
+    setTimeout(() => setMensajeLogro(''), 3400);
   };
 
   return (
     <div className="space-y-3" data-testid="visor-recinto-3d">
-      <div className="relative h-[360px] sm:h-[460px] w-full overflow-hidden rounded-3xl border border-border-1 bg-[#141417]">
+      {/* Barra superior del modo Explorador 3D: Pasaporte, GPS/Flechas, Cámara y Avatar */}
+      <div className="flex items-center justify-between gap-2.5 flex-wrap rounded-2xl border border-border-2 bg-surface px-4 py-3">
+        <div className="flex items-center gap-2.5 flex-wrap">
+          <span className="inline-flex items-center gap-2 rounded-full bg-[#FFDB65]/18 border border-[#FFDB65]/45 px-3.5 py-1 text-[13px] font-bold text-text-1">
+            <span className="h-2.5 w-2.5 rounded-full bg-[#FFDB65]" aria-hidden="true" />
+            Paradas {visitadas.length} de {totalParadas} · {puntosTotales} pts
+          </span>
+          <button
+            type="button"
+            onClick={() => setAbrirAvatarModal((v) => !v)}
+            className="cristal-press rounded-xl border border-border-2 bg-surface-2/80 px-3.5 py-1.5 text-[13px] font-bold text-text-1 hover:border-[#FFDB65]"
+          >
+            Avatar: {perfilAvatar.apodo || 'Mi GestBot'}
+          </button>
+        </div>
+
+        <div className="flex items-center gap-2 flex-wrap">
+          <div className="inline-flex rounded-xl border border-border-2 bg-bg p-0.5">
+            <button
+              type="button"
+              onClick={() => setModoControl('explorar')}
+              className={`rounded-lg px-3 py-1 text-[12.5px] font-bold transition-colors ${
+                modoControl === 'explorar' ? 'bg-[#FFDB65] text-[#141417]' : 'text-text-2 hover:text-text-1'
+              }`}
+            >
+              Explorar (Flechas)
+            </button>
+            <button
+              type="button"
+              onClick={() => setModoControl('gps')}
+              className={`rounded-lg px-3 py-1 text-[12.5px] font-bold transition-colors ${
+                modoControl === 'gps' ? 'bg-emerald-500 text-[#0B120E]' : 'text-text-2 hover:text-text-1'
+              }`}
+            >
+              Ubicación GPS
+            </button>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setSeguirAvatar((v) => !v)}
+            className={`rounded-xl border px-3 py-1.5 text-[12.5px] font-bold transition-colors ${
+              seguirAvatar
+                ? 'border-[#38BDF8]/50 bg-[#38BDF8]/15 text-[#7DD3FC]'
+                : 'border-border-2 bg-surface-2 text-text-2'
+            }`}
+          >
+            {seguirAvatar ? 'Cámara: Sigue avatar' : 'Cámara: Libre'}
+          </button>
+        </div>
+      </div>
+
+      {/* Personalizador rápido de Avatar (inline, sin bloquear el mapa) */}
+      {abrirAvatarModal && (
+        <div className="rounded-2xl border border-[#FFDB65]/40 bg-surface p-4 space-y-3.5">
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <p className="text-[11px] font-bold uppercase tracking-wider text-[#FFDB65]">Personaliza tu personaje</p>
+              <h3 className="text-[16px] font-bold text-text-1">Elige tu GestBot o avatar para recorrer SOFA</h3>
+            </div>
+            <button
+              type="button"
+              onClick={() => setAbrirAvatarModal(false)}
+              className="rounded-xl border border-border-2 px-3 py-1 text-[12.5px] font-bold text-text-2 hover:text-text-1"
+            >
+              Listo
+            </button>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+            {AVATAR_ESTILOS.map((est) => {
+              const activo = perfilAvatar.estiloId === est.id;
+              return (
+                <button
+                  key={est.id}
+                  type="button"
+                  onClick={() => onCambiarAvatar?.({ ...perfilAvatar, estiloId: est.id })}
+                  className={`rounded-xl border p-3 text-left transition-all ${
+                    activo
+                      ? 'border-[#FFDB65] bg-[#FFDB65]/15 ring-1 ring-[#FFDB65]'
+                      : 'border-border-2 bg-bg/60 hover:border-border'
+                  }`}
+                >
+                  <div className="flex items-center gap-2 mb-1.5">
+                    <span className="h-4 w-4 rounded-full border border-white/30 shrink-0" style={{ backgroundColor: est.cuerpo }} />
+                    <span className="text-[13px] font-bold text-text-1 truncate">{est.nombre}</span>
+                  </div>
+                  <p className="text-[11.5px] text-text-3">{est.subtitulo}</p>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="flex items-center gap-3 flex-wrap pt-1">
+            <span className="text-[12.5px] font-semibold text-text-2">Accesorio:</span>
+            <div className="flex gap-1.5 flex-wrap">
+              {AVATAR_ACCESORIOS.map((acc) => (
+                <button
+                  key={acc.id}
+                  type="button"
+                  onClick={() => onCambiarAvatar?.({ ...perfilAvatar, accesorioId: acc.id })}
+                  className={`rounded-xl px-3 py-1 text-[12.5px] font-bold border ${
+                    perfilAvatar.accesorioId === acc.id
+                      ? 'border-[#FFDB65] bg-[#FFDB65] text-[#141417]'
+                      : 'border-border-2 bg-bg text-text-2 hover:text-text-1'
+                  }`}
+                >
+                  {acc.label}
+                </button>
+              ))}
+            </div>
+            <input
+              type="text"
+              maxLength={20}
+              value={perfilAvatar.apodo || ''}
+              onChange={(e) => onCambiarAvatar?.({ ...perfilAvatar, apodo: e.target.value })}
+              placeholder="Nombre de tu avatar"
+              className="ml-auto rounded-xl border border-border-2 bg-bg px-3 py-1.5 text-[13px] text-text-1 w-44"
+            />
+          </div>
+        </div>
+      )}
+
+      {/* Aviso de GPS en vivo si está activo */}
+      {gpsEstado && (
+        <div className="rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-4 py-2 text-[13px] font-medium text-emerald-300">
+          {gpsEstado}
+        </div>
+      )}
+
+      {/* Lienzo 3D interactivo principal */}
+      <div className="relative h-[440px] sm:h-[540px] w-full overflow-hidden rounded-3xl border border-border-2 bg-[#090E1A]">
         <div ref={hostRef} className="h-full w-full" />
 
         {estado === 'cargando' && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center bg-[#141417]/85 text-white p-4">
-            <div className="text-[15px] font-semibold">Cargando recinto 3D… {progreso > 0 ? `${progreso}%` : ''}</div>
-            <p className="mt-1 text-[13px] text-white/70">Arrastra para rotar · Pellizca o usa rueda para acercar</p>
+          <div className="absolute inset-0 flex flex-col items-center justify-center bg-[#090E1A]/90 text-white p-4">
+            <div className="text-[16px] font-bold">Preparando recinto 3D interactivo…</div>
+            <p className="mt-1 text-[13px] text-white/70">Cargando stands, arena y tu avatar GestBot</p>
           </div>
         )}
 
         {estado === 'error' && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center bg-[#141417]/95 text-white p-6 text-center gap-3">
-            <p className="text-[14px] max-w-md">{mensajeError}</p>
+          <div className="absolute inset-0 flex flex-col items-center justify-center bg-[#090E1A]/95 text-white p-6 text-center gap-3">
+            <p className="text-[14px] max-w-md">Tu navegador no tiene WebGL disponible para el recinto 3D.</p>
             {onFallback2D && (
-              <button type="button" onClick={onFallback2D} className="cristal-touch cristal-press rounded-2xl bg-[#FFDB65] px-5 py-2 text-[14px] font-semibold text-[#141417]">
-                Ver plano 2D
+              <button type="button" onClick={onFallback2D} className="rounded-2xl bg-[#FFDB65] px-5 py-2 text-[14px] font-bold text-[#141417]">
+                Abrir mapa 2D interactivo
               </button>
             )}
           </div>
         )}
 
+        {/* Toast flotante al desbloquear una Parada */}
+        {mensajeLogro && (
+          <div className="absolute top-4 left-1/2 -translate-x-1/2 z-30 rounded-2xl border border-emerald-400/60 bg-[#0B1E18]/95 px-5 py-2.5 text-[14px] font-bold text-emerald-300 shadow-2xl">
+            {mensajeLogro}
+          </div>
+        )}
+
+        {/* Mini-tutorial discreto superior (se cierra con un toque) */}
+        {estado === 'listo' && mostrarTutorial && (
+          <div className="absolute top-3 left-3 right-3 sm:right-auto z-20 max-w-md rounded-2xl border border-[#FFDB65]/40 bg-[#0D1322]/92 px-4 py-3 text-white shadow-xl backdrop-blur-md">
+            <div className="flex items-start justify-between gap-3">
+              <div className="space-y-1">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-[#FFDB65]">Guía rápida</p>
+                <p className="text-[13.5px] leading-snug text-white/90">
+                  Mueve tu avatar con las teclas de flecha, WASD, el mando táctil o tocando cualquier zona del piso. Acércate a un stand para desbloquear su Parada.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setMostrarTutorial(false)}
+                className="rounded-lg bg-white/10 px-2.5 py-1 text-[12px] font-bold text-white/80 hover:bg-white/20 shrink-0"
+              >
+                Entendido
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Tarjeta flotante de proximidad cuando el avatar llega a una Parada o lugar */}
+        {estado === 'listo' && cercano && (
+          <div className="absolute bottom-3 left-3 right-3 sm:right-auto sm:w-[370px] z-20 rounded-2xl border border-[#FFDB65]/60 bg-[#0E1424]/95 p-4 text-white shadow-2xl backdrop-blur-md space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="rounded-full bg-white/10 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-[#FFDB65]">
+                {ETIQUETA_CATEGORIA[cercano.tipo] || 'Lugar'} · {cercano.codigo}
+              </span>
+              <span className="text-[12px] font-semibold text-emerald-400">
+                {cercano.concurrencia} personas aquí
+              </span>
+            </div>
+            <div>
+              <h4 className="text-[17px] font-bold leading-tight">{cercano.nombre}</h4>
+              <p className="text-[13px] text-white/75 mt-0.5">{cercano.destacado}</p>
+            </div>
+            <div className="flex items-center gap-2 pt-1 flex-wrap">
+              {cercano.esParada && !visitadasSet.has(cercano.id) && (
+                <button
+                  type="button"
+                  onClick={() => reclamarParada(cercano)}
+                  className="rounded-xl bg-[#FFDB65] text-[#141417] px-3.5 py-2 text-[13px] font-bold hover:opacity-90"
+                >
+                  Desbloquear Parada (+{cercano.puntosParada} pts)
+                </button>
+              )}
+              {cercano.esParada && visitadasSet.has(cercano.id) && (
+                <span className="rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 px-3 py-1.5 text-[12.5px] font-bold">
+                  Parada visitada
+                </span>
+              )}
+              {onVerEn2D && (
+                <button
+                  type="button"
+                  onClick={() => onVerEn2D(cercano)}
+                  className="rounded-xl border border-white/20 bg-white/10 px-3 py-2 text-[12.5px] font-semibold text-white hover:bg-white/20"
+                >
+                  Ver ficha completa
+                </button>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* Mando direccional táctil (D-Pad) en la esquina inferior derecha */}
         {estado === 'listo' && (
-          <div className="cristal-glass absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2 rounded-2xl px-4 py-2.5 text-sm flex-wrap">
-            <span className="font-medium text-text-1">
-              {camaraActiva === 'general'
-                ? 'Recinto 3D interactivo · Arrastra para rotar y pellizca para acercar'
-                : 'Vista estimada desde la silla (referencia aproximada del recinto)'}
-            </span>
-            <button
-              type="button"
-              onClick={() => seleccionarCamara('general', null)}
-              className="rounded-xl border border-border-1 bg-surface px-3 py-1.5 text-sm font-semibold text-text-1"
-            >
-              Encuadrar
-            </button>
+          <div className="absolute bottom-3 right-3 z-20 grid grid-cols-3 gap-1.5 p-2 rounded-2xl border border-white/15 bg-[#0D1322]/85 backdrop-blur-md select-none">
+            <div />
+            <BotonDir label="Avanzar" rot={0} onPress={(a) => setDir('up', a)} />
+            <div />
+            <BotonDir label="Izquierda" rot={-90} onPress={(a) => setDir('left', a)} />
+            <BotonDir label="Retroceder" rot={180} onPress={(a) => setDir('down', a)} />
+            <BotonDir label="Derecha" rot={90} onPress={(a) => setDir('right', a)} />
           </div>
         )}
       </div>
 
-      {/* Selector de cámaras / Vista estimada desde la silla */}
-      {camaras.length > 0 && (
-        <div className="flex items-center gap-2 overflow-x-auto pb-1">
-          <button
-            type="button"
-            onClick={() => seleccionarCamara('general', null)}
-            className={`cristal-press shrink-0 rounded-2xl px-4 py-2 text-sm font-medium border ${
-              camaraActiva === 'general'
-                ? 'border-[#141417] bg-[#141417] text-white'
-                : 'border-border-1 bg-surface text-text-1'
-            }`}
-          >
-            Vista general 3D
-          </button>
-          {camaras.map((c, idx) => {
-            const cid = c.id || `cam-${idx}`;
-            const activa = camaraActiva === cid;
-            return (
-              <button
-                key={cid}
-                type="button"
-                onClick={() => seleccionarCamara(cid, c)}
-                className={`cristal-press shrink-0 rounded-2xl px-4 py-2 text-sm font-medium border ${
-                  activa
-                    ? 'border-[#FFDB65] bg-[#FFDB65] text-[#141417] font-bold'
-                    : 'border-border-1 bg-surface text-text-2 hover:text-text-1'
-                }`}
-              >
-                {c.nombre || c.label || `Silla ${idx + 1}`}
-              </button>
-            );
-          })}
-        </div>
-      )}
+      {/* Accesos rápidos para caminar automáticamente a cualquier zona principal en 3D */}
+      <div className="flex items-center gap-2 overflow-x-auto pb-1">
+        <span className="text-[12.5px] font-semibold text-text-3 shrink-0">Caminar hacia:</span>
+        {lugares.filter((l) => l.esParada).slice(0, 8).map((l) => {
+          const visitada = visitadasSet.has(l.id);
+          return (
+            <button
+              key={l.id}
+              type="button"
+              onClick={() => {
+                const { wx, wz } = aMundo3D(l.x, l.y);
+                destinoAutoRef.current = { x: wx, z: wz, lugar: l };
+                setSeguirAvatar(true);
+              }}
+              className={`cristal-press shrink-0 rounded-xl border px-3 py-1.5 text-[12.5px] font-bold transition-colors ${
+                visitada
+                  ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-400'
+                  : 'border-border-2 bg-surface text-text-1 hover:border-[#FFDB65]'
+              }`}
+            >
+              {l.codigo} · {l.nombre.split('·')[0].trim()}
+            </button>
+          );
+        })}
+      </div>
     </div>
+  );
+}
+
+function BotonDir({ label, rot, onPress }) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      onPointerDown={(e) => { e.preventDefault(); onPress(true); }}
+      onPointerUp={() => onPress(false)}
+      onPointerLeave={() => onPress(false)}
+      onPointerCancel={() => onPress(false)}
+      className="h-10 w-10 rounded-xl border border-white/20 bg-white/10 active:bg-[#FFDB65] active:text-[#141417] text-white flex items-center justify-center transition-colors touch-none"
+    >
+      <svg
+        className="w-5 h-5"
+        style={{ transform: `rotate(${rot}deg)` }}
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.4"
+        viewBox="0 0 24 24"
+        aria-hidden="true"
+      >
+        <path strokeLinecap="round" strokeLinejoin="round" d="M12 19V5m0 0l-6 6m6-6l6 6" />
+      </svg>
+    </button>
   );
 }

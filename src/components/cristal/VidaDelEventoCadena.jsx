@@ -632,7 +632,7 @@ function DetalleVisualEslabon({
   const [disenosLocales, setDisenosLocales] = useState({});
 
   const portada = evento?.cover_url || '/destacados/festech/01-ibague-latidos-de-futuro.webp';
-  const tituloEvento = evento?.titulo || 'SOFA y Festech 2026';
+  const tituloEvento = evento?.titulo || 'SOFA 2026 · Salón del Ocio y la Fantasía';
   const ciudad = evento?.location_ciudad || 'Bogotá, Colombia';
   const lugar = evento?.location_nombre || 'Corferias · Gran Salón';
   const slug = evento?.slug || 'sofa-demo-2026';

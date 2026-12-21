@@ -154,7 +154,7 @@ export default function MapaPublicoPage() {
 
       <div id="mapa-interactivo-recinto">
         {tieneMapa
-          ? <MapaDualRecinto mapa={mapa} tituloEvento={evento.titulo} destinoExterno={zonaSeleccionada} />
+          ? <MapaDualRecinto mapa={mapa} tituloEvento={evento.titulo} destinoExterno={zonaSeleccionada} slugEvento={slug} />
           : (
             <div className="rounded-3xl border border-border bg-surface/40 px-6 py-16 text-center">
               <p className="text-sm text-text-3">Este evento todavía no publicó su mapa.</p>

@@ -173,7 +173,7 @@ export default function ExperienciaVisitantePage() {
                     <p className="text-[12px] font-bold uppercase tracking-wider text-emerald-400">Plazoleta gastronómica abierta</p>
                     <h3 className="text-[20px] font-bold text-text-1 mt-0.5">Pide comida sin hacer fila</h3>
                   </div>
-                  <Link to={`/explorar/${slug}/comida`} className="gk-btn gk-btn-gold !px-5 !py-2.5 !text-[14px]">
+                  <Link to={`/explorar/${slug}/gastronomia`} className="gk-btn gk-btn-gold !px-5 !py-2.5 !text-[14px]">
                     Ver toda la carta
                   </Link>
                 </div>
@@ -192,7 +192,7 @@ export default function ExperienciaVisitantePage() {
                         </span>
                       </div>
                       <div className="flex items-center gap-2 mt-auto pt-1">
-                        <Link to={`/explorar/${slug}/comida`} className="flex-1 text-center rounded-xl bg-[#FFDB65] text-[#141417] py-2 px-3 text-[13px] font-bold">
+                        <Link to={`/explorar/${slug}/gastronomia`} className="flex-1 text-center rounded-xl bg-[#FFDB65] text-[#141417] py-2 px-3 text-[13px] font-bold">
                           Pedir ahora
                         </Link>
                         <button
@@ -252,7 +252,7 @@ export default function ExperienciaVisitantePage() {
         )}
 
         {vista === 'mapa' && (
-          <MapaDualRecinto mapa={mapa} tituloEvento={evento.titulo} destinoExterno={destinoMapa} />
+          <MapaDualRecinto mapa={mapa} tituloEvento={evento.titulo} destinoExterno={destinoMapa} slugEvento={slug} />
         )}
 
         {vista === 'pase' && (
