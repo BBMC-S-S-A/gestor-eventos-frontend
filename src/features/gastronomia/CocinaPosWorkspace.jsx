@@ -46,7 +46,9 @@ export default function CocinaPosWorkspace({ evento, vista = 'tablero' }) {
     setEscalaGastro(nuevaEscala);
     setGuardandoEscala(true);
     try {
-      await eventosApi.update(evento.id, { page_json: { escalaGastro: nuevaEscala } });
+      await eventosApi.update(evento.id, {
+        page_json: { ...(evento?.page_json || {}), escalaGastro: nuevaEscala },
+      });
       success(nuevaEscala === 'simple' ? 'Gastronomía en modo simple (cafetería).' : 'Gastronomía en modo plazoleta completa.');
     } catch {
       /* en modo demo o si falla el guardado, mantiene la preferencia en pantalla */

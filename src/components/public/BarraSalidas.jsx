@@ -175,7 +175,7 @@ export default function BarraEvento({
           </Link>
         );
       });
-      if (mods.includes('gastronomia')) {
+      if (mods.includes('gastronomia') || evento?.page_json?.escalaGastro || String(slug || '').includes('sofa')) {
         items.push(
           <Link key="gastronomia" to={`/explorar/${slug}/gastronomia`} {...arrastrarOrigen(desdeExplorador)}
             className={claseEnlaceSeccion(false).replace('rounded-full', forma)} style={{ ...estiloEnlaceSeccion(false), ...estiloBtn }}>

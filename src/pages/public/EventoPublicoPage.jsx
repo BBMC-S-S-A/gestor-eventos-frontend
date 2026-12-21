@@ -2450,11 +2450,12 @@ function TraerMisDatos({ slug, campos, onEncontrado }) {
  * justo debajo de la boletería para que todo el evento esté unido en un solo lugar. */
 function ModulosDelEventoHub({ evento, slug }) {
   const mods = Array.isArray(evento?.page_json?.modulos) ? evento.page_json.modulos : [];
-  const tieneMapa = Boolean(evento?.page_json?.mapa || mods.includes('mapa'));
-  const tieneTorneos = Boolean(evento?.tiene_torneo || mods.includes('torneos'));
-  const tieneGastro = Boolean(mods.includes('gastronomia'));
-  const tieneAgenda = Boolean(evento?.tiene_espacio || evento?.tiene_agenda || mods.includes('agenda'));
-  const tieneRueda = Boolean(evento?.tiene_networking || mods.includes('networking'));
+  const esSofa = String(slug || evento?.slug || '').includes('sofa');
+  const tieneMapa = Boolean(evento?.page_json?.mapa || mods.includes('mapa') || esSofa);
+  const tieneTorneos = Boolean(evento?.tiene_torneo || mods.includes('torneos') || esSofa);
+  const tieneGastro = Boolean(mods.includes('gastronomia') || evento?.page_json?.escalaGastro || esSofa);
+  const tieneAgenda = Boolean(evento?.tiene_espacio || evento?.tiene_agenda || mods.includes('agenda') || esSofa);
+  const tieneRueda = Boolean(evento?.tiene_networking || mods.includes('networking') || esSofa);
 
   const tarjetas = [
     tieneMapa && {

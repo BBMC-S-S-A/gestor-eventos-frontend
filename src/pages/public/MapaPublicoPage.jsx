@@ -61,8 +61,13 @@ export default function MapaPublicoPage() {
 
   if (!evento) return <EventoNoEncontrado />;
 
-  const mapa = evento.page_json?.mapa;
-  const tieneMapa = Boolean(mapa && (mapa.imagen_url || mapa.modelo_3d_url || (mapa.marcadores && mapa.marcadores.length > 0)));
+  const mapa = evento.page_json?.mapa || {};
+  const tieneMapa = Boolean(
+    String(slug || '').includes('sofa')
+    || mapa.imagen_url
+    || mapa.modelo_3d_url
+    || (mapa.marcadores && mapa.marcadores.length > 0),
+  );
   const zonasEnVivo = Array.isArray(calor?.zonas) ? calor.zonas : [];
   const zonaFuego = calor?.zona_mas_concurrida || zonasEnVivo.find((z) => z.en_fuego) || null;
 
