@@ -176,7 +176,7 @@ export default function EventPerspectiveShell({ perspectiva = 'puerta' }) {
               )}
 
               {perspectiva === 'jurado' && (
-                <JuradoArenaWorkspace evento={evento} vista={vista} />
+                <JuradoArenaWorkspace evento={evento} vista={vista} soyOwner={soyOwner} />
               )}
 
               {perspectiva === 'stand' && (

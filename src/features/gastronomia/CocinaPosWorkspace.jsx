@@ -14,6 +14,7 @@ import { useToast } from '../../context/ToastContext.jsx';
 import GLoader from '../../components/ui/GLoader.jsx';
 import { descargarCsv } from '../../lib/exportarCsv.js';
 import GestBotChefEscena from './GestBotChefEscena.jsx';
+import QrScanner from '../../components/ui/QrScanner.jsx';
 
 const cop = (n) => `$${Number(n || 0).toLocaleString('es-CO')}`;
 
@@ -410,14 +411,41 @@ export default function CocinaPosWorkspace({ evento, vista = 'tablero' }) {
       )}
 
       {localActual && vista === 'entregar' && (
-        <form onSubmit={validarEntrega} className="cristal-surface p-6 space-y-4 max-w-lg">
-          <h2 className="text-xl font-bold">Validar entrega única (QR de comida)</h2>
-          <p className="text-[13px] text-text-2">
-            Escanea el QR <code className="text-xs">POS-...</code> o escribe el número de orden + código de 4 dígitos. Al entregar, el comprobante se invalida automáticamente.
-          </p>
-          <input
-            value={entregaForm.codigo_qr}
-            onChange={(e) => setEntregaForm((s) => ({ ...s, codigo_qr: e.target.value.toUpperCase() }))}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+          <div className="space-y-3">
+            <QrScanner
+              containerId="qr-cocina-pos"
+              titulo="Escaneando QR de pedido POS…"
+              textoActivar="Escanear QR de comida con cámara"
+              descripcion="Apunta al código QR del comprobante del cliente para validar y entregar el pedido al instante."
+              onScan={(valor) => {
+                const limpio = String(valor || '').trim().toUpperCase();
+                if (!limpio) return;
+                setEntregaForm((s) => ({ ...s, codigo_qr: limpio }));
+                gastronomiaApi.entregarPedido(evento.id, localId, {
+                  codigo_qr: limpio,
+                  operation_id: `ent-qr-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+                })
+                  .then((r) => {
+                    setResultadoEntrega({ ok: true, mensaje: `Orden #${r.pedido?.numero_orden} entregada por QR. Comprobante invalidado.` });
+                    setEntregaForm({ codigo_qr: '', numero_orden: '', codigo_corto: '' });
+                    cargarDatosLocal();
+                  })
+                  .catch((err) => {
+                    setResultadoEntrega({ ok: false, mensaje: err?.response?.data?.error || 'Comprobante rechazado.' });
+                  });
+              }}
+            />
+          </div>
+
+          <form onSubmit={validarEntrega} className="cristal-surface p-6 space-y-4">
+            <h2 className="text-xl font-bold">Validar entrega manual (QR de comida)</h2>
+            <p className="text-[13.5px] text-text-2">
+              También puedes escribir el código <code className="text-xs">POS-...</code> o el número de orden y código de 4 dígitos. Al entregar, el comprobante se invalida automáticamente.
+            </p>
+            <input
+              value={entregaForm.codigo_qr}
+              onChange={(e) => setEntregaForm((s) => ({ ...s, codigo_qr: e.target.value.toUpperCase() }))}
             placeholder="Código QR (ej. POS-A1B2C3-D4E5F6)"
             className="cristal-field w-full border border-border-1 bg-surface px-4 py-2.5 font-mono text-[14px]"
           />
@@ -447,7 +475,8 @@ export default function CocinaPosWorkspace({ evento, vista = 'tablero' }) {
           <button type="submit" className="cristal-touch cristal-press w-full rounded-2xl bg-[#14644E] text-white py-3 text-[15px] font-bold">
             Confirmar entrega
           </button>
-        </form>
+          </form>
+        </div>
       )}
 
       {localActual && vista === 'menu' && (

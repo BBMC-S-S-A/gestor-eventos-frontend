@@ -25,6 +25,7 @@ export default function PlazoletaPublicaPage() {
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState(null);
   const [recibo, setRecibo] = useState(null);
+  const [qrPantallaCompleta, setQrPantallaCompleta] = useState(false);
 
   useEffect(() => {
     let vivo = true;
@@ -106,11 +107,11 @@ export default function PlazoletaPublicaPage() {
     }
   };
 
-  if (evento === undefined) return <section className="px-5 py-20 max-w-4xl mx-auto"><GLoader message="Cargando plazoleta…" /></section>;
+  if (evento === undefined) return <section className="px-4 sm:px-6 lg:px-10 py-20 max-w-[1440px] mx-auto"><GLoader message="Cargando plazoleta…" /></section>;
   if (!evento) return <EventoNoEncontrado />;
 
   return (
-    <section className="px-5 py-10 max-w-4xl mx-auto space-y-6 cristal-route-enter">
+    <section className="px-4 sm:px-6 lg:px-10 py-10 max-w-[1440px] mx-auto space-y-6 cristal-route-enter">
       <BarraEvento actual="gastronomia" evento={evento} />
 
       <div className="space-y-1">
@@ -164,9 +165,56 @@ export default function PlazoletaPublicaPage() {
                   <QRCodeSVG value={recibo.pedido?.codigo_qr || 'POS-GESTEK'} size={132} marginSize={4} />
                 </div>
               </div>
-              <div className="font-mono text-[13px] text-text-2">
-                {recibo.pedido?.codigo_qr} · Total {cop(recibo.pedido?.total_cop)}
+              <div className="flex items-center justify-between gap-3 flex-wrap">
+                <div className="font-mono text-[13.5px] text-text-2">
+                  {recibo.pedido?.codigo_qr} · Total {cop(recibo.pedido?.total_cop)}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setQrPantallaCompleta(true)}
+                  className="rounded-xl bg-[#FFDB65] text-[#141417] px-4 py-2 text-[13.5px] font-bold hover:opacity-90 transition"
+                >
+                  Mostrar QR en mostrador
+                </button>
               </div>
+            </div>
+          )}
+
+          {qrPantallaCompleta && recibo && (
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-label="QR de reclamo de pedido"
+              className="fixed inset-0 z-[9998] bg-white text-[#141417] flex flex-col items-center justify-between p-6 sm:p-10 animate-[fadeIn_0.2s_ease_both]"
+            >
+              <div className="w-full max-w-md flex items-center justify-between gap-3">
+                <span className="inline-flex items-center gap-2 rounded-full bg-emerald-100 text-emerald-900 px-3.5 py-1.5 text-[13px] font-bold">
+                  <span className="h-2.5 w-2.5 rounded-full bg-emerald-500 animate-pulse" />
+                  Orden #{recibo.pedido?.numero_orden}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setQrPantallaCompleta(false)}
+                  className="rounded-full border border-black/15 px-4 py-2 text-[14px] font-bold text-[#141417]"
+                >
+                  Cerrar
+                </button>
+              </div>
+              <div className="flex flex-col items-center text-center space-y-4 my-auto">
+                <h2 className="text-[24px] font-bold font-display text-[#141417]">{localActivo?.nombre}</h2>
+                <div className="rounded-3xl border-4 border-[#141417] bg-white p-5 shadow-xl">
+                  <QRCodeSVG value={recibo.pedido?.codigo_qr || 'POS-GESTEK'} size={250} level="M" includeMargin={false} />
+                </div>
+                <p className="font-mono text-[26px] font-bold tracking-[0.18em] text-[#141417]">
+                  {recibo.pedido?.codigo_corto}
+                </p>
+                <p className="text-[15px] text-neutral-600">
+                  Total pagado: <b>{cop(recibo.pedido?.total_cop)}</b>
+                </p>
+              </div>
+              <p className="text-[13px] text-neutral-500 text-center">
+                Presenta este código en el punto {localActivo?.punto_codigo || localActivo?.nombre}.
+              </p>
             </div>
           )}
 
@@ -188,7 +236,7 @@ export default function PlazoletaPublicaPage() {
                           <button type="button" onClick={() => sumarPlato(plato.id, -1)} className="cristal-touch rounded-xl border border-border-1 px-3 py-1 font-bold">−</button>
                         )}
                         {qty > 0 && <span className="w-6 text-center font-semibold">{qty}</span>}
-                        <button type="button" onClick={() => sumarPlato(plato.id, 1)} className="cristal-touch rounded-xl bg-[#141417] text-white px-3.5 py-1.5 font-semibold text-[13px]">
+                        <button type="button" onClick={() => sumarPlato(plato.id, 1)} className="cristal-touch rounded-xl bg-[#FFDB65] text-[#141417] px-3.5 py-1.5 font-bold text-[13.5px]">
                           {qty > 0 ? '+' : 'Agregar'}
                         </button>
                       </div>
@@ -242,8 +290,8 @@ export default function PlazoletaPublicaPage() {
                       key={prov}
                       type="button"
                       onClick={() => setMedioPago(prov)}
-                      className={`cristal-press flex-1 rounded-xl border py-2 text-[13px] font-semibold ${
-                        medioPago === prov ? 'border-[#141417] bg-[#141417] text-white' : 'border-border-1 bg-surface text-text-2'
+                      className={`cristal-press flex-1 rounded-xl border py-2 text-[13.5px] font-bold ${
+                        medioPago === prov ? 'border-[#FFDB65] bg-[#FFDB65] text-[#141417]' : 'border-border-2 bg-surface text-text-2'
                       }`}
                     >
                       {prov === 'wompi' ? 'Wompi' : 'Mercado Pago'}

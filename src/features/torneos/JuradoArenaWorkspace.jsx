@@ -10,7 +10,7 @@ import { descargarCsv } from '../../lib/exportarCsv.js';
 
 const TorneoTab = lazy(() => import('../../pages/events/tabs/TorneoTab.jsx'));
 
-export default function JuradoArenaWorkspace({ evento, vista = 'llaves' }) {
+export default function JuradoArenaWorkspace({ evento, vista = 'llaves', soyOwner = false }) {
   const { success, error } = useToast();
   const [actas, setActas] = useState([]);
   const [form, setForm] = useState({
@@ -87,7 +87,7 @@ export default function JuradoArenaWorkspace({ evento, vista = 'llaves' }) {
   if (vista === 'llaves' || vista === 'marcador') {
     return (
       <Suspense fallback={<GLoader message="Cargando llaves del torneo…" />}>
-        <TorneoTab evento={evento} />
+        <TorneoTab evento={evento} soyOwner={soyOwner} />
       </Suspense>
     );
   }
@@ -161,7 +161,7 @@ export default function JuradoArenaWorkspace({ evento, vista = 'llaves' }) {
                 </span>
               </div>
               <div className="text-[14px]">
-                {a.equipo_a || 'A'} <b>{a.marcador_a} – {a.marcador_b}</b> {a.equipo_b || 'B'}
+                {a.equipo_a || 'A'} <b>{a.marcador_a} : {a.marcador_b}</b> {a.equipo_b || 'B'}
                 {a.ganador ? ` · Ganador: ${a.ganador}` : ''}
               </div>
               {a.reclamo_motivo && <p className="text-[12px] text-[#9D3432]">Reclamo: {a.reclamo_motivo}</p>}
@@ -262,7 +262,7 @@ export default function JuradoArenaWorkspace({ evento, vista = 'llaves' }) {
         </div>
 
         <div className="space-y-2">
-          <label htmlFor="arena-stream" className="block text-[13px] font-medium">Señal de transmisión opcional (YouTube / Twitch embed HTTPS)</label>
+          <label htmlFor="arena-stream" className="block text-[13px] font-medium">Señal de transmisión opcional (YouTube o Twitch embed HTTPS)</label>
           <input
             id="arena-stream"
             type="url"
