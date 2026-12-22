@@ -1,14 +1,14 @@
 /* src/data/casosDestacadosCatalogo.js
  * Catálogo oficial de eventos destacados culminados en GESTEK
- * (Festech Ibagué e IV Fittca · Feria Internacional de Turismo en Honda),
+ * (Festech Ibagué y Espinal e IV Fittca · Feria Internacional de Turismo en Honda),
  * usando únicamente fotografías reales en ejecución y cifras verificadas en campo. */
 
 export const CASOS_DESTACADOS_OFICIALES = [
   {
     slug: 'festech-ibague',
-    titulo: 'Festech Ibagué',
-    ciudad: 'Ibagué, Tolima',
-    location_nombre: 'Ibagué, Tolima',
+    titulo: 'Festech · Ibagué y Espinal',
+    ciudad: 'Ibagué y Espinal, Tolima',
+    location_nombre: 'Ibagué y Espinal, Tolima',
     categoria: 'Feria de tecnología e innovación',
     fecha_inicio: '2026-10-16T08:00:00-05:00',
     fecha_fin: '2026-10-18T20:00:00-05:00',
@@ -34,7 +34,7 @@ export const CASOS_DESTACADOS_OFICIALES = [
     solucion: 'Se controló la carga optimizando consultas, cacheando respuestas críticas y separando el tráfico por puerta y módulo para mantener más de 7.000 ingresos fluidos sin caídas.',
     estadoCobertura: 'Cubierto en Gestek v2',
     caso: {
-      titulo: 'Festech Ibagué',
+      titulo: 'Festech · Ibagué y Espinal',
       resumen: 'Tres días de feria de tecnología, robótica, esports e innovación con más de 3.000 boletas emitidas y más de 7.000 ingresos validados en 2 puertas simultáneas.',
       necesidad: 'Durante las horas pico llegaron miles de peticiones simultáneas entre registros públicos, descargas de QR y validaciones repetidas de ingreso y reingreso en 2 puertas a la vez.',
       ayuda: [
@@ -44,7 +44,7 @@ export const CASOS_DESTACADOS_OFICIALES = [
       ],
       secciones: [
         {
-          titulo: 'Módulos desplegados en Ibagué',
+          titulo: 'Módulos desplegados en Ibagué y Espinal',
           items: [
             'Boletería digital con más de 3.000 pases emitidos',
             'Control de acceso y reingreso en 2 puertas simultáneas',
@@ -69,7 +69,7 @@ export const CASOS_DESTACADOS_OFICIALES = [
     branding: { primary: '#E0B12B', accent: '#14644E' },
   },
   {
-    slug: 'festech-honda',
+    slug: 'fittca-honda',
     titulo: 'IV Fittca · Feria Internacional de Turismo (Honda)',
     ciudad: 'Honda, Tolima',
     location_nombre: 'Honda, Tolima · Tolima Corazón de los Andes',
@@ -145,7 +145,8 @@ export function combinarCasosDestacados(remotos = []) {
 }
 
 export function buscarCasoOficialPorSlug(slug) {
-  const s = String(slug || '').toLowerCase();
+  const raw = String(slug || '').toLowerCase();
+  const s = raw === 'festech-honda' ? 'fittca-honda' : raw;
   const encontrado = CASOS_DESTACADOS_OFICIALES.find((c) => c.slug.toLowerCase() === s);
   if (!encontrado) return null;
   return {

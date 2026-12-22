@@ -1,5 +1,5 @@
 /* src/pages/public/landing/EventosDestacadosRetos.jsx
- * Vitrina Cristal A de Eventos destacados culminados (Festech Ibagué + Festech Honda)
+ * Vitrina Cristal A de Eventos destacados culminados (Festech Ibagué y Espinal + IV Fittca Honda)
  * mostrando galería real de jornadas, problemática real vivida en campo, solución aplicada
  * y confirmación de que hoy ya está cubierto de forma nativa en Gestek. */
 import { useState } from 'react';
@@ -8,7 +8,7 @@ import { CASOS_DESTACADOS_OFICIALES } from '../../../data/casosDestacadosCatalog
 
 export default function EventosDestacadosRetos() {
   return (
-    <section id="eventos-destacados" className="px-4 sm:px-6 lg:px-10 py-12 sm:py-20">
+    <section id="eventos-destacados" className="scroll-mt-24 px-4 sm:px-6 lg:px-10 py-12 sm:py-20">
       <div className="w-full space-y-8">
         <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div className="max-w-3xl">

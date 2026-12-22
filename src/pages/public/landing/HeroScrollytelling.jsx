@@ -183,13 +183,13 @@ export default function HeroScrollytelling({ modo, onCambiarModo }) {
             {/* Columna derecha: Escena visual que reacciona al capítulo activo del scroll */}
             <div className="relative min-w-0">
               {indice === 0 && (
-                <div className="relative pb-10 sm:pb-12 pr-2 sm:pr-[8%] pl-2 sm:pl-[6%]">
+                <div className="relative pb-14 sm:pb-16 pr-2 sm:pr-[8%] pl-2 sm:pl-[6%]">
                   <Laptop nombre="boleteria-pc" alt={t('Panel de boletería de GESTEK con los tipos de boleta de un evento')} />
                   <div className="absolute bottom-0 right-0 w-[28%] sm:w-[24%] z-20">
                     <Telefono nombre="puerta-cel" alt={t('Control de ingreso en el celular')} />
                   </div>
-                  <div className="absolute -bottom-3 left-0 sm:-left-2 z-20 flex flex-col items-center rounded-3xl border border-white/20 bg-[#11141C]/92 backdrop-blur-md px-3 py-2 shadow-2xl">
-                    <Criatura estado="idle" size={92} label="GestBot de GESTEK" />
+                  <div className="absolute bottom-0 left-0 sm:-left-3 z-20 flex flex-col items-center rounded-3xl border border-white/20 bg-[#11141C]/92 backdrop-blur-md px-2.5 py-2 shadow-2xl">
+                    <Criatura estado="idle" size={78} label="GestBot de GESTEK" />
                     <span className="text-[11px] font-bold uppercase tracking-wider text-[#FFDB65]">GestBot IA</span>
                   </div>
                 </div>

@@ -2,7 +2,6 @@ import { Link, useLocation } from 'react-router-dom';
 import { useEffect, useRef, useState, lazy, Suspense } from 'react';
 import { VideoDemo } from './landing/Secciones.jsx';
 import CadenaCasos from './landing/CadenaCasos.jsx';
-import AftermovieHero from './landing/AftermovieHero.jsx';
 import EventosDestacadosRetos from './landing/EventosDestacadosRetos.jsx';
 import FranjaConfianza from './landing/FranjaConfianza.jsx';
 import VideoBot from './landing/VideoBot.jsx';
@@ -86,14 +85,13 @@ export default function LandingHomePage() {
   return (
     <div className="w-full overflow-x-clip">
       <Hero modo={modo} onCambiarModo={cambiarModo} />
-      {esInteractiva && <AftermovieHero />}
+      <VideoBot />
       <FranjaConfianza />
       {esInteractiva && <Vitrina3DLanding />}
       <EventosDestacadosRetos />
       <VitrinaGestBotDemo estatico={!esInteractiva} />
       <EcosistemaCristal estatico={!esInteractiva} />
       <Problema />
-      <VideoBot />
       <CadenaCasos />
       <ComoFunciona estatico={!esInteractiva} />
       <Producto estatico={!esInteractiva} />
@@ -108,12 +106,12 @@ export default function LandingHomePage() {
 function GestBotHeroCompanion({ animado = true }) {
   return (
     <div
-      className="flex flex-col items-center rounded-3xl border border-border-2 bg-surface/95 backdrop-blur-md px-3 py-2.5 shadow-xl"
+      className="flex flex-col items-center rounded-3xl border border-border-2 bg-surface/95 backdrop-blur-md px-2.5 py-2 shadow-xl"
       aria-label="GestBot, asistente inteligente de GESTEK"
     >
       <Criatura
         estado={animado ? 'idle' : 'durmiendo'}
-        size={96}
+        size={78}
         label="GestBot de GESTEK"
       />
       <span className="mt-0.5 inline-flex items-center gap-1.5 rounded-full bg-[#FFDB65]/20 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-text-1">
@@ -198,12 +196,12 @@ function Hero({ modo, onCambiarModo }) {
           className={`relative min-w-0 ${aparece(visible, !esInteractiva)}`}
           style={esInteractiva ? { transitionDelay: '120ms' } : undefined}
         >
-          <div className="relative pb-10 sm:pb-12 pr-2 sm:pr-[8%] pl-2 sm:pl-[6%]">
+          <div className="relative pb-14 sm:pb-16 pr-2 sm:pr-[8%] pl-2 sm:pl-[6%]">
             <Laptop nombre="boleteria-pc" alt={t('Panel de boletería de GESTEK con los tipos de boleta de un evento')} />
             <div className="absolute bottom-0 right-0 w-[28%] sm:w-[24%] z-20">
               <Telefono nombre="puerta-cel" alt={t('Control de ingreso en el celular')} />
             </div>
-            <div className="absolute -bottom-2 left-0 sm:-left-2 z-20">
+            <div className="absolute bottom-0 left-0 sm:-left-3 z-20">
               <GestBotHeroCompanion animado={esInteractiva} />
             </div>
           </div>

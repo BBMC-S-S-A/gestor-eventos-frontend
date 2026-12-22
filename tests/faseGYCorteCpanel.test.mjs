@@ -111,3 +111,14 @@ test('Torneos, Rueda B2B y Mapa 3D sincronizan REST con respaldo offline y reint
   assert.match(mapa, /trazabilidadApi\.registrarVisitaStand/);
   assert.match(mapa, /eventosApi\.conectar/);
 });
+
+test('landing reemplaza AftermovieHero por VideoBot y corrige casos Festech Ibagué y Espinal e IV Fittca Honda', () => {
+  const landing = leer('src/pages/public/LandingHomePage.jsx');
+  const catalogo = leer('src/data/casosDestacadosCatalogo.js');
+
+  assert.doesNotMatch(landing, /<AftermovieHero/);
+  assert.match(landing, /<Hero[\s\S]*?\/>\s*<VideoBot \/>/);
+  assert.match(catalogo, /slug:\s*'fittca-honda'/);
+  assert.doesNotMatch(catalogo, /slug:\s*'festech-honda'/);
+  assert.match(catalogo, /Ibagué y Espinal/);
+});
