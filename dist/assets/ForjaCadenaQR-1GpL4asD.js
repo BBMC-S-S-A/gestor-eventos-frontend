@@ -1,0 +1,1 @@
+import{j as m}from"./vendor-react-DcDGR-26.js";import{as as u}from"./index-O66L_36k.js";function l({codigo:a="",qrValue:r="",titular:s="",tipoPase:e="",eventoNombre:t="",modoRapidoInicial:n=!1,mostrarComparador:o=!1,altura3D:f=320}){return m.jsx(u,{codigo:a,qrValue:r||a,titular:s,tipoPase:e,eventoNombre:t,modoRapidoInicial:n,mostrarComparador:o,altura:f})}export{l as F};

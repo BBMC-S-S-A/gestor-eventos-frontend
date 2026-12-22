@@ -1,0 +1,1 @@
+import{j as r}from"./index-O66L_36k.js";import"./vendor-react-DcDGR-26.js";import"./vendor-router-BiR71k-x.js";import"./vendor-D8_bJWLx.js";import"./vendor-qr-BOm72EXp.js";const s={list:(t,i={})=>r.get(`/eventos/${t}/auditoria`,{params:i}).then(o=>o.data)};export{s as auditoriaApi};
