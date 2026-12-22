@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import Icono from '../../components/ui/Iconos.jsx';
 import { useParams, Link } from 'react-router-dom';
 import { eventosApi } from '../../api/eventos.js';
@@ -56,6 +56,7 @@ export default function TorneoPublicoPage() {
   const [eventoInfo, setEventoInfo] = useState(null);
   const [abrirInscripcion, setAbrirInscripcion] = useState(false);
   const [enviandoInscripcion, setEnviandoInscripcion] = useState(false);
+  const [sincronizandoPendientes, setSincronizandoPendientes] = useState(false);
   const [formEquipo, setFormEquipo] = useState({ nombre: '', capitan: '', boleta: '' });
   const [equiposLocales, setEquiposLocales] = useState([]);
 
@@ -66,6 +67,44 @@ export default function TorneoPublicoPage() {
       setEquiposLocales(raw ? JSON.parse(raw) : []);
     } catch { setEquiposLocales([]); }
   }, [slug, selId]);
+
+  const sincronizarPendientes = useCallback(async () => {
+    if (!selId || sincronizandoPendientes) return;
+    const pendientes = equiposLocales.filter((x) => !x.sincronizado);
+    if (pendientes.length === 0) return;
+    setSincronizandoPendientes(true);
+    let huboCambio = false;
+    const actualizados = [];
+    for (const eq of equiposLocales) {
+      if (eq.sincronizado) {
+        actualizados.push(eq);
+        continue;
+      }
+      try {
+        const resp = await eventosApi.inscribirTorneoPublico(slug, selId, {
+          nombre: eq.nombre,
+          capitan: eq.capitan || '',
+          boleta: eq.boleta || '',
+        });
+        actualizados.push({ ...eq, id: resp?.equipo?.id || eq.id, sincronizado: true });
+        huboCambio = true;
+      /* Permanece pendiente local si todavía no hay conexión o la ruta no responde. */
+      } catch {
+        actualizados.push(eq);
+      }
+    }
+    if (huboCambio) {
+      setEquiposLocales(actualizados);
+      try { localStorage.setItem(`gestek-torneo-equipos-v1:${slug}:${selId}`, JSON.stringify(actualizados)); } catch { /* modo privado */ }
+    }
+    setSincronizandoPendientes(false);
+  }, [equiposLocales, selId, slug, sincronizandoPendientes]);
+
+  useEffect(() => {
+    const alVolverRed = () => { sincronizarPendientes(); };
+    window.addEventListener('online', alVolverRed);
+    return () => window.removeEventListener('online', alVolverRed);
+  }, [sincronizarPendientes]);
 
   const inscribirEquipo = async (e) => {
     e.preventDefault();
@@ -236,8 +275,20 @@ export default function TorneoPublicoPage() {
               <p className="text-[13.5px] font-semibold text-emerald-700 dark:text-emerald-300">
                 Equipos inscritos en {torneo.nombre}
               </p>
-              <span className="text-[11.5px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
-                {equiposLocales.length} registrado{equiposLocales.length === 1 ? '' : 's'}
+              <span className="inline-flex items-center gap-2 flex-wrap">
+                {equiposLocales.some((x) => !x.sincronizado) && (
+                  <button
+                    type="button"
+                    disabled={sincronizandoPendientes}
+                    onClick={sincronizarPendientes}
+                    className="rounded-full border border-[#D6A526]/45 bg-[#FFDB65]/20 px-3 py-1 text-[11px] font-bold text-[#7A5404] dark:text-[#FFE99E] hover:opacity-90 disabled:opacity-60"
+                  >
+                    {sincronizandoPendientes ? 'Sincronizando...' : 'Reintentar sincronización'}
+                  </button>
+                )}
+                <span className="text-[11.5px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
+                  {equiposLocales.length} registrado{equiposLocales.length === 1 ? '' : 's'}
+                </span>
               </span>
             </div>
             <div className="flex flex-wrap gap-2">

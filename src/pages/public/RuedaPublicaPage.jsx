@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import client from '../../api/client.js';
 import { eventosApi } from '../../api/eventos.js';
@@ -103,6 +103,7 @@ export default function RuedaPublicaPage() {
   const [eventoInfo, setEventoInfo] = useState(null);
   const [solicitando, setSolicitando] = useState(null); // { mesa, horario, horaTexto }
   const [enviandoCita, setEnviandoCita] = useState(false);
+  const [sincronizandoPendientes, setSincronizandoPendientes] = useState(false);
   const [formCita, setFormCita] = useState({ nombre: '', empresa: '', boleta: '', nota: '' });
   const [misCitas, setMisCitas] = useState(() => {
     try {
@@ -110,6 +111,47 @@ export default function RuedaPublicaPage() {
       return raw ? JSON.parse(raw) : [];
     } catch { return []; }
   });
+
+  const sincronizarPendientes = useCallback(async () => {
+    if (sincronizandoPendientes) return;
+    const pendientes = misCitas.filter((c) => !c.sincronizado);
+    if (pendientes.length === 0) return;
+    setSincronizandoPendientes(true);
+    let huboCambio = false;
+    const actualizadas = [];
+    for (const cita of misCitas) {
+      if (cita.sincronizado) {
+        actualizadas.push(cita);
+        continue;
+      }
+      try {
+        await eventosApi.solicitarCitaRuedaPublica(slug, {
+          mesa_id: cita.mesaId,
+          horario: cita.hora,
+          nombre: cita.nombre,
+          empresa: cita.empresa || 'Visitante',
+          boleta: cita.boleta || '',
+          nota: cita.nota || '',
+        });
+        actualizadas.push({ ...cita, sincronizado: true });
+        huboCambio = true;
+      /* Permanece pendiente local si no hay conexión o el backend aún no responde. */
+      } catch {
+        actualizadas.push(cita);
+      }
+    }
+    if (huboCambio) {
+      setMisCitas(actualizadas);
+      try { localStorage.setItem(`gestek-citas-rueda-v1:${slug}`, JSON.stringify(actualizadas)); } catch { /* almacenamiento privado */ }
+    }
+    setSincronizandoPendientes(false);
+  }, [misCitas, slug, sincronizandoPendientes]);
+
+  useEffect(() => {
+    const alVolverRed = () => { sincronizarPendientes(); };
+    window.addEventListener('online', alVolverRed);
+    return () => window.removeEventListener('online', alVolverRed);
+  }, [sincronizarPendientes]);
 
   const confirmarCita = async (e) => {
     e.preventDefault();
@@ -244,9 +286,21 @@ export default function RuedaPublicaPage() {
 
           {misCitas.length > 0 && (
             <div className="rounded-2xl border border-emerald-500/40 bg-emerald-500/10 p-4 space-y-2">
-              <p className="text-[12px] font-bold uppercase tracking-wider text-emerald-400">
-                Tus citas solicitadas ({misCitas.length})
-              </p>
+              <div className="flex items-center justify-between gap-2 flex-wrap">
+                <p className="text-[12px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
+                  Tus citas solicitadas ({misCitas.length})
+                </p>
+                {misCitas.some((c) => !c.sincronizado) && (
+                  <button
+                    type="button"
+                    disabled={sincronizandoPendientes}
+                    onClick={sincronizarPendientes}
+                    className="rounded-full border border-[#D6A526]/45 bg-[#FFDB65]/20 px-3 py-1 text-[11px] font-bold text-[#7A5404] dark:text-[#FFE99E] hover:opacity-90 disabled:opacity-60"
+                  >
+                    {sincronizandoPendientes ? 'Sincronizando...' : 'Reintentar sincronización'}
+                  </button>
+                )}
+              </div>
               <div className="flex flex-wrap gap-2">
                 {misCitas.map((c) => (
                   <span key={c.id} className="inline-flex items-center gap-2 rounded-xl border border-emerald-400/35 bg-bg/70 px-3 py-1.5 text-[12.5px] font-semibold text-text-1">
