@@ -17,6 +17,7 @@ test('corte cPanel por defecto en frontend sin dependencias ni env de Supabase',
   const subir = leer('src/lib/subirArchivo.js');
   const pkg = JSON.parse(leer('package.json'));
   const envExample = leer('.env.example');
+  const envProd = leer('.env.production');
 
   assert.match(sesion, /export const AUTH_PROPIA = true;/);
   assert.match(subir, /VITE_ARCHIVOS_PROPIOS !== 'false'/);
@@ -24,6 +25,10 @@ test('corte cPanel por defecto en frontend sin dependencias ni env de Supabase',
   assert.equal(pkg.devDependencies?.['@supabase/supabase-js'], undefined);
   assert.doesNotMatch(envExample, /VITE_SUPABASE_URL|VITE_SUPABASE_ANON_KEY/);
   assert.match(envExample, /VITE_ARCHIVOS_PROPIOS=true/);
+  assert.doesNotMatch(envProd, /VITE_SUPABASE_URL|VITE_SUPABASE_ANON_KEY/);
+  assert.match(envProd, /VITE_API_URL=https:\/\/api\.gestekeventost\.dpdns\.org/);
+  assert.match(envProd, /VITE_AUTH_PROPIA=true/);
+  assert.match(envProd, /VITE_ARCHIVOS_PROPIOS=true/);
 });
 
 test('audioPromoGestek funciona en silencio seguro cuando no existe AudioContext', () => {
