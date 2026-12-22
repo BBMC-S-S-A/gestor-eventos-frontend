@@ -17,6 +17,9 @@ import {
   filtrarTabsPorModalidad,
 } from '../../../app/navigation.config.js';
 import { useI18n } from '../../../context/I18nContext.jsx';
+import BarraPildoraElastica from '../../../components/dashboard/BarraPildoraElastica.jsx';
+import { guardarEventoActivoId } from '../../../lib/eventoActivo.js';
+import { colorAcentoEvento, textoContraste } from '../../../lib/temaModulosEvento.js';
 
 import ResumenSection from './ResumenSection.jsx';
 import CasoExitoSection, { esSoporteDelEvento } from './CasoExitoSection.jsx';
@@ -504,6 +507,10 @@ export default function EventWorkspace() {
     }
   }, [evento, navigate]);
 
+  useEffect(() => {
+    if (evento?.id) guardarEventoActivoId(evento.id);
+  }, [evento?.id]);
+
   if (loading) return <div className="h-screen flex items-center justify-center bg-bg"><GLoader size="lg" message="Cargando evento…" /></div>;
   if (!evento) return (
     <div className="h-screen flex flex-col items-center justify-center bg-bg gap-4">
@@ -513,6 +520,8 @@ export default function EventWorkspace() {
   );
 
   const rolLabel = soyOwner ? t('Administrando') : t('Trabajando en');
+  const acentoEvento = colorAcentoEvento(evento);
+  const textoAcentoEvento = textoContraste(acentoEvento);
 
   /* `min-w` en vez de ancho clavado: 264px es el ancho de diseño, pero una
      etiqueta más larga —«Rueda de negocios» pasa a «Business matchmaking» al
@@ -892,22 +901,17 @@ export default function EventWorkspace() {
               </div>
             </header>
 
-            {/* Sub-tabs de la sección en píldoras Cristal A limpias y legibles */}
+            {/* Sub-tabs de la sección con píldora elástica deslizante y acento del evento */}
             {seccion && seccion.tabs.length > 1 && (
-              <div className="flex gap-1.5 overflow-x-auto no-scrollbar pb-2 border-b border-border -mx-4 px-4 sm:mx-0 sm:px-0">
-                {seccion.tabs.map(tab => (
-                  <button
-                    key={tab.id}
-                    onClick={() => irA(seccion.id, tab.id)}
-                    className={`relative shrink-0 whitespace-nowrap px-4 py-2 rounded-full text-[15px] font-medium transition-all ${
-                      tabActivo?.id === tab.id
-                        ? 'bg-[#141417] text-white dark:bg-[#FFDB65] dark:text-[#141417] font-semibold shadow-sm'
-                        : 'text-text-2 hover:text-text-1 hover:bg-surface-2/80'
-                    }`}
-                  >
-                    {t(tab.label)}
-                  </button>
-                ))}
+              <div className="pb-2 border-b border-border -mx-4 px-4 sm:mx-0 sm:px-0">
+                <BarraPildoraElastica
+                  ariaLabel="Subsecciones del evento"
+                  acento={acentoEvento}
+                  textoAcento={textoAcentoEvento}
+                  activoId={tabActivo?.id}
+                  onChange={(tabId) => irA(seccion.id, tabId)}
+                  items={seccion.tabs.map((tab) => ({ id: tab.id, label: t(tab.label) }))}
+                />
               </div>
             )}
 

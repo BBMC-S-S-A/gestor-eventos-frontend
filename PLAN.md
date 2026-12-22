@@ -173,6 +173,9 @@
 - [x] [Fase G] Afinar GestBot contextual (oculto en rutas públicas marca blanca y contexto para Mapa, Torneos, Rueda y POS) y depurar contraste y flechas en panel organizador !media @2026-12-21 #fase-g #frontend
   - [x] Ocultar botón flotante de GestBot en /explorar, /e, /mi-ticket y /recuperar-compra
   - [x] Corregir contraste oscuro en RecuperarCompraPage y retirar flechas visibles en vistas del organizador
+- [x] [Fase G] Rediseñar Dashboard Bento del organizador y unificar selector de proyecto activo (Reels 1 a 4) !urgente @2026-12-21 #fase-g #frontend
+  - [x] Sincronizar evento activo entre TopBar, Sidebar, InicioPage y EventWorkspace vía eventoActivo.js
+  - [x] Incorporar NumeroOdometro, BarraPildoraElastica y tarjetas Bento (ocupación radial, calendario semanal y notificaciones por pestaña)
 - [ ] [Fase G] Conectar endpoints MySQL reales para inscripciones públicas de Torneos, citas B2B y Paradas QR cuando backend publique rutas !alta @2026-12-28 #fase-g #frontend
   - [ ] Reemplazar persistencia local en TorneoPublicoPage y RuedaPublicaPage por llamadas REST
   - [ ] Sincronizar Paradas coleccionables y conexiones QR con backend cPanel

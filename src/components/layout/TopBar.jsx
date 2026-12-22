@@ -13,6 +13,12 @@ import GestekMark from './GestekMark.jsx';
 import { notificacionesApi } from '../../api/notificaciones.js';
 import { eventosApi } from '../../api/eventos.js';
 import { leerPerspectiva, guardarPerspectiva } from '../../lib/perspectivaActiva.js';
+import {
+  elegirEventoActivo,
+  guardarEventoActivoId,
+  EVENTO_ACTIVO_CAMBIO,
+} from '../../lib/eventoActivo.js';
+import { colorAcentoEvento } from '../../lib/temaModulosEvento.js';
 
 const CRUMBS = {
   '/inicio'        : [{ label: 'Mi espacio' }, { label: 'Dashboard' }],
@@ -105,26 +111,47 @@ export default function TopBar({ onMenu, eventoContexto = null, perspectivaActua
   const navigate = useNavigate();
 
   const roleMenu = useHoverDropdown();
+  const proyectoMenu = useHoverDropdown();
   const notifMenu = useHoverDropdown();
   const accountMenu = useHoverDropdown();
 
   const [notifs, setNotifs] = useState([]);
   const [unread, setUnread] = useState(0);
+  const [eventosLista, setEventosLista] = useState([]);
   const [eventoRef, setEventoRef] = useState(eventoContexto);
   const loadedRef = useRef(false);
 
   useEffect(() => {
-    if (eventoContexto) { setEventoRef(eventoContexto); return; }
+    if (eventoContexto) {
+      setEventoRef(eventoContexto);
+    }
     let vivo = true;
-    eventosApi.list({ limit: 4 })
+    eventosApi.list({ limit: 12 })
       .then((d) => {
         if (!vivo) return;
         const l = d?.eventos || [];
-        setEventoRef(l.find((e) => ['publicado', 'en_curso'].includes(e.estado)) || l[0] || null);
+        setEventosLista(l);
+        if (!eventoContexto) {
+          setEventoRef(elegirEventoActivo(l));
+        }
       })
       // Si falla la lectura del evento activo, el selector de perspectiva usa las rutas globales de respaldo
       .catch(() => {});
     return () => { vivo = false; };
+  }, [eventoContexto]);
+
+  useEffect(() => {
+    const onCambio = (e) => {
+      if (eventoContexto) return;
+      const id = e?.detail || '';
+      setEventosLista((prev) => {
+        const encontrado = elegirEventoActivo(prev, id);
+        if (encontrado) setEventoRef(encontrado);
+        return prev;
+      });
+    };
+    window.addEventListener(EVENTO_ACTIVO_CAMBIO, onCambio);
+    return () => window.removeEventListener(EVENTO_ACTIVO_CAMBIO, onCambio);
   }, [eventoContexto]);
 
   const cargar = useCallback(async () => {
@@ -191,9 +218,12 @@ export default function TopBar({ onMenu, eventoContexto = null, perspectivaActua
     .join('')
     .toUpperCase() || 'DL';
 
+  const acentoProyecto = colorAcentoEvento(eventoRef);
+  const seccionActual = crumbs[crumbs.length - 1]?.label || 'Panel';
+
   return (
     <header className="sticky top-0 z-40 h-[66px] px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3 bg-bg/90 backdrop-blur-xl border-b border-transparent">
-      {/* Izquierda: menú móvil + miga de pan */}
+      {/* Izquierda: menú móvil + selector unificado de proyecto activo */}
       <div className="flex items-center gap-3 min-w-0">
         {onMenu && (
           <button
@@ -211,20 +241,134 @@ export default function TopBar({ onMenu, eventoContexto = null, perspectivaActua
           <span className="gk-display font-bold text-[19px] text-text-1">Gestek</span>
         </Link>
 
-        <nav className="hidden lg:flex items-center gap-2.5 text-[15px] min-w-0" aria-label="Ubicación actual">
-          {crumbs.map((c, i) => (
-            <span key={i} className="flex items-center gap-2.5 min-w-0">
-              {i > 0 && <span className="w-1 h-1 rounded-full bg-text-3/60 shrink-0" aria-hidden="true" />}
-              {c.to ? (
-                <Link to={c.to} className="text-text-2 hover:text-text-1 font-medium transition-colors truncate max-w-[260px]">
-                  {t(c.label)}
-                </Link>
-              ) : (
-                <span className="text-text-1 font-semibold truncate max-w-[260px]">{t(c.label)}</span>
-              )}
+        {/* Selector interactivo de evento activo (1 clic desde cualquier vista de escritorio) */}
+        <div ref={proyectoMenu.boxRef} className="hidden lg:block relative min-w-0" {...proyectoMenu.hoverProps}>
+          <button
+            type="button"
+            onClick={proyectoMenu.alternar}
+            aria-expanded={proyectoMenu.open}
+            aria-haspopup="listbox"
+            className="inline-flex items-center gap-2.5 h-10 pl-2 pr-3.5 rounded-full bg-surface/95 backdrop-blur-md border border-border text-[14px] text-text-1 gk-hover-pill max-w-[440px]"
+          >
+            <span
+              className="w-6 h-6 rounded-full shrink-0 border border-black/10 flex items-center justify-center"
+              style={{ backgroundColor: acentoProyecto }}
+              aria-hidden="true"
+            >
+              <span className="w-2 h-2 rounded-full bg-[#141417]/75" />
             </span>
-          ))}
-        </nav>
+            <span className="font-semibold truncate max-w-[230px]">
+              {eventoRef?.titulo?.split('—')[0]?.trim() || 'Mis eventos'}
+            </span>
+            <span className="w-1 h-1 rounded-full bg-text-3/60 shrink-0" aria-hidden="true" />
+            <span className="text-text-2 font-medium truncate max-w-[130px]">{t(seccionActual)}</span>
+            <ChevronDownIcon className={`w-4 h-4 text-text-2 shrink-0 transition-transform duration-200 ${proyectoMenu.open ? 'rotate-180' : ''}`} />
+          </button>
+
+          {proyectoMenu.open && (
+            <div className="absolute left-0 pt-2 z-50">
+              <div
+                role="listbox"
+                aria-label="Cambiar evento activo"
+                className="cristal-glass gk-drop-panel w-[340px] max-w-[92vw] rounded-[24px] p-2.5 space-y-2"
+              >
+                <div className="flex items-center justify-between px-3 pt-1">
+                  <p className="text-[11.5px] font-bold uppercase tracking-[0.1em] text-text-2">
+                    Proyecto activo
+                  </p>
+                  <Link
+                    to="/eventos"
+                    onClick={proyectoMenu.cerrarAhora}
+                    className="text-[12px] font-semibold text-text-2 hover:text-text-1 hover:underline"
+                  >
+                    Ver todos
+                  </Link>
+                </div>
+
+                {eventosLista.length === 0 ? (
+                  <p className="px-3 py-2 text-[13px] text-text-2">Aún no tienes eventos creados.</p>
+                ) : (
+                  <div className="max-h-60 overflow-y-auto space-y-1 pr-0.5">
+                    {eventosLista.map((ev) => {
+                      const activo = String(ev.id) === String(eventoRef?.id);
+                      const colorEv = colorAcentoEvento(ev);
+                      return (
+                        <button
+                          key={ev.id}
+                          type="button"
+                          role="option"
+                          aria-selected={activo}
+                          onClick={() => {
+                            proyectoMenu.cerrarAhora();
+                            guardarEventoActivoId(ev.id);
+                            setEventoRef(ev);
+                            if (pathname.startsWith('/eventos/') && pathname !== '/eventos/nuevo') {
+                              if (!activo) navigate(`/eventos/${ev.id}`);
+                            }
+                          }}
+                          className={`w-full flex items-center gap-3 px-3 py-2 rounded-[16px] text-left transition-all ${
+                            activo
+                              ? 'bg-surface-2 ring-1 ring-border-2 text-text-1 font-semibold'
+                              : 'hover:bg-black/5 dark:hover:bg-white/10 text-text-1'
+                          }`}
+                        >
+                          <span
+                            className="w-8 h-8 rounded-[10px] shrink-0 bg-cover bg-center border border-black/10"
+                            style={{
+                              backgroundColor: `${colorEv}28`,
+                              backgroundImage: ev.cover_url ? `url("${ev.cover_url}")` : undefined,
+                            }}
+                          />
+                          <span className="min-w-0 flex-1">
+                            <strong className="block text-[14px] truncate leading-tight">
+                              {ev.titulo}
+                            </strong>
+                            <small className="block text-[11.5px] text-text-3 capitalize truncate">
+                              {ev.estado || 'borrador'}
+                            </small>
+                          </span>
+                          <span
+                            className="w-2.5 h-2.5 rounded-full shrink-0"
+                            style={{ backgroundColor: activo ? colorEv : 'transparent', border: activo ? 'none' : '1px solid rgba(148,163,184,0.5)' }}
+                            aria-hidden="true"
+                          />
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+
+                <div className="border-t border-border/70 pt-2 flex items-center gap-1.5">
+                  {eventoRef?.id && (
+                    <Link
+                      to={`/eventos/${eventoRef.id}`}
+                      onClick={proyectoMenu.cerrarAhora}
+                      className="flex-1 text-center rounded-xl border border-border bg-surface-2 hover:bg-surface-3 py-2 text-[12.5px] font-semibold text-text-1"
+                    >
+                      Abrir panel
+                    </Link>
+                  )}
+                  {eventoRef?.slug && (
+                    <Link
+                      to={`/explorar/${eventoRef.slug}`}
+                      onClick={proyectoMenu.cerrarAhora}
+                      className="flex-1 text-center rounded-xl border border-border bg-surface-2 hover:bg-surface-3 py-2 text-[12.5px] font-semibold text-text-1"
+                    >
+                      Sitio público
+                    </Link>
+                  )}
+                  <Link
+                    to="/eventos/nuevo"
+                    onClick={proyectoMenu.cerrarAhora}
+                    className="rounded-xl bg-[#141417] text-white dark:bg-[#FFDB65] dark:text-[#141417] px-3 py-2 text-[12.5px] font-bold"
+                  >
+                    + Nuevo
+                  </Link>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
       </div>
 
       {/* Derecha: Buscar + Estilo (hover-expand) + Perspectiva (hover-expand) + Notificaciones + Cuenta (hover-expand única) */}

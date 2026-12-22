@@ -9,6 +9,7 @@ import GestekMark from './GestekMark.jsx';
 import { useI18n } from '../../context/I18nContext.jsx';
 import { eventosApi } from '../../api/eventos.js';
 import { leerPerspectiva, EVENTO_PERSPECTIVA } from '../../lib/perspectivaActiva.js';
+import { elegirEventoActivo, EVENTO_ACTIVO_CAMBIO } from '../../lib/eventoActivo.js';
 
 const ETIQUETA_ROL = {
   admin:     'Organizador',
@@ -111,6 +112,7 @@ export default function Sidebar({ mobile = false, onClose, pinned = false, onTog
   const { t } = useI18n();
   const { pathname } = useLocation();
   const [eventoActivo, setEventoActivo] = useState(null);
+  const [eventosLista, setEventosLista] = useState([]);
   const [perspectiva, setPerspectiva] = useState(() => leerPerspectiva(pathname));
   const [gruposAbiertos, setGruposAbiertos] = useState({
     principal: true,
@@ -149,16 +151,26 @@ export default function Sidebar({ mobile = false, onClose, pinned = false, onTog
 
   useEffect(() => {
     let vivo = true;
-    eventosApi.list({ limit: 5 })
+    eventosApi.list({ limit: 12 })
       .then((d) => {
         if (!vivo) return;
         const lista = d?.eventos || [];
-        setEventoActivo(lista.find((e) => ['publicado', 'en_curso'].includes(e.estado)) || lista[0] || null);
+        setEventosLista(lista);
+        setEventoActivo(elegirEventoActivo(lista));
       })
       // Si falla el listado rápido de evento activo, la barra lateral sigue mostrando los accesos globales
       .catch(() => {});
     return () => { vivo = false; };
   }, []);
+
+  useEffect(() => {
+    const onCambioActivo = (e) => {
+      const elegido = elegirEventoActivo(eventosLista, e?.detail || '');
+      if (elegido) setEventoActivo(elegido);
+    };
+    window.addEventListener(EVENTO_ACTIVO_CAMBIO, onCambioActivo);
+    return () => window.removeEventListener(EVENTO_ACTIVO_CAMBIO, onCambioActivo);
+  }, [eventosLista]);
 
   const containerCls = mobile
     ? 'gk-rail-mobile h-full w-full bg-surface/95 backdrop-blur-2xl border-r border-border-2 flex flex-col p-4 overflow-y-auto'
@@ -211,7 +223,7 @@ export default function Sidebar({ mobile = false, onClose, pinned = false, onTog
             {eventoActivo?.titulo?.split('—')[0]?.trim() || 'Mis eventos'}
           </strong>
           <small className="block text-[12px] text-primary font-semibold truncate">
-            Vista: {ETIQUETA_ROL[perspectiva] || 'Organizador'}
+            Proyecto · {ETIQUETA_ROL[perspectiva] || 'Organizador'}
           </small>
         </span>
       </Link>

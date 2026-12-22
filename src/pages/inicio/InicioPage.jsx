@@ -21,7 +21,20 @@ import GLoader from '../../components/ui/GLoader.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useI18n } from '../../context/I18nContext.jsx';
 import { esEventoDemo } from '../../lib/esEventoDemo.js';
+import {
+  elegirEventoActivo,
+  guardarEventoActivoId,
+  EVENTO_ACTIVO_CAMBIO,
+} from '../../lib/eventoActivo.js';
+import { colorAcentoEvento, textoContraste } from '../../lib/temaModulosEvento.js';
 import { useDesignStyle } from '../../context/DesignStyleContext.jsx';
+import NumeroOdometro from '../../components/dashboard/NumeroOdometro.jsx';
+import BarraPildoraElastica from '../../components/dashboard/BarraPildoraElastica.jsx';
+import {
+  TarjetaOcupacionBoletas,
+  TarjetaCalendarioSemanal,
+  TarjetaNotificacionesPestanas,
+} from '../../components/dashboard/GraficasEventoBento.jsx';
 import VistaColaborador from '../../components/inicio/VistaColaborador.jsx';
 import { EspacioDataProvider } from '../../components/widgets/espacio/EspacioData.jsx';
 import { useWidgets, WIDGETS_META } from '../../hooks/useWidgets.js';
@@ -92,19 +105,35 @@ function InicioContent() {
   const { layout, visibles, toggle, setSize, mover, reset } = useWidgets('inicio', WIDGETS_META);
   const [panelOpen, setPanelOpen] = useState(false);
   const [tab3D, setTab3D] = useState('vida'); // 'vida' | 'cadena' | 'recinto'
+  const [eventoActivoId, setEventoActivoId] = useState('');
   const { eventos, notifs, solicitudes, loading } = useInicioData();
+
+  useEffect(() => {
+    const onCambioActivo = (e) => setEventoActivoId(e?.detail || '');
+    window.addEventListener(EVENTO_ACTIVO_CAMBIO, onCambioActivo);
+    return () => window.removeEventListener(EVENTO_ACTIVO_CAMBIO, onCambioActivo);
+  }, []);
 
   const [yaCargo, setYaCargo] = useState(false);
   useEffect(() => { if (!loading) setYaCargo(true); }, [loading]);
   const primeraCarga = loading && !yaCargo;
 
   const nombre = usuario?.nombre?.split(' ')[0] || t('Usuario');
-  const activos = eventos.filter((e) => ['publicado', 'en_curso'].includes(e.estado)).length;
-  const vendidos = eventos.reduce((s, e) => s + (e.aforo_vendido || 0), 0);
   const pendientes = solicitudes.filter((s) => s.estado === 'pendiente' || s.estado === 'abierta').length;
   const sinLeer = notifs.filter((n) => !n.leida).length;
 
-  const eventoPrincipal = eventos.find((e) => ['publicado', 'en_curso'].includes(e.estado)) || eventos[0] || null;
+  const eventoPrincipal = elegirEventoActivo(eventos, eventoActivoId);
+  const acentoEvento = colorAcentoEvento(eventoPrincipal);
+  const textoAcentoEvento = textoContraste(acentoEvento);
+  const tiposPrincipal = Array.isArray(eventoPrincipal?.ticket_types) ? eventoPrincipal.ticket_types : [];
+  const vendidosEvento = Number(
+    eventoPrincipal?.aforo_vendido
+    ?? tiposPrincipal.reduce((acc, tt) => acc + Number(tt.vendidos || 0), 0),
+  );
+  const recaudoEvento = tiposPrincipal.reduce(
+    (acc, tt) => acc + Number(tt.vendidos || 0) * Number(tt.precio || 0),
+    0,
+  );
   const esPrincipalDemo = !eventoPrincipal || esEventoDemo(eventoPrincipal?.slug);
   const coverEvento = eventoPrincipal?.cover_url || '/destacados/festech/01-ibague-latidos-de-futuro.webp';
   const modelo3d = eventoPrincipal?.page_json?.mapa?.modelo_3d_url || (esPrincipalDemo ? '/modelos/recinto-sofa-2026.glb' : '');
@@ -114,42 +143,66 @@ function InicioContent() {
 
   return (
     <div className="space-y-7 py-2">
-      {/* Cabecera estilo Apple / Cristal A (CU01 + CU02) */}
-      <header className="flex items-end justify-between gap-4 flex-wrap">
-        <div>
-          <p className="gk-kicker">Mi espacio · Panel en vivo</p>
-          <h1 className="gk-h1 text-text-1 mt-1">
-            Hola, {nombre}
-          </h1>
-        </div>
-
-        <div className="flex items-center gap-2.5 flex-wrap">
-          <div className="inline-flex rounded-full bg-surface border border-border p-1">
-            {[['organizador', t('Organizador')], ['colaborador', t('Colaborador')]].map(([v, label]) => (
-              <button
-                key={v}
-                type="button"
-                onClick={() => cambiarVista(v)}
-                className={`px-3.5 py-1.5 rounded-full text-[14px] font-semibold transition-all ${
-                  vistaRol === v
-                    ? 'bg-[#151518] text-white dark:bg-[#FFDB65] dark:text-[#141417]'
-                    : 'text-text-2 hover:text-text-1'
-                }`}
-              >
-                {label}
-              </button>
-            ))}
+      {/* Cabecera unificada con proyecto activo siempre visible */}
+      <header className="space-y-4">
+        <div className="flex items-end justify-between gap-4 flex-wrap">
+          <div>
+            <p className="gk-kicker flex items-center gap-2">
+              <span className="inline-block w-2 h-2 rounded-full" style={{ backgroundColor: acentoEvento }} aria-hidden="true" />
+              <span>{eventoPrincipal ? `Trabajando en ${eventoPrincipal.titulo.split('—')[0].trim()}` : 'Mi espacio · Panel en vivo'}</span>
+            </p>
+            <h1 className="gk-h1 text-text-1 mt-1">
+              Hola, {nombre}
+            </h1>
           </div>
 
-          <Link to="/mi-cadena" className="gk-btn">
-            <svg className="w-[18px] h-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round">
-              <path d="M3 8a2 2 0 012-2h14a2 2 0 012 2v2.5a2 2 0 000 3V16a2 2 0 01-2 2H5a2 2 0 01-2-2v-2.5a2 2 0 000-3V8zM15 6v2m0 3v2m0 3v2" />
-            </svg>
-            Mi cadena
-          </Link>
+          <div className="flex items-center gap-2.5 flex-wrap">
+            <div className="inline-flex rounded-full bg-surface border border-border p-1">
+              {[['organizador', t('Organizador')], ['colaborador', t('Colaborador')]].map(([v, label]) => (
+                <button
+                  key={v}
+                  type="button"
+                  onClick={() => cambiarVista(v)}
+                  className={`px-3.5 py-1.5 rounded-full text-[14px] font-semibold transition-all ${
+                    vistaRol === v
+                      ? 'bg-[#151518] text-white dark:bg-[#FFDB65] dark:text-[#141417]'
+                      : 'text-text-2 hover:text-text-1'
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
 
-          <BotonCrearDesplegable to="/eventos/nuevo" label={t('Crear evento')} />
+            <Link to="/mi-cadena" className="gk-btn">
+              <svg className="w-[18px] h-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round">
+                <path d="M3 8a2 2 0 012-2h14a2 2 0 012 2v2.5a2 2 0 000 3V16a2 2 0 01-2 2H5a2 2 0 01-2-2v-2.5a2 2 0 000-3V8zM15 6v2m0 3v2m0 3v2" />
+              </svg>
+              Mi cadena
+            </Link>
+
+            <BotonCrearDesplegable to="/eventos/nuevo" label={t('Crear evento')} />
+          </div>
         </div>
+
+        {/* Selector rápido de proyecto (1 clic para cambiar entre eventos sin salir del dashboard) */}
+        {vistaRol === 'organizador' && eventos.length > 1 && (
+          <BarraPildoraElastica
+            size="sm"
+            ariaLabel="Cambiar evento en dashboard"
+            acento={acentoEvento}
+            textoAcento={textoAcentoEvento}
+            activoId={eventoPrincipal?.id}
+            onChange={(id) => {
+              setEventoActivoId(id);
+              guardarEventoActivoId(id);
+            }}
+            items={eventos.slice(0, 6).map((ev) => ({
+              id: ev.id,
+              label: ev.titulo?.split('—')[0]?.trim() || 'Evento',
+            }))}
+          />
+        )}
       </header>
 
       {vistaRol === 'colaborador' ? (
@@ -276,26 +329,50 @@ function InicioContent() {
               </div>
             </article>
 
-            {/* Hoja 2×2 de indicadores con divisores 1px (idéntica a Navegacion.gif) */}
+            {/* Hoja 2×2 de indicadores Bento con contadores rodantes tipo odómetro */}
             <div className="gk-sheet overflow-hidden grid grid-cols-2">
               {[
-                { val: loading ? '…' : activos, label: t('Eventos activos'), to: '/eventos' },
-                { val: loading ? '…' : vendidos.toLocaleString(lang === 'en' ? 'en-US' : 'es-CO'), label: t('Boletas vendidas'), to: eventoPrincipal ? `/eventos/${eventoPrincipal.id}?s=comercial&t=boletas` : '/eventos' },
-                { val: loading ? '…' : pendientes, label: t('Tareas pendientes'), to: eventoPrincipal ? `/eventos/${eventoPrincipal.id}?s=equipo&t=tareas` : '/mi-espacio' },
-                { val: loading ? '…' : sinLeer, label: t('Avisos de equipo'), to: '/notificaciones' },
+                {
+                  val: loading ? null : vendidosEvento,
+                  label: eventoPrincipal ? 'Boletas del proyecto' : t('Boletas vendidas'),
+                  to: eventoPrincipal ? `/eventos/${eventoPrincipal.id}?s=comercial&t=boletas` : '/eventos',
+                },
+                {
+                  val: loading ? null : recaudoEvento,
+                  prefijo: '$',
+                  label: 'Recaudo estimado',
+                  to: eventoPrincipal ? `/eventos/${eventoPrincipal.id}?s=comercial&t=dinero` : '/eventos',
+                },
+                {
+                  val: loading ? null : pendientes,
+                  label: t('Tareas pendientes'),
+                  to: eventoPrincipal ? `/eventos/${eventoPrincipal.id}?s=equipo&t=tareas` : '/mi-espacio',
+                },
+                {
+                  val: loading ? null : sinLeer,
+                  label: t('Avisos de equipo'),
+                  to: '/notificaciones',
+                },
               ].map((m, idx) => (
                 <button
                   key={m.label}
                   type="button"
                   onClick={() => navigate(m.to)}
-                  className={`p-6 text-left flex flex-col justify-center gap-2 hover:bg-surface-2/50 transition-colors ${
+                  className={`p-5 sm:p-6 text-left flex flex-col justify-center gap-2 hover:bg-surface-2/50 transition-colors ${
                     idx % 2 === 0 ? 'border-r border-border' : ''
                   } ${idx < 2 ? 'border-b border-border' : ''}`}
                 >
-                  <span className="gk-display text-[40px] sm:text-[44px] leading-none text-text-1 tabular-nums">
-                    {m.val}
-                  </span>
-                  <small className="text-[14px] text-text-2 font-medium">{m.label}</small>
+                  {m.val === null ? (
+                    <span className="gk-display text-[36px] sm:text-[42px] leading-none text-text-3">…</span>
+                  ) : (
+                    <NumeroOdometro
+                      valor={m.val}
+                      prefijo={m.prefijo || ''}
+                      locale={lang === 'en' ? 'en-US' : 'es-CO'}
+                      className="gk-display text-[30px] sm:text-[38px] leading-none text-text-1"
+                    />
+                  )}
+                  <small className="text-[13.5px] text-text-2 font-medium">{m.label}</small>
                 </button>
               ))}
             </div>
@@ -315,26 +392,18 @@ function InicioContent() {
                 </h2>
               </div>
 
-              <div className="inline-flex rounded-full bg-surface border border-border p-1 gap-1 flex-wrap">
-                {[
+              <BarraPildoraElastica
+                ariaLabel="Motores 3D del evento"
+                acento={acentoEvento}
+                textoAcento={textoAcentoEvento}
+                activoId={tab3D}
+                onChange={setTab3D}
+                items={[
                   { id: 'vida', label: 'Vida del evento (6 eslabones)' },
                   { id: 'cadena', label: 'Mi cadena 3D y QR' },
                   { id: 'recinto', label: 'Recinto 3D (.glb)' },
-                ].map((tab) => (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => setTab3D(tab.id)}
-                    className={`rounded-full px-4 py-2 text-[14px] font-semibold transition-all ${
-                      tab3D === tab.id
-                        ? 'bg-[#151518] text-white dark:bg-[#FFDB65] dark:text-[#141417]'
-                        : 'text-text-2 hover:text-text-1'
-                    }`}
-                  >
-                    {tab.label}
-                  </button>
-                ))}
-              </div>
+                ]}
+              />
             </div>
 
             {tab3D === 'vida' && (
@@ -388,101 +457,64 @@ function InicioContent() {
             )}
           </section>
 
-          {/* BENTO ROW 3: Próximas actividades + Accesos rápidos (idéntico a Navegacion.gif) */}
-          <div className="grid grid-cols-1 lg:grid-cols-[1.42fr_1fr] gap-5">
-            <section className="gk-sheet p-6">
-              <div className="flex items-center justify-between gap-2 mb-3">
-                <h2 className="gk-display text-[23px] text-text-1">Próximas actividades</h2>
-                <Link
-                  to={eventoPrincipal ? `/eventos/${eventoPrincipal.id}?s=actividades&t=calendario` : '/app/explorar'}
-                  className="text-[14px] font-medium text-text-2 hover:text-text-1 hover:underline"
-                >
-                  Ver agenda
-                </Link>
-              </div>
+          {/* BENTO ROW 3: Ocupación y agenda semanal + Centro de actividad con pestañas */}
+          <div className="grid grid-cols-1 lg:grid-cols-[1.42fr_1fr] gap-5 items-start">
+            <div className="space-y-5 min-w-0">
+              {eventoPrincipal && (
+                <TarjetaOcupacionBoletas
+                  evento={eventoPrincipal}
+                  vendidas={vendidosEvento}
+                  acento={acentoEvento}
+                  onIrABoletas={() => navigate(`/eventos/${eventoPrincipal.id}?s=comercial&t=boletas`)}
+                />
+              )}
 
-              <div className="divide-y divide-border">
-                {esPrincipalDemo ? (
-                  ACTIVIDADES_DEMO.map((act) => (
+              <TarjetaCalendarioSemanal
+                sesiones={Array.isArray(eventoPrincipal?.agenda_sessions) ? eventoPrincipal.agenda_sessions : []}
+                acento={acentoEvento}
+                onVerAgenda={() => navigate(eventoPrincipal ? `/eventos/${eventoPrincipal.id}?s=actividades&t=calendario` : '/app/explorar')}
+              />
+            </div>
+
+            <div className="space-y-5 min-w-0">
+              <TarjetaNotificacionesPestanas
+                notifs={notifs}
+                solicitudes={solicitudes}
+                acento={acentoEvento}
+                onAbrirLink={(to) => navigate(to)}
+              />
+
+              <section className="gk-sheet p-6">
+                <div className="flex items-center justify-between gap-2 mb-3">
+                  <h2 className="gk-display text-[23px] text-text-1">Accesos rápidos</h2>
+                  <Link to="/modulos" className="text-[14px] font-medium text-text-2 hover:text-text-1 hover:underline">
+                    Todos
+                  </Link>
+                </div>
+
+                <div className="divide-y divide-border">
+                  {[
+                    { titulo: 'Mis boletas', desc: 'Pase de feria y cadena personal', to: '/mis-boletas' },
+                    { titulo: 'Crear boletas', desc: 'Precios, cupos y reglas', to: eventoPrincipal ? `/eventos/${eventoPrincipal.id}?s=comercial&t=boletas` : '/eventos' },
+                    { titulo: 'GestBot e IA', desc: 'Asistente integrado y conector MCP', to: '/gestbot' },
+                    { titulo: 'Personalizar estilo', desc: 'Cambiar entre Cristal, Ranura y Editorial', onClick: openStyleModal },
+                  ].map((ac) => (
                     <button
-                      key={act.id}
+                      key={ac.titulo}
                       type="button"
-                      onClick={() => navigate(`/explorar/${eventoPrincipal?.slug || 'sofa-demo-2026'}/agenda`)}
-                      className="w-full py-3.5 flex items-center gap-4 text-left hover:bg-surface-2/40 rounded-xl px-2 -mx-2 transition-colors"
+                      onClick={() => (ac.onClick ? ac.onClick() : navigate(ac.to))}
+                      className="w-full py-3.5 flex items-center gap-3.5 text-left hover:bg-surface-2/40 rounded-xl px-2 -mx-2 transition-colors"
                     >
-                      <img
-                        src={act.img}
-                        alt=""
-                        className="w-[62px] h-[50px] rounded-[12px] object-cover shrink-0"
-                      />
+                      <i className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: acentoEvento }} />
                       <div className="flex-1 min-w-0">
-                        <strong className="block text-[16px] font-semibold text-text-1 truncate">{act.titulo}</strong>
-                        <small className="block text-[14px] text-text-2 mt-0.5 truncate">{act.hora} · {act.lugar}</small>
+                        <strong className="block text-[15px] font-semibold text-text-1">{ac.titulo}</strong>
+                        <small className="block text-[13px] text-text-2 mt-0.5">{ac.desc}</small>
                       </div>
                     </button>
-                  ))
-                ) : Array.isArray(eventoPrincipal?.agenda_sessions) && eventoPrincipal.agenda_sessions.length > 0 ? (
-                  eventoPrincipal.agenda_sessions.slice(0, 3).map((s) => (
-                    <button
-                      key={s.id || s.titulo}
-                      type="button"
-                      onClick={() => navigate(`/explorar/${eventoPrincipal.slug}/agenda`)}
-                      className="w-full py-3.5 flex items-center gap-4 text-left hover:bg-surface-2/40 rounded-xl px-2 -mx-2 transition-colors"
-                    >
-                      <div className="flex-1 min-w-0">
-                        <strong className="block text-[16px] font-semibold text-text-1 truncate">{s.titulo}</strong>
-                        <small className="block text-[14px] text-text-2 mt-0.5 truncate">
-                          {s.ubicacion || 'Lugar por definir'}
-                        </small>
-                      </div>
-                    </button>
-                  ))
-                ) : (
-                  <div className="py-6 text-center space-y-3">
-                    <p className="text-[14px] text-text-2">Aún no has programado actividades para este evento.</p>
-                    {eventoPrincipal && (
-                      <Link
-                        to={`/eventos/${eventoPrincipal.id}?s=actividades&t=calendario`}
-                        className="gk-btn gk-btn-primary !min-h-[38px] inline-flex"
-                      >
-                        Programar actividades
-                      </Link>
-                    )}
-                  </div>
-                )}
-              </div>
-            </section>
-
-            <section className="gk-sheet p-6">
-              <div className="flex items-center justify-between gap-2 mb-3">
-                <h2 className="gk-display text-[23px] text-text-1">Accesos rápidos</h2>
-                <Link to="/modulos" className="text-[14px] font-medium text-text-2 hover:text-text-1 hover:underline">
-                  Todos
-                </Link>
-              </div>
-
-              <div className="divide-y divide-border">
-                {[
-                  { titulo: 'Mis boletas', desc: 'Pase de feria y cadena personal', to: '/mis-boletas' },
-                  { titulo: 'Crear boletas', desc: 'Precios, cupos y reglas', to: eventoPrincipal ? `/eventos/${eventoPrincipal.id}?s=comercial&t=boletas` : '/eventos' },
-                  { titulo: 'GestBot e IA', desc: 'Asistente integrado y conector MCP', to: '/gestbot' },
-                  { titulo: 'Personalizar estilo', desc: 'Cambiar entre Cristal, Ranura y Editorial', onClick: openStyleModal },
-                ].map((ac) => (
-                  <button
-                    key={ac.titulo}
-                    type="button"
-                    onClick={() => (ac.onClick ? ac.onClick() : navigate(ac.to))}
-                    className="w-full py-3.5 flex items-center gap-3.5 text-left hover:bg-surface-2/40 rounded-xl px-2 -mx-2 transition-colors"
-                  >
-                    <i className="w-2.5 h-2.5 rounded-full bg-[#E5B952] shrink-0" />
-                    <div className="flex-1 min-w-0">
-                      <strong className="block text-[15px] font-semibold text-text-1">{ac.titulo}</strong>
-                      <small className="block text-[13px] text-text-2 mt-0.5">{ac.desc}</small>
-                    </div>
-                  </button>
-                ))}
-              </div>
-            </section>
+                  ))}
+                </div>
+              </section>
+            </div>
           </div>
 
           {/* Widgets personalizables de la cuenta */}

@@ -8,6 +8,9 @@ import { useAuth } from '../../../context/AuthContext.jsx';
 import { useI18n } from '../../../context/I18nContext.jsx';
 import { useAsistenciaEnVivo } from '../../../hooks/useAsistenciaEnVivo.js';
 import VidaDelEventoCadena from '../../../components/cristal/VidaDelEventoCadena.jsx';
+import NumeroOdometro from '../../../components/dashboard/NumeroOdometro.jsx';
+import { TarjetaOcupacionBoletas } from '../../../components/dashboard/GraficasEventoBento.jsx';
+import { colorAcentoEvento } from '../../../lib/temaModulosEvento.js';
 
 /* ──────────────────────────────────────────────────────────────────
    Resumen del evento — Rework Fase 3 (según PDF)
@@ -126,6 +129,14 @@ export default function ResumenSection({ evento, soyOwner, onEditar, onAnuncio, 
     ? modulosActivos.includes('gastronomia')
     : ['feria', 'festival', 'gastronomia'].includes(String(evento?.modalidad || '').toLowerCase());
 
+  const acento = colorAcentoEvento(evento);
+  const tiposBoleta = Array.isArray(evento?.ticket_types) ? evento.ticket_types : [];
+  const recaudoEstimado = tiposBoleta.reduce(
+    (acc, tt) => acc + Number(tt.vendidos || 0) * Number(tt.precio || 0),
+    0,
+  );
+  const tareasAbiertas = tareas.filter(x => x.estado !== 'hecho').length;
+
   return (
     <div className="space-y-6">
       {/* ── OR01 / CU12 · Vida del evento (Cadena metálica 3D de 6 eslabones + Unión 3D con sonido) ── */}
@@ -157,19 +168,83 @@ export default function ResumenSection({ evento, soyOwner, onEditar, onAnuncio, 
         </div>
       )}
 
-      {/* ── Operación de la jornada (KPIs grandes legibles Cristal A) ── */}
+      {/* ── Operación de la jornada (KPIs Bento con odómetros y acceso directo) ── */}
       <h2 className="gk-display text-[26px] text-text-1 pt-1">Operación de la jornada</h2>
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-3.5">
-        <Kpi label={t('Boletas vendidas')} valor={vendidas.toLocaleString(lang === 'en' ? 'en-US' : 'es-CO')} />
-        <Kpi label={t('Aforo')} valor={pct !== null ? `${pct}%` : t('Sin tope')} sub={evento.aforo_total ? `${vendidas} de ${evento.aforo_total}` : null} />
-        <Kpi label={t('En el evento ahora')} valor={ingresados ?? 0} />
-        <Kpi label={t('Tareas abiertas')} valor={tareas.filter(x => x.estado !== 'hecho').length} alerta={vencidas.length > 0 ? t('{n} vencidas', { n: vencidas.length }) : null} />
-        <Kpi label={diasRestantes !== null && diasRestantes >= 0 ? t('Días para el evento') : t('Estado')} valor={diasRestantes !== null && diasRestantes >= 0 ? diasRestantes : (evento.estado || 'Activo')} />
+        <button
+          type="button"
+          onClick={() => setSearchParams({ s: 'comercial', t: 'boletas' })}
+          className="gk-sheet p-4 sm:p-5 text-left hover:border-border-2 transition-all hover:-translate-y-0.5 space-y-2"
+        >
+          <span className="block text-[12px] font-semibold text-text-2">{t('Boletas vendidas')}</span>
+          <NumeroOdometro valor={vendidas} className="gk-display text-[28px] sm:text-[32px] leading-none text-text-1" />
+          <div className="h-1.5 rounded-full bg-surface-2 overflow-hidden">
+            <div className="h-full rounded-full transition-all duration-700" style={{ width: `${Math.max(pct ?? 0, vendidas > 0 ? 6 : 0)}%`, backgroundColor: acento }} />
+          </div>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setSearchParams({ s: 'zonas', t: 'aforo' })}
+          className="gk-sheet p-4 sm:p-5 text-left hover:border-border-2 transition-all hover:-translate-y-0.5 space-y-1.5"
+        >
+          <span className="block text-[12px] font-semibold text-text-2">{t('Aforo')}</span>
+          {pct !== null
+            ? <NumeroOdometro valor={pct} sufijo="%" className="gk-display text-[28px] sm:text-[32px] leading-none text-text-1" />
+            : <span className="block gk-display text-[24px] leading-none text-text-1">{t('Sin tope')}</span>}
+          {evento.aforo_total ? (
+            <span className="block text-[12px] text-text-3 tabular-nums">{vendidas} de {evento.aforo_total}</span>
+          ) : null}
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setSearchParams({ s: 'asistentes', t: 'checkin' })}
+          className="gk-sheet p-4 sm:p-5 text-left hover:border-border-2 transition-all hover:-translate-y-0.5 space-y-1.5"
+        >
+          <span className="block text-[12px] font-semibold text-text-2">{t('En el evento ahora')}</span>
+          <NumeroOdometro valor={Number(ingresados ?? 0)} className="gk-display text-[28px] sm:text-[32px] leading-none text-text-1" />
+          <span className="block text-[12px] text-emerald-600 dark:text-emerald-400 font-medium">Abrir puerta</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setSearchParams({ s: 'equipo', t: 'tareas' })}
+          className="gk-sheet p-4 sm:p-5 text-left hover:border-border-2 transition-all hover:-translate-y-0.5 space-y-1.5"
+        >
+          <span className="block text-[12px] font-semibold text-text-2">{t('Tareas abiertas')}</span>
+          <NumeroOdometro valor={tareasAbiertas} className="gk-display text-[28px] sm:text-[32px] leading-none text-text-1" />
+          {vencidas.length > 0 && (
+            <span className="block text-[12px] text-danger font-semibold">{t('{n} vencidas', { n: vencidas.length })}</span>
+          )}
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setSearchParams({ s: 'comercial', t: 'dinero' })}
+          className="gk-sheet p-4 sm:p-5 text-left hover:border-border-2 transition-all hover:-translate-y-0.5 space-y-1.5 col-span-2 lg:col-span-1"
+        >
+          <span className="block text-[12px] font-semibold text-text-2">
+            {recaudoEstimado > 0 ? 'Recaudo estimado' : (diasRestantes !== null && diasRestantes >= 0 ? t('Días para el evento') : t('Estado'))}
+          </span>
+          {recaudoEstimado > 0
+            ? <NumeroOdometro valor={recaudoEstimado} prefijo="$" className="gk-display text-[24px] sm:text-[26px] leading-none text-text-1" />
+            : (diasRestantes !== null && diasRestantes >= 0
+              ? <NumeroOdometro valor={diasRestantes} className="gk-display text-[28px] sm:text-[32px] leading-none text-text-1" />
+              : <span className="block gk-display text-[24px] leading-none text-text-1 capitalize">{evento.estado || 'Activo'}</span>)}
+          <span className="block text-[12px] text-text-3 font-medium">Ver finanzas</span>
+        </button>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
         {/* ── Columna principal ── */}
         <div className="lg:col-span-2 space-y-5 min-w-0">
+          <TarjetaOcupacionBoletas
+            evento={evento}
+            vendidas={vendidas}
+            acento={acento}
+            onIrABoletas={() => setSearchParams({ s: 'comercial', t: 'boletas' })}
+          />
           {/* Mi trabajo */}
           <Card titulo={t('Mi trabajo')} accion={<button onClick={irATareas} className="text-sm font-medium text-accent hover:underline">{t('Ver tareas')}</button>}>
             {misTareas.length === 0 ? (
@@ -197,7 +272,26 @@ export default function ResumenSection({ evento, soyOwner, onEditar, onAnuncio, 
           {/* Equipo del evento — quién trabaja y su rol */}
           {miembros.length > 0 && (
             <Card titulo={t('Equipo del evento')}
-              accion={<Link to="?s=equipo&t=equipo" className="text-sm font-medium text-accent hover:underline">{t('Gestionar equipo')}</Link>}>
+              accion={(
+                <div className="flex items-center gap-3">
+                  <div className="hidden sm:flex -space-x-2" aria-hidden="true">
+                    {miembros.slice(0, 4).map((m) => (
+                      <span
+                        key={m.id}
+                        className="w-7 h-7 rounded-full border-2 border-surface bg-surface-2 flex items-center justify-center text-[10px] font-bold text-text-1 overflow-hidden"
+                      >
+                        {m.avatar ? <img src={m.avatar} alt="" className="w-full h-full object-cover" /> : (m.nombre || m.email || 'U').slice(0, 1).toUpperCase()}
+                      </span>
+                    ))}
+                    {miembros.length > 4 && (
+                      <span className="w-7 h-7 rounded-full border-2 border-surface bg-surface-3 flex items-center justify-center text-[10px] font-bold text-text-1">
+                        +{miembros.length - 4}
+                      </span>
+                    )}
+                  </div>
+                  <Link to="?s=equipo&t=equipo" className="text-sm font-medium text-accent hover:underline">{t('Gestionar equipo')}</Link>
+                </div>
+              )}>
               <ul className="divide-y divide-border -mx-5">
                 {miembros.map(m => (
                   <li key={m.id} className="flex items-center gap-3 px-5 py-2.5">
