@@ -35,7 +35,7 @@ export default function PublicNavbar() {
   return (
     <header className="fixed top-0 inset-x-0 z-50 px-3 sm:px-6 pt-3 sm:pt-4">
       <nav
-        className={`w-full flex items-center justify-between gap-3 rounded-full pl-3 pr-2 py-2.5
+        className={`mx-auto max-w-[1440px] flex items-center justify-between gap-3 rounded-full pl-3 pr-2 py-2.5
           transition-all duration-300 ${scrolled
             ? 'bg-surface/85 backdrop-blur-xl border border-border-2 shadow-card'
             : 'bg-surface/60 backdrop-blur-md border border-border'}`}

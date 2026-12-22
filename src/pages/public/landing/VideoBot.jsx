@@ -6,8 +6,8 @@
  *   · Sin reproducción automática: arranca sólo con el toque de quien lo pulsa.
  *   · Si public/video-bot.json trae una URL MP4 real, reproduce video con subtítulos.
  *   · Si aún no se ha subido un MP4 externo, al pulsar play reproduce la promo
- *     interactiva en 6 actos en paleta oscuro carbón y oro Gestek con sonido
- *     sintetizado en tiempo real mediante Web Audio API. */
+ *     interactiva en 6 actos en paleta oscuro carbón y oro forjado Gestek con
+ *     cama armónica, reverb estéreo y eslabones metálicos esculpidos en SVG. */
 
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -26,37 +26,37 @@ const DURACION_PROMO_SEG = 34;
 
 const ACTOS_PROMO = [
   { id: 1, etiqueta: '1. Problema', inicio: 0, fin: 6.5 },
-  { id: 2, etiqueta: '2. Solución', inicio: 6.5, fin: 10.5 },
-  { id: 3, etiqueta: '3. Boleta y QR', inicio: 10.5, fin: 18 },
-  { id: 4, etiqueta: '4. Marca blanca', inicio: 18, fin: 23 },
-  { id: 5, etiqueta: '5. Eslabones', inicio: 23, fin: 28.5 },
-  { id: 6, etiqueta: '6. Somos Gestek', inicio: 28.5, fin: 34 },
+  { id: 2, etiqueta: '2. Solución', inicio: 6.5, fin: 10 },
+  { id: 3, etiqueta: '3. Boleta y QR', inicio: 10, fin: 18 },
+  { id: 4, etiqueta: '4. Marca blanca', inicio: 18, fin: 22.5 },
+  { id: 5, etiqueta: '5. Eslabones', inicio: 22.5, fin: 28 },
+  { id: 6, etiqueta: '6. Somos Gestek', inicio: 28, fin: 34 },
 ];
 
 const SUBTITULOS_PROMO = [
-  { inicio: 0, fin: 2.2, texto: '¿No sabes cómo organizar tu evento?' },
-  { inicio: 2.2, fin: 4.5, texto: 'Buscas distribuir boletas, registrar pagos y entradas, armar tu web y dinamizar actividades.' },
-  { inicio: 4.5, fin: 6.5, texto: 'Todo disperso, sin saber por dónde empezar ni cómo juntar la información.' },
-  { inicio: 6.5, fin: 10.5, texto: 'Gestek tiene la solución. Todo conectado en un solo lugar.' },
-  { inicio: 10.5, fin: 13.0, texto: 'Edita tu boleta con tu marca y genera su QR al instante.' },
-  { inicio: 13.0, fin: 15.2, texto: 'Escanea en la puerta con validación rápida.' },
-  { inicio: 15.2, fin: 18.0, texto: 'Al entrar, cada asistente ve lo que necesita: torneos, mapa 3D, agenda, comida y networking.' },
-  { inicio: 18.0, fin: 23.0, texto: 'Diseña lo visual desde cero o vía MCP con tu IA favorita. Nosotros ponemos toda la lógica de negocio.' },
-  { inicio: 23.0, fin: 28.5, texto: 'Página web, taquilla, mapa 3D, programa, accesos y vida del evento. Todo conectado. Eso somos nosotros.' },
-  { inicio: 28.5, fin: 34.5, texto: 'Somos Gestek. El gestor de eventos marca blanca perfecto para tu evento.' },
+  { inicio: 0, fin: 2.1, texto: '¿Organizando un evento y no sabes por dónde empezar?' },
+  { inicio: 2.1, fin: 4.7, texto: 'Boletas, entradas y pagos, tu propia página web y actividades para dinamizar.' },
+  { inicio: 4.7, fin: 6.5, texto: 'Todo suelto, sin forma clara de juntar la información.' },
+  { inicio: 6.5, fin: 10, texto: 'Gestek une cada pieza en un solo sistema. Todo conectado.' },
+  { inicio: 10, fin: 12.8, texto: 'Edita la boleta con tu marca y genera su código QR al instante.' },
+  { inicio: 12.8, fin: 15.2, texto: 'Escanea en puerta con validación rápida.' },
+  { inicio: 15.2, fin: 18, texto: 'Al entrar, el asistente desbloquea torneos, mapa 3D, agenda, comida y rueda de negocios.' },
+  { inicio: 18, fin: 22.5, texto: 'Tú diseñas lo visual desde cero o vía MCP con tu IA. Nosotros ponemos el backend completo.' },
+  { inicio: 22.5, fin: 28, texto: 'Página web, taquilla, mapa 3D, programa, accesos y vida del evento. Todo conectado. Eso somos nosotros.' },
+  { inicio: 28, fin: 34.5, texto: 'Somos Gestek. El gestor de eventos marca blanca perfecto para tu evento.' },
 ];
 
 const TARJETAS_PROBLEMA = [
-  { titulo: 'Distribución de boletas', detalle: 'Cupos, categorías y precios' },
-  { titulo: 'Entradas y pagos', detalle: 'Control de compras y registros' },
-  { titulo: 'Tu propia página web', detalle: 'Con la identidad de tu evento' },
-  { titulo: 'Dinamizar actividades', detalle: 'Torneos, charlas y recorridos' },
+  { titulo: 'Distribución de boletas', detalle: 'Cupos, categorías y precios', rot: '-rotate-2' },
+  { titulo: 'Entradas y pagos', detalle: 'Control de compras y registros', rot: 'rotate-2' },
+  { titulo: 'Página web propia', detalle: 'Con la identidad de tu marca', rot: 'rotate-1' },
+  { titulo: 'Dinamizar actividades', detalle: 'Torneos, charlas y recorridos', rot: '-rotate-1' },
 ];
 
 const MODULOS_ASISTENTE = [
   'Inscribirse a torneos',
   'Mapa 3D interactivo',
-  'Agenda y programa',
+  'Agenda en vivo',
   'Plazoleta POS',
   'Rueda de negocios',
 ];
@@ -70,31 +70,123 @@ const ESLABONES_CADENA = [
   'Vida del evento',
 ];
 
+const PARTICULAS_ORO = [
+  { x: '12%', y: '22%', s: 3, d: '0s' },
+  { x: '26%', y: '74%', s: 2, d: '1.4s' },
+  { x: '44%', y: '18%', s: 2.5, d: '2.1s' },
+  { x: '68%', y: '78%', s: 3, d: '0.8s' },
+  { x: '82%', y: '28%', s: 2, d: '1.8s' },
+  { x: '91%', y: '62%', s: 2.5, d: '2.7s' },
+];
+
 const HITOS_AUDIO = [
   { id: 'a1-inicio', t: 0.05, tipo: 'pop' },
-  { id: 'a1-t1', t: 2.05, tipo: 'pop' },
-  { id: 'a1-t2', t: 2.55, tipo: 'pop' },
-  { id: 'a1-t3', t: 3.05, tipo: 'pop' },
-  { id: 'a1-t4', t: 3.55, tipo: 'pop' },
+  { id: 'a1-t1', t: 1.9, tipo: 'pop' },
+  { id: 'a1-t2', t: 2.4, tipo: 'pop' },
+  { id: 'a1-t3', t: 2.9, tipo: 'pop' },
+  { id: 'a1-t4', t: 3.4, tipo: 'pop' },
   { id: 'a2-sol', t: 6.55, tipo: 'whoosh' },
-  { id: 'a2-con', t: 8.2, tipo: 'pop' },
-  { id: 'a3-bol1', t: 10.6, tipo: 'click' },
-  { id: 'a3-bol2', t: 11.4, tipo: 'click' },
-  { id: 'a3-bol3', t: 12.1, tipo: 'click' },
-  { id: 'a3-qr', t: 13.35, tipo: 'qr' },
-  { id: 'a3-app', t: 15.3, tipo: 'pop' },
+  { id: 'a2-con', t: 8.0, tipo: 'pop' },
+  { id: 'a3-bol1', t: 10.4, tipo: 'click' },
+  { id: 'a3-bol2', t: 11.2, tipo: 'click' },
+  { id: 'a3-bol3', t: 12.0, tipo: 'click' },
+  { id: 'a3-qr', t: 13.05, tipo: 'qr' },
+  { id: 'a3-app', t: 15.25, tipo: 'pop' },
   { id: 'a4-split', t: 18.05, tipo: 'whoosh' },
-  { id: 'a5-e0', t: 23.2, tipo: 'eslabon', extra: 0 },
-  { id: 'a5-e1', t: 23.85, tipo: 'eslabon', extra: 1 },
-  { id: 'a5-e2', t: 24.5, tipo: 'eslabon', extra: 2 },
-  { id: 'a5-e3', t: 25.15, tipo: 'eslabon', extra: 3 },
-  { id: 'a5-e4', t: 25.8, tipo: 'eslabon', extra: 4 },
-  { id: 'a5-e5', t: 26.45, tipo: 'eslabon', extra: 5 },
-  { id: 'a6-drop', t: 28.6, tipo: 'caida' },
+  { id: 'a5-e0', t: 22.65, tipo: 'eslabon', extra: 0 },
+  { id: 'a5-e1', t: 23.3, tipo: 'eslabon', extra: 1 },
+  { id: 'a5-e2', t: 23.95, tipo: 'eslabon', extra: 2 },
+  { id: 'a5-e3', t: 24.6, tipo: 'eslabon', extra: 3 },
+  { id: 'a5-e4', t: 25.25, tipo: 'eslabon', extra: 4 },
+  { id: 'a5-e5', t: 25.9, tipo: 'eslabon', extra: 5 },
+  { id: 'a6-drop', t: 28.1, tipo: 'caida' },
   { id: 'a6-logo', t: 30.8, tipo: 'logo' },
 ];
 
-function FraseCinetica({ palabras, className = '', pasoMs = 75, delayBaseMs = 0 }) {
+// Matriz 11x11 con 3 marcadores reales de posición de QR
+const QR_MATRIZ_11 = [
+  [1, 1, 1, 0, 1, 0, 1, 0, 1, 1, 1],
+  [1, 0, 1, 0, 0, 1, 0, 0, 1, 0, 1],
+  [1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1],
+  [0, 0, 0, 1, 0, 1, 0, 1, 0, 0, 0],
+  [1, 0, 1, 0, 1, 0, 1, 1, 1, 0, 1],
+  [0, 1, 0, 1, 1, 1, 0, 0, 1, 1, 0],
+  [1, 1, 0, 0, 1, 0, 1, 1, 0, 1, 1],
+  [0, 0, 0, 1, 0, 1, 1, 0, 1, 0, 0],
+  [1, 1, 1, 0, 1, 0, 1, 1, 1, 0, 1],
+  [1, 0, 1, 0, 0, 1, 0, 1, 0, 1, 0],
+  [1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1],
+];
+
+function QrRealistaSvg({ className = 'w-full h-full' }) {
+  return (
+    <svg viewBox="0 0 11 11" className={className} role="img" aria-label="Código QR de acceso">
+      <rect width="11" height="11" rx="0.8" fill="#FFFFFF" />
+      {QR_MATRIZ_11.map((fila, y) =>
+        fila.map((celda, x) =>
+          celda ? (
+            <rect
+              key={`${x}-${y}`}
+              x={x + 0.1}
+              y={y + 0.1}
+              width="0.82"
+              height="0.82"
+              rx="0.16"
+              fill="#0E1016"
+            />
+          ) : null,
+        ),
+      )}
+    </svg>
+  );
+}
+
+function EslabonMetalicoSvg({ etiqueta, numero, activo = true }) {
+  const gradId = `gk-gold-${numero}`;
+  return (
+    <div className="relative w-full aspect-[1.55/1] flex items-center justify-center">
+      <svg viewBox="0 0 160 98" className="w-full h-full overflow-visible" aria-hidden="true">
+        <defs>
+          <linearGradient id={gradId} x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor={activo ? '#FFF1B8' : '#3C404D'} />
+            <stop offset="48%" stopColor={activo ? '#FFDB65' : '#252832'} />
+            <stop offset="100%" stopColor={activo ? '#A87914' : '#181A22'} />
+          </linearGradient>
+        </defs>
+        <rect
+          x="10"
+          y="10"
+          width="140"
+          height="78"
+          rx="39"
+          fill="rgba(13,15,22,0.9)"
+          stroke={`url(#${gradId})`}
+          strokeWidth="12"
+        />
+        <rect
+          x="22"
+          y="22"
+          width="116"
+          height="54"
+          rx="27"
+          fill="none"
+          stroke={activo ? 'rgba(255,241,184,0.45)' : 'rgba(255,255,255,0.08)'}
+          strokeWidth="1.5"
+        />
+      </svg>
+      <div className="absolute inset-0 flex flex-col items-center justify-center px-3 text-center">
+        <span className={`text-[9.5px] font-bold tabular-nums ${activo ? 'text-[#FFDB65]' : 'text-white/35'}`}>
+          0{numero}
+        </span>
+        <span className={`text-[10.5px] sm:text-[11.5px] font-display font-bold leading-tight ${activo ? 'text-white' : 'text-white/35'}`}>
+          {etiqueta}
+        </span>
+      </div>
+    </div>
+  );
+}
+
+function FraseCinetica({ palabras, className = '', pasoMs = 70, delayBaseMs = 0 }) {
   return (
     <span className={`inline-flex flex-wrap items-baseline justify-center gap-x-[0.26em] gap-y-1 ${className}`}>
       {palabras.map((palabra, i) => (
@@ -110,18 +202,18 @@ function FraseCinetica({ palabras, className = '', pasoMs = 75, delayBaseMs = 0 
   );
 }
 
-function FondoOscuroOro({ intensidad = 0.35 }) {
+function FondoOscuroOro({ intensidad = 0.42 }) {
   return (
     <>
       <div
         className="absolute inset-0"
         style={{
-          background: 'radial-gradient(circle at 50% 42%, #181B24 0%, #101219 48%, #090A0E 100%)',
+          background: 'radial-gradient(circle at 50% 42%, #181B25 0%, #0E1017 50%, #08090D 100%)',
         }}
       />
       <div
         aria-hidden="true"
-        className="gk-promo-drift-a motion-reduce:animate-none pointer-events-none absolute -top-24 left-[12%] h-72 w-72 rounded-full blur-3xl"
+        className="gk-promo-drift-a motion-reduce:animate-none pointer-events-none absolute -top-24 left-[12%] h-72 w-72 sm:h-96 sm:w-96 rounded-full blur-3xl"
         style={{
           opacity: intensidad,
           background: 'radial-gradient(circle, rgba(255,219,101,0.52) 0%, rgba(214,165,38,0) 70%)',
@@ -129,59 +221,43 @@ function FondoOscuroOro({ intensidad = 0.35 }) {
       />
       <div
         aria-hidden="true"
-        className="gk-promo-drift-b motion-reduce:animate-none pointer-events-none absolute -bottom-24 right-[10%] h-80 w-80 rounded-full blur-3xl"
+        className="gk-promo-drift-b motion-reduce:animate-none pointer-events-none absolute -bottom-24 right-[10%] h-80 w-80 sm:h-[420px] sm:w-[420px] rounded-full blur-3xl"
         style={{
           opacity: intensidad * 0.9,
-          background: 'radial-gradient(circle, rgba(214,165,38,0.46) 0%, rgba(16,18,25,0) 70%)',
+          background: 'radial-gradient(circle, rgba(214,165,38,0.48) 0%, rgba(16,18,25,0) 70%)',
         }}
       />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-[0.06]"
-        style={{
-          backgroundImage: 'radial-gradient(#FFDB65 1px, transparent 1px)',
-          backgroundSize: '30px 30px',
-        }}
-      />
+      {PARTICULAS_ORO.map((p, idx) => (
+        <span
+          key={idx}
+          aria-hidden="true"
+          className="gk-promo-float motion-reduce:animate-none pointer-events-none absolute rounded-full bg-[#FFE99E]/55"
+          style={{
+            left: p.x,
+            top: p.y,
+            width: `${p.s}px`,
+            height: `${p.s}px`,
+            animationDelay: p.d,
+          }}
+        />
+      ))}
     </>
   );
 }
 
-function MatrizQrDecorativa({ oscuro = true }) {
-  const celdas = [1, 1, 1, 0, 1, 1, 0, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 0, 1, 0, 1, 1];
-  return (
-    <div className={`grid grid-cols-5 gap-[3px] p-2 rounded-xl ${oscuro ? 'bg-white' : 'bg-[#0E1016]'}`}>
-      {celdas.map((activo, idx) => (
-        <span
-          key={idx}
-          className={`aspect-square rounded-[2px] ${
-            activo
-              ? (oscuro ? 'bg-[#11131A]' : 'bg-[#FFDB65]')
-              : 'bg-transparent'
-          }`}
-        />
-      ))}
-    </div>
-  );
-}
-
 function EscenaActo1({ tiempo }) {
-  const fase = tiempo < 2.0 ? 0 : tiempo < 4.4 ? 1 : 2;
-  const visibles = Math.min(4, Math.max(0, Math.floor((tiempo - 1.95) / 0.5) + 1));
+  const fase = tiempo < 2.0 ? 0 : tiempo < 4.7 ? 1 : 2;
+  const visibles = Math.min(4, Math.max(0, Math.floor((tiempo - 1.85) / 0.48) + 1));
 
   return (
     <div className="absolute inset-0 flex flex-col items-center justify-center px-6 sm:px-14 overflow-hidden">
-      <FondoOscuroOro intensidad={0.34} />
-      <div className="relative z-10 w-full max-w-3xl text-center space-y-5">
+      <div className="relative z-10 w-full max-w-4xl text-center space-y-5 gk-promo-cam-push motion-reduce:animate-none">
         {fase === 0 && (
-          <h3 key="p1-a" className="text-[28px] sm:text-[48px] md:text-[56px] font-display font-bold tracking-[-0.03em] leading-[1.08] text-white">
+          <h3 key="p1-a" className="text-[30px] sm:text-[52px] lg:text-[62px] font-display font-bold tracking-[-0.03em] leading-[1.06] text-white">
             <FraseCinetica
               palabras={[
-                { texto: '¿No' },
-                { texto: 'sabes' },
-                { texto: 'cómo' },
-                { texto: 'organizar', clase: 'text-[#FFDB65]' },
-                { texto: 'tu', clase: 'text-[#FFDB65]' },
+                { texto: '¿Organizando' },
+                { texto: 'un' },
                 { texto: 'evento?', clase: 'text-[#FFDB65]' },
               ]}
             />
@@ -190,20 +266,20 @@ function EscenaActo1({ tiempo }) {
 
         {fase === 1 && (
           <div key="p1-b" className="space-y-4">
-            <p className="text-[13px] sm:text-[15px] font-semibold uppercase tracking-[0.16em] text-[#FFDB65]">
-              Todo lo que necesitas resolver
+            <p className="text-[12px] sm:text-[14px] font-bold uppercase tracking-[0.2em] text-[#FFDB65]">
+              Demasiadas piezas sueltas
             </p>
-            <div className="grid grid-cols-2 gap-2.5 sm:gap-4 max-w-2xl mx-auto">
+            <div className="grid grid-cols-2 gap-3 sm:gap-5 max-w-2xl mx-auto">
               {TARJETAS_PROBLEMA.map((item, idx) => (
                 <div
                   key={item.titulo}
-                  className={`rounded-2xl border px-3.5 py-3 sm:px-5 sm:py-4 text-left transition-all duration-300 motion-reduce:transition-none ${
+                  className={`rounded-2xl border px-4 py-3.5 sm:px-5 sm:py-4 text-left transition-all duration-300 motion-reduce:transition-none ${item.rot} ${
                     idx < visibles
-                      ? 'opacity-100 translate-y-0 border-[#FFDB65]/45 bg-[#151822]/90 shadow-[0_12px_30px_rgba(0,0,0,0.45)]'
-                      : 'opacity-0 translate-y-4 border-white/10 bg-white/5'
+                      ? 'opacity-100 translate-y-0 border-[#FFDB65]/45 bg-[#141721]/92 shadow-[0_18px_40px_rgba(0,0,0,0.5)]'
+                      : 'opacity-0 translate-y-5 border-white/10 bg-white/5'
                   }`}
                 >
-                  <p className="text-[13.5px] sm:text-[17px] font-bold text-white leading-tight">{item.titulo}</p>
+                  <p className="text-[14px] sm:text-[18px] font-display font-bold text-white leading-tight">{item.titulo}</p>
                   <p className="text-[11px] sm:text-[13px] text-[#C8CCD8] mt-1">{item.detalle}</p>
                 </div>
               ))}
@@ -212,19 +288,18 @@ function EscenaActo1({ tiempo }) {
         )}
 
         {fase === 2 && (
-          <h3 key="p1-c" className="text-[24px] sm:text-[42px] md:text-[48px] font-display font-bold tracking-[-0.025em] leading-[1.12] text-white">
+          <h3 key="p1-c" className="text-[26px] sm:text-[46px] lg:text-[54px] font-display font-bold tracking-[-0.03em] leading-[1.1] text-white">
             <FraseCinetica
               palabras={[
-                { texto: 'Todo' },
-                { texto: 'disperso,' },
-                { texto: 'sin' },
-                { texto: 'saber' },
-                { texto: 'cómo' },
+                { texto: 'Sin' },
+                { texto: 'forma' },
+                { texto: 'clara' },
+                { texto: 'de' },
                 { texto: 'juntar', clase: 'text-[#FFDB65]' },
                 { texto: 'la', clase: 'text-[#FFDB65]' },
                 { texto: 'información.', clase: 'text-[#FFDB65]' },
               ]}
-              pasoMs={60}
+              pasoMs={55}
             />
           </h3>
         )}
@@ -234,31 +309,33 @@ function EscenaActo1({ tiempo }) {
 }
 
 function EscenaActo2({ tiempo }) {
-  const mostrarTodo = tiempo >= 8.1;
+  const mostrarTodo = tiempo >= 8.0;
   return (
     <div className="absolute inset-0 flex flex-col items-center justify-center px-6 sm:px-14 overflow-hidden">
-      <FondoOscuroOro intensidad={0.62} />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute h-64 w-64 sm:h-96 sm:w-96 rounded-full blur-3xl"
-        style={{ background: 'radial-gradient(circle, rgba(255,219,101,0.32) 0%, rgba(255,219,101,0) 70%)' }}
+        className="gk-promo-flare motion-reduce:animate-none pointer-events-none absolute h-56 w-56 sm:h-80 sm:w-80 rounded-full"
+        style={{ background: 'radial-gradient(circle, rgba(255,219,101,0.45) 0%, rgba(255,219,101,0) 70%)' }}
       />
-      <div className="relative z-10 text-center space-y-4">
-        <p className="text-[13px] sm:text-[16px] font-semibold uppercase tracking-[0.2em] text-[#FFE99E] gk-promo-word motion-reduce:animate-none motion-reduce:opacity-100">
-          Gestek tiene la solución
-        </p>
+      <div className="relative z-10 text-center space-y-4 gk-promo-cam-push motion-reduce:animate-none">
+        <div className="mx-auto flex items-center justify-center gap-2.5">
+          <GestekMark size={26} />
+          <span className="text-[13px] sm:text-[15px] font-bold uppercase tracking-[0.22em] text-[#FFE99E]">
+            Gestek
+          </span>
+        </div>
         {!mostrarTodo ? (
-          <h3 key="a2-1" className="text-[32px] sm:text-[56px] font-display font-bold tracking-[-0.035em] leading-none text-white">
-            <FraseCinetica palabras={[{ texto: 'Un' }, { texto: 'solo' }, { texto: 'sistema.' }]} pasoMs={95} />
+          <h3 key="a2-1" className="text-[32px] sm:text-[58px] font-display font-bold tracking-[-0.035em] leading-none text-white">
+            <FraseCinetica palabras={[{ texto: 'Tiene' }, { texto: 'la' }, { texto: 'solución.' }]} pasoMs={90} />
           </h3>
         ) : (
-          <h3 key="a2-2" className="text-[38px] sm:text-[64px] font-display font-bold tracking-[-0.035em] leading-none">
+          <h3 key="a2-2" className="text-[40px] sm:text-[68px] font-display font-bold tracking-[-0.035em] leading-none">
             <FraseCinetica
               palabras={[
                 { texto: 'Todo', clase: 'text-white' },
                 { texto: 'conectado.', clase: 'text-[#FFDB65]' },
               ]}
-              pasoMs={120}
+              pasoMs={110}
             />
           </h3>
         )}
@@ -268,53 +345,54 @@ function EscenaActo2({ tiempo }) {
 }
 
 function EscenaActo3({ tiempo }) {
-  const etapa = tiempo < 13.0 ? 'editar' : tiempo < 15.2 ? 'escanear' : 'dentro';
-  const varianteBoleta = tiempo < 11.4 ? 0 : tiempo < 12.1 ? 1 : 2;
-  const etiquetasBoleta = ['Acceso General', 'Pase VIP', 'Pase Acceso Total'];
-  const cuposBoleta = ['250 cupos', '100 cupos', '500 cupos'];
-  const coloresAcento = ['#D6A526', '#FFE99E', '#FFDB65'];
-  const modulosVisibles = Math.min(MODULOS_ASISTENTE.length, Math.max(0, Math.floor((tiempo - 15.25) / 0.35) + 1));
+  const etapa = tiempo < 12.8 ? 'editar' : tiempo < 15.2 ? 'escanear' : 'dentro';
+  const variante = tiempo < 11.2 ? 0 : tiempo < 12.0 ? 1 : 2;
+  const etiquetas = ['Acceso General', 'Pase VIP', 'Pase Acceso Total'];
+  const cupos = ['250 cupos', '100 cupos', '500 cupos'];
+  const modulosVisibles = Math.min(MODULOS_ASISTENTE.length, Math.max(0, Math.floor((tiempo - 15.25) / 0.34) + 1));
 
   return (
     <div className="absolute inset-0 flex items-center justify-center px-5 sm:px-12 pt-10 pb-14 overflow-hidden">
-      <FondoOscuroOro intensidad={0.42} />
-
       {etapa === 'editar' && (
-        <div key="a3-edit" className="relative z-10 w-full max-w-2xl grid sm:grid-cols-[1.15fr_0.85fr] gap-4 items-center">
-          <div className="rounded-3xl border border-[#FFDB65]/45 bg-[#151822]/95 p-4 sm:p-6 shadow-[0_24px_60px_rgba(0,0,0,0.6)] space-y-3 gk-promo-word motion-reduce:animate-none motion-reduce:opacity-100">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#FFDB65]">Editor de boleta en vivo</span>
-              <span className="rounded-full bg-[#FFDB65]/15 border border-[#FFDB65]/35 px-2 py-0.5 text-[10px] font-semibold text-[#FFE99E]">
-                Marca blanca
+        <div key="a3-edit" className="relative z-10 w-full max-w-3xl grid sm:grid-cols-[1.2fr_0.8fr] gap-5 items-center">
+          <div className="relative overflow-hidden rounded-3xl border border-[#FFDB65]/55 bg-gradient-to-br from-[#191C26] via-[#12151D] to-[#0B0C11] p-5 sm:p-7 shadow-[0_28px_70px_rgba(0,0,0,0.68)] space-y-4">
+            <div
+              aria-hidden="true"
+              className="gk-promo-gold-sweep motion-reduce:animate-none pointer-events-none absolute inset-y-0 w-1/3 bg-gradient-to-r from-transparent via-[#FFDB65]/20 to-transparent"
+            />
+            <div className="relative flex items-center justify-between gap-2">
+              <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#FFDB65]">Boleta marca blanca</span>
+              <span className="rounded-full bg-[#FFDB65]/15 border border-[#FFDB65]/40 px-2.5 py-0.5 text-[10px] font-semibold text-[#FFE99E]">
+                En edición
               </span>
             </div>
-            <div className="rounded-2xl border border-white/10 bg-[#0C0E14] p-3.5 sm:p-4 flex items-center justify-between gap-3">
+            <div className="relative rounded-2xl border border-white/10 bg-[#0A0C11]/90 p-4 flex items-center justify-between gap-4">
               <div className="space-y-1 min-w-0">
-                <p className="text-[11px] text-[#9EA4B4] uppercase tracking-wider">Entrada digital</p>
-                <p className="text-[17px] sm:text-[21px] font-display font-bold text-white truncate">
-                  {etiquetasBoleta[varianteBoleta]}
+                <p className="text-[10.5px] text-[#9CA3B5] uppercase tracking-wider">Entrada digital</p>
+                <p className="text-[18px] sm:text-[23px] font-display font-bold text-white truncate">
+                  {etiquetas[variante]}
                 </p>
-                <p className="text-[12px] font-semibold tabular-nums" style={{ color: coloresAcento[varianteBoleta] }}>
-                  {cuposBoleta[varianteBoleta]} · QR dinámico
+                <p className="text-[12px] font-semibold text-[#FFDB65] tabular-nums">
+                  {cupos[variante]} · QR único
                 </p>
               </div>
-              <div className="w-16 h-16 sm:w-20 sm:h-20 shrink-0">
-                <MatrizQrDecorativa oscuro />
+              <div className="w-20 h-20 sm:w-24 sm:h-24 shrink-0 rounded-xl overflow-hidden shadow-lg">
+                <QrRealistaSvg />
               </div>
             </div>
           </div>
 
-          <div className="hidden sm:flex flex-col gap-2 text-left">
-            <p className="text-[12px] font-bold uppercase tracking-[0.15em] text-[#FFDB65]">Paso 1 de 3</p>
-            <h3 className="text-[26px] font-display font-bold text-white leading-tight">
-              Diseña la boleta y se genera su QR al instante
+          <div className="hidden sm:flex flex-col gap-2.5 text-left">
+            <p className="text-[12px] font-bold uppercase tracking-[0.18em] text-[#FFDB65]">Paso 1 de 3</p>
+            <h3 className="text-[28px] font-display font-bold text-white leading-tight">
+              Edita la boleta y se genera su QR al instante
             </h3>
             <div className="flex gap-1.5 pt-1">
               {[0, 1, 2].map((i) => (
                 <span
                   key={i}
-                  className="h-2.5 w-8 rounded-full transition-colors duration-200 motion-reduce:transition-none"
-                  style={{ backgroundColor: i <= varianteBoleta ? '#FFDB65' : 'rgba(255,255,255,0.16)' }}
+                  className="h-2 w-10 rounded-full transition-colors duration-200 motion-reduce:transition-none"
+                  style={{ backgroundColor: i <= variante ? '#FFDB65' : 'rgba(255,255,255,0.16)' }}
                 />
               ))}
             </div>
@@ -323,35 +401,35 @@ function EscenaActo3({ tiempo }) {
       )}
 
       {etapa === 'escanear' && (
-        <div key="a3-scan" className="relative z-10 flex flex-col sm:flex-row items-center justify-center gap-6 sm:gap-10">
-          <div className="relative w-36 h-36 sm:w-48 sm:h-48 rounded-3xl border-2 border-[#FFDB65] bg-[#11131A]/95 p-4 shadow-[0_0_50px_rgba(255,219,101,0.28)] overflow-hidden">
-            <MatrizQrDecorativa oscuro />
-            <div className="gk-promo-scan motion-reduce:animate-none absolute inset-x-2 top-3 h-1.5 rounded-full bg-[#FFDB65] shadow-[0_0_16px_#FFDB65]" />
+        <div key="a3-scan" className="relative z-10 flex flex-col sm:flex-row items-center justify-center gap-7 sm:gap-12">
+          <div className="relative w-40 h-40 sm:w-52 sm:h-52 rounded-3xl border-2 border-[#FFDB65] bg-[#0E1016] p-3.5 shadow-[0_0_65px_rgba(255,219,101,0.3)] overflow-hidden">
+            <QrRealistaSvg className="w-full h-full rounded-xl" />
+            <div className="gk-promo-scan motion-reduce:animate-none absolute inset-x-2 top-3 h-1.5 rounded-full bg-[#FFDB65] shadow-[0_0_18px_#FFDB65]" />
           </div>
-          <div className="text-center sm:text-left space-y-2 max-w-xs gk-promo-word motion-reduce:animate-none motion-reduce:opacity-100">
-            <p className="text-[12px] font-bold uppercase tracking-[0.15em] text-[#FFDB65]">Paso 2 de 3</p>
-            <h3 className="text-[26px] sm:text-[34px] font-display font-bold text-white leading-tight">
-              Escaneo ágil en puerta
+          <div className="text-center sm:text-left space-y-2.5 max-w-xs gk-promo-word motion-reduce:animate-none motion-reduce:opacity-100">
+            <p className="text-[12px] font-bold uppercase tracking-[0.18em] text-[#FFDB65]">Paso 2 de 3</p>
+            <h3 className="text-[28px] sm:text-[36px] font-display font-bold text-white leading-tight">
+              Escaneo en puerta
             </h3>
-            <span className="inline-flex items-center gap-2 rounded-full bg-[#FFDB65] text-[#11131A] px-3.5 py-1 text-[12.5px] font-bold">
-              Entrada validada
+            <span className="inline-flex items-center rounded-full bg-[#FFDB65] text-[#11131A] px-4 py-1 text-[13px] font-bold shadow-[0_8px_24px_rgba(255,219,101,0.35)]">
+              Acceso validado
             </span>
           </div>
         </div>
       )}
 
       {etapa === 'dentro' && (
-        <div key="a3-in" className="relative z-10 w-full max-w-2xl grid sm:grid-cols-[0.85fr_1.15fr] gap-5 items-center">
-          <div className="mx-auto w-[190px] sm:w-[220px] rounded-[26px] border-2 border-[#FFDB65]/60 bg-[#0D0F15] p-3 shadow-[0_24px_60px_rgba(0,0,0,0.65)] space-y-2">
-            <div className="mx-auto h-1 w-10 rounded-full bg-white/25" aria-hidden="true" />
-            <p className="text-[10.5px] font-bold uppercase tracking-wider text-[#FFDB65] text-center">Dentro del evento</p>
+        <div key="a3-in" className="relative z-10 w-full max-w-3xl grid sm:grid-cols-[0.85fr_1.15fr] gap-6 items-center">
+          <div className="mx-auto w-[205px] sm:w-[235px] rounded-[28px] border-2 border-[#FFDB65]/65 bg-[#0D0F15] p-3.5 shadow-[0_28px_70px_rgba(0,0,0,0.7)] space-y-2.5">
+            <div className="mx-auto h-1 w-12 rounded-full bg-white/25" aria-hidden="true" />
+            <p className="text-[10.5px] font-bold uppercase tracking-[0.16em] text-[#FFDB65] text-center">Dentro del evento</p>
             <div className="space-y-1.5">
               {MODULOS_ASISTENTE.map((mod, idx) => (
                 <div
                   key={mod}
-                  className={`rounded-xl border px-2.5 py-1.5 text-[11px] sm:text-[12px] font-semibold transition-all duration-200 motion-reduce:transition-none ${
+                  className={`rounded-xl border px-3 py-2 text-[11.5px] sm:text-[12.5px] font-semibold transition-all duration-200 motion-reduce:transition-none ${
                     idx < modulosVisibles
-                      ? 'opacity-100 translate-x-0 bg-[#1A1D28] border-[#FFDB65]/35 text-white'
+                      ? 'opacity-100 translate-x-0 bg-[#1A1E2A] border-[#FFDB65]/40 text-white'
                       : 'opacity-0 translate-x-3 bg-white/5 border-white/10 text-white/40'
                   }`}
                 >
@@ -361,13 +439,13 @@ function EscenaActo3({ tiempo }) {
             </div>
           </div>
 
-          <div className="hidden sm:block text-left space-y-2">
-            <p className="text-[12px] font-bold uppercase tracking-[0.15em] text-[#FFDB65]">Paso 3 de 3</p>
-            <h3 className="text-[28px] font-display font-bold text-white leading-tight">
-              Tu asistente desbloquea solo lo que tu evento requiere
+          <div className="hidden sm:block text-left space-y-2.5">
+            <p className="text-[12px] font-bold uppercase tracking-[0.18em] text-[#FFDB65]">Paso 3 de 3</p>
+            <h3 className="text-[30px] font-display font-bold text-white leading-tight">
+              El asistente ve solo lo que tu evento activa
             </h3>
-            <p className="text-[14px] text-[#C8CCD8]">
-              Desde inscribirse a torneos hasta explorar el mapa 3D o pedir comida.
+            <p className="text-[15px] text-[#C8CCD8]">
+              Inscripciones a torneos, mapa 3D, agenda, comida y rueda de negocios.
             </p>
           </div>
         </div>
@@ -379,44 +457,53 @@ function EscenaActo3({ tiempo }) {
 function EscenaActo4() {
   return (
     <div className="absolute inset-0 flex flex-col items-center justify-center px-5 sm:px-12 pt-10 pb-14 overflow-hidden">
-      <FondoOscuroOro intensidad={0.48} />
-      <div className="relative z-10 w-full max-w-3xl space-y-4 sm:space-y-5">
-        <div className="grid sm:grid-cols-[1fr_auto_1fr] gap-3 sm:gap-4 items-center">
-          <div className="gk-promo-word motion-reduce:animate-none motion-reduce:opacity-100 rounded-3xl border border-[#FFDB65] bg-gradient-to-br from-[#FFDB65] to-[#D6A526] text-[#11131A] p-4 sm:p-6 shadow-[0_18px_45px_rgba(255,219,101,0.2)]">
-            <p className="text-[11px] font-bold uppercase tracking-[0.14em] opacity-80">Frontend y marca</p>
-            <h3 className="text-[20px] sm:text-[26px] font-display font-bold leading-tight mt-1">
+      <div className="relative z-10 w-full max-w-4xl space-y-5">
+        <div className="grid sm:grid-cols-[1fr_110px_1fr] gap-3 sm:gap-2 items-center">
+          <div className="gk-promo-word motion-reduce:animate-none motion-reduce:opacity-100 rounded-3xl border border-[#FFF1B8]/70 bg-gradient-to-br from-[#FFE99E] via-[#FFDB65] to-[#C8961D] text-[#11131A] p-5 sm:p-7 shadow-[0_24px_60px_rgba(255,219,101,0.22)]">
+            <p className="text-[11px] font-bold uppercase tracking-[0.16em] opacity-80">Frontend y marca</p>
+            <h3 className="text-[22px] sm:text-[28px] font-display font-bold leading-tight mt-1">
               Tu diseño visual
             </h3>
-            <p className="text-[12px] sm:text-[13.5px] font-medium mt-2 opacity-90">
+            <p className="text-[12.5px] sm:text-[14px] font-medium mt-2 opacity-90">
               Desde cero, en nuestro editor o vía MCP con tu IA de confianza.
             </p>
           </div>
 
-          <div className="hidden sm:flex flex-col items-center gap-1 text-[#FFDB65]" aria-hidden="true">
-            <span className="h-3 w-3 rounded-full bg-[#FFDB65] shadow-[0_0_16px_#FFDB65]" />
-            <span className="h-8 w-0.5 bg-gradient-to-b from-[#FFDB65] to-[#D6A526]" />
-            <span className="text-[10px] font-bold uppercase tracking-widest">MCP</span>
-            <span className="h-8 w-0.5 bg-gradient-to-b from-[#D6A526] to-[#FFDB65]" />
-            <span className="h-3 w-3 rounded-full bg-[#FFDB65] shadow-[0_0_16px_#FFDB65]" />
+          <div className="hidden sm:flex flex-col items-center justify-center">
+            <svg viewBox="0 0 110 36" className="w-full h-9 overflow-visible" aria-hidden="true">
+              <line x1="0" y1="18" x2="110" y2="18" stroke="rgba(255,219,101,0.25)" strokeWidth="2.5" />
+              <line
+                x1="0"
+                y1="18"
+                x2="110"
+                y2="18"
+                stroke="#FFDB65"
+                strokeWidth="3"
+                strokeDasharray="24 96"
+                className="gk-promo-pulse-line motion-reduce:animate-none"
+              />
+              <circle cx="55" cy="18" r="14" fill="#12151E" stroke="#FFDB65" strokeWidth="2" />
+              <text x="55" y="21.5" textAnchor="middle" fill="#FFDB65" fontSize="8.5" fontWeight="700">MCP</text>
+            </svg>
           </div>
 
           <div
-            className="gk-promo-word motion-reduce:animate-none motion-reduce:opacity-100 rounded-3xl border border-white/20 bg-[#141720]/95 text-white p-4 sm:p-6 shadow-[0_18px_45px_rgba(0,0,0,0.55)]"
-            style={{ animationDelay: '180ms' }}
+            className="gk-promo-word motion-reduce:animate-none motion-reduce:opacity-100 rounded-3xl border border-[#FFDB65]/30 bg-[#141720]/95 text-white p-5 sm:p-7 shadow-[0_24px_60px_rgba(0,0,0,0.62)]"
+            style={{ animationDelay: '160ms' }}
           >
-            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#FFDB65]">Backend y operación</p>
-            <h3 className="text-[20px] sm:text-[26px] font-display font-bold leading-tight mt-1">
+            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#FFDB65]">Backend y operación</p>
+            <h3 className="text-[22px] sm:text-[28px] font-display font-bold leading-tight mt-1">
               Nuestra lógica de negocio
             </h3>
-            <p className="text-[12px] sm:text-[13.5px] text-[#CFD3DF] mt-2">
+            <p className="text-[12.5px] sm:text-[14px] text-[#CFD3DF] mt-2">
               Boletería, pagos, puertas offline, analítica y control en vivo.
             </p>
           </div>
         </div>
 
         <p
-          className="gk-promo-word motion-reduce:animate-none motion-reduce:opacity-100 text-center text-[15px] sm:text-[22px] font-display font-semibold text-white"
-          style={{ animationDelay: '320ms' }}
+          className="gk-promo-word motion-reduce:animate-none motion-reduce:opacity-100 text-center text-[16px] sm:text-[24px] font-display font-semibold text-white"
+          style={{ animationDelay: '300ms' }}
         >
           Tú pones el diseño. <span className="text-[#FFDB65]">Nosotros ponemos el motor completo.</span>
         </p>
@@ -426,29 +513,26 @@ function EscenaActo4() {
 }
 
 function EscenaActo5({ tiempo }) {
-  const conectados = Math.min(ESLABONES_CADENA.length, Math.max(0, Math.floor((tiempo - 23.15) / 0.65) + 1));
+  const conectados = Math.min(ESLABONES_CADENA.length, Math.max(0, Math.floor((tiempo - 22.6) / 0.65) + 1));
   const todosListos = conectados >= ESLABONES_CADENA.length;
 
   return (
     <div className="absolute inset-0 flex flex-col items-center justify-center px-5 sm:px-10 pt-10 pb-14 overflow-hidden">
-      <FondoOscuroOro intensidad={todosListos ? 0.6 : 0.38} />
-      <div className="relative z-10 w-full max-w-4xl space-y-6 text-center">
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3 items-center">
+      <div className="relative z-10 w-full max-w-5xl space-y-6 text-center">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 sm:gap-0 items-center">
           {ESLABONES_CADENA.map((nombre, idx) => {
             const visible = idx < conectados;
             return (
               <div
                 key={nombre}
-                className={`relative rounded-full border-2 px-3 py-3 sm:py-4 flex flex-col items-center justify-center transition-all duration-300 motion-reduce:transition-none ${
+                className={`relative sm:-mx-2 transition-all duration-300 motion-reduce:transition-none ${
                   visible
-                    ? 'gk-promo-link-snap motion-reduce:animate-none border-[#FFDB65] bg-gradient-to-b from-[#3A2E0E] to-[#1A160C] shadow-[0_0_24px_rgba(255,219,101,0.3)]'
-                    : 'opacity-20 scale-90 border-white/15 bg-white/5'
+                    ? 'gk-promo-link-snap motion-reduce:animate-none opacity-100'
+                    : 'opacity-25 scale-90'
                 }`}
+                style={{ zIndex: idx + 1 }}
               >
-                <span className="text-[10px] font-bold text-[#FFDB65] tabular-nums">0{idx + 1}</span>
-                <span className="text-[11.5px] sm:text-[12.5px] font-display font-bold text-white leading-tight mt-0.5">
-                  {nombre}
-                </span>
+                <EslabonMetalicoSvg etiqueta={nombre} numero={idx + 1} activo={visible} />
               </div>
             );
           })}
@@ -456,10 +540,10 @@ function EscenaActo5({ tiempo }) {
 
         {todosListos && (
           <div className="space-y-1.5 gk-promo-word motion-reduce:animate-none motion-reduce:opacity-100">
-            <h3 className="text-[30px] sm:text-[52px] font-display font-bold tracking-[-0.03em] leading-none text-[#FFDB65]">
+            <h3 className="text-[32px] sm:text-[54px] font-display font-bold tracking-[-0.03em] leading-none text-[#FFDB65]">
               Todo conectado.
             </h3>
-            <p className="text-[16px] sm:text-[24px] font-display font-semibold text-white">
+            <p className="text-[17px] sm:text-[26px] font-display font-semibold text-white">
               Eso somos nosotros.
             </p>
           </div>
@@ -470,43 +554,46 @@ function EscenaActo5({ tiempo }) {
 }
 
 function EscenaActo6({ tiempo }) {
-  const faseCaida = tiempo < 30.0;
-  const faseUnion = tiempo >= 30.0 && tiempo < 31.4;
+  const faseCaida = tiempo < 29.5;
+  const faseUnion = tiempo >= 29.5 && tiempo < 31.2;
 
   return (
     <div className="absolute inset-0 flex flex-col items-center justify-center px-6 sm:px-14 overflow-hidden">
-      <FondoOscuroOro intensidad={faseCaida ? 0.35 : 0.72} />
-
       {faseCaida && (
         <div
           key="a6-drop"
-          className="relative z-10 w-full max-w-4xl grid grid-cols-3 sm:grid-cols-6 gap-2.5 gk-promo-chain-drop motion-reduce:animate-none"
+          className="relative z-10 w-full max-w-5xl grid grid-cols-3 sm:grid-cols-6 gap-1 sm:gap-0 gk-promo-chain-drop motion-reduce:animate-none"
         >
           {ESLABONES_CADENA.map((nombre, idx) => (
-            <div
-              key={nombre}
-              className="rounded-full border-2 border-[#FFDB65] bg-gradient-to-b from-[#3A2E0E] to-[#1A160C] px-2.5 py-3 text-center"
-            >
-              <span className="block text-[9.5px] font-bold text-[#FFDB65]">0{idx + 1}</span>
-              <span className="block text-[11px] font-display font-bold text-white truncate">{nombre}</span>
+            <div key={nombre} className="sm:-mx-2">
+              <EslabonMetalicoSvg etiqueta={nombre} numero={idx + 1} activo />
             </div>
           ))}
         </div>
       )}
 
       {faseUnion && (
-        <div key="a6-merge" className="relative z-10 flex items-center justify-center h-40 w-64">
-          <div className="gk-promo-merge-left motion-reduce:animate-none absolute h-12 w-28 rounded-full border-[6px] border-[#FFDB65] shadow-[0_0_28px_rgba(255,219,101,0.55)]" />
-          <div className="gk-promo-merge-right motion-reduce:animate-none absolute h-12 w-28 rounded-full border-[6px] border-[#D6A526] shadow-[0_0_28px_rgba(214,165,38,0.55)]" />
+        <div key="a6-merge" className="relative z-10 flex items-center justify-center h-44 w-72">
+          <svg viewBox="0 0 180 96" className="gk-promo-merge-left motion-reduce:animate-none absolute w-40 h-24 overflow-visible" aria-hidden="true">
+            <rect x="10" y="10" width="160" height="76" rx="38" fill="none" stroke="#FFDB65" strokeWidth="14" />
+          </svg>
+          <svg viewBox="0 0 180 96" className="gk-promo-merge-right motion-reduce:animate-none absolute w-40 h-24 overflow-visible" aria-hidden="true">
+            <rect x="10" y="10" width="160" height="76" rx="38" fill="none" stroke="#D6A526" strokeWidth="14" />
+          </svg>
+          <div
+            aria-hidden="true"
+            className="gk-promo-flare motion-reduce:animate-none pointer-events-none absolute h-32 w-32 rounded-full"
+            style={{ background: 'radial-gradient(circle, rgba(255,219,101,0.75) 0%, rgba(255,219,101,0) 70%)' }}
+          />
         </div>
       )}
 
       {!faseCaida && !faseUnion && (
-        <div key="a6-final" className="relative z-10 text-center space-y-3 sm:space-y-4 max-w-2xl">
-          <div className="mx-auto flex h-16 w-16 sm:h-20 sm:w-20 items-center justify-center rounded-3xl bg-[#151822]/90 border border-[#FFDB65]/50 shadow-[0_0_50px_rgba(255,219,101,0.35)] gk-promo-word motion-reduce:animate-none motion-reduce:opacity-100">
-            <GestekMark size={50} />
+        <div key="a6-final" className="relative z-10 text-center space-y-3.5 sm:space-y-4 max-w-2xl">
+          <div className="mx-auto flex h-20 w-20 sm:h-24 sm:w-24 items-center justify-center rounded-3xl bg-[#141721]/95 border border-[#FFDB65]/55 shadow-[0_0_65px_rgba(255,219,101,0.38)] gk-promo-word motion-reduce:animate-none motion-reduce:opacity-100">
+            <GestekMark size={60} />
           </div>
-          <h3 className="text-[34px] sm:text-[56px] font-display font-bold tracking-[-0.035em] leading-none text-white">
+          <h3 className="text-[36px] sm:text-[60px] font-display font-bold tracking-[-0.035em] leading-none text-white">
             <FraseCinetica
               palabras={[
                 { texto: 'Somos' },
@@ -516,22 +603,11 @@ function EscenaActo6({ tiempo }) {
             />
           </h3>
           <p
-            className="gk-promo-word motion-reduce:animate-none motion-reduce:opacity-100 text-[14.5px] sm:text-[20px] font-medium text-[#E5E8F0]"
+            className="gk-promo-word motion-reduce:animate-none motion-reduce:opacity-100 text-[15px] sm:text-[21px] font-medium text-[#E5E8F0]"
             style={{ animationDelay: '220ms' }}
           >
             El gestor de eventos marca blanca perfecto para tu evento.
           </p>
-          <div
-            className="gk-promo-word motion-reduce:animate-none motion-reduce:opacity-100 pt-2 flex items-center justify-center gap-3 flex-wrap"
-            style={{ animationDelay: '360ms' }}
-          >
-            <Link to="/cotizar" className="rounded-full bg-[#FFDB65] text-[#11131A] px-5 py-2 text-[13px] sm:text-[14px] font-bold hover:brightness-105 transition">
-              Cotiza tu evento
-            </Link>
-            <Link to="/register" className="rounded-full border border-white/25 bg-white/10 text-white px-5 py-2 text-[13px] sm:text-[14px] font-bold hover:bg-white/20 transition">
-              Empieza gratis
-            </Link>
-          </div>
         </div>
       )}
     </div>
@@ -580,7 +656,7 @@ export default function VideoBot() {
 
   const hayVideo = Boolean(cfg.url);
 
-  /* Reloj ágil de 50 ms con disparo de efectos de sonido en cada hito. */
+  /* Reloj ágil de 50 ms con disparo de efectos cinematográficos. */
   useEffect(() => {
     if (!jugando || hayVideo || pausado) return undefined;
     const id = setInterval(() => {
@@ -676,7 +752,7 @@ export default function VideoBot() {
           </p>
         </header>
 
-        <div className="relative aspect-video rounded-3xl overflow-hidden border border-[#FFDB65]/30 bg-[#090A0E] shadow-[0_24px_70px_-20px_rgba(0,0,0,0.7)]">
+        <div className="relative w-full max-h-[78vh] aspect-video mx-auto rounded-3xl overflow-hidden border border-[#FFDB65]/30 bg-[#08090D] shadow-[0_24px_75px_-20px_rgba(0,0,0,0.75)]">
           {hayVideo && jugando ? (
             <video
               className="absolute inset-0 h-full w-full bg-black"
@@ -690,14 +766,30 @@ export default function VideoBot() {
             </video>
           ) : !hayVideo && jugando ? (
             <div className="absolute inset-0">
-              {actoActual.id === 1 && <EscenaActo1 tiempo={tiempo} />}
-              {actoActual.id === 2 && <EscenaActo2 tiempo={tiempo} />}
-              {actoActual.id === 3 && <EscenaActo3 tiempo={tiempo} />}
-              {actoActual.id === 4 && <EscenaActo4 />}
-              {actoActual.id === 5 && <EscenaActo5 tiempo={tiempo} />}
-              {actoActual.id === 6 && <EscenaActo6 tiempo={tiempo} />}
+              <FondoOscuroOro intensidad={actoActual.id === 2 || actoActual.id === 6 ? 0.62 : 0.4} />
 
-              {/* Cabecera del reproductor */}
+              <div className="relative h-full w-full">
+                <div className={`absolute inset-0 transition-opacity duration-500 motion-reduce:transition-none ${actoActual.id === 1 ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
+                  {actoActual.id === 1 && <EscenaActo1 tiempo={tiempo} />}
+                </div>
+                <div className={`absolute inset-0 transition-opacity duration-500 motion-reduce:transition-none ${actoActual.id === 2 ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
+                  {actoActual.id === 2 && <EscenaActo2 tiempo={tiempo} />}
+                </div>
+                <div className={`absolute inset-0 transition-opacity duration-500 motion-reduce:transition-none ${actoActual.id === 3 ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
+                  {actoActual.id === 3 && <EscenaActo3 tiempo={tiempo} />}
+                </div>
+                <div className={`absolute inset-0 transition-opacity duration-500 motion-reduce:transition-none ${actoActual.id === 4 ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
+                  {actoActual.id === 4 && <EscenaActo4 />}
+                </div>
+                <div className={`absolute inset-0 transition-opacity duration-500 motion-reduce:transition-none ${actoActual.id === 5 ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
+                  {actoActual.id === 5 && <EscenaActo5 tiempo={tiempo} />}
+                </div>
+                <div className={`absolute inset-0 transition-opacity duration-500 motion-reduce:transition-none ${actoActual.id === 6 ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
+                  {actoActual.id === 6 && <EscenaActo6 tiempo={tiempo} />}
+                </div>
+              </div>
+
+              {/* Cabecera discreta del reproductor */}
               <div className="absolute top-3 left-3.5 right-3.5 z-20 flex items-center justify-between gap-2 flex-wrap">
                 <span className="inline-flex items-center gap-2 rounded-full bg-black/60 backdrop-blur-md border border-[#FFDB65]/30 px-3 py-1 text-[11px] sm:text-[12px] font-semibold text-[#FFDB65]">
                   <GestekMark size={15} />

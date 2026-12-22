@@ -5,7 +5,7 @@ Rama: `update` (sin merge a `main`)
 
 ## 1. Landing a ancho completo y limpieza de UI
 
-- Se retiraron los topes laterales (`max-w-[1440px] mx-auto`, `max-w-6xl mx-auto`, `max-w-5xl mx-auto`, `max-w-[1100px] mx-auto`, `max-w-3xl mx-auto`) en `PublicNavbar.jsx`, `LandingHomePage.jsx`, `HeroScrollytelling.jsx`, `AftermovieHero.jsx`, `EventosDestacadosRetos.jsx`, `FranjaConfianza.jsx`, `CadenaCasos3D.jsx` y `VideoBot.jsx`.
+- `PublicNavbar.jsx` conserva su ancho centrado `max-w-[1440px] mx-auto` mientras el contenido de la página (`LandingHomePage.jsx`, `HeroScrollytelling.jsx`, `AftermovieHero.jsx`, `EventosDestacadosRetos.jsx`, `FranjaConfianza.jsx`, `CadenaCasos3D.jsx` y `VideoBot.jsx`) aprovecha todo el ancho `w-full`.
 - Se quitaron los botones duplicados del Hero (`Cotiza tu evento`, `Empieza gratis`, `Probar panel`, `Ver video`) porque ya están en la navbar superior; `Empieza gratis` pasó a la sección de precios junto a `Cotiza tu evento` y `Ver precios`.
 - Se retiró la extensión `.glb` de todas las etiquetas visibles de UI para dejar simplemente `Recinto 3D` (conservando las rutas técnicas internas).
 
