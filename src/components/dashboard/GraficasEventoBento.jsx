@@ -401,3 +401,134 @@ export function TarjetaNotificacionesPestanas({
     </section>
   );
 }
+
+export function TarjetaMisEventosBento({
+  eventos = [],
+  eventoActivoId,
+  acento = '#FFDB65',
+  onSeleccionar,
+  onAbrirPanel,
+  onCrear,
+}) {
+  const maxBoletas = Math.max(
+    1,
+    ...eventos.map((ev) => Number(ev?.aforo_vendido || 0)),
+  );
+
+  return (
+    <section className="gk-sheet p-5 sm:p-6 space-y-4">
+      <div className="flex items-center justify-between gap-2 flex-wrap">
+        <div>
+          <p className="gk-kicker">Proyectos</p>
+          <h3 className="gk-display text-[21px] text-text-1 mt-0.5">
+            Mis eventos ({eventos.length})
+          </h3>
+        </div>
+        {onCrear && (
+          <button
+            type="button"
+            onClick={onCrear}
+            className="rounded-full border border-border bg-surface-2 hover:bg-surface-3 px-3.5 py-1.5 text-[12.5px] font-semibold text-text-1"
+          >
+            + Nuevo
+          </button>
+        )}
+      </div>
+
+      {eventos.length === 0 ? (
+        <div className="rounded-2xl border border-dashed border-border-2 bg-surface-2/35 p-5 text-center space-y-2.5">
+          <p className="text-[13.5px] text-text-2">Todavía no has creado eventos.</p>
+          {onCrear && (
+            <button
+              type="button"
+              onClick={onCrear}
+              className="rounded-full bg-[#141417] text-white dark:bg-[#FFDB65] dark:text-[#141417] px-4 py-2 text-[13px] font-bold"
+            >
+              Crear primer evento
+            </button>
+          )}
+        </div>
+      ) : (
+        <div className="space-y-2.5">
+          {eventos.slice(0, 5).map((ev) => {
+            const activo = String(ev.id) === String(eventoActivoId);
+            const boletas = Number(ev?.aforo_vendido || 0);
+            const pctRel = Math.max(boletas > 0 ? 8 : 3, Math.round((boletas / maxBoletas) * 100));
+            const estadoTexto = ev.estado === 'publicado'
+              ? 'Publicado'
+              : ev.estado === 'en_curso'
+                ? 'En curso'
+                : 'Borrador';
+            const inicial = (ev.titulo || 'E').trim().slice(0, 1).toUpperCase();
+
+            return (
+              <div
+                key={ev.id}
+                className={`rounded-2xl border p-3 transition-all space-y-2 ${
+                  activo
+                    ? 'border-border-2 bg-surface-2/75 ring-1 ring-border-2'
+                    : 'border-border bg-surface-2/30 hover:bg-surface-2/55'
+                }`}
+                style={activo ? { borderColor: `${acento}80` } : undefined}
+              >
+                <div className="flex items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => onSeleccionar?.(ev.id)}
+                    className="flex items-center gap-3 min-w-0 flex-1 text-left"
+                  >
+                    <span
+                      className="w-9 h-9 rounded-xl shrink-0 bg-cover bg-center border border-border flex items-center justify-center text-[13px] font-bold text-text-1"
+                      style={{
+                        backgroundColor: `${acento}24`,
+                        backgroundImage: ev.cover_url ? `url("${ev.cover_url}")` : undefined,
+                      }}
+                    >
+                      {!ev.cover_url && inicial}
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <strong className="block text-[14px] font-semibold text-text-1 truncate">
+                        {ev.titulo}
+                      </strong>
+                      <small className="block text-[12px] text-text-2 tabular-nums">
+                        {boletas.toLocaleString('es-CO')} boletas
+                      </small>
+                    </span>
+                  </button>
+
+                  <span
+                    className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                      ev.estado === 'publicado' || ev.estado === 'en_curso'
+                        ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30'
+                        : 'bg-[#FFDB65]/20 text-[#7A5404] dark:text-[#FFE99E] border border-[#D6A526]/40'
+                    }`}
+                  >
+                    {estadoTexto}
+                  </span>
+
+                  <button
+                    type="button"
+                    onClick={() => onAbrirPanel?.(ev.id)}
+                    className="shrink-0 rounded-xl border border-border bg-surface px-2.5 py-1 text-[12px] font-semibold text-text-1 hover:bg-surface-3"
+                  >
+                    Abrir
+                  </button>
+                </div>
+
+                <div className="h-1.5 rounded-full bg-surface-3/70 overflow-hidden">
+                  <div
+                    className="h-full rounded-full transition-all duration-500"
+                    style={{
+                      width: `${pctRel}%`,
+                      backgroundColor: activo ? acento : 'rgba(148,163,184,0.55)',
+                    }}
+                  />
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </section>
+  );
+}

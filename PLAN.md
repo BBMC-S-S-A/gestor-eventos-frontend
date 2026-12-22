@@ -176,6 +176,9 @@
 - [x] [Fase G] Rediseñar Dashboard Bento del organizador y unificar selector de proyecto activo (Reels 1 a 4) !urgente @2026-12-21 #fase-g #frontend
   - [x] Sincronizar evento activo entre TopBar, Sidebar, InicioPage y EventWorkspace vía eventoActivo.js
   - [x] Incorporar NumeroOdometro, BarraPildoraElastica y tarjetas Bento (ocupación radial, calendario semanal y notificaciones por pestaña)
+- [x] [Fase G] Unificar InicioPage en un solo tablero Bento todo en uno personalizable sin huecos vacíos !urgente @2026-12-21 #fase-g #frontend
+  - [x] Crear useBentoInicio.js con 3 presets (Todo en uno, Operación en vivo, Enfoque ventas), ancho Mitad o Completo y reordenamiento
+  - [x] Retirar el bloque duplicado Tu espacio personalizado y mostrar BarraPildoraElastica directa a las secciones del evento activo
 - [ ] [Fase G] Conectar endpoints MySQL reales para inscripciones públicas de Torneos, citas B2B y Paradas QR cuando backend publique rutas !alta @2026-12-28 #fase-g #frontend
   - [ ] Reemplazar persistencia local en TorneoPublicoPage y RuedaPublicaPage por llamadas REST
   - [ ] Sincronizar Paradas coleccionables y conexiones QR con backend cPanel

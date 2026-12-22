@@ -302,8 +302,8 @@ export default function TopBar({ onMenu, eventoContexto = null, perspectivaActua
                             proyectoMenu.cerrarAhora();
                             guardarEventoActivoId(ev.id);
                             setEventoRef(ev);
-                            if (pathname.startsWith('/eventos/') && pathname !== '/eventos/nuevo') {
-                              if (!activo) navigate(`/eventos/${ev.id}`);
+                            if (pathname === '/eventos' || (pathname.startsWith('/eventos/') && pathname !== '/eventos/nuevo')) {
+                              if (!activo || pathname === '/eventos') navigate(`/eventos/${ev.id}`);
                             }
                           }}
                           className={`w-full flex items-center gap-3 px-3 py-2 rounded-[16px] text-left transition-all ${
@@ -313,12 +313,14 @@ export default function TopBar({ onMenu, eventoContexto = null, perspectivaActua
                           }`}
                         >
                           <span
-                            className="w-8 h-8 rounded-[10px] shrink-0 bg-cover bg-center border border-black/10"
+                            className="w-8 h-8 rounded-[10px] shrink-0 bg-cover bg-center border border-border flex items-center justify-center text-[12.5px] font-bold text-text-1"
                             style={{
                               backgroundColor: `${colorEv}28`,
                               backgroundImage: ev.cover_url ? `url("${ev.cover_url}")` : undefined,
                             }}
-                          />
+                          >
+                            {!ev.cover_url && (ev.titulo || 'E').trim().slice(0, 1).toUpperCase()}
+                          </span>
                           <span className="min-w-0 flex-1">
                             <strong className="block text-[14px] truncate leading-tight">
                               {ev.titulo}
