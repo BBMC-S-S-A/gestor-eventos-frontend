@@ -51,7 +51,7 @@ test('la barra y el pie traen los enlaces nuevos', () => {
   const n = leer('src/components/layout/PublicNavbar.jsx');
   for (const to of ["'/casos'", "'/precios'", "'/explorar'"]) assert.ok(n.includes(`to: ${to}`), to);
   assert.doesNotMatch(n, /to: '\/faq'/);
-  assert.match(n, /to="\/cotizar"/);
+  assert.match(n, /to:\s*'\/cotizar'|to="\/cotizar"/);
   assert.match(n, /Cotiza tu evento/);
   assert.match(n, /Iniciar sesión/);
   const f = leer('src/components/layout/PublicFooter.jsx');
