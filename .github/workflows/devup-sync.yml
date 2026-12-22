@@ -1,0 +1,71 @@
+name: Sincronizar con DevUP
+
+on:
+  push:
+    branches: [update, main, develop]
+  workflow_dispatch:
+
+jobs:
+  devup-sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Enviar PLAN, Arquitectura y Cerebro PKM a DevUP
+        env:
+          DEVUP_SYNC_TOKEN: ${{ secrets.DEVUP_SYNC_TOKEN }}
+          DEVUP_API_URL: https://api-production-efb101f3.up.railway.app
+          DEVUP_REPO_ROLE: frontend
+        run: |
+          node -e '
+            const fs = require("fs");
+            const path = require("path");
+            const token = (process.env.DEVUP_SYNC_TOKEN || "").trim();
+            if (!token) {
+              console.log("DEVUP_SYNC_TOKEN no configurado en GitHub Secrets; se omite la sincronizacion.");
+              process.exit(0);
+            }
+            const slug = (process.env.GITHUB_REPOSITORY || "gestor-eventos-frontend").split("/").pop().toLowerCase();
+            const branch = process.env.GITHUB_REF_NAME || "update";
+            const remoteUrl = "https://github.com/" + (process.env.GITHUB_REPOSITORY || "");
+            const planMarkdown = fs.existsSync("PLAN.md") ? fs.readFileSync("PLAN.md", "utf8") : undefined;
+            const arquitectura = fs.existsSync(".devup/arquitectura.json")
+              ? JSON.parse(fs.readFileSync(".devup/arquitectura.json", "utf8"))
+              : undefined;
+            const notasDir = "docs/notas";
+            const notas = fs.existsSync(notasDir)
+              ? fs.readdirSync(notasDir).filter((f) => f.endsWith(".md")).sort().map((f) => {
+                  const contentMd = fs.readFileSync(path.join(notasDir, f), "utf8");
+                  const h1 = /^#\s+(.+)$/m.exec(contentMd)?.[1]?.trim();
+                  return { slug: f.replace(/\.md$/i, ""), title: h1 || f.replace(/\.md$/i, ""), contentMd };
+                })
+              : [];
+            const payload = JSON.stringify({
+              repoSlug: slug,
+              repoName: slug,
+              repoRole: process.env.DEVUP_REPO_ROLE || "frontend",
+              activeBranch: branch,
+              remoteUrl,
+              planMarkdown,
+              arquitectura,
+              notas,
+            });
+            async function enviar(intento) {
+              const res = await fetch(process.env.DEVUP_API_URL + "/ci/sync", {
+                method: "POST",
+                headers: {
+                  "content-type": "application/json",
+                  authorization: "Bearer " + token,
+                },
+                body: payload,
+              });
+              const texto = await res.text();
+              if ((res.status === 502 || res.status === 503) && intento < 3) {
+                console.log("API despertando (" + res.status + "), reintentando en 4s...");
+                await new Promise((r) => setTimeout(r, 4000));
+                return enviar(intento + 1);
+              }
+              console.log(res.status, texto);
+              if (!res.ok) process.exit(1);
+            }
+            enviar(1).catch((err) => { console.error(err); process.exit(1); });
+          '

@@ -4,6 +4,7 @@ import App from './App.jsx';
 import './index.css';
 import { registerSW } from 'virtual:pwa-register';
 import { ThemeProvider } from './context/ThemeContext.jsx';
+import { DesignStyleProvider } from './context/DesignStyleContext.jsx';
 import { I18nProvider } from './context/I18nContext.jsx';
 import { intentarRecuperarDeAssetViejo } from './lib/assetsViejos.js';
 
@@ -110,9 +111,11 @@ if ('serviceWorker' in navigator) {
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <ThemeProvider>
-      <I18nProvider>
-        <App />
-      </I18nProvider>
+      <DesignStyleProvider>
+        <I18nProvider>
+          <App />
+        </I18nProvider>
+      </DesignStyleProvider>
     </ThemeProvider>
   </React.StrictMode>
 );

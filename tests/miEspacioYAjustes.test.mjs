@@ -76,19 +76,21 @@ test('la pantalla lo usa de verdad', () => {
     'dejó de leer los permisos resueltos que ya manda el servidor');
 });
 
-test('los ajustes son cuatro apartados, no siete', () => {
-  /* Tres estaban casi vacíos: «Seguridad» eran dos acciones de la cuenta,
-     «Notificaciones» es una preferencia, e «Integraciones» tenía dos cosas
-     reales y siete anunciadas que no existen. */
+test('los ajustes son cinco apartados incluyendo Mi Perfil', () => {
+  /* Mi Perfil debe estar visible directo en el menú de Ajustes (no oculto ni
+     anidando un segundo menú lateral interno), junto a Organización, Espacio
+     de Trabajo, Conexiones y Preferencias. */
   const src = leer(AJUSTES);
   const visibles = [...src.matchAll(/\{ id: '([a-z]+)',\s+label:/g)].map(m => m[1]);
-  assert.deepEqual(visibles, ['organizacion', 'espacio', 'conexiones', 'preferencias']);
+  assert.deepEqual(visibles, ['perfil', 'organizacion', 'espacio', 'conexiones', 'preferencias']);
 });
 
-test('no se perdió ningún ajuste: se movieron', () => {
+test('no se perdió ningún ajuste: se movieron y unificaron', () => {
   const src = leer(AJUSTES);
-  assert.match(src, /apartado === 'perfil'\s+&& <><SettingsPage \/><Seguridad \/><\/>/,
-    'la contraseña y el cierre de sesiones se quedaron sin sitio');
+  assert.match(src, /apartado === 'perfil'\s+&& <MiPerfilCuenta \/>/,
+    'el perfil unificado de cuenta desapareció');
+  assert.match(src, /Cambiar contraseña/, 'el cambio de contraseña se quedó sin sitio');
+  assert.match(src, /Cerrar todas las sesiones/, 'el cierre de sesiones se quedó sin sitio');
   assert.match(src, /<NotificacionesTab \/>/, 'las notificaciones desaparecieron del todo');
   assert.match(src, /<PagosTab \/>/, 'la cuenta de cobro desapareció');
   assert.match(src, /<ConectarClaude \/>/, 'el conector de Claude desapareció');

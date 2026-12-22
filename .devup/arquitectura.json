@@ -1,0 +1,100 @@
+{
+  "version": 1,
+  "titulo": "Gestek v2 · Remodelación Cristal A (cPanel + MySQL)",
+  "actualizadoEn": "2026-12-21T11:30:00.000Z",
+  "nodos": [
+    {
+      "id": "fe-cristal",
+      "titulo": "Panel Organizador Cristal A",
+      "capa": "cliente",
+      "detalle": "React + Vite PWA. 20 vistas consolidadas en 3 bloques acordeón (Diseño y ventas, Experiencia, Operación), Cadena 3D 6 eslabones, Scrumban vivo (/modulo, @rol) y Mapa 2D/3D con fuego en vivo.",
+      "color": "#3b82f6"
+    },
+    {
+      "id": "fe-publico",
+      "titulo": "Sitio Público Marca Blanca",
+      "capa": "cliente",
+      "detalle": "Landing personalizable 100% marca blanca con EventoPublicoShell persistente y drawer móvil, Mapa 2D y 3D con Avatar y Paradas coleccionables, enlaces profundos ?destino=, Plazoleta POS con recibo persistente, desbloqueo QR entre dispositivos y tematización por evento (manual y MCP).",
+      "color": "#0ea5e9"
+    },
+    {
+      "id": "fe-staff",
+      "titulo": "Vistas Operativas por Rol",
+      "capa": "cliente",
+      "detalle": "Pantallas dedicadas sin ruido administrativo: /puerta (escáner ingreso + flujo por hora offline), /stand (puntos, canjes y QR de stand), /cocina (POS 2 escalas), /jurado y Logística (almuerzos y custodia).",
+      "color": "#6366f1"
+    },
+    {
+      "id": "be-express",
+      "titulo": "API Gestek Express (cPanel)",
+      "capa": "logica",
+      "detalle": "Node.js + Express desplegado en cPanel. Permisos finos por rol, visitas QR de stands, trazabilidad por operador, Scrumban con menciones, custodia y bloqueo de dispositivos y demo server local.",
+      "color": "#8b5cf6"
+    },
+    {
+      "id": "be-gestbot",
+      "titulo": "GestBot IA Contextual y MCP",
+      "capa": "servicios",
+      "detalle": "Asistente contextual que detecta la zona activa, extrae datos desde PDF (boletas, stands, agenda), edita diseños vía MCP y archiva automáticamente cada PDF en Documentos del evento.",
+      "color": "#a855f7"
+    },
+    {
+      "id": "db-mysql",
+      "titulo": "MySQL Producción (cPanel)",
+      "capa": "datos",
+      "detalle": "Base de datos relacional única en cPanel (sin Supabase ni Docker): eventos, boletas, perfiles QR, tags NFC, visitas de stands, trazabilidad de staff, suministros, custodia de equipos y tareas.",
+      "color": "#10b981"
+    },
+    {
+      "id": "fs-cpanel",
+      "titulo": "Almacenamiento Propio cPanel",
+      "capa": "datos",
+      "detalle": "Archivos locales servidos por cPanel: portadas, planos 2D, modelos 3D .glb, logos de stands y carpeta Documentos con contratos y PDFs archivados desde GestBot.",
+      "color": "#14b8a6"
+    },
+    {
+      "id": "ext-pagos",
+      "titulo": "Pagos (Wompi, MP y Bre-B)",
+      "capa": "servicios",
+      "detalle": "Cobro online automatizado con Wompi y Mercado Pago más transferencia directa por llave Bre-B y QR bancario conciliados en Finanzas y cobros.",
+      "color": "#ec4899"
+    },
+    {
+      "id": "ext-correo",
+      "titulo": "Correo SMTP y Soporte",
+      "capa": "servicios",
+      "detalle": "Envío transaccional marca blanca (confirmación de boleta con QR y enlace mágico /mi-ticket, recordatorios, campañas) y buzón de soporte.",
+      "color": "#06b6d4"
+    },
+    {
+      "id": "ext-hw",
+      "titulo": "Cámara QR, Web NFC y GPS Opt-in",
+      "capa": "servicios",
+      "detalle": "Capacidades web del dispositivo: lectura QR, manillas NFC por toque (Web NFC), cola offline en puerta y latido IP/GPS opt-in para custodia de equipos prestados.",
+      "color": "#f59e0b"
+    }
+  ],
+  "aristas": [
+    { "origen": "fe-cristal", "destino": "be-express", "etiqueta": "REST JSON / JWT" },
+    { "origen": "fe-publico", "destino": "be-express", "etiqueta": "Público + /mi-ticket" },
+    { "origen": "fe-staff", "destino": "be-express", "etiqueta": "Sync offline + Latido" },
+    { "origen": "fe-cristal", "destino": "be-gestbot", "etiqueta": "PDF + MCP" },
+    { "origen": "fe-staff", "destino": "ext-hw", "etiqueta": "QR / Web NFC / GPS" },
+    { "origen": "fe-publico", "destino": "ext-hw", "etiqueta": "Escaneo QR Stand" },
+    { "origen": "be-gestbot", "destino": "be-express", "etiqueta": "Auto-relleno + Docs" },
+    { "origen": "be-express", "destino": "db-mysql", "etiqueta": "SQL MySQL" },
+    { "origen": "be-express", "destino": "fs-cpanel", "etiqueta": "Archivos cPanel" },
+    { "origen": "be-express", "destino": "ext-pagos", "etiqueta": "Checkout + Webhooks" },
+    { "origen": "be-express", "destino": "ext-correo", "etiqueta": "SMTP + Soporte" }
+  ],
+  "requerimientos": [
+    { "id": "req-z1", "tipo": "Funcional", "texto": "Consolidar Resumen (Analítica + Reporte + Ingresos por hora) y Tu página en un único estudio marca blanca (Landing, Marca, Publicación y SEO)." },
+    { "id": "req-z2", "tipo": "Funcional", "texto": "Reducir Entradas y dinero de 9 a 3 pestañas: Boletas y beneficios (+ Cupones), Compra y formularios (único hogar) y Finanzas y cobros." },
+    { "id": "req-z3", "tipo": "Funcional", "texto": "Unificar Agenda y encargados (renombrando Speakers), vincular actividades y torneos a stands y ofrecer Ranking en vivo (Staff, Torneos, Stands)." },
+    { "id": "req-z4", "tipo": "Funcional", "texto": "Unificar Recinto, mapa y aforo (+ Puertas y Puestos numerados), QR descargable por Stand, mapa con concurrencia exacta y fuego en vivo, y Gastronomía POS en 2 escalas." },
+    { "id": "req-z5", "tipo": "Funcional", "texto": "Renombrar a Gestión de ingreso separando vista de Admin y Staff, mover puntos/canjes a Stands, añadir Manillas NFC y Tarjeta QR marca blanca editable sin iniciar sesión." },
+    { "id": "req-z6", "tipo": "Funcional", "texto": "Scrumban vivo con /modulo, @menciones e hilos conectados a Chats, auto-archivo de PDFs de GestBot en Documentos, almuerzos delegados al staff y custodia con rastreo asistido de equipos." },
+    { "id": "req-z7", "tipo": "Funcional", "texto": "Tematización dinámica por evento (manual y MCP) para Mapa 2D/3D, Torneos, Rueda B2B y Plazoleta POS, sincronización de ingreso QR entre dispositivos y aislamiento estricto de datos demo fuera de sofa-demo-2026." },
+    { "id": "req-nf1", "tipo": "No funcional", "texto": "Despliegue 100% compatible con cPanel + MySQL sin Render, Docker ni Supabase; contraste alto en modo claro y oscuro y cero flechas, rayas o emojis fuera de tema." }
+  ]
+}

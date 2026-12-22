@@ -8,6 +8,9 @@ import { pantallaInicial } from './lib/prefs.js';
 import PublicLayout from './components/layout/PublicLayout.jsx';
 import AppLayout from './components/layout/AppLayout.jsx';
 import CommandPalette from './components/layout/CommandPalette.jsx';
+import EstudioEstiloModal from './components/cristal/EstudioEstiloModal.jsx';
+import GestBotContextualDrawer from './components/agente/GestBotContextualDrawer.jsx';
+import SoporteModal from './components/soporte/SoporteModal.jsx';
 import ErrorBoundary from './components/ui/ErrorBoundary.jsx';
 import LandingHomePage from './pages/public/LandingHomePage.jsx';
 import AuthPage from './pages/AuthPage.jsx';
@@ -19,6 +22,7 @@ const CasoExitoPage      = lazy(() => import('./pages/public/CasoExitoPage.jsx')
 const ProductoPage       = lazy(() => import('./pages/public/ProductoPage.jsx'));
 const ExplorarPage       = lazy(() => import('./pages/public/ExplorarPage.jsx'));
 const EventoPublicoPage  = lazy(() => import('./pages/public/EventoPublicoPage.jsx'));
+const EventoPublicoShell = lazy(() => import('./components/public/EventoPublicoShell.jsx'));
 const NetworkingPublicPage = lazy(() => import('./pages/public/NetworkingPublicPage.jsx'));
 const RuedaPublicaPage    = lazy(() => import('./pages/public/RuedaPublicaPage.jsx'));
 const RuedaInscripcionPage = lazy(() => import('./pages/public/RuedaInscripcionPage.jsx'));
@@ -60,6 +64,13 @@ const NotificacionesPage = lazy(() => import('./pages/settings/NotificacionesPag
 const RecompensasPage    = lazy(() => import('./pages/settings/RecompensasPage.jsx'));
 const MiEspacioPage      = lazy(() => import('./pages/espacio/MiEspacioPage.jsx'));
 const MisBoletasPage     = lazy(() => import('./pages/settings/MisBoletasPage.jsx'));
+const RecuperarCompraPage = lazy(() => import('./pages/public/RecuperarCompraPage.jsx'));
+const EventPerspectiveShell = lazy(() => import('./features/shells/EventPerspectiveShell.jsx'));
+const ExperienciaVisitantePage = lazy(() => import('./features/visitante/ExperienciaVisitantePage.jsx'));
+const PlazoletaPublicaPage = lazy(() => import('./features/gastronomia/PlazoletaPublicaPage.jsx'));
+const MiCadenaPage = lazy(() => import('./pages/cadena/MiCadenaPage.jsx'));
+const TodosModulosPage = lazy(() => import('./pages/modulos/TodosModulosPage.jsx'));
+const EstilosPage = lazy(() => import('./pages/estilos/EstilosPage.jsx'));
 // Muestra interna del sistema visual (L1-A). Sólo en `npm run dev`: en el
 // build `import.meta.env.DEV` es false y Vite elimina la ruta y el archivo.
 const MuestraUiPage      = import.meta.env.DEV ? lazy(() => import('./pages/dev/MuestraUiPage.jsx')) : null;
@@ -117,29 +128,23 @@ export default function App() {
                 <Route path="/casos"             element={<CasosPage />} />
                 <Route path="/casos/:slug"       element={<CasoExitoPage />} />
                 <Route path="/explorar"          element={<ExplorarPage />} />
-                <Route path="/explorar/:slug"    element={<EventoPublicoPage />} />
-                {/* La rueda SIN sesión: quién recibe, en qué mesa y qué horas
-                    quedan. `/networking` sigue siendo la de dentro, donde quien
-                    tiene boleta reserva. Son dos públicos distintos y por eso
-                    son dos rutas. */}
-                <Route path="/explorar/:slug/rueda" element={<RuedaPublicaPage />} />
-                {/* Inscribirse con el código de la boleta, y ver la agenda propia. */}
-                <Route path="/explorar/:slug/rueda/inscribirse" element={<RuedaInscripcionPage />} />
-                <Route path="/explorar/:slug/networking" element={<NetworkingPublicPage />} />
-                {/* «Escanea para conectar»: la cámara la abre esta página, así que
-                    sirve con las escarapelas ya impresas, lleven el QR que lleven. */}
-                <Route path="/explorar/:slug/conectar" element={<ConectarPage />} />
-                <Route path="/explorar/:slug/torneo" element={<TorneoPublicoPage />} />
-                <Route path="/explorar/:slug/torneos" element={<TorneosResumenPage />} />
-                <Route path="/explorar/:slug/ranking" element={<RankingPublicoPage />} />
-                <Route path="/explorar/:slug/agenda" element={<AgendaPublicaPage />} />
+                {/* Shell persistente único del evento: la navbar no se desmonta ni cambia al navegar entre secciones */}
+                <Route path="/explorar/:slug"    element={<EventoPublicoShell />}>
+                  <Route index element={<EventoPublicoPage />} />
+                  {/* La rueda SIN sesión: quién recibe, en qué mesa y qué horas quedan. */}
+                  <Route path="rueda" element={<RuedaPublicaPage />} />
+                  <Route path="rueda/inscribirse" element={<RuedaInscripcionPage />} />
+                  <Route path="networking" element={<NetworkingPublicPage />} />
+                  <Route path="conectar" element={<ConectarPage />} />
+                  <Route path="torneo" element={<TorneoPublicoPage />} />
+                  <Route path="torneos" element={<TorneosResumenPage />} />
+                  <Route path="ranking" element={<RankingPublicoPage />} />
+                  <Route path="agenda" element={<AgendaPublicaPage />} />
+                  <Route path="mapa" element={<MapaPublicoPage />} />
+                  <Route path="gastronomia" element={<PlazoletaPublicaPage />} />
+                  <Route path="legal" element={<LegalEventoPage />} />
+                </Route>
                 <Route path="/explorar/:slug/invitacion" element={<InvitacionesPage />} />
-                <Route path="/explorar/:slug/mapa"   element={<MapaPublicoPage />} />
-                {/* Faltaba, y sin ella el bloque de consentimiento del checkout
-                    enlazaba a una ruta inexistente: quien pulsaba «léelos»
-                    acababa en la portada. Aceptar unas condiciones que no se
-                    pueden leer no es aceptar nada. */}
-                <Route path="/explorar/:slug/legal"  element={<LegalEventoPage />} />
                 <Route path="/mi-ticket/:codigo" element={<MiTicketPage />} />
                 {/* La otra cara del QR de la escarapela: lo que ve quien lo
                     escanea con la cámara del móvil. Ruta corta a propósito —
@@ -157,6 +162,8 @@ export default function App() {
                     no. */}
                 <Route path="/verificar" element={<VerificarBoletaPage />} />
                 <Route path="/verificar/:codigo" element={<VerificarBoletaPage />} />
+                {/* CU10: Recuperación de compra por documento + correo y enlace de un uso */}
+                <Route path="/recuperar-compra" element={<RecuperarCompraPage />} />
                 {/* Consentimiento del conector OAuth. Publica a proposito: se
                     llega desde Claude sin sesion, y la propia pantalla manda a
                     entrar guardando a donde volver. */}
@@ -165,8 +172,9 @@ export default function App() {
                 {/* El capitán de un equipo, con el código de su boleta de
                     inscripción. Mismo patrón que el expositor. */}
                 <Route path="/equipo/:codigo"     element={<EquipoTorneoPage />} />
-                  <Route path="/faq"               element={<FAQPage />} />
+                <Route path="/faq"               element={<FAQPage />} />
                 <Route path="/cotizar"           element={<CotizarPage />} />
+                <Route path="/estilos"           element={<EstilosPage />} />
                 <Route path="/privacidad"        element={<PrivacidadPage />} />
                 <Route path="/terminos"          element={<TerminosPage />} />
               </Route>
@@ -190,6 +198,15 @@ export default function App() {
               {/* Workspace del evento: contexto completo con sidebar propio */}
               <Route path="/eventos/:id" element={<PrivateRoute><EventWorkspace /></PrivateRoute>} />
 
+              {/* 6 Shells operativos por perspectiva dentro del mismo evento (rutas directas compartibles) */}
+              <Route path="/e/:slug/admin"  element={<PrivateRoute><EventPerspectiveShell perspectiva="admin" /></PrivateRoute>} />
+              <Route path="/e/:slug/puerta" element={<PrivateRoute><EventPerspectiveShell perspectiva="puerta" /></PrivateRoute>} />
+              <Route path="/e/:slug/cocina" element={<PrivateRoute><EventPerspectiveShell perspectiva="cocina" /></PrivateRoute>} />
+              <Route path="/e/:slug/jurado" element={<PrivateRoute><EventPerspectiveShell perspectiva="jurado" /></PrivateRoute>} />
+              <Route path="/e/:slug/stand"  element={<PrivateRoute><EventPerspectiveShell perspectiva="stand" /></PrivateRoute>} />
+              <Route path="/e/:slug"        element={<ExperienciaVisitantePage />} />
+              <Route path="/explorar/:slug/app" element={<ExperienciaVisitantePage />} />
+
               <Route element={<PrivateRoute><AppLayout /></PrivateRoute>}>
                 <Route path="/inicio"             element={<InicioPage />} />
                 <Route path="/eventos"            element={<EventsListPage />} />
@@ -202,6 +219,9 @@ export default function App() {
                 <Route path="/app/explorar"       element={<ExplorarPage />} />
                 <Route path="/app/explorar/:slug" element={<EventoPublicoPage />} />
                 <Route path="/mis-boletas"        element={<MisBoletasPage />} />
+                <Route path="/mi-cadena"          element={<MiCadenaPage />} />
+                <Route path="/modulos"            element={<TodosModulosPage />} />
+                <Route path="/app/estilos"        element={<EstilosPage />} />
                 <Route path="/gestbot"            element={<GestbotPage />} />
                 <Route path="/chat"               element={<ChatHubPage />} />
                 <Route path="/notificaciones"     element={<NotificacionesPage />} />
@@ -218,6 +238,9 @@ export default function App() {
           </Suspense>
           </ErrorBoundary>
           <CommandPalette />
+          <EstudioEstiloModal />
+          <GestBotContextualDrawer />
+          <SoporteModal />
           <ConfirmHost />
         </AuthProvider>
       </ToastProvider>

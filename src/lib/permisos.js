@@ -69,6 +69,8 @@ export const PERMISOS = [
   { id: 'gestionar_expositores', grupo: 'Espacio',   label: 'Gestionar expositores',   desc: 'Stands, fichas y puntos de los expositores.', aplicado: true },
   { id: 'gestionar_accesos',     grupo: 'Espacio',   label: 'Accesos e ingresos',      desc: 'Definir las puertas del evento y qué boletas admite cada una.', aplicado: true },
   { id: 'gestionar_zonas',       grupo: 'Espacio',   label: 'Zonas y mapa',            desc: 'Crear las zonas del evento, su aforo, y colocarlas en el mapa.', aplicado: true },
+  { id: 'gestionar_gastronomia', grupo: 'Espacio',   label: 'Plazoleta gastronómica',  desc: 'Aprobar negocios de comida, asignar puntos y configurar tarifas de inscripción.', aplicado: true },
+  { id: 'operar_pos',            grupo: 'Espacio',   label: 'Cocina y caja POS',       desc: 'Operar tablero de cocina, entregar pedidos con QR, menú/stock y arqueo de caja.', aplicado: true },
 
   /* Equipo */
   { id: 'invitar_staff',         grupo: 'Equipo',    label: 'Invitar al equipo',       desc: 'Agregar nuevas personas como staff.', aplicado: true },

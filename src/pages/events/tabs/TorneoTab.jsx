@@ -12,6 +12,7 @@ import BracketView from './torneo/TorneoBracket.jsx';
 import LigaView from './torneo/TorneoLiga.jsx';
 import GruposView from './torneo/TorneoGrupos.jsx';
 import TorneoJurado from './torneo/TorneoJurado.jsx';
+import SelectorTematicaModulo from '../../../components/evento/SelectorTematicaModulo.jsx';
 
 /* Tab Torneo — VARIOS torneos por evento (Smash, Tekken, boxeo, fútbol…),
    cada uno con su disciplina. Disponible para cualquier evento (ya no solo
@@ -55,17 +56,20 @@ export default function TorneoTab({ evento, soyOwner }) {
       setTorneos(arr);
       const target = [preferId, selId].find(id => id && arr.some(t => t.id === id)) || arr[0]?.id || null;
       setSelId(target);
-      if (target) await cargarDetalle(target);
+      if (target) await cargarDetalle(target, arr);
       else setDetalle(null);
     } catch (e) { toastErr(e.response?.data?.error || e.message); setTorneos([]); }
   };
 
-  const cargarDetalle = async (torneoId) => {
+  const cargarDetalle = async (torneoId, listaRef = null) => {
     setCargandoDetalle(true);
     try {
       const d = await torneosApi.getOne(evento.id, torneoId);
-      setDetalle({ torneo: d.torneo, equipos: d.equipos || [], partidos: d.partidos || [] });
-    } catch (e) { toastErr(e.response?.data?.error || e.message); }
+      const fuente = Array.isArray(listaRef) ? listaRef : (torneos || []);
+      const fallback = fuente.find((t) => String(t.id) === String(torneoId)) || null;
+      const torneoObj = d?.torneo || fallback;
+      setDetalle(torneoObj ? { torneo: torneoObj, equipos: d?.equipos || [], partidos: d?.partidos || [] } : null);
+    } catch (e) { toastErr(e.response?.data?.error || e.message); setDetalle(null); }
     finally { setCargandoDetalle(false); }
   };
 
@@ -78,7 +82,12 @@ export default function TorneoTab({ evento, soyOwner }) {
   /* Sin torneos: owner ve el creador directo; visitante, un vacío. */
   if (torneos.length === 0 && !creando) {
     return soyOwner
-      ? <CrearTorneo eventoId={evento.id} categorias={categorias} onCreado={(t) => refrescar(t?.id)} onCancelar={null} />
+      ? (
+        <div className="space-y-5">
+          <SelectorTematicaModulo evento={evento} modulo="torneo" />
+          <CrearTorneo eventoId={evento.id} categorias={categorias} onCreado={(t) => refrescar(t?.id)} onCancelar={null} />
+        </div>
+      )
       : (
         <div className="rounded-3xl border border-border bg-surface/40 px-6 py-16 text-center">
           <p className="text-sm text-text-3">El organizador todavía no configuró torneos en este evento.</p>
@@ -97,6 +106,7 @@ export default function TorneoTab({ evento, soyOwner }) {
 
   return (
     <div className="space-y-5">
+      {soyOwner && <SelectorTematicaModulo evento={evento} modulo="torneo" />}
       {/* #48 · Navegación por categorías. Sólo aparece si hay árbol: con dos
           torneos sueltos, una fila de filtros vacía es ruido. */}
       {(categorias.length > 0 || soyOwner) && (
@@ -186,7 +196,7 @@ export default function TorneoTab({ evento, soyOwner }) {
           categoriaSugerida={ramaSel}
           onCreado={(t) => { setCreando(false); refrescar(t?.id); }}
           onCancelar={torneos.length > 0 ? () => setCreando(false) : null} />
-      ) : cargandoDetalle || !detalle ? (
+      ) : cargandoDetalle || !detalle?.torneo ? (
         <GLoader message="Cargando torneo..." />
       ) : (
         <TorneoView

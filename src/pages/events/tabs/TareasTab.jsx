@@ -1,8 +1,26 @@
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { confirmDialog } from '../../../components/ui/Confirm.jsx';
 import { DndContext, DragOverlay, closestCenter, PointerSensor, TouchSensor, useSensor, useSensors, useDraggable, useDroppable } from '@dnd-kit/core';
 import { tareasApi } from '../../../api/tareas.js';
+import { faseEApi } from '../../../api/faseE.js';
 import { equipoApi } from '../../../api/equipo.js';
+
+const MODULOS_SCRUMBAN = [
+  { cmd: '/boleteria',   label: 'Boletería',   ruta: (id) => `/eventos/${id}?s=comercial&t=boletas` },
+  { cmd: '/puerta',      label: 'Ingreso',     ruta: (id) => `/eventos/${id}?s=asistentes&t=checkin` },
+  { cmd: '/mapa',        label: 'Recinto',     ruta: (id) => `/eventos/${id}?s=zonas&t=zonas` },
+  { cmd: '/stands',      label: 'Stands',      ruta: (id) => `/eventos/${id}?s=zonas&t=stands` },
+  { cmd: '/gastronomia', label: 'POS cocina',  ruta: (id) => `/eventos/${id}?s=zonas&t=gastronomia` },
+  { cmd: '/agenda',      label: 'Agenda',      ruta: (id) => `/eventos/${id}?s=actividades&t=calendario` },
+  { cmd: '/pagina',      label: 'Tu página',   ruta: (id) => `/eventos/${id}?s=pagina&t=landing` },
+  { cmd: '/operacion',   label: 'Operación',   ruta: (id) => `/eventos/${id}?s=equipo&t=operacion` },
+];
+
+function detectarModulosEnTexto(texto = '') {
+  const s = String(texto || '').toLowerCase();
+  return MODULOS_SCRUMBAN.filter((m) => s.includes(m.cmd));
+}
 import { rolesApi } from '../../../api/roles.js';
 import { useAuth } from '../../../context/AuthContext.jsx';
 import { useToast } from '../../../context/ToastContext.jsx';
@@ -456,17 +474,25 @@ function TareaForm({ initial, miembros, roles, onSave, onCancel }) {
 /* ─────────── Modal con detalle + log + comentarios ─────────── */
 
 function TareaModal({ eventoId, tarea, miembros, roles, onClose, onSaved, onDelete }) {
+  const navigate = useNavigate();
   const [editing, setEditing] = useState(false);
   const [log, setLog] = useState([]);
+  const [comentarios, setComentarios] = useState([]);
   const [comentario, setComentario] = useState('');
+  const [reportarChat, setReportarChat] = useState(false);
+  const [reportando, setReportando] = useState(false);
   const [loading, setLoading] = useState(false);
-  const { error: toastErr } = useToast();
+  const { success, error: toastErr } = useToast();
 
   useEffect(() => {
     /* El historial de una tarea, dentro de su detalle. Si no llega, no se
        pinta la sección: la tarea y su estado —que es lo que se vino a ver— ya
        están en pantalla. */
     tareasApi.log(eventoId, tarea.id).then(d => setLog(d.log || [])).catch(() => {});
+    faseEApi.listarComentariosTarea(eventoId, tarea.id)
+      .then((d) => setComentarios(d?.comentarios || []))
+      /* backend anterior sin comentarios Scrumban */
+      .catch(() => {});
   }, [eventoId, tarea.id]);
 
   const cambiarEstado = async (nuevo) => {
@@ -482,12 +508,42 @@ function TareaModal({ eventoId, tarea, miembros, roles, onClose, onSaved, onDele
     e.preventDefault();
     if (!comentario.trim()) return;
     try {
-      await tareasApi.comentar(eventoId, tarea.id, comentario);
+      const resp = await faseEApi.crearComentarioTarea(eventoId, tarea.id, {
+        texto: comentario.trim(),
+        reportar_novedad: reportarChat,
+      });
+      if (resp?.comentario) {
+        setComentarios((prev) => [...prev, resp.comentario]);
+      }
+      if (reportarChat) success('Comentario publicado y novedad enviada a Mensajes.');
       setComentario('');
-      const d = await tareasApi.log(eventoId, tarea.id);
-      setLog(d.log || []);
-    } catch (e) { toastErr(e.message); }
+      setReportarChat(false);
+    } catch {
+      /* respaldo al endpoint clásico de comentarios en log */
+      try {
+        await tareasApi.comentar(eventoId, tarea.id, comentario);
+        setComentario('');
+        const d = await tareasApi.log(eventoId, tarea.id);
+        setLog(d.log || []);
+      } catch (e2) { toastErr(e2.message); }
+    }
   };
+
+  const reportarNovedadRapida = async () => {
+    setReportando(true);
+    try {
+      const texto = comentario.trim() || `Novedad en tarea: ${tarea.titulo}`;
+      await faseEApi.reportarNovedadTarea(eventoId, tarea.id, { texto });
+      success('Novedad reportada al canal de Mensajes del equipo.');
+      if (comentario.trim()) setComentario('');
+    } catch (err) {
+      toastErr(err?.response?.data?.error || 'No se pudo reportar la novedad.');
+    } finally {
+      setReportando(false);
+    }
+  };
+
+  const modulosDetectados = detectarModulosEnTexto(`${tarea.titulo || ''} ${tarea.descripcion || ''} ${tarea.modulo || ''}`);
 
   if (editing) {
     return (
@@ -521,6 +577,20 @@ function TareaModal({ eventoId, tarea, miembros, roles, onClose, onSaved, onDele
             </div>
             <h2 className="text-2xl font-bold font-display text-text-1 tracking-tight">{tarea.titulo}</h2>
             {tarea.descripcion && <p className="text-base text-text-2 mt-2 leading-relaxed">{tarea.descripcion}</p>}
+            {modulosDetectados.length > 0 && (
+              <div className="flex flex-wrap gap-1.5 mt-2.5">
+                {modulosDetectados.map((m) => (
+                  <button
+                    key={m.cmd}
+                    type="button"
+                    onClick={() => { onClose(); navigate(m.ruta(eventoId)); }}
+                    className="rounded-full border border-[#D6A526]/50 bg-[#FFDB65]/15 px-3 py-1 text-[12px] font-semibold text-text-1 hover:bg-[#FFDB65]/25"
+                  >
+                    {m.cmd} · Ir a {m.label}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
           <div className="flex items-center gap-1">
             <button onClick={() => setEditing(true)} className="btn-ghost btn-sm">Editar</button>
@@ -541,27 +611,90 @@ function TareaModal({ eventoId, tarea, miembros, roles, onClose, onSaved, onDele
           )}
         </div>
 
-        {/* Estado actions */}
-        <div className="flex flex-wrap gap-2">
-          {ESTADOS.filter(e => e.id !== tarea.estado).map(e => (
-            <button key={e.id} disabled={loading} onClick={() => cambiarEstado(e.id)}
-              className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-border bg-surface hover:bg-surface-2 hover:border-border-2 text-sm transition-all">
-              <span className={`w-2 h-2 rounded-full ${e.dot}`} />
-              Mover a {e.label}
-            </button>
-          ))}
+        {/* Estado actions + Reportar novedad */}
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap gap-2">
+            {ESTADOS.filter(e => e.id !== tarea.estado).map(e => (
+              <button key={e.id} disabled={loading} onClick={() => cambiarEstado(e.id)}
+                className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-border bg-surface hover:bg-surface-2 hover:border-border-2 text-sm transition-all">
+                <span className={`w-2 h-2 rounded-full ${e.dot}`} />
+                Mover a {e.label}
+              </button>
+            ))}
+          </div>
+          <button
+            type="button"
+            onClick={reportarNovedadRapida}
+            disabled={reportando}
+            className="rounded-full border border-warning/45 bg-warning/15 hover:bg-warning/25 px-3.5 py-1.5 text-[13px] font-semibold text-text-1 transition-all"
+          >
+            {reportando ? 'Reportando...' : 'Reportar novedad en Mensajes'}
+          </button>
         </div>
 
-        {/* Comentar */}
-        <form onSubmit={enviarComentario} className="flex items-center gap-2">
-          <input value={comentario} onChange={e => setComentario(e.target.value)}
-            placeholder="Comentar en esta tarea..."
-            className="input rounded-2xl py-2.5 flex-1" />
-          <button type="submit" disabled={!comentario.trim()}
-            className="px-4 py-2.5 rounded-2xl bg-text-1 text-bg hover:bg-white text-sm font-semibold disabled:opacity-50">
-            Comentar
-          </button>
-        </form>
+        {/* Hilo Scrumban de comentarios con atajos /modulo y @persona */}
+        <div className="space-y-2.5 rounded-2xl border border-border bg-surface-2/40 p-3.5">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-text-3 mr-1">Insertar:</span>
+            {MODULOS_SCRUMBAN.slice(0, 5).map((m) => (
+              <button
+                key={m.cmd}
+                type="button"
+                onClick={() => setComentario((c) => `${c ? `${c} ` : ''}${m.cmd} `)}
+                className="rounded-full border border-border bg-surface px-2.5 py-0.5 text-[11.5px] font-mono text-text-2 hover:text-text-1"
+              >
+                {m.cmd}
+              </button>
+            ))}
+            {miembros.slice(0, 3).map((m) => (
+              <button
+                key={m.id}
+                type="button"
+                onClick={() => setComentario((c) => `${c ? `${c} ` : ''}@${String(m.nombre || 'staff').split(' ')[0].toLowerCase()} `)}
+                className="rounded-full border border-primary/35 bg-primary/10 px-2.5 py-0.5 text-[11.5px] font-medium text-text-1"
+              >
+                @{String(m.nombre || 'staff').split(' ')[0]}
+              </button>
+            ))}
+          </div>
+
+          <form onSubmit={enviarComentario} className="space-y-2">
+            <div className="flex items-center gap-2">
+              <input value={comentario} onChange={e => setComentario(e.target.value)}
+                placeholder="Comentar con /modulo o @persona..."
+                className="input rounded-2xl py-2.5 flex-1" />
+              <button type="submit" disabled={!comentario.trim()}
+                className="px-4 py-2.5 rounded-2xl bg-text-1 text-bg hover:bg-white text-sm font-semibold disabled:opacity-50">
+                Comentar
+              </button>
+            </div>
+            <label className="inline-flex items-center gap-2 text-[12px] text-text-2 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={reportarChat}
+                onChange={(e) => setReportarChat(e.target.checked)}
+                className="accent-[#14644E]"
+              />
+              Publicar también como novedad en Mensajes del equipo
+            </label>
+          </form>
+
+          {comentarios.length > 0 && (
+            <div className="space-y-2 pt-2 border-t border-border max-h-48 overflow-y-auto">
+              {comentarios.map((cm) => (
+                <div key={cm.id} className="rounded-xl bg-surface px-3 py-2 text-[13.5px] border border-border/70">
+                  <p className="text-text-1 whitespace-pre-wrap">{cm.texto}</p>
+                  <div className="flex items-center gap-2 mt-1 text-[11px] text-text-3">
+                    <span>{new Date(cm.created_at).toLocaleString('es-CO', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}</span>
+                    {(cm.modulos || []).map((mod) => (
+                      <span key={mod} className="font-mono text-text-2">{mod}</span>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
 
         {/* Log */}
         {log.length > 0 && (

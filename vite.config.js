@@ -67,6 +67,7 @@ export default defineConfig(({ mode, command }) => ({
        rutas del SPA como /eventos/:id y rompía el refresh del navegador. */
   },
   build: {
+    reportCompressedSize: false,
     /* Separa los vendors pesados en chunks propios para mejor cache
        (cambian poco) y para que el chunk principal no los arrastre. */
     rollupOptions: {
@@ -84,9 +85,8 @@ export default defineConfig(({ mode, command }) => ({
              trozo volvía a cargarse desde el principio — separado en el papel y
              descargado igual. Sin nombre, cada uno cae en el trozo perezoso de
              quien lo pide. */
-          if (id.includes('jspdf') || id.includes('pdfjs-dist') || id.includes('html2canvas'))
+          if (id.includes('jspdf') || id.includes('pdfjs-dist') || id.includes('html2canvas') || id.includes('three'))
             return undefined;
-          if (id.includes('@supabase'))                 return 'vendor-supabase';
           if (id.includes('@dnd-kit'))                  return 'vendor-dnd';
           if (id.includes('qrcode') || id.includes('html5-qrcode')) return 'vendor-qr';
           if (id.includes('react-router'))              return 'vendor-router';

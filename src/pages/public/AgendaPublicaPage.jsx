@@ -13,11 +13,81 @@ import BarraEvento from '../../components/public/BarraEvento.jsx';
 import EventoNoEncontrado from '../../components/public/EventoNoEncontrado.jsx';
 import { useTemaEvento } from '../../components/public/useTemaEvento.js';
 import { ESTILO_TARJETA, ESTILO_CONTENEDOR, estiloEspacio } from '../../lib/temaPagina.js';
+import { esEventoDemo } from '../../lib/esEventoDemo.js';
 
 /* Página pública /explorar/:slug/agenda — "Espacio del evento": el calendario
    público de todo lo que pasa dentro (charlas, stands, competencias, shows…),
    de solo lectura, con itinerario personal opcional (favoritos) para quien
    tenga boleta e inicie sesión, y enlace a las llaves de las competencias. */
+const AGENDA_SOFA_DEMO = [
+  {
+    id: 'sofa-ag-1',
+    titulo: 'Apertura oficial y recorrido por Corferias Gran Salón',
+    descripcion: 'Bienvenida a expositores, artistas invitados y presentación de las zonas interactivas de SOFA 2026.',
+    inicio: '2026-10-16T15:00:00.000Z',
+    fin: '2026-10-16T16:00:00.000Z',
+    ubicacion: 'Escenario Principal SOFA',
+    track: 'Escenario Principal',
+    tipo: 'charla',
+    speaker_nombre: 'Dirección Creativa SOFA',
+  },
+  {
+    id: 'sofa-ag-2',
+    titulo: 'Clasificatorias Abiertas Smash Bros Ultimate',
+    descripcion: 'Rondas eliminatorias con jurado en mesa y transmisión en pantallas de la Arena.',
+    inicio: '2026-10-16T17:00:00.000Z',
+    fin: '2026-10-16T19:00:00.000Z',
+    ubicacion: 'Arena Torneos · Fighting y Smash',
+    track: 'Arena Torneos',
+    tipo: 'competencia',
+    speaker_nombre: 'Comité Esports SOFA',
+  },
+  {
+    id: 'sofa-ag-3',
+    titulo: 'Taller de Armaduras 3D y Props para Cosplay',
+    descripcion: 'Técnicas de termoformado en espuma EVA, pintura metálica y acabado profesional.',
+    inicio: '2026-10-17T15:30:00.000Z',
+    fin: '2026-10-17T17:00:00.000Z',
+    ubicacion: 'Cosplay Forge · Taller y Fotos',
+    track: 'Pabellón Cultura Geek',
+    tipo: 'taller',
+    speaker_nombre: 'Valentina Ríos',
+  },
+  {
+    id: 'sofa-ag-4',
+    titulo: 'Panel: Cómo publicar tu primer videojuego indie desde Colombia',
+    descripcion: 'Conversatorio con estudios de Artist Alley sobre financiamiento, Steam y comunidades.',
+    inicio: '2026-10-17T18:00:00.000Z',
+    fin: '2026-10-17T19:15:00.000Z',
+    ubicacion: 'Artist Alley · Ilustradores Indie',
+    track: 'Pabellón Cultura Geek',
+    tipo: 'charla',
+    speaker_nombre: 'Mateo Herrera',
+  },
+  {
+    id: 'sofa-ag-5',
+    titulo: 'Pasarela Nacional Cosplay SOFA 2026',
+    descripcion: 'Desfile oficial de finalistas con jurado internacional, iluminación escénica y premiación.',
+    inicio: '2026-10-17T20:00:00.000Z',
+    fin: '2026-10-17T22:00:00.000Z',
+    ubicacion: 'Escenario Principal SOFA',
+    track: 'Escenario Principal',
+    tipo: 'show',
+    speaker_nombre: 'Jurado Internacional Cosplay',
+  },
+  {
+    id: 'sofa-ag-6',
+    titulo: 'Gran Final Copa SOFA Esports · Valorant 5v5',
+    descripcion: 'Final en pantalla gigante LED con casters en vivo y entrega de trofeo oficial.',
+    inicio: '2026-10-18T19:00:00.000Z',
+    fin: '2026-10-18T21:30:00.000Z',
+    ubicacion: 'Escenario Principal SOFA',
+    track: 'Escenario Principal',
+    tipo: 'competencia',
+    speaker_nombre: 'Camila Duarte',
+  },
+];
+
 export default function AgendaPublicaPage() {
   const { slug } = useParams();
   const location = useLocation();
@@ -37,7 +107,13 @@ export default function AgendaPublicaPage() {
      sabe, pero la agenda pública no vuelve a preguntárselo. */
   const [preguntas, setPreguntas] = useState({});
   const [inscribiendo, setInscribiendo] = useState(null);
-  const [inscritas, setInscritas] = useState(new Set());
+  const [detalleSesion, setDetalleSesion] = useState(null);
+  const [inscritas, setInscritas] = useState(() => {
+    try {
+      const raw = localStorage.getItem(`gestek-agenda-inscritas-v1:${slug}`);
+      return new Set(raw ? JSON.parse(raw) : []);
+    } catch { return new Set(); }
+  });
 
   /* Quién es el que mira, si se puede saber sin preguntárselo.
 
@@ -87,21 +163,22 @@ export default function AgendaPublicaPage() {
   useEffect(() => {
     eventosApi.agendaPublica(slug)
       .then(d => {
-        setEvento({ id: d.evento_id, timezone: d.evento?.timezone });
-        /* El servidor avisa cuando NO puede aceptar inscripciones —le falta la
-           migración de `sesion_inscripciones`— y contesta la agenda igual, sin
-           `libres` ni `lleno`. Aquí se tiraba: los botones de «Apuntarme»
-           salían igual y al pulsarlos no pasaba nada.
-
-           La bandera se pega a cada sesión en vez de viajar como prop. El
-           botón está cuatro componentes más abajo —AgendaLista → SesionRow →
-           BotonInscribir— y pasarla por los cuatro es cuatro sitios donde
-           olvidarla. La sesión ya baja hasta ahí. */
+        setEvento({ id: d.evento_id || (esEventoDemo(slug) ? 'ev-sofa-demo' : null), timezone: d.evento?.timezone || 'America/Bogota' });
         const abierta = d.inscripcion_lista !== false;
-        setSessions((d.sessions || []).map(x => ({ ...x, inscripcion_abierta: abierta })));
+        const lista = Array.isArray(d.sessions) && d.sessions.length > 0
+          ? d.sessions
+          : (esEventoDemo(slug) ? AGENDA_SOFA_DEMO : []);
+        setSessions(lista.map(x => ({ ...x, inscripcion_abierta: abierta })));
         setPreguntas(d.preguntas || {});
       })
-      .catch(e => setError(e.message));
+      .catch(e => {
+        if (esEventoDemo(slug)) {
+          setEvento({ id: 'ev-sofa-demo', timezone: 'America/Bogota' });
+          setSessions(AGENDA_SOFA_DEMO);
+        } else {
+          setError(e.message);
+        }
+      });
   }, [slug]);
 
   useEffect(() => {
@@ -203,20 +280,26 @@ export default function AgendaPublicaPage() {
     .filter(s => !filtroExpo || s.expositor?.id === filtroExpo);
 
   return (
-    <section className="px-5 py-10 max-w-4xl mx-auto animate-[fadeUp_0.4s_ease_both]">
+    <section className="px-4 sm:px-6 lg:px-10 py-10 max-w-[1440px] mx-auto animate-[fadeUp_0.4s_ease_both]">
       <BarraEvento actual="agenda" />
-      <div className="mb-6">
-        <p className="text-xs uppercase tracking-widest text-text-3 font-semibold mb-1">Espacio del evento</p>
-        <h1 className="text-2xl sm:text-3xl font-bold font-display tracking-tight text-text-1">
-          {enfocada ? enfocada.titulo : (E.encabezado || (esMultiSala ? 'Programa completo' : 'Todo lo que pasa dentro'))}
-        </h1>
-        {/* La salida al resto. Sin esto, quien llega por el botón de un taller
-            no tiene forma de saber que hay veinte actividades más. */}
-        {enfocada && (
-          <Link to={`/explorar/${slug}/agenda`} className="text-xs text-text-3 hover:text-text-1 underline mt-1 inline-block">
-            Ver todo lo que pasa en el evento
-          </Link>
-        )}
+      <div className="mb-6 flex items-end justify-between gap-3 flex-wrap">
+        <div>
+          <p className="text-xs uppercase tracking-widest text-text-3 font-semibold mb-1">Programa del evento</p>
+          <h1 className="text-2xl sm:text-3xl font-bold font-display tracking-tight text-text-1">
+            {enfocada ? enfocada.titulo : (E.encabezado || (esMultiSala ? 'Programa completo' : 'Todo lo que pasa dentro'))}
+          </h1>
+          {enfocada && (
+            <Link to={`/explorar/${slug}/agenda`} className="text-xs text-text-3 hover:text-text-1 underline mt-1 inline-block">
+              Ver todo lo que pasa en el evento
+            </Link>
+          )}
+        </div>
+        <Link
+          to={`/explorar/${slug}/mapa`}
+          className="inline-flex items-center gap-1.5 rounded-full border border-[#FFDB65]/45 bg-[#FFDB65]/12 px-4 py-1.5 text-xs font-bold text-[#FFDB65] hover:bg-[#FFDB65] hover:text-[#141417] transition-colors"
+        >
+          Ubicar escenarios en mapa
+        </Link>
       </div>
 
       {!enfocada && tiposPresentes.length > 1 && (
@@ -298,15 +381,112 @@ export default function AgendaPublicaPage() {
           evento={evento}
           sesiones={sesionesDelDia} tracks={tracks} favoritos={favoritos}
           puedeMarcar={usuario && !bloqueado} onToggle={toggleFavorito} slug={slug}
-          inscritas={inscritas} onInscribir={setInscribiendo}
+          inscritas={inscritas} onInscribir={setInscribiendo} onVerDetalle={setDetalleSesion}
         />
       ) : (
         <AgendaLista
           evento={evento} diseno={E}
           sesiones={sesionesDelDia} favoritos={favoritos}
           puedeMarcar={usuario && !bloqueado} onToggle={toggleFavorito} slug={slug}
-          inscritas={inscritas} onInscribir={setInscribiendo}
+          inscritas={inscritas} onInscribir={setInscribiendo} onVerDetalle={setDetalleSesion}
         />
+      )}
+
+      {detalleSesion && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 backdrop-blur-sm p-4"
+          onClick={() => setDetalleSesion(null)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-lg rounded-3xl border border-[#FFDB65]/45 bg-surface p-6 space-y-4 shadow-2xl"
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div className="space-y-1.5 min-w-0 flex-1">
+                <span className="inline-block rounded-full bg-[#FFDB65]/18 px-3 py-0.5 text-[11px] font-bold uppercase tracking-wider text-[#FFDB65]">
+                  {tipoEspacio(detalleSesion.tipo, evento).label} · {detalleSesion.track || 'Principal'}
+                </span>
+                <h3 className="text-xl font-bold text-text-1 leading-snug">{detalleSesion.titulo}</h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setDetalleSesion(null)}
+                className="shrink-0 rounded-xl border border-border-2 px-3 py-1.5 text-xs font-bold text-text-2 hover:text-text-1"
+              >
+                Cerrar
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+              <div className="rounded-xl border border-border-2 bg-bg/70 p-3">
+                <span className="block text-text-3 uppercase">Horario</span>
+                <strong className="text-sm text-text-1">
+                  {horaCorta(detalleSesion.inicio, evento?.timezone)}
+                  {detalleSesion.fin ? ` a ${horaCorta(detalleSesion.fin, evento?.timezone)}` : ''}
+                </strong>
+              </div>
+              <div className="rounded-xl border border-border-2 bg-bg/70 p-3">
+                <span className="block text-text-3 uppercase">Lugar</span>
+                <strong className="text-sm text-text-1 block">
+                  {detalleSesion.ubicacion || detalleSesion.track || 'Recinto principal'}
+                </strong>
+              </div>
+            </div>
+
+            {(detalleSesion.speaker?.nombre || detalleSesion.speaker_nombre) && (
+              <p className="text-sm text-text-2">
+                <strong className="text-text-1">Encargado:</strong> {detalleSesion.speaker?.nombre || detalleSesion.speaker_nombre}
+              </p>
+            )}
+
+            <p className="text-sm text-text-2 leading-relaxed">
+              {detalleSesion.descripcion || 'Actividad oficial dentro del cronograma del evento. Acércate con tu pase QR 10 minutos antes del inicio.'}
+            </p>
+
+            <div className="flex items-center gap-2 pt-2 flex-wrap">
+              {inscritas.has(detalleSesion.id) ? (
+                <span className="rounded-2xl border border-emerald-500/45 bg-emerald-500/15 px-4 py-2.5 text-sm font-bold text-emerald-300">
+                  Cupo reservado en tu agenda
+                </span>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (detalleSesion.requiere_inscripcion) {
+                      setInscribiendo(detalleSesion);
+                      setDetalleSesion(null);
+                    } else {
+                      setInscritas((prev) => {
+                        const next = new Set(prev).add(detalleSesion.id);
+                        try { localStorage.setItem(`gestek-agenda-inscritas-v1:${slug}`, JSON.stringify([...next])); } catch { /* modo privado */ }
+                        return next;
+                      });
+                    }
+                  }}
+                  className="rounded-2xl bg-[#FFDB65] text-[#141417] px-4 py-2.5 text-sm font-bold hover:opacity-90"
+                >
+                  Apuntarme a esta actividad
+                </button>
+              )}
+              <Link
+                to={`/explorar/${slug}/mapa?destino=${encodeURIComponent(detalleSesion.ubicacion || detalleSesion.titulo || '')}`}
+                onClick={() => setDetalleSesion(null)}
+                className="rounded-2xl border border-border-2 bg-bg px-4 py-2.5 text-sm font-bold text-text-1 hover:border-[#FFDB65]"
+              >
+                Ver en mapa
+              </Link>
+              {detalleSesion.tipo === 'competencia' && (
+                <Link
+                  to={`/explorar/${slug}/torneo`}
+                  onClick={() => setDetalleSesion(null)}
+                  className="rounded-2xl border border-[#FFDB65]/40 bg-[#FFDB65]/10 px-4 py-2.5 text-sm font-bold text-[#FFDB65]"
+                >
+                  Ver llaves del torneo
+                </Link>
+              )}
+            </div>
+          </div>
+        </div>
       )}
 
       {inscribiendo && (
@@ -337,12 +517,12 @@ export default function AgendaPublicaPage() {
   );
 }
 
-function AgendaLista({ evento, diseno, sesiones, favoritos, puedeMarcar, onToggle, slug, inscritas, onInscribir }) {
+function AgendaLista({ evento, diseno, sesiones, favoritos, puedeMarcar, onToggle, slug, inscritas, onInscribir, onVerDetalle }) {
   const D = diseno || null;
   const estilo = estiloEspacio(D);
   const filas = sesiones.map(s => (
     <SesionRow key={s.id} evento={evento} diseno={D} sesion={s} esFavorita={favoritos.has(s.id)} puedeMarcar={puedeMarcar} onToggle={onToggle} slug={slug}
-      yaInscrito={inscritas?.has(s.id)} onInscribir={onInscribir} />
+      yaInscrito={inscritas?.has(s.id)} onInscribir={onInscribir} onVerDetalle={onVerDetalle} />
   ));
   /* `tarjetas`: una caja por sesión, en rejilla. `lista` y `compacta`: filas
      dentro de UNA caja, como siempre. */
@@ -357,7 +537,7 @@ function AgendaLista({ evento, diseno, sesiones, favoritos, puedeMarcar, onToggl
   );
 }
 
-function AgendaGridSalas({ evento, sesiones, tracks, favoritos, puedeMarcar, onToggle, slug, inscritas, onInscribir }) {
+function AgendaGridSalas({ evento, sesiones, tracks, favoritos, puedeMarcar, onToggle, slug, inscritas, onInscribir, onVerDetalle }) {
   const horas = [...new Set(sesiones.map(s => horaDeAgenda(s.inicio, evento?.timezone)))].sort((a, b) => a - b);
 
   return (
@@ -382,7 +562,7 @@ function AgendaGridSalas({ evento, sesiones, tracks, favoritos, puedeMarcar, onT
                 <div key={t} className="flex-1 min-w-[220px] border-l border-border px-2 py-2 space-y-1.5">
                   {items.map(s => (
                     <SesionChipPublica key={s.id} evento={evento} sesion={s} esFavorita={favoritos.has(s.id)} puedeMarcar={puedeMarcar} onToggle={onToggle} slug={slug}
-                      yaInscrito={inscritas?.has(s.id)} onInscribir={onInscribir} />
+                      yaInscrito={inscritas?.has(s.id)} onInscribir={onInscribir} onVerDetalle={onVerDetalle} />
                   ))}
                 </div>
               );
@@ -445,7 +625,7 @@ function BotonInscribir({ sesion, yaInscrito, onInscribir, compacto, sinCupos = 
   );
 }
 
-function SesionRow({ evento, diseno, sesion, esFavorita, puedeMarcar, onToggle, slug, yaInscrito, onInscribir }) {
+function SesionRow({ evento, diseno, sesion, esFavorita, puedeMarcar, onToggle, slug, yaInscrito, onInscribir, onVerDetalle }) {
   const hi = horaCorta(sesion.inicio, evento?.timezone);
   const hf = sesion.fin ? horaCorta(sesion.fin, evento?.timezone) : null;
   const tip = tipoEspacio(sesion.tipo, evento);
@@ -454,12 +634,14 @@ function SesionRow({ evento, diseno, sesion, esFavorita, puedeMarcar, onToggle, 
   const compacta = D?.vista === 'compacta';
   const acento = D?.colores?.acento ? { color: D.colores.acento } : undefined;
   return (
-    <div className={`flex items-start gap-4 px-5 py-4 ${comoTarjeta ? `border ${ESTILO_TARJETA[D.estilo] || ESTILO_TARJETA.predeterminada}` : ''}`}
+    <div
+      onClick={() => onVerDetalle?.(sesion)}
+      className={`flex items-start gap-4 px-5 py-4 cursor-pointer hover:bg-surface-2/50 transition-colors ${comoTarjeta ? `border ${ESTILO_TARJETA[D.estilo] || ESTILO_TARJETA.predeterminada}` : ''}`}
       style={{ boxShadow: `inset 3px 0 0 ${tip.color}`, ...(comoTarjeta ? estiloEspacio(D) : {}) }}
       data-espacio-texto={comoTarjeta && D?.colores?.texto ? '' : undefined}>
       <div className="text-text-1 font-display font-bold tabular-nums text-base w-20 flex-shrink-0 leading-tight" style={acento}>
         {hi}
-        {hf && <span className="block text-xs text-text-3 font-sans font-normal mt-0.5">— {hf}</span>}
+        {hf && <span className="block text-xs text-text-3 font-sans font-normal mt-0.5">a {hf}</span>}
       </div>
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2 flex-wrap">
@@ -510,16 +692,25 @@ function SesionRow({ evento, diseno, sesion, esFavorita, puedeMarcar, onToggle, 
   );
 }
 
-function SesionChipPublica({ evento, sesion, esFavorita, puedeMarcar, onToggle, slug, yaInscrito, onInscribir }) {
+function SesionChipPublica({ evento, sesion, esFavorita, puedeMarcar, onToggle, slug, yaInscrito, onInscribir, onVerDetalle }) {
   const tip = tipoEspacio(sesion.tipo, evento);
   return (
-    <div className="rounded-xl border px-2.5 py-2 relative"
+    <div
+      role="button"
+      tabIndex={0}
+      onClick={() => onVerDetalle?.(sesion)}
+      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onVerDetalle?.(sesion); } }}
+      className="rounded-xl border px-3 py-2.5 relative cursor-pointer hover:border-[#FFDB65] transition-all"
       style={esFavorita ? { borderColor: 'rgba(234,179,8,0.4)', background: 'rgba(234,179,8,0.1)' } : tipoEstilo(sesion.tipo, evento)}>
       <p className="text-[11px] font-mono tabular-nums opacity-80 pr-6">
         <Icono nombre={tip.icono} className="w-3 h-3 inline-block align-[-2px]" /> {horaCorta(sesion.inicio, evento?.timezone)}
+        {yaInscrito && <span className="ml-2 text-emerald-400 font-bold">· Apuntado</span>}
       </p>
       <p className="text-sm font-semibold text-text-1 truncate pr-6">{sesion.titulo}</p>
-      {sesion.speaker?.nombre && <p className="text-xs text-text-3 truncate">{sesion.speaker.nombre}</p>}
+      {(sesion.speaker?.nombre || sesion.speaker_nombre) && (
+        <p className="text-xs text-text-3 truncate">{sesion.speaker?.nombre || sesion.speaker_nombre}</p>
+      )}
+      <p className="text-[11px] font-semibold text-[#FFDB65] mt-1">Toca para ver detalles</p>
       {sesion.torneo_id && slug && (
         <Link to={`/explorar/${slug}/torneo`} className="text-[11px] text-primary-light hover:underline font-medium"><Icono nombre="trofeo" className="w-3.5 h-3.5" />Ver llaves</Link>
       )}

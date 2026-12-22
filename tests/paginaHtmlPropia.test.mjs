@@ -143,7 +143,7 @@ test('la vista previa firmada es una página del frontend con insignia fuera del
 
 test('la guía MCP trae claude.ai, Claude Code, genérico y el encargo', () => {
   const g = leer('src/components/ajustes/GuiaConexionMcp.jsx');
-  assert.match(g, /Ajustes → Conectores → «Añadir conector personalizado»/);
+  assert.match(g, /Ajustes, Conectores, Añadir conector personalizado/);
   assert.match(g, /claude mcp add --transport http gestek/);
   assert.match(g, /mcpServers/);
   assert.match(g, /oauth-protected-resource/);

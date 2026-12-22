@@ -60,25 +60,29 @@ export default function ImagenesPagina({ evento, onCambio }) {
   };
 
   return (
-    <section className="rounded-2xl border border-border bg-surface/60 p-4 space-y-3" data-imagenes-pagina>
+    <section className="rounded-[22px] border border-border bg-surface/75 p-5 space-y-4" data-imagenes-pagina>
       <div>
-        <p className="text-sm font-semibold text-text-1">Imágenes de la página</p>
-        <p className="text-xs text-text-3 mt-0.5">
-          Sube aquí las imágenes de tu landing con un nombre. La página las usa por ese nombre
-          (<code>GESTEK.evento.imagenes.fondo</code>), así puedes cambiar una foto sin tocar el HTML. PNG, JPG o WEBP.
+        <p className="text-[15.5px] font-bold text-text-1">Imágenes de la página</p>
+        <p className="text-[13.5px] text-text-2 mt-0.5 leading-relaxed">
+          Sube imágenes con un nombre clave para usarlas en tu diseño (<code className="text-[12.5px]">GESTEK.evento.imagenes.fondo</code>) sin tocar el HTML.
         </p>
       </div>
-      <div className="flex flex-wrap items-end gap-2">
-        <label className="text-xs text-text-2">
-          Nombre
-          <input className="input mt-1 w-48" value={nombre} placeholder="fondo, juice, mano-izq…" maxLength={40}
-            onChange={e => setNombre(e.target.value)} />
+      <div className="flex flex-wrap items-end gap-3">
+        <label className="flex flex-col gap-1.5 text-[13px] font-medium text-text-2">
+          <span>Nombre de referencia</span>
+          <input
+            className="input w-56 text-[14px]"
+            value={nombre}
+            placeholder="fondo, portada, banner..."
+            maxLength={40}
+            onChange={e => setNombre(e.target.value)}
+          />
         </label>
         <input ref={entrada} type="file" accept={TIPOS_IMAGEN.join(',')} className="hidden" onChange={alElegir} />
-        <button type="button" className="btn-primary btn-sm" disabled={subiendo} onClick={() => entrada.current?.click()}>
+        <button type="button" className="btn-primary rounded-full px-4 py-2.5 text-[13.5px] font-semibold" disabled={subiendo} onClick={() => entrada.current?.click()}>
           {subiendo ? 'Subiendo…' : 'Subir imagen'}
         </button>
-        <span className="text-[11px] text-text-3">Sin nombre, se usa el del archivo.</span>
+        <span className="text-[12.5px] text-text-3 pb-2">Si lo dejas vacío se usa el nombre del archivo.</span>
       </div>
       {lista.length > 0 ? (
         <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">

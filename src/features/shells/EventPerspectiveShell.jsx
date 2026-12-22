@@ -1,0 +1,203 @@
+/* src/features/shells/EventPerspectiveShell.jsx — Shells operativos por perspectiva.
+ *
+ * Atiende las rutas directas compartibles al staff:
+ *   /e/:slug/puerta  → Puerta y Aforo (móvil-first: escanear, aforo, manillas, cola offline)
+ *   /e/:slug/cocina  → Gastronomía / POS (tablero cocina, entregar QR, menú, caja)
+ *   /e/:slug/jurado  → Torneos y Jurado (llaves, marcador, actas, Arena)
+ *   /e/:slug/stand   → Expositor / Stand (mi stand, citas B2B, escarapela, contactos)
+ *   /e/:slug/admin   → Redirige al EventWorkspace completo del evento */
+
+import { useState, useEffect, useMemo, lazy, Suspense } from 'react';
+import { useParams, useNavigate, Link } from 'react-router-dom';
+import { eventosApi } from '../../api/eventos.js';
+import { useToast } from '../../context/ToastContext.jsx';
+import { EventProvider } from '../../context/EventContext.jsx';
+import GLoader from '../../components/ui/GLoader.jsx';
+import ErrorBoundary from '../../components/ui/ErrorBoundary.jsx';
+import MobileBottomNav from '../../components/ui/MobileBottomNav.jsx';
+import PerspectiveSwitcher from '../../components/ui/PerspectiveSwitcher.jsx';
+import {
+  PERSPECTIVAS_EVENTO,
+  perspectivasDisponibles,
+  guardarUltimaPerspectiva,
+} from '../../app/navigation.config.js';
+
+const CheckinTab          = lazy(() => import('../../pages/events/tabs/CheckinTab.jsx'));
+const AforoSection        = lazy(() => import('../../pages/events/workspace/asistentes/AforoSection.jsx'));
+const AcreditacionSection = lazy(() => import('../../pages/events/workspace/asistentes/AcreditacionSection.jsx'));
+const CocinaPosWorkspace  = lazy(() => import('../gastronomia/CocinaPosWorkspace.jsx'));
+const JuradoArenaWorkspace = lazy(() => import('../torneos/JuradoArenaWorkspace.jsx'));
+const StandShellWorkspace  = lazy(() => import('../expositores/StandShellWorkspace.jsx'));
+const ColaOfflinePanel     = lazy(() => import('../puerta/ColaOfflinePanel.jsx'));
+
+export default function EventPerspectiveShell({ perspectiva = 'puerta' }) {
+  const { slug } = useParams();
+  const navigate = useNavigate();
+  const { success } = useToast();
+
+  const [evento, setEvento] = useState(null);
+  const [soyOwner, setSoyOwner] = useState(false);
+  const [permisos, setPermisos] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  const def = PERSPECTIVAS_EVENTO[perspectiva] || PERSPECTIVAS_EVENTO.puerta;
+  const [vista, setVista] = useState(def.mobileBar[0]?.vista || 'escaner');
+
+  useEffect(() => {
+    setVista(def.mobileBar[0]?.vista || 'escaner');
+  }, [perspectiva, def]);
+
+  useEffect(() => {
+    let vivo = true;
+    setLoading(true);
+    setError(null);
+    eventosApi.list()
+      .then(async (lista) => {
+        const items = Array.isArray(lista) ? lista : (lista?.eventos || []);
+        const encontrado = items.find((e) => e.slug === slug || String(e.id) === String(slug));
+        if (!encontrado) {
+          if (vivo) setError('No tienes acceso a este evento o el enlace no existe.');
+          return;
+        }
+        if (perspectiva === 'admin') {
+          navigate(`/eventos/${encontrado.id}`, { replace: true });
+          return;
+        }
+        const detalle = await eventosApi.get(encontrado.id);
+        if (!vivo) return;
+        const ev = detalle?.evento || detalle;
+        setEvento(ev);
+        setSoyOwner(Boolean(detalle?.soyOwner || ev?.soyOwner));
+        setPermisos(Array.isArray(detalle?.permisos) ? detalle.permisos : []);
+        guardarUltimaPerspectiva(ev.id, perspectiva);
+      })
+      .catch((e) => { if (vivo) setError(e?.response?.data?.error || 'No se pudo cargar el evento.'); })
+      .finally(() => { if (vivo) setLoading(false); });
+    return () => { vivo = false; };
+  }, [slug, perspectiva, navigate]);
+
+  const disponibles = useMemo(
+    () => perspectivasDisponibles({ soyOwner, permisos }),
+    [soyOwner, permisos],
+  );
+
+  const cambiarPerspectiva = (nueva) => {
+    if (!evento) return;
+    guardarUltimaPerspectiva(evento.id, nueva);
+    if (nueva === 'admin') {
+      navigate(`/eventos/${evento.id}`);
+      return;
+    }
+    if (nueva === 'visitante') {
+      navigate(`/explorar/${evento.slug}`);
+      return;
+    }
+    const target = PERSPECTIVAS_EVENTO[nueva];
+    if (target) navigate(target.rutaDirecta(evento.slug));
+  };
+
+  if (loading) return <div className="min-h-screen bg-bg flex items-center justify-center"><GLoader message={`Abriendo ${def.label}...`} /></div>;
+
+  if (error || !evento) {
+    return (
+      <div className="min-h-screen bg-bg flex items-center justify-center p-6">
+        <div className="cristal-surface max-w-md w-full p-6 space-y-4 text-center">
+          <h1 className="text-xl font-bold text-text-1">{def.label}</h1>
+          <p className="text-sm text-text-2">{error || 'Evento no encontrado.'}</p>
+          <Link to="/eventos" className="btn-primary inline-flex justify-center">Volver a Mis eventos</Link>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <EventProvider
+      evento={evento}
+      soyOwner={soyOwner}
+      permisos={permisos}
+      perspectiva={perspectiva}
+      setPerspectiva={cambiarPerspectiva}
+    >
+      <div className="min-h-screen bg-bg text-text-1 flex flex-col">
+        {/* Encabezado Cristal A con selector de perspectiva */}
+        <header className="cristal-glass sticky top-0 z-30 border-b border-border-1 px-4 py-3">
+          <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-3 flex-wrap">
+            <div className="min-w-0">
+              <div className="flex items-center gap-2 text-[13px] text-text-2">
+                <Link to={`/eventos/${evento.id}`} className="hover:text-text-1 font-medium">Panel</Link>
+                <span className="w-1 h-1 rounded-full bg-text-3" aria-hidden="true" />
+                <span className="truncate font-semibold text-text-1">{evento.titulo}</span>
+              </div>
+              <h1 className="text-[20px] sm:text-[24px] font-bold tracking-tight">{def.label}</h1>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <PerspectiveSwitcher
+                actual={perspectiva}
+                disponibles={disponibles}
+                slug={evento.slug}
+                onChange={cambiarPerspectiva}
+                onCopyLink={(_url, p) => success(`Enlace de ${p.label} copiado`)}
+              />
+            </div>
+          </div>
+
+          {/* Navegación rápida en escritorio (en móvil vive en la barra inferior) */}
+          <div className="mx-auto mt-2.5 hidden md:flex max-w-[1440px] gap-1.5">
+            {def.mobileBar.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setVista(item.vista)}
+                className={`cristal-press rounded-2xl px-4 py-2 text-[14px] font-medium ${
+                  vista === item.vista
+                    ? 'bg-accent/20 text-text-1 font-semibold'
+                    : 'text-text-2 hover:bg-surface-2/60 hover:text-text-1'
+                }`}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+        </header>
+
+        {/* Contenido principal del shell */}
+        <main className="mx-auto w-full max-w-[1440px] flex-1 p-4 sm:p-6 cristal-has-bottom-nav cristal-route-enter">
+          <ErrorBoundary compact>
+            <Suspense fallback={<GLoader message="Cargando herramienta..." />}>
+              {perspectiva === 'puerta' && (
+                <>
+                  {vista === 'escaner' && <CheckinTab evento={evento} soyOwner={soyOwner} permisos={permisos} soloPuerta />}
+                  {vista === 'aforo' && <AforoSection evento={evento} />}
+                  {vista === 'acreditacion' && <AcreditacionSection evento={evento} soyOwner={soyOwner} permisos={permisos} />}
+                  {vista === 'offline' && <ColaOfflinePanel evento={evento} />}
+                </>
+              )}
+
+              {perspectiva === 'jurado' && (
+                <JuradoArenaWorkspace evento={evento} vista={vista} soyOwner={soyOwner} />
+              )}
+
+              {perspectiva === 'stand' && (
+                <StandShellWorkspace evento={evento} vista={vista} />
+              )}
+
+              {perspectiva === 'cocina' && (
+                <CocinaPosWorkspace evento={evento} vista={vista} />
+              )}
+            </Suspense>
+          </ErrorBoundary>
+        </main>
+
+        <MobileBottomNav
+          items={def.mobileBar}
+          activeId={def.mobileBar.find((m) => m.vista === vista)?.id || null}
+          onSelect={(m) => setVista(m.vista)}
+          onMore={() => navigate(`/eventos/${evento.id}`)}
+          moreLabel="Panel"
+        />
+      </div>
+    </EventProvider>
+  );
+}

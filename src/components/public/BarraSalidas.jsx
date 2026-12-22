@@ -18,6 +18,8 @@ import { seccionesDe } from './EventChrome.jsx';
 import { claseEnlaceSeccion, estiloEnlaceSeccion } from '../../lib/enlaceSeccion.js';
 import { enlaceSeguro, enlaceExterno } from '../../lib/enlaceSeguro.js';
 import { TEMA_DEFECTO, FORMA_BOTON, FORMA_LOGO, DISTRIBUCION, estiloBarra, estiloBoton } from '../../lib/temaPagina.js';
+import { useEnEventoShell } from './EventoPublicoShell.jsx';
+import { esEventoDemo } from '../../lib/esEventoDemo.js';
 
 const GRUPOS_INTERNOS = new Set(['enlaces', 'secciones', 'compartir']);
 const ORDEN_BASE = TEMA_DEFECTO.navbar.orden;
@@ -81,8 +83,9 @@ function EnlaceTema({ l, forma, estilo }) {
 export default function BarraEvento({
   tema, evento, slug, conSesion, standalone, desdeExplorador = false, pages, pageIdx, onPagina, logoUrl,
 }) {
+  const enShell = useEnEventoShell();
   const nav = tema.navbar;
-  if (!nav.visible) return null;
+  if (enShell || !nav.visible) return null;
 
   const forma = FORMA_BOTON[nav.forma_botones] || FORMA_BOTON.pildora;
   const { clase: claseFondo, estilo: estiloFondo } = estiloBarra(nav);
@@ -96,7 +99,7 @@ export default function BarraEvento({
 
   const navLegado = { secciones: Object.fromEntries(Object.keys(TEMA_DEFECTO.navbar.secciones).filter(k => nav.secciones[k]?.modo).map(k => [k, nav.secciones[k].modo])) };
   const secciones = nav.secciones.visible
-    ? seccionesDe(evento, navLegado).filter(x => x.id !== 'inicio')
+    ? seccionesDe(evento, navLegado)
     : [];
 
   const exploraHref = enlaceSeguro(nav.explorar.url || '') || (conSesion ? '/app/explorar' : '/explorar');
@@ -162,17 +165,32 @@ export default function BarraEvento({
 
     enlaces: () => nav.enlaces.map((l, i) => <EnlaceTema key={`e${i}`} l={l} forma={forma} estilo={estiloBtn} />),
 
-    secciones: () => secciones.map(x => {
-      const cfg = nav.secciones[x.id] || {};
-      const base = TEMA_DEFECTO.navbar.secciones[x.id]?.texto;
-      const texto = cfg.texto && cfg.texto !== base ? cfg.texto : x.label;
-      return (
-        <Link key={x.id} to={`/explorar/${slug}/${x.ruta}`} {...arrastrarOrigen(desdeExplorador)}
-          className={claseEnlaceSeccion(false).replace('rounded-full', forma)} style={{ ...estiloEnlaceSeccion(false), ...estiloBtn }}>
-          <IconoTema nombre={cfg.icono || 'por_defecto'} porDefecto={x.icono} />{texto}
-        </Link>
-      );
-    }),
+    secciones: () => {
+      const mods = Array.isArray(evento?.page_json?.modulos) ? evento.page_json.modulos : [];
+      const items = secciones.map(x => {
+        const esta = x.id === 'inicio';
+        const cfg = nav.secciones[x.id] || {};
+        const base = TEMA_DEFECTO.navbar.secciones[x.id]?.texto;
+        const texto = cfg.texto && cfg.texto !== base ? cfg.texto : x.label;
+        return (
+          <Link key={x.id} to={`/explorar/${slug}${x.ruta ? `/${x.ruta}` : ''}`} {...arrastrarOrigen(desdeExplorador)}
+            aria-current={esta ? 'page' : undefined}
+            className={claseEnlaceSeccion(esta).replace('rounded-full', forma)}
+            style={{ ...estiloEnlaceSeccion(esta), ...estiloBoton(nav, esta) }}>
+            <IconoTema nombre={cfg.icono || 'por_defecto'} porDefecto={x.icono} />{texto}
+          </Link>
+        );
+      });
+      if (mods.includes('gastronomia') || evento?.page_json?.escalaGastro || esEventoDemo(slug)) {
+        items.push(
+          <Link key="gastronomia" to={`/explorar/${slug}/gastronomia`} {...arrastrarOrigen(desdeExplorador)}
+            className={claseEnlaceSeccion(false).replace('rounded-full', forma)} style={{ ...estiloEnlaceSeccion(false), ...estiloBtn }}>
+            Plazoleta POS
+          </Link>,
+        );
+      }
+      return items;
+    },
 
     compartir: () => (nav.compartir.visible ? <BotonCompartir key="compartir" cfg={nav.compartir} forma={forma} estilo={estiloBtn} /> : null),
   };
@@ -202,9 +220,12 @@ export default function BarraEvento({
 
   return (
     <div data-tema-barra
-      className={`${nav.fija ? 'sticky top-0 z-30' : 'relative z-30'} -mx-5 sm:-mx-8 px-5 sm:px-8 py-3 mb-6 ${claseFondo}
-                  flex items-center ${DISTRIBUCION[nav.distribucion] || DISTRIBUCION.entre} gap-2 sm:gap-4 flex-nowrap sm:flex-wrap`}
+      className={`${nav.fija ? 'sticky top-0 z-30' : 'relative z-30'} mb-6 rounded-2xl border border-border bg-surface/85 backdrop-blur-md px-4 py-3 ${claseFondo}
+                  flex items-center ${DISTRIBUCION[nav.distribucion] || DISTRIBUCION.entre} gap-2 sm:gap-3 flex-nowrap sm:flex-wrap`}
       style={estiloFondo}>
+      <Link to={`/explorar/${slug}`} className="text-sm sm:text-base font-bold font-display text-text-1 tracking-tight truncate flex-shrink-0 mr-1">
+        {evento?.titulo}
+      </Link>
       {piezas}
     </div>
   );

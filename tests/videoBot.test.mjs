@@ -47,7 +47,7 @@ test('el componente es perezoso, sin autoplay silencioso, con subtítulos y resp
   assert.match(src, /loading="lazy"/, 'la portada no es diferida');
 });
 
-test('el hueco va justo después de «Ya tienes el lugar…» en la portada', () => {
+test('el hueco de video va justo después de la portada Hero', () => {
   const src = readFileSync('src/pages/public/LandingHomePage.jsx', 'utf8');
-  assert.match(src, /<Problema \/>\s*<VideoBot \/>/);
+  assert.match(src, /<Hero[\s\S]*?\/>\s*<VideoBot \/>/);
 });

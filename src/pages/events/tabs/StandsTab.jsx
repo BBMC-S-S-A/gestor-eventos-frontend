@@ -12,6 +12,8 @@ import GLoader from '../../../components/ui/GLoader.jsx';
 import Spinner from '../../../components/ui/Spinner.jsx';
 import BarraProgreso from '../../../components/ui/BarraProgreso.jsx';
 import BolsaPuntos from './stands/BolsaPuntos.jsx';
+import StandsQrVisitas from './stands/StandsQrVisitas.jsx';
+import CheckinTab from './CheckinTab.jsx';
 
 /* Tab Stands — la CONFIGURACIÓN de los stands y de la mecánica de puntos.
 
@@ -104,9 +106,7 @@ export default function StandsTab({ evento, soyOwner, puedeStands, puedeConfigur
         <div>
           <h2 className="text-2xl font-bold font-display text-text-1 tracking-tight">Stands</h2>
           <p className="text-sm text-text-2 mt-1">
-            Los stands del evento, su cuota de puntos y el catálogo de motivos.
-            Cada stand da SUS puntos desde su propio enlace, contra su cuota;
-            los del evento se dan en <b className="text-text-1">Asistentes → Escanear</b>.
+            Los stands del evento, su QR descargable, cuota de puntos, catálogo de motivos y escáner de puntos y premios de recorrido.
           </p>
           {/* La misma tabla que la rueda de negocios, y hasta ahora nadie lo
               decía: se creaba un expositor allí y aparecía aquí solo. */}
@@ -119,7 +119,7 @@ export default function StandsTab({ evento, soyOwner, puedeStands, puedeConfigur
           </p>
         </div>
         <div className="flex items-center gap-1 bg-surface-2 border border-border rounded-xl p-1 overflow-x-auto max-w-full no-scrollbar">
-          {[['stands', 'Stands'], ['bolsa', 'Bolsa de puntos'], ['pasaporte', 'Pasaporte'], ['motivos', 'Motivos'], ['historial', 'Historial']].map(([k, l]) => (
+          {[['stands', 'Stands'], ['escaner', 'Puntos y canjes'], ['qr', 'QR y visitas'], ['bolsa', 'Bolsa de puntos'], ['pasaporte', 'Pasaporte'], ['motivos', 'Motivos'], ['historial', 'Historial']].map(([k, l]) => (
             <button key={k} onClick={() => setVista(k)}
               className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all flex-shrink-0 ${vista === k ? 'bg-surface-3 text-text-1' : 'text-text-3 hover:text-text-2'}`}>
               {l}
@@ -129,6 +129,8 @@ export default function StandsTab({ evento, soyOwner, puedeStands, puedeConfigur
       </div>
 
       {vista === 'stands' && <StandsEditor evento={evento} gestiona={gestiona} />}
+      {vista === 'escaner' && <CheckinTab evento={evento} soyOwner={soyOwner} soloStands />}
+      {vista === 'qr' && <StandsQrVisitas evento={evento} />}
       {/* Fijar el tope y repartirlo. La tarjeta de cada stand ya enseñaba el
           «% de la bolsa repartida»; lo que faltaba era dónde poner ese número. */}
       {vista === 'bolsa' && <BolsaPuntos evento={evento} />}
@@ -158,6 +160,30 @@ function StandsEditor({ evento, gestiona }) {
   const [editando, setEditando] = useState(null);   // null | 'nuevo' | <id>
   const [form, setForm] = useState(null);
   const [saving, setSaving] = useState(false);
+  const [destelloIA, setDestelloIA] = useState(false);
+
+  /* Escuchar auto-relleno desde GestBot contextual (PDF o chat) */
+  useEffect(() => {
+    const onAutofill = (e) => {
+      const detail = e?.detail;
+      if (!detail || detail.contexto !== 'stand' || !detail.campos) return;
+      const c = detail.campos;
+      setEditando((prev) => prev || 'nuevo');
+      setForm((prev) => ({
+        nombre: c.nombre || prev?.nombre || '',
+        stand: c.stand || prev?.stand || '',
+        zona_id: prev?.zona_id || '',
+        descripcion: c.descripcion || prev?.descripcion || '',
+        logo_url: c.logo_url || prev?.logo_url || '',
+        sitio_web: c.sitio_web || prev?.sitio_web || '',
+        galeria: prev?.galeria || [],
+      }));
+      setDestelloIA(true);
+      setTimeout(() => setDestelloIA(false), 1200);
+    };
+    window.addEventListener('gestbot:autofill', onAutofill);
+    return () => window.removeEventListener('gestbot:autofill', onAutofill);
+  }, []);
 
   /* Las zonas del plano, para poder ubicar el stand (0088). */
   const zonasEvento = useMemo(() => zonasDelEvento(evento), [evento]);
@@ -208,7 +234,7 @@ function StandsEditor({ evento, gestiona }) {
 
   if (!gestiona) return (
     <div className="rounded-3xl border border-border bg-surface/40 px-6 py-14 text-center">
-      <p className="text-sm text-text-3">Para llevar el directorio de stands hace falta el permiso «Gestionar expositores».</p>
+      <p className="text-sm text-text-3">Para llevar el directorio de stands hace falta el permiso Gestionar expositores.</p>
     </div>
   );
 
@@ -231,13 +257,27 @@ function StandsEditor({ evento, gestiona }) {
 
       <div className="flex items-center justify-between gap-3 flex-wrap">
         <p className="text-sm text-text-3 leading-relaxed max-w-2xl">
-          Estos son los stands/expositores del evento. Se crean solos cuando alguien compra una
+          Estos son los stands y expositores del evento. Se crean solos cuando alguien compra una
           <strong className="text-text-2"> boleta de stand</strong>, y también puedes agregarlos aquí a mano
           (patrocinadores, aliados). Aparecen en el <strong className="text-text-2">directorio</strong> y en el
           <strong className="text-text-2"> mapa</strong> del evento.
         </p>
         {editando === null && (
-          <button onClick={abrirNuevo} className="btn-primary btn-sm flex-shrink-0">+ Agregar stand</button>
+          <div className="flex items-center gap-2 flex-wrap">
+            <button
+              type="button"
+              onClick={() => {
+                abrirNuevo();
+                window.dispatchEvent(new CustomEvent('gestbot:abrir', {
+                  detail: { contexto: 'stand', seccion: 'Zonas del evento · Nuevo stand' },
+                }));
+              }}
+              className="gk-btn !py-2 !px-4 !min-h-[40px] !text-[14px]"
+            >
+              Rellenar con GestBot o PDF
+            </button>
+            <button onClick={abrirNuevo} className="btn-primary btn-sm flex-shrink-0">+ Agregar stand</button>
+          </div>
         )}
       </div>
 
@@ -256,10 +296,23 @@ function StandsEditor({ evento, gestiona }) {
 
       {/* Formulario de alta/edición */}
       {editando !== null && form && (
-        <div className="rounded-3xl border-2 border-primary/30 bg-primary/5 p-5 space-y-4">
-          <div className="flex items-center justify-between">
-            <p className="text-sm font-semibold text-text-1">{editando === 'nuevo' ? 'Nuevo stand' : 'Editar stand'}</p>
-            <button onClick={cerrar} className="text-text-3 hover:text-text-1 text-sm">✕</button>
+        <div className={`rounded-3xl border-2 border-primary/30 bg-primary/5 p-5 space-y-4 transition-all ${destelloIA ? 'gk-autofill-flash' : ''}`}>
+          <div className="flex items-center justify-between gap-2 flex-wrap">
+            <p className="text-base font-semibold text-text-1">{editando === 'nuevo' ? 'Nuevo stand' : 'Editar stand'}</p>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => window.dispatchEvent(new CustomEvent('gestbot:abrir', {
+                  detail: { contexto: 'stand', seccion: 'Zonas del evento · Formulario de stand' },
+                }))}
+                className="rounded-full bg-[#FFF3CE] dark:bg-[#FFDB65]/20 border border-[#D6A526]/40 px-3.5 py-1.5 text-[13px] font-semibold text-[#715912] dark:text-[#FFE48A] hover:brightness-95 transition-all"
+              >
+                Arrastrar PDF o llenar con GestBot
+              </button>
+              <button onClick={cerrar} aria-label="Cerrar" className="w-8 h-8 rounded-full hover:bg-surface-2 text-text-2 hover:text-text-1 flex items-center justify-center">
+                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} strokeLinecap="round"><path d="M6 18L18 6M6 6l12 12" /></svg>
+              </button>
+            </div>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-[1fr_180px] gap-3">
             <div className="field">
@@ -366,7 +419,7 @@ function PasaporteConfig({ evento, configura }) {
 
   if (!configura) return (
     <div className="rounded-3xl border border-border bg-surface/40 px-6 py-14 text-center">
-      <p className="text-sm text-text-3">Configurar el pasaporte cambia las reglas del evento: hace falta el permiso «Editar evento».</p>
+      <p className="text-sm text-text-3">Configurar el pasaporte cambia las reglas del evento: hace falta el permiso Editar evento.</p>
     </div>
   );
 
@@ -464,7 +517,7 @@ function MotivosEditor({ evento, motivos, configura, onGuardado }) {
 
   if (!configura) return (
     <div className="rounded-3xl border border-border bg-surface/40 px-6 py-14 text-center">
-      <p className="text-sm text-text-3">Definir los motivos cambia lo que puntúa en todo el evento: hace falta el permiso «Editar evento».</p>
+      <p className="text-sm text-text-3">Definir los motivos cambia lo que puntúa en todo el evento: hace falta el permiso Editar evento.</p>
     </div>
   );
 
@@ -510,7 +563,7 @@ function MotivosEditor({ evento, motivos, configura, onGuardado }) {
                 <select value={m.tipo} onChange={e => set(m._key, { tipo: e.target.value })}
                   className="input bg-surface-2 rounded-xl py-2.5 text-sm">
                   <option value="positivo">Suma puntos</option>
-                  <option value="negativo">Resta / novedad</option>
+                  <option value="negativo">Resta o novedad</option>
                 </select>
               </div>
               <div className="field">
@@ -610,7 +663,7 @@ function Historial({ evento, items, puedeDeshacer, onCambio, pagina = 1, tramo =
       {tramo.paginas > 1 && (
         <div className="flex items-center justify-between gap-3 mt-3 px-1">
           <p className="text-xs text-text-3 tabular-nums">
-            {(pagina - 1) * 50 + 1}–{(pagina - 1) * 50 + items.length} de {tramo.total}
+            {(pagina - 1) * 50 + 1} a {(pagina - 1) * 50 + items.length} de {tramo.total}
           </p>
           <div className="flex items-center gap-2">
             <button onClick={() => onPagina?.(p => Math.max(1, p - 1))} disabled={pagina <= 1}

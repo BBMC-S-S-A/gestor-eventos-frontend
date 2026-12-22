@@ -85,9 +85,7 @@ export default function PublicLayout() {
           tema, y aquí la boleta (que no tiene evento en la dirección). */}
       {esPaginaTicket && <MarcaAguaEvento pathname={pathname} />}
 
-      {/* El acompañante se fue al panel: en la landing distraía sin aportar,
-          y su sitio natural es donde de verdad puede ayudar a trabajar.
-          Aquí queda solo la configuración, abajo a la derecha. */}
+      {/* Configuración flotante en páginas públicas propias */}
       {!esMarcaBlanca && <BotonConfiguracion />}
     </div>
   );

@@ -44,21 +44,12 @@ const LO_QUE_PIDE_EL_SERVIDOR = {
   calendario : ['gestionar_agenda', 'editar_evento', 'checkin'],   // PERMS_AGENDA_LEER
   torneos    : ['gestionar_torneo', 'editar_evento'],              // PERMS_TORNEO
   networking : ['gestionar_expositores', 'editar_evento'],         // PERMS_EXPOSITORES
-  boletas    : ['gestionar_tickets'],                              // PERMS_TICKETS
-  plano      : ['gestionar_tickets'],                              // routes/espacios.js
-  promociones: ['gestionar_descuentos'],                           // routes/promociones.js
-  /* Dos cosas dentro con dueños distintos: el padrón pide `editar_evento`
-     (PERMS_PADRON) y la lista de espera `gestionar_clientes` desde que dejó de
-     ser del dueño. La pestaña se abre con cualquiera de los dos y
-     `PreviosSection` decide dentro cuál de las dos vistas enseña — pidiendo
-     sólo el primero, quien lleva los clientes no llegaba nunca a la fila
-     aunque el servidor ya se la aceptara. */
-  previos    : ['editar_evento', 'gestionar_clientes', 'gestionar_padron'], // PERMS_PADRON + routes/waitlist.js
+  boletas    : ['gestionar_tickets', 'gestionar_descuentos'],      // BoletasBeneficiosSection: PERMS_TICKETS + routes/promociones.js
   emails     : ['editar_pagina_publica', 'editar_evento'],         // PERMS_EDITAR
-  accesos    : ['gestionar_accesos'],
-  aforo      : ['checkin'],
-  clientes   : ['ver_clientes'],
-  vacantes   : ['editar_evento', 'gestionar_vacantes'],             // PERMS_VACANTES
+  /* Lista de asistentes unifica Clientes + Cortesías y lista de espera (PreviosSection). */
+  clientes   : ['ver_clientes', 'editar_evento', 'gestionar_clientes', 'gestionar_padron'],
+  /* Equipo y vacantes unifica Equipo + Vacantes (PERMS_VACANTES). */
+  equipo     : ['gestionar_roles', 'invitar_staff', 'remover_miembros', 'editar_evento', 'gestionar_vacantes'],
   /* Los TRES permisos que dan algo dentro: `checkin` abre la etiquetadora (que
      no guarda nada), y `editar_evento` o `gestionar_acreditacion` los dos
      disenadores, que guardan en `page_json`. Con `ver_clientes` la pestana se
@@ -109,9 +100,7 @@ test('lo que es del dueño se marca como tal, no con un permiso cualquiera', () 
   /* `__solo_owner__` lo entiende `puedeVer` y deja pasar también al co-dueño
      (`*`). Poner ahí un permiso normal abriría ajustes o integraciones a un
      rol del equipo sin que nadie lo decidiera. */
-  for (const id of ['integraciones', 'automatizaciones']) {
-    assert.deepEqual(permDe(id), ['__solo_owner__']);
-  }
+  assert.match(SRC, /id:\s*'configuracion'[\s\S]*?id:\s*'general'[^}]*perm:\s*'__solo_owner__'/);
 });
 
 /* ── Y quién vigila a la lista de arriba ──────────────────────────────────
@@ -157,6 +146,7 @@ const COMPUESTAS = {
   aforo       : 'checkin se comprueba a mano en routes/clientes.js',
   clientes    : 'varias rutas con permisos distintos de lectura y escritura',
   promociones : 'exige() en línea, sin constante',
+  equipo      : 'fusiona Equipo y roles + Vacantes (PERMS_VACANTES) en una sola pestaña',
   acreditacion: 'tres pantallas dentro: etiquetadora (checkin) y dos diseñadores (editar_evento o gestionar_acreditacion)',
 };
 

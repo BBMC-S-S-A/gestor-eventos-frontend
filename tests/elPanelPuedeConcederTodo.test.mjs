@@ -31,6 +31,7 @@ const leer = (f) => fs.readFileSync(path.join(process.cwd(), 'src', f), 'utf8').
 const DEL_SERVIDOR = [
   'editar_evento', 'publicar_evento', 'editar_pagina_publica', 'gestionar_imagenes',
   'gestionar_agenda', 'gestionar_torneo', 'gestionar_expositores', 'gestionar_accesos', 'gestionar_zonas',
+  'gestionar_gastronomia', 'operar_pos',
   'invitar_staff', 'gestionar_roles', 'remover_miembros', 'gestionar_solicitudes',
   'gestionar_tareas', 'ver_documentos', 'gestionar_documentos', 'gestionar_vacantes',
   'gestionar_tickets', 'gestionar_descuentos',

@@ -1,61 +1,56 @@
-import { useState, useEffect, useMemo, useCallback } from 'react';
+import { useState, useEffect, useMemo, useCallback, lazy, Suspense } from 'react';
 import { useParams, useNavigate, useSearchParams, Link, NavLink } from 'react-router-dom';
 import { eventosApi } from '../../../api/eventos.js';
 import { useAuth } from '../../../context/AuthContext.jsx';
 import { useToast } from '../../../context/ToastContext.jsx';
+import { EventProvider } from '../../../context/EventContext.jsx';
 import { confirmDialog } from '../../../components/ui/Confirm.jsx';
 import { EstadoBadge } from '../../../components/ui/Badge.jsx';
 import GLoader from '../../../components/ui/GLoader.jsx';
 import ErrorBoundary from '../../../components/ui/ErrorBoundary.jsx';
 import GestekMark from '../../../components/layout/GestekMark.jsx';
 import TopBar from '../../../components/layout/TopBar.jsx';
+import MobileBottomNav from '../../../components/ui/MobileBottomNav.jsx';
+import {
+  PERSPECTIVAS_EVENTO,
+  guardarUltimaPerspectiva,
+  filtrarTabsPorModalidad,
+} from '../../../app/navigation.config.js';
 import { useI18n } from '../../../context/I18nContext.jsx';
+import BarraPildoraElastica from '../../../components/dashboard/BarraPildoraElastica.jsx';
+import { guardarEventoActivoId } from '../../../lib/eventoActivo.js';
+import { colorAcentoEvento, textoContraste } from '../../../lib/temaModulosEvento.js';
 
-import ResumenSection    from './ResumenSection.jsx';
+import ResumenSection from './ResumenSection.jsx';
 import CasoExitoSection, { esSoporteDelEvento } from './CasoExitoSection.jsx';
-import WhiteLabelSection from './WhiteLabelSection.jsx';
-import PublicacionSection from './PublicacionSection.jsx';
-import AnunciosSection from './AnunciosSection.jsx';
-import GestbotSidebar from '../../../components/agente/GestbotSidebar.jsx';
-import PagosSection        from './comercial/PagosSection.jsx';
-import DineroSection       from './comercial/DineroSection.jsx';
-import CheckoutSection      from './comercial/CheckoutSection.jsx';
-import SeoSection           from './comercial/SeoSection.jsx';
-import EmailsSection        from './comercial/EmailsSection.jsx';
-import FacturacionSection  from './comercial/FacturacionSection.jsx';
-import PromocionesSection  from './comercial/PromocionesSection.jsx';
-import AccesosSection     from './asistentes/AccesosSection.jsx';
-import AforoSection       from './asistentes/AforoSection.jsx';
-import IngresosPorHoraSection from './asistentes/IngresosPorHoraSection.jsx';
-import AcreditacionSection from './asistentes/AcreditacionSection.jsx';
-import PreviosSection      from './asistentes/PreviosSection.jsx';
-import DocumentosSection    from './DocumentosSection.jsx';
-import PaginaPublicaTab  from '../tabs/PaginaPublicaTab.jsx';
-import FormularioTab     from '../tabs/FormularioTab.jsx';
-import EquipoTab         from '../tabs/EquipoTab.jsx';
-import TareasTab         from '../tabs/TareasTab.jsx';
-import SolicitudesTab    from '../tabs/SolicitudesTab.jsx';
-import AgendaTab         from '../tabs/AgendaTab.jsx';
-import StandsTab         from '../tabs/StandsTab.jsx';
-import VacantesTab       from '../tabs/VacantesTab.jsx';
-import ReporteTab        from '../tabs/ReporteTab.jsx';
-import AutomatizacionesSection from './AutomatizacionesSection.jsx';
-import IntegracionesSection from './IntegracionesSection.jsx';
-import RankingTab        from '../tabs/RankingTab.jsx';
-import TicketsTab        from '../tabs/TicketsTab.jsx';
-import DerechosTab       from '../tabs/DerechosTab.jsx';
-import PlanoTab          from '../tabs/PlanoTab.jsx';
-import AnalyticsTab      from '../tabs/AnalyticsTab.jsx';
-import ClientesTab       from '../tabs/ClientesTab.jsx';
-import CheckinTab        from '../tabs/CheckinTab.jsx';
-import AcreditadosTab    from '../tabs/AcreditadosTab.jsx';
-import NetworkingTab     from '../tabs/NetworkingTab.jsx';
-import TorneoTab         from '../tabs/TorneoTab.jsx';
-import MapaSection       from './MapaSection.jsx';
-import ZonasSection      from './espacio/ZonasSection.jsx';
-import ChatTab           from '../tabs/ChatTab.jsx';
-import PlaceholderTab    from '../tabs/PlaceholderTab.jsx';
-import BroadcastModal    from '../BroadcastModal.jsx';
+
+/* Carga diferida (lazy) por sección: divide el chunk de 1 MB de EventWorkspace
+   en módulos bajo demanda para arranque rápido en móvil. */
+const AnaliticaReporteSection  = lazy(() => import('./AnaliticaReporteSection.jsx'));
+const TuPaginaEstudioSection   = lazy(() => import('./TuPaginaEstudioSection.jsx'));
+const BoletasBeneficiosSection = lazy(() => import('./comercial/BoletasBeneficiosSection.jsx'));
+const FinanzasCobrosSection    = lazy(() => import('./comercial/FinanzasCobrosSection.jsx'));
+const RecintoMapaAforoSection  = lazy(() => import('./espacio/RecintoMapaAforoSection.jsx'));
+const EquipoVacantesSection    = lazy(() => import('./equipo/EquipoVacantesSection.jsx'));
+const MensajesUnificadosSection = lazy(() => import('./MensajesUnificadosSection.jsx'));
+const ConfiguracionConsolidadaSection = lazy(() => import('./ConfiguracionConsolidadaSection.jsx'));
+const CheckoutSection          = lazy(() => import('./comercial/CheckoutSection.jsx'));
+const EmailsSection            = lazy(() => import('./comercial/EmailsSection.jsx'));
+const GestionIngresoSection    = lazy(() => import('./asistentes/GestionIngresoSection.jsx'));
+const ListaAsistentesSection   = lazy(() => import('./asistentes/ListaAsistentesSection.jsx'));
+const AcreditacionSection      = lazy(() => import('./asistentes/AcreditacionSection.jsx'));
+const DocumentosSection        = lazy(() => import('./DocumentosSection.jsx'));
+const TareasTab                = lazy(() => import('../tabs/TareasTab.jsx'));
+const SolicitudesTab           = lazy(() => import('../tabs/SolicitudesTab.jsx'));
+const AgendaTab                = lazy(() => import('../tabs/AgendaTab.jsx'));
+const StandsTab                = lazy(() => import('../tabs/StandsTab.jsx'));
+const RankingTab               = lazy(() => import('../tabs/RankingTab.jsx'));
+const NetworkingTab            = lazy(() => import('../tabs/NetworkingTab.jsx'));
+const TorneoTab                = lazy(() => import('../tabs/TorneoTab.jsx'));
+const PlaceholderTab         = lazy(() => import('../tabs/PlaceholderTab.jsx'));
+const BroadcastModal         = lazy(() => import('../BroadcastModal.jsx'));
+const CocinaPosWorkspace     = lazy(() => import('../../../features/gastronomia/CocinaPosWorkspace.jsx'));
+const OperacionStaffSection  = lazy(() => import('../../../features/operacion/OperacionStaffSection.jsx'));
 import Volver from '../../../components/ui/Volver.jsx';
 import { guardarEvento, leerEvento } from '../../../lib/eventoEnCache.js';
 import { ruedaEncendida, topeValido, TOPE_MAX } from '../../../lib/ajustesRueda.js';
@@ -100,32 +95,11 @@ import { ruedaEncendida, topeValido, TOPE_MAX } from '../../../lib/ajustesRueda.
  * equipo. Un array = le basta cualquiera de ellos. */
 const SECCIONES = [
   { id: 'resumen', label: 'Resumen', icon: HomeIcon, tabs: [
-    { id: 'general',   label: 'Resumen',   perm: null },
-    { id: 'analytics', label: 'Analytics', perm: 'ver_analytics' },
-    { id: 'reporte',   label: 'Reporte',   perm: 'ver_analytics' },
+    { id: 'general',   label: 'Resumen',             perm: null },
+    { id: 'analytics', label: 'Analítica y reporte', perm: 'ver_analytics' },
   ]},
   { id: 'pagina', label: 'Tu página', icon: SparkIcon, tabs: [
-    { id: 'landing',     label: 'Landing',            perm: 'editar_pagina_publica' },
-    { id: 'publicacion', label: 'Publicación',        perm: 'editar_pagina_publica' },
-    /* Se cayó de esta lista en el reagrupe de las 9 secciones (fd43248): esa
-       misma migración de menú movió «Proceso de compra» y «Emails» a otras
-       secciones y, sin querer, no reubicó «Marca» a ningún lado — se quedó
-       sin entrada aquí. El componente (`WhiteLabelSection`) y su ruta
-       (`case 'pagina/whitelabel'`, más abajo) nunca se tocaron: sólo faltaba
-       el enlace del menú para llegar a ellos. */
-    /* «Formularios» existe (`case 'pagina/formularios'`, más abajo) y volvió a
-       quedarse fuera del menú: la pantalla se pinta perfecta y no hay forma de
-       llegar a ella salvo escribiendo la dirección. Ya costó que un organizador
-       buscara media hora dónde se agrupan los campos y concluyera que no se
-       podía. `menu.test.mjs` comprueba los dos sentidos desde entonces. */
-    { id: 'formularios', label: 'Formularios',        perm: 'editar_evento' },
-    { id: 'whitelabel',  label: 'Marca',              perm: 'editar_pagina_publica' },
-    { id: 'seo',         label: 'SEO',                perm: 'editar_pagina_publica' },
-    /* «Proceso de compra» se fue a «Entradas y dinero». Estaba aquí porque se
-       edita como se edita la landing —con un formulario y una previa—, pero lo
-       que decide no es cómo se ve: es qué datos se piden para cobrar y qué pasa
-       al pagar. Su propio permiso lo decía: pedía `gestionar_tickets`, que es
-       de Entradas, viviendo en la sección de la página. */
+    { id: 'landing',     label: 'Estudio web', perm: 'editar_pagina_publica' },
   ]},
   /* Actividades del evento: QUÉ pasa.
      `agenda_sessions` ya tiene un `tipo` competitivo y un `torneo_id`, así que
@@ -144,35 +118,19 @@ const SECCIONES = [
                                  podía tocarla).
        · Rueda de negocios     → `PERMS_EXPOSITORES`. Ésta era la peor: la abría
                                  cualquiera del equipo y contestaba 403. */
-    { id: 'calendario', label: 'Calendario',        perm: ['gestionar_agenda', 'editar_evento', 'checkin'] },
-    { id: 'torneos',    label: 'Torneos',           perm: ['gestionar_torneo', 'editar_evento'] },
-    { id: 'networking', label: 'Rueda de negocios', perm: ['gestionar_expositores', 'editar_evento'] },
-    { id: 'speakers',   label: 'Speakers',          perm: ['gestionar_agenda', 'editar_evento'] },
+    { id: 'calendario', label: 'Agenda y encargados', perm: ['gestionar_agenda', 'editar_evento', 'checkin'] },
+    { id: 'torneos',    label: 'Torneos',             perm: ['gestionar_torneo', 'editar_evento'] },
+    { id: 'networking', label: 'Rueda de negocios',   perm: ['gestionar_expositores', 'editar_evento'] },
     /* El ranking es la tabla de puntos que ya se enseña en la página pública:
        no esconde nada que no vea cualquiera con el enlace. */
-    { id: 'ranking',    label: 'Ranking',           perm: null },
+    { id: 'ranking',    label: 'Ranking en vivo',     perm: null },
   ]},
   /* Zonas del evento: DÓNDE pasa.
-     Una zona con su cupo, un stand con su sitio y una puerta por la que se
-     entra son sitios, no personas: estaban en Asistentes y por eso había que
-     salir del mapa para tocar la zona que se estaba mirando.
-     «Zonas de interés» va primero porque contesta «qué es esta zona»; el aforo
-     contesta «cómo va ahora mismo» y es donde se opera, de pie y con cola
-     delante — por eso lleva el permiso de check-in y no el del dueño. */
+     Centro unificado de recinto, mapa 2D/3D, concurrencia en vivo, puertas y puestos numerados. */
   { id: 'zonas', label: 'Zonas del evento', icon: PinIcon, tabs: [
-    /* `gestionar_zonas` abre las dos: quien dibuja el recinto crea las zonas
-       y las coloca en el plano sin necesitar el evento entero. */
-    { id: 'zonas',   label: 'Zonas de interés',   perm: ['gestionar_zonas', 'checkin'] },
-    { id: 'mapa',    label: 'Mapa del evento',    perm: ['gestionar_zonas', 'editar_evento'] },
-    { id: 'aforo',   label: 'Aforo por zonas',    perm: 'checkin' },
-    /* `gestionar_expositores` primero: es LA pantalla del rol «Coordinación de
-       expositores», y pidiendo sólo `checkin` ese rol no podía abrir su propia
-       herramienta — tenía el permiso del servidor y el menú se lo escondía.
-       `checkin` se queda porque en el evento los stands se operan de pie. */
-    { id: 'stands',  label: 'Stands',             perm: ['gestionar_expositores', 'checkin'] },
-    /* Era del dueño y de nadie más, y configurar puertas es trabajo de
-       logística. Con la 0122 se puede conceder. */
-    { id: 'accesos', label: 'Accesos e ingresos', perm: 'gestionar_accesos' },
+    { id: 'zonas',       label: 'Recinto, mapa y aforo', perm: ['gestionar_zonas', 'editar_evento', 'checkin', 'gestionar_accesos', 'gestionar_tickets'] },
+    { id: 'stands',      label: 'Stands y expositores',  perm: ['gestionar_expositores', 'checkin'] },
+    { id: 'gastronomia', label: 'Gastronomía y POS',     perm: ['gestionar_gastronomia', 'operar_pos'] },
   ]},
   /* Los permisos de aquí dicen lo que el SERVIDOR comprueba, no lo que suena
      bien. Antes no coincidían y el menú prometía de más:
@@ -193,115 +151,28 @@ const SECCIONES = [
      factura. Antes «Proceso de compra» estaba en otra sección y «Dinero» salía
      antes que «Pagos» — el resultado se lee, no se explica. */
   { id: 'comercial', label: 'Entradas y dinero', icon: WalletIcon, tabs: [
-    { id: 'boletas',      label: 'Boletas',           perm: 'gestionar_tickets' },
-    /* Lo que la boleta INCLUYE y alguien reparte: refrigerios, almuerzos,
-       kits, parqueadero (0126). Va junto a las boletas y no en Asistentes
-       porque es configuración de lo que se vende, y lo decide quien pone los
-       precios. Repartirlo se hace en «Escanear». */
-    { id: 'derechos',     label: 'Lo que incluye',    perm: 'gestionar_tickets' },
-    /* Para eventos donde se compra un sitio concreto —silla, mesa, palco—. Va
-       junto a Boletas porque el plano y el precio son la misma decisión: una
-       localidad ES un tipo de boleta sobre un conjunto de espacios. */
-    { id: 'plano',        label: 'Plano de venta',    perm: 'gestionar_tickets' },
-    { id: 'checkout',     label: 'Proceso de compra', perm: 'gestionar_tickets' },
-    { id: 'promociones',  label: 'Promociones',       perm: 'gestionar_descuentos' },
-    { id: 'pagos',        label: 'Pagos',             perm: 'editar_evento' },
-    /* `ver_pagos` prometía un «dashboard financiero» que no existía; ésta es esa
-       pantalla, y por eso la pestaña pide justo ese permiso. */
-    { id: 'dinero',       label: 'Dinero',            perm: 'ver_pagos' },
-    /* Facturación pedía `ver_clientes`, que tienen Puerta, Atención y VIP host:
-       quien está escaneando en la entrada veía la facturación del evento. Es
-       dinero, y va con los permisos de dinero. */
-    { id: 'facturacion',  label: 'Facturación',       perm: ['ver_pagos', 'editar_evento'] },
+    { id: 'boletas',  label: 'Boletas y beneficios', perm: ['gestionar_tickets', 'gestionar_descuentos'] },
+    { id: 'checkout', label: 'Compra y formularios', perm: ['gestionar_tickets', 'editar_evento'] },
+    { id: 'dinero',   label: 'Finanzas y cobros',    perm: ['ver_pagos', 'editar_evento'] },
   ]},
-  { id: 'asistentes', label: 'Asistentes', icon: TicketIcon, tabs: [
-    { id: 'clientes',     label: 'Clientes',  perm: 'ver_clientes' },
-    /* «Escanear» y no «Control de ingreso»: ya no sólo controla el ingreso.
-       Es el único sitio donde se pasa una escarapela por un móvil —entrada,
-       reingreso, sub-evento, puntos y canje—, y llamarlo por la primera de
-       las cinco cosas mandaba a buscar las otras cuatro a otra pantalla. */
-    /* Los dos permisos: `checkin` abre los cinco modos de ingreso y puntos, y
-       `entregar` (0126) el sexto —repartir el almuerzo, el kit, el
-       parqueadero—. Van separados porque quien sirve la comida no tiene por
-       qué poder abrir la puerta del evento, y a menudo es otra empresa; la
-       pantalla comprueba dentro qué modos puede usar cada quien. */
-    { id: 'checkin',      label: 'Escanear',  perm: ['checkin', 'entregar'] },
-    /* Los dos permisos, no uno: la escarapela la imprime quien está en la
-       puerta y el carné lo diseña quien lleva los clientes. La pantalla
-       comprueba dentro cuál de las dos vistas puede ver cada quien. */
-    /* «Escarapelas y carnés» nombraba dos de las cosas que hay dentro y dejaba
-       fuera la tercera —imprimir en la etiquetadora—, así que quien buscaba
-       dónde imprimir no miraba aquí. «Acreditación» es lo que se viene a
-       hacer, y es la palabra que ya se usa en un evento; las tres piezas se
-       nombran en la línea de debajo, que es donde se buscan. */
-    /* Los dos permisos que dan ALGO dentro: `checkin` abre la etiquetadora y
-       `editar_evento` los dos disenadores. Con `ver_clientes` a secas la
-       pestana se abria y no habia ninguna vista que ensenar — en blanco. */
-    /* Los tres permisos que dan ALGO dentro: `checkin` abre la etiquetadora,
-       y `editar_evento` o `gestionar_acreditacion` los dos diseñadores.
-       Faltaba el tercero, que es justo el que la 0124 creó para no tener que
-       entregar el evento entero por diseñar una escarapela: se podía conceder,
-       se veía marcado, y la pestaña no aparecía. */
+  { id: 'asistentes', label: 'Gestión de ingreso', icon: TicketIcon, tabs: [
+    { id: 'checkin',      label: 'Tablero y escáner',      perm: ['checkin', 'entregar', 'ver_analytics', 'editar_evento'] },
     { id: 'acreditacion', label: 'Acreditación', perm: ['checkin', 'editar_evento', 'gestionar_acreditacion'] },
-    /* Quién entra con cada boleta y quién responde por él (0127). Aparte de
-       «Acreditación», que es diseñar e imprimir la escarapela: esto es decidir
-       a quién se le da. Las dos cosas se hacen en momentos distintos y a
-       menudo las hace gente distinta. */
-    { id: 'acreditados',  label: 'Quién entra',  perm: ['checkin', 'editar_evento', 'gestionar_acreditacion'] },
-    /* Dos cosas dentro, con dueños distintos, y la pestaña se abre para
-       cualquiera de las dos:
-         · Invitaciones (el padrón) pide `gestionar_padron` o `editar_evento`
-           — `PERMS_PADRON`, en todas sus rutas, incluida la de leer su estado.
-           El primero faltaba aquí: es el permiso fino de la 0124 y no abría
-           nada. Con `ver_clientes` a
-           secas la pestaña se abría y TODO lo de dentro devolvía 403: Puerta,
-           Atención y Finanzas la veían para no poder usarla.
-         · La lista de espera pide `gestionar_clientes` desde que dejó de ser
-           del dueño. Atender la fila es trabajo de logística.
-       Pidiendo sólo el primero, quien lleva los clientes no llegaba nunca a la
-       lista de espera aunque el servidor ya se la aceptara. `PreviosSection`
-       decide dentro cuál de las dos vistas enseña. */
-    { id: 'previos',      label: 'Invitaciones',        perm: ['editar_evento', 'gestionar_clientes', 'gestionar_padron'] },
-    /* El informe de la puerta. Va aqui y no en «Aforo por zonas» porque aquello
-       cuenta las zonas de DENTRO y esto cuenta la entrada, que es otra pregunta
-       y la hace otra persona. Permiso de `ver_clientes`: lee la lista de
-       boletas entera, que es justo lo que ese permiso protege. */
-    { id: 'porhora',      label: 'Ingresos por hora',   perm: 'ver_clientes' },
+    { id: 'clientes',     label: 'Lista de asistentes',    perm: ['ver_clientes', 'editar_evento', 'gestionar_clientes', 'gestionar_padron'] },
   ]},
   { id: 'equipo', label: 'Equipo y tareas', icon: UsersIcon, tabs: [
-    { id: 'equipo',      label: 'Equipo y roles', perm: ['gestionar_roles', 'invitar_staff', 'remover_miembros'] },
-    { id: 'tareas',      label: 'Tareas',      perm: null },
-    /* `PERMS_VACANTES` en el servidor es ['gestionar_vacantes','editar_evento']
-       y aquí se pedía sólo el segundo: el permiso fino que creó la 0124 —para
-       no tener que entregar el evento entero por publicar una vacante— se
-       podía conceder y no abría su pestaña. */
-    { id: 'vacantes',    label: 'Vacantes',    perm: ['editar_evento', 'gestionar_vacantes'] },
+    { id: 'equipo',      label: 'Equipo y vacantes', perm: ['gestionar_roles', 'invitar_staff', 'remover_miembros', 'editar_evento', 'gestionar_vacantes'] },
+    { id: 'tareas',      label: 'Scrumban y tareas', perm: null },
+    { id: 'operacion',   label: 'Operación y custodia', perm: ['entregar', 'gestionar_tareas', 'editar_evento'] },
     { id: 'solicitudes', label: 'Sugerencias', perm: null },
-    /* Contratos y riders. Estaba en `null` —cualquier miembro— y eso no era
-       una decisión. La 0122 se lo concede a todos los roles que ya existían,
-       así que hoy nadie pierde nada; lo que cambia es que se puede quitar. */
     { id: 'documentos',  label: 'Documentos',  perm: 'ver_documentos' },
   ]},
-  /* Las tres formas de decirle algo a alguien. «Emails» estaba en Event
-     Experience por ser plantillas y «Anuncios» en Comunicación por ser un
-     envío: quien quería avisar algo tenía que saber de antemano cuál era. */
   { id: 'mensajes', label: 'Mensajes', icon: ChatIcon, tabs: [
-    { id: 'chat',     label: 'Chats',    perm: null },
-    /* Lo mismo: quien lleva la comunicación no suele ser quien creó el
-       evento en la plataforma. */
-    { id: 'anuncios', label: 'Anuncios', perm: 'publicar_anuncios' },
-    /* El servidor acepta las plantillas con cualquiera de los dos
-       (`PERMS_EDITAR` en routes/emails.js). Pidiendo solo el primero, quien
-       tenia `editar_evento` PODIA editarlas y no veia la pestana: una funcion
-       escondida a quien puede usarla, que no da error y no se descubre. */
-    { id: 'emails',   label: 'Emails',   perm: ['editar_pagina_publica', 'editar_evento'] },
+    { id: 'chat',   label: 'Chats y anuncios', perm: null },
+    { id: 'emails', label: 'Correos y campañas', perm: ['editar_pagina_publica', 'editar_evento'] },
   ]},
-  /* Fuera «API» y «Seguridad»: eran dos placeholders que no hacían nada y
-     ocupaban sitio en el menú. Vuelven cuando existan. */
   { id: 'configuracion', label: 'Configuración', icon: CogIcon, tabs: [
-    { id: 'general',          label: 'General',          perm: '__solo_owner__' },
-    { id: 'integraciones',    label: 'Integraciones',    perm: '__solo_owner__' },
-    { id: 'automatizaciones', label: 'Automatizaciones', perm: '__solo_owner__' },
+    { id: 'general', label: 'General', perm: '__solo_owner__' },
   ]},
 ];
 
@@ -349,8 +220,38 @@ export default function EventWorkspace() {
   const [miRolId, setMiRolId] = useState(null);
   const [working, setWorking]   = useState(false);
   const [drawer, setDrawer]     = useState(false);
+  const [railPinned, setRailPinned] = useState(() => {
+    try { return localStorage.getItem('gestek-rail-pinned') === '1'; } catch { return false; }
+  });
+  const [suprimirRailHover, setSuprimirRailHover] = useState(false);
+  const toggleRailPin = () => {
+    setRailPinned((v) => {
+      const next = !v;
+      try { localStorage.setItem('gestek-rail-pinned', next ? '1' : '0'); } catch { /* noop */ }
+      return next;
+    });
+  };
+  const [mostrarTodosModulos, setMostrarTodosModulos] = useState(false);
   const [broadcastOpen, setBroadcastOpen] = useState(false);
   const [anunciosVersion, setAnunciosVersion] = useState(0);
+
+  const copiarEnlacePublico = () => {
+    if (!evento?.slug) return;
+    const url = `${window.location.origin}/explorar/${evento.slug}`;
+    navigator.clipboard?.writeText(url)
+      .then(() => success('Enlace público copiado.'))
+      /* portapapeles restringido por el navegador */
+      .catch(() => toastErr('No se pudo copiar el enlace.'));
+  };
+  const [gruposAbiertos, setGruposAbiertos] = useState({
+    diseno: true,
+    experiencia: true,
+    operacion: false,
+    espacio: false,
+  });
+  const toggleGrupo = (gid) => {
+    setGruposAbiertos((prev) => ({ ...prev, [gid]: !prev[gid] }));
+  };
 
   /* Direcciones de antes.
      Un enlace guardado, un correo, un botón de otra pantalla o un atajo del
@@ -362,53 +263,94 @@ export default function EventWorkspace() {
     /* Dinámicas y Organización → Espacio del evento → Actividades / Zonas */
     'dinamicas/torneo'       : ['actividades', 'torneos'],
     'dinamicas/networking'   : ['actividades', 'networking'],
-    'dinamicas/mapa'         : ['zonas', 'mapa'],
+    'dinamicas/mapa'         : ['zonas', 'zonas'],
     'organizacion/agenda'    : ['actividades', 'calendario'],
     'organizacion/ranking'   : ['actividades', 'ranking'],
-    'asistentes/aforo'       : ['zonas', 'aforo'],
+    'asistentes/aforo'       : ['zonas', 'zonas'],
     'asistentes/stands'      : ['zonas', 'stands'],
-    'asistentes/accesos'     : ['zonas', 'accesos'],
+    'asistentes/accesos'     : ['zonas', 'zonas'],
+    'asistentes/acreditados' : ['asistentes', 'acreditacion'],
+    'asistentes/previos'     : ['asistentes', 'clientes'],
+    'asistentes/porhora'     : ['asistentes', 'checkin'],
     /* Espacio del evento, partido en QUÉ pasa y DÓNDE pasa */
     'espacio/calendario'     : ['actividades', 'calendario'],
     'espacio/torneos'        : ['actividades', 'torneos'],
     'espacio/networking'     : ['actividades', 'networking'],
     'espacio/ranking'        : ['actividades', 'ranking'],
     'espacio/zonas'          : ['zonas', 'zonas'],
-    'espacio/mapa'           : ['zonas', 'mapa'],
-    'espacio/aforo'          : ['zonas', 'aforo'],
+    'espacio/mapa'           : ['zonas', 'zonas'],
+    'espacio/aforo'          : ['zonas', 'zonas'],
     'espacio/stands'         : ['zonas', 'stands'],
-    'espacio/accesos'        : ['zonas', 'accesos'],
-    /* Event Experience → Tu página (y los correos, a Mensajes) */
+    'espacio/accesos'        : ['zonas', 'zonas'],
+    /* Consolidación Fase C: Speakers en Agenda y Mapa/Aforo/Accesos/Plano en Recinto */
+    'actividades/speakers'   : ['actividades', 'calendario'],
+    'zonas/mapa'             : ['zonas', 'zonas'],
+    'zonas/aforo'            : ['zonas', 'zonas'],
+    'zonas/accesos'          : ['zonas', 'zonas'],
+    'comercial/plano'        : ['zonas', 'zonas'],
+    /* Event Experience → Tu página (estudio unificado) y correos a Mensajes */
     'experience/landing'     : ['pagina', 'landing'],
-    'experience/publicacion' : ['pagina', 'publicacion'],
-    'experience/seo'         : ['pagina', 'seo'],
+    'experience/publicacion' : ['pagina', 'landing'],
+    'experience/seo'         : ['pagina', 'landing'],
+    'pagina/publicacion'     : ['pagina', 'landing'],
+    'pagina/whitelabel'      : ['pagina', 'landing'],
+    'pagina/seo'             : ['pagina', 'landing'],
     /* Y la de antes de HOY, que llevaba a «Tu página»: un enlace guardado o
        pegado en un correo tiene que seguir abriendo la pantalla, no un 404. */
     'experience/checkout'    : ['comercial', 'checkout'],
     'pagina/checkout'        : ['comercial', 'checkout'],
-    'experience/formularios' : ['pagina', 'formularios'],
-    'experience/whitelabel'  : ['pagina', 'whitelabel'],
+    'pagina/formularios'     : ['comercial', 'checkout'],
+    'experience/formularios' : ['comercial', 'checkout'],
+    'comercial/derechos'     : ['comercial', 'boletas'],
+    'comercial/promociones'  : ['comercial', 'boletas'],
+    'comercial/pagos'        : ['comercial', 'dinero'],
+    'comercial/facturacion'  : ['comercial', 'dinero'],
+    'experience/whitelabel'  : ['pagina', 'landing'],
     'experience/emails'      : ['mensajes', 'emails'],
-    /* Organización → Equipo y tareas (y el Reporte, con la otra medición) */
+    /* Organización → Equipo y tareas (y el Reporte, fusionado en Analítica y reporte) */
     'organizacion/equipo'      : ['equipo', 'equipo'],
     'organizacion/tareas'      : ['equipo', 'tareas'],
-    'organizacion/vacantes'    : ['equipo', 'vacantes'],
+    'organizacion/vacantes'    : ['equipo', 'equipo'],
     'organizacion/solicitudes' : ['equipo', 'solicitudes'],
     'organizacion/documentos'  : ['equipo', 'documentos'],
-    'organizacion/reporte'     : ['resumen', 'reporte'],
+    'organizacion/reporte'     : ['resumen', 'analytics'],
+    'resumen/reporte'          : ['resumen', 'analytics'],
     'comercial/analytics'      : ['resumen', 'analytics'],
     /* Las dos fusiones de Asistentes */
     'asistentes/credenciales'  : ['asistentes', 'acreditacion'],
     'asistentes/tarjeta'       : ['asistentes', 'acreditacion'],
-    'asistentes/waitlist'      : ['asistentes', 'previos'],
-    'asistentes/invitaciones'  : ['asistentes', 'previos'],
-    /* Comunicación → Mensajes */
-    'comunicacion/chat'        : ['mensajes', 'chat'],
-    'comunicacion/anuncios'    : ['mensajes', 'anuncios'],
+    'asistentes/waitlist'      : ['asistentes', 'clientes'],
+    'asistentes/invitaciones'  : ['asistentes', 'clientes'],
+    /* Comunicación → Mensajes y Zona 6 consolidada */
+    'comunicacion/chat'             : ['mensajes', 'chat'],
+    'comunicacion/anuncios'         : ['mensajes', 'chat'],
+    'mensajes/anuncios'             : ['mensajes', 'chat'],
+    'equipo/vacantes'               : ['equipo', 'equipo'],
+    'configuracion/automatizaciones': ['configuracion', 'general'],
+    'configuracion/integraciones'   : ['configuracion', 'general'],
   };
   const sBruto = searchParams.get('s') || 'resumen';
   const tBruto = searchParams.get('t') || '';
   const [seccionId, tabId] = REUBICADAS[`${sBruto}/${tBruto}`] || [sBruto, tBruto];
+  const subInicial = searchParams.get('sub')
+    || (tBruto === 'reporte' ? 'reporte' : null)
+    || (tBruto === 'publicacion' ? 'publicacion' : null)
+    || (tBruto === 'whitelabel' ? 'marca' : null)
+    || (tBruto === 'seo' ? 'seo' : null)
+    || (tBruto === 'formularios' ? 'formularios' : null)
+    || (tBruto === 'derechos' ? 'derechos' : null)
+    || (tBruto === 'promociones' ? 'promociones' : null)
+    || (tBruto === 'pagos' ? 'pagos' : null)
+    || (tBruto === 'facturacion' ? 'facturacion' : null)
+    || (tBruto === 'speakers' ? 'speakers' : null)
+    || (tBruto === 'mapa' ? 'mapa' : null)
+    || (tBruto === 'aforo' ? 'aforo' : null)
+    || (tBruto === 'accesos' ? 'accesos' : null)
+    || (tBruto === 'plano' ? 'plano' : null)
+    || (tBruto === 'vacantes' ? 'vacantes' : null)
+    || (tBruto === 'anuncios' ? 'anuncios' : null)
+    || (tBruto === 'automatizaciones' ? 'automatizaciones' : null)
+    || (tBruto === 'integraciones' ? 'integraciones' : null);
 
   useEffect(() => {
     setLoading(true);
@@ -460,29 +402,55 @@ export default function EventWorkspace() {
         ...s,
         /* `tab` y no `t`: `t` es la funcion de traduccion en este archivo, y
            usarla como nombre de la pestaña la tapaba. */
-        tabs: s.tabs
-          .filter(tab => puedeVer(tab.perm, soyOwner, permisos))
-          .filter(tab => tab.id !== 'networking' || permiteNetworking),
+        tabs: filtrarTabsPorModalidad(
+          s.tabs
+            .filter(tab => puedeVer(tab.perm, soyOwner, permisos))
+            .filter(tab => tab.id !== 'networking' || permiteNetworking),
+          evento,
+          mostrarTodosModulos,
+        ),
       }))
       .filter(s => s.tabs.length > 0)
-      /* Sin conexión, SÓLO el control de ingreso.
-       *
-       * Es lo único que sabe trabajar sin servidor: guarda los escaneos y los
-       * manda al volver la red. Todo lo demás vive de peticiones, y ofrecerlo
-       * desde una copia guardada enseñaría listas vacías —clientes, tareas,
-       * agenda— que se leen como «no hay nadie» y «no hay nada». Eso es peor
-       * que no ofrecerlo: es contestar mal a la pregunta.
-       *
-       * Se hace aquí, sobre el menú ya filtrado por permisos, para que sin red
-       * nadie vea de pronto una pestaña que con red no le tocaba. */
       .map(s => (sinConexion
         ? { ...s, tabs: s.tabs.filter(tab => tab.id === 'checkin') }
         : s))
       .filter(s => s.tabs.length > 0);
-  }, [evento, soyOwner, permisos, sinConexion]);
+  }, [evento, soyOwner, permisos, sinConexion, mostrarTodosModulos]);
 
   const seccion   = secciones.find(s => s.id === seccionId) || secciones[0];
   const tabActivo = seccion?.tabs.find(t => t.id === tabId) || seccion?.tabs[0];
+
+  /* Agrupación visual interactiva del riel lateral (sin alterar SECCIONES ni permisos) */
+  const gruposSidebar = useMemo(() => {
+    const porId = new Map(secciones.map((s) => [s.id, s]));
+    const defs = [
+      { id: 'diseno',      label: 'Diseño y ventas', ids: ['resumen', 'pagina', 'comercial'] },
+      { id: 'experiencia', label: 'Experiencia',     ids: ['actividades', 'zonas', 'asistentes'] },
+      { id: 'operacion',   label: 'Operación',       ids: ['equipo', 'mensajes', 'configuracion'] },
+    ];
+    const usados = new Set();
+    const grupos = defs
+      .map((g) => {
+        const items = g.ids.map((sid) => porId.get(sid)).filter(Boolean);
+        items.forEach((it) => usados.add(it.id));
+        return { ...g, items };
+      })
+      .filter((g) => g.items.length > 0);
+    const restantes = secciones.filter((s) => !usados.has(s.id));
+    if (restantes.length > 0 && grupos.length > 0) {
+      grupos[grupos.length - 1].items.push(...restantes);
+    }
+    return grupos;
+  }, [secciones]);
+
+  /* Asegura que el grupo de la sección activa siempre se mantenga desplegado al navegar */
+  useEffect(() => {
+    if (!seccion?.id) return;
+    const grupoActivo = gruposSidebar.find((g) => g.items.some((it) => it.id === seccion.id));
+    if (grupoActivo) {
+      setGruposAbiertos((prev) => (prev[grupoActivo.id] ? prev : { ...prev, [grupoActivo.id]: true }));
+    }
+  }, [seccion?.id, gruposSidebar]);
 
   const irA = (sId, tId) => {
     const next = { s: sId };
@@ -505,6 +473,23 @@ export default function EventWorkspace() {
     catch (e) { toastErr(e.response?.data?.error || e.message); setWorking(false); }
   };
 
+  const cambiarPerspectiva = useCallback((nueva) => {
+    if (!evento) return;
+    guardarUltimaPerspectiva(evento.id, nueva);
+    if (nueva === 'admin') return;
+    if (nueva === 'visitante') {
+      navigate(evento.slug ? `/explorar/${evento.slug}` : '/app/explorar');
+      return;
+    }
+    if (evento.slug && PERSPECTIVAS_EVENTO[nueva]) {
+      navigate(PERSPECTIVAS_EVENTO[nueva].rutaDirecta(evento.slug));
+    }
+  }, [evento, navigate]);
+
+  useEffect(() => {
+    if (evento?.id) guardarEventoActivoId(evento.id);
+  }, [evento?.id]);
+
   if (loading) return <div className="h-screen flex items-center justify-center bg-bg"><GLoader size="lg" message="Cargando evento…" /></div>;
   if (!evento) return (
     <div className="h-screen flex flex-col items-center justify-center bg-bg gap-4">
@@ -513,88 +498,206 @@ export default function EventWorkspace() {
     </div>
   );
 
-  const rolLabel = soyOwner ? t('Administrando') : t('Trabajando en');
+  const acentoEvento = colorAcentoEvento(evento);
+  const textoAcentoEvento = textoContraste(acentoEvento);
 
   /* `min-w` en vez de ancho clavado: 264px es el ancho de diseño, pero una
      etiqueta más larga —«Rueda de negocios» pasa a «Business matchmaking» al
      traducir— ensancha la columna en vez de desbordarla. Con `w-[264px]` y el
      `whitespace-nowrap` de las pestañas, el texto se salía del panel. */
-  const sidebar = (
-    <aside className="w-[264px] min-w-[264px] max-w-[320px] h-full flex-shrink-0 bg-sidebar text-slate-300 flex flex-col">
-      {/* Logo → volver a la app */}
-      <div className="px-4 pt-5 pb-3 flex items-center gap-3">
-        <NavLink to="/inicio" className="flex items-center gap-2.5 group">
-          <GestekMark size={30} />
-          <span className="font-display font-bold text-white text-sm tracking-tight">GESTEK</span>
-        </NavLink>
-      </div>
-
-      {/* Contexto del evento */}
-      <div className="mx-3 mb-2 rounded-2xl bg-sidebar-2 border border-white/5 p-3.5">
-        <p className="text-[9px] font-semibold uppercase tracking-widest text-slate-400 mb-1.5">Evento activo</p>
-        <p className="text-sm font-semibold text-white leading-snug line-clamp-2">{evento.titulo}</p>
-        <div className="flex flex-col items-start gap-1.5 mt-2.5">
-          <EstadoBadge estado={evento.estado} />
-          <span className={`text-[9px] font-semibold uppercase tracking-widest px-2 py-1 rounded-md
-                            ${soyOwner ? 'bg-accent/20 text-accent-light' : 'bg-primary/20 text-primary-light'}`}>
-            {rolLabel}
+  const renderSidebar = (esMovil = false) => (
+    <aside
+      onMouseLeave={esMovil ? undefined : () => setSuprimirRailHover(false)}
+      className={
+        esMovil
+          ? 'gk-rail-mobile h-full w-full bg-surface/95 backdrop-blur-2xl border-r border-border-2 flex flex-col p-4 overflow-y-auto'
+          : `gk-rail-shell ${railPinned ? 'gk-rail-pinned' : ''} ${suprimirRailHover ? 'gk-rail-suppressed' : ''} h-full flex flex-col px-2.5 py-3.5`
+      }
+    >
+      {/* Logo → volver al dashboard */}
+      <div className="flex items-center justify-between gap-2 px-1.5 pb-3">
+        <NavLink to="/inicio" className="flex items-center gap-3.5 min-w-0 h-11">
+          <div className="w-8 h-8 flex items-center justify-center shrink-0">
+            <GestekMark size={32} />
+          </div>
+          <span className="gk-rail-text gk-display font-bold text-[22px] tracking-[-0.06em] text-text-1">
+            Gestek
           </span>
-        </div>
+        </NavLink>
+        {esMovil && (
+          <button type="button" onClick={() => setDrawer(false)} aria-label="Cerrar"
+            className="w-9 h-9 rounded-full bg-surface-2 flex items-center justify-center text-text-1 text-lg">×</button>
+        )}
       </div>
 
-      {/* Secciones */}
-      <nav className="flex-1 overflow-y-auto no-scrollbar px-3 py-1 space-y-0.5">
-        {secciones.map(s => {
-          const act = s.id === seccion?.id;
-          const Icon = s.icon;
+      {/* Secciones desplegables del evento en acordeón interactivo */}
+      <nav className="flex-1 overflow-y-auto no-scrollbar space-y-1 py-0.5" aria-label="Secciones del evento">
+        {gruposSidebar.map((grupo) => {
+          const abierto = Boolean(gruposAbiertos[grupo.id]);
+          const tieneActivo = grupo.items.some((s) => s.id === seccion?.id);
           return (
-            <button
-              key={s.id}
-              onClick={() => irA(s.id)}
-              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[14px] font-medium transition-colors text-left
-                          ${act ? 'bg-accent text-white shadow-glow-sm' : 'text-slate-300 hover:text-white hover:bg-sidebar-2'}`}
-            >
-              <Icon className="w-[17px] h-[17px] flex-shrink-0" />
-              {t(s.label)}
-            </button>
+            <div key={grupo.id} className="space-y-0.5">
+              <button
+                type="button"
+                onClick={() => toggleGrupo(grupo.id)}
+                aria-expanded={abierto}
+                className="gk-rail-group-btn text-text-2 hover:text-text-1"
+              >
+                <span className="gk-rail-text flex items-center gap-2 text-[12px] font-bold uppercase tracking-[0.08em] truncate">
+                  {tieneActivo && !abierto && (
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#D6A526] shrink-0" aria-hidden="true" />
+                  )}
+                  <span className="truncate">{t(grupo.label)}</span>
+                </span>
+                <svg
+                  className={`gk-rail-text w-3.5 h-3.5 shrink-0 text-text-3 transition-transform duration-200 ${abierto ? 'rotate-180' : ''}`}
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  strokeWidth={2}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M6 9l6 6 6-6" />
+                </svg>
+              </button>
+
+              <div className="gk-accordion-grid" data-open={abierto ? 'true' : 'false'}>
+                <div className="space-y-0.5 pt-0.5">
+                  {grupo.items.map((s) => {
+                    const act = s.id === seccion?.id;
+                    const Icon = s.icon;
+                    return (
+                      <button
+                        key={s.id}
+                        type="button"
+                        title={t(s.label)}
+                        onClick={() => irA(s.id)}
+                        className={`gk-rail-item w-full flex items-center gap-3.5 px-3 py-2.5 min-h-[44px] rounded-[15px] text-[15px] font-medium text-left ${
+                          act ? 'gk-rail-item-active' : ''
+                        }`}
+                      >
+                        <Icon className="w-[20px] h-[20px] shrink-0" />
+                        <span className="gk-rail-text truncate">{t(s.label)}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
           );
         })}
+
+        {/* Sección desplegable Mi espacio */}
+        <div className="space-y-0.5">
+          <button
+            type="button"
+            onClick={() => toggleGrupo('espacio')}
+            aria-expanded={Boolean(gruposAbiertos.espacio)}
+            className="gk-rail-group-btn text-text-2 hover:text-text-1"
+          >
+            <span className="gk-rail-text text-[12px] font-bold uppercase tracking-[0.08em] truncate">
+              {t('Mi espacio')}
+            </span>
+            <svg
+              className={`gk-rail-text w-3.5 h-3.5 shrink-0 text-text-3 transition-transform duration-200 ${gruposAbiertos.espacio ? 'rotate-180' : ''}`}
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              strokeWidth={2}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M6 9l6 6 6-6" />
+            </svg>
+          </button>
+
+          <div className="gk-accordion-grid" data-open={gruposAbiertos.espacio ? 'true' : 'false'}>
+            <div className="space-y-0.5 pt-0.5">
+              <Link to="/inicio" className="gk-rail-item w-full flex items-center gap-3.5 px-3 py-2.5 min-h-[43px] rounded-[15px] text-[15px] font-medium">
+                <HomeIcon className="w-[20px] h-[20px] shrink-0" />
+                <span className="gk-rail-text truncate">Dashboard</span>
+              </Link>
+              <Link to="/modulos" className="gk-rail-item w-full flex items-center gap-3.5 px-3 py-2.5 min-h-[43px] rounded-[15px] text-[15px] font-medium">
+                <SparkIcon className="w-[20px] h-[20px] shrink-0" />
+                <span className="gk-rail-text truncate">Todos los módulos</span>
+              </Link>
+              <Link to="/eventos" className="gk-rail-item w-full flex items-center gap-3.5 px-3 py-2.5 min-h-[43px] rounded-[15px] text-[15px] font-medium">
+                <TicketIcon className="w-[20px] h-[20px] shrink-0" />
+                <span className="gk-rail-text truncate">Mis eventos</span>
+              </Link>
+            </div>
+          </div>
+        </div>
       </nav>
 
-      {/* Gestbot + salir */}
-      <div className="p-3 space-y-2">
-        <GestbotSidebar evento={evento} />
-        {/* «Salir del evento» decía lo que dejas y no a dónde vas, que es lo
-            que hace falta saber para decidir si pulsarlo. Y era la tercera
-            salida al mismo sitio, junto con la flecha de la cabecera —que ya no
-            está— y el selector de eventos del menú. */}
-        <Link to="/eventos" className="flex items-center gap-2 px-3 py-2.5 rounded-xl text-[13px] text-slate-400 hover:text-white hover:bg-sidebar-2 transition-colors">
-          {/* Sin flecha. La salida ya dice a dónde va, y una flecha delante de
-              un destino con nombre no añade nada: sugiere «atrás», que es
-              justamente lo que esto NO hace. */}
-          Mis eventos
-        </Link>
+      {/* Pie: soporte + fijar menú */}
+      <div className="pt-2 mt-2 border-t border-border space-y-1">
+        <button
+          type="button"
+          onClick={() => window.dispatchEvent(new CustomEvent('gestek:abrir-soporte', { detail: { asunto: `Soporte · ${evento.titulo}` } }))}
+          title="Buzón de soporte y solicitudes"
+          className="gk-rail-item w-full flex items-center gap-3.5 px-3 py-2.5 min-h-[43px] rounded-[14px] text-[14.5px] font-medium"
+        >
+          <ChatIcon className="w-[20px] h-[20px] shrink-0" />
+          <span className="gk-rail-text">Soporte</span>
+        </button>
+        {!esMovil && (
+          <button
+            type="button"
+            onClick={(e) => {
+              if (railPinned) setSuprimirRailHover(true);
+              e.currentTarget.blur();
+              toggleRailPin();
+            }}
+            aria-pressed={railPinned}
+            title={railPinned ? 'Contraer menú' : 'Fijar menú'}
+            className="gk-rail-item w-full flex items-center gap-3.5 px-3 py-2.5 min-h-[43px] rounded-[14px] text-[14.5px] font-medium"
+          >
+            <svg className="w-[20px] h-[20px] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.7}><rect x="3" y="3" width="18" height="18" rx="3" /><path d="M9 3v18" /></svg>
+            <span className="gk-rail-text">{railPinned ? 'Contraer menú' : 'Fijar menú'}</span>
+          </button>
+        )}
       </div>
     </aside>
   );
 
   return (
-    <div className="flex h-screen bg-bg overflow-hidden">
-      {/* Sidebar desktop */}
-      <div className="hidden lg:flex">{sidebar}</div>
+    <EventProvider
+      evento={evento}
+      soyOwner={mandaTodo}
+      permisos={permisos}
+      miRolId={miRolId}
+      perspectiva="admin"
+      setPerspectiva={cambiarPerspectiva}
+      reload={reload}
+    >
+    <div className="min-h-screen bg-bg text-text-1">
+      {/* Sidebar flotante de cristal en escritorio */}
+      <div className="hidden lg:block fixed left-[10px] top-[11px] bottom-[11px] z-50">
+        {renderSidebar(false)}
+      </div>
 
       {/* Drawer mobile */}
-      <div className={`lg:hidden fixed inset-0 z-40 transition-opacity ${drawer ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'}`}>
-        <div className="absolute inset-0 bg-bg/70 backdrop-blur-md" onClick={() => setDrawer(false)} />
-        <div className={`absolute top-0 left-0 h-full w-[280px] max-w-[85vw] transform transition-transform duration-300 ${drawer ? 'translate-x-0' : '-translate-x-full'}`}>
-          {sidebar}
+      <div className={`lg:hidden fixed inset-0 z-50 transition-opacity ${drawer ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'}`}>
+        <div className="absolute inset-0 bg-[#141421]/45 backdrop-blur-sm" onClick={() => setDrawer(false)} />
+        <div className={`absolute top-0 left-0 h-full w-[272px] max-w-[85vw] transform transition-transform duration-300 ${drawer ? 'translate-x-0' : '-translate-x-full'}`}>
+          {renderSidebar(true)}
         </div>
       </div>
 
-      <div className="flex flex-col flex-1 min-w-0 overflow-hidden">
-        <TopBar onMenu={() => setDrawer(true)} />
-        <main className="relative flex-1 overflow-y-auto overflow-x-hidden">
-          <div className="relative z-10 p-4 sm:p-6 w-full space-y-5">
+      <div className={`min-h-screen flex flex-col gk-rail-main ${railPinned ? 'lg:ml-[258px]' : 'lg:ml-[92px]'}`}>
+        <TopBar
+          onMenu={() => setDrawer(true)}
+          eventoContexto={evento}
+          perspectivaActual="admin"
+          onRecargar={() => { reload(); success('Datos del evento actualizados.'); }}
+          onCopiarEnlace={copiarEnlacePublico}
+        />
+        <main className="relative flex-1 px-4 sm:px-6 lg:px-8 pb-14">
+          <div className="relative z-10 w-full space-y-6 cristal-has-bottom-nav">
 
             {/* Lo que se está viendo salió de una copia guardada.
                 Se dice arriba del todo y con la hora: quien está en la puerta
@@ -602,7 +705,7 @@ export default function EventWorkspace() {
                 por eso no están las demás pestañas. */}
             {sinConexion && (
               <div className="rounded-2xl border border-warning/40 bg-warning/10 px-4 py-3">
-                <p className="text-sm text-text-1 font-medium">Sin conexión — trabajando con una copia guardada.</p>
+                <p className="text-sm text-text-1 font-medium">Sin conexión. Trabajando con una copia guardada.</p>
                 <p className="text-xs text-text-3 mt-1 leading-relaxed">
                   Puedes seguir escaneando: los ingresos se guardan aquí y se registran solos al volver
                   el internet. El resto del panel necesita conexión, por eso no aparece.
@@ -627,19 +730,38 @@ export default function EventWorkspace() {
                   es la salida. La misma idea que `Volver` —el texto es el
                   destino—, con la ventaja de que aquí además sitúa. */}
               <div className="min-w-0">
-                <nav aria-label="Dónde estás"
-                  className="text-xs mb-0.5 flex items-center gap-1.5 min-w-0">
-                  <Link to="/eventos"
-                    className="text-text-3 hover:text-text-1 transition-colors flex-shrink-0">
-                    Mis eventos
-                  </Link>
-                  <span className="text-text-3 flex-shrink-0" aria-hidden="true">›</span>
-                  <span className="text-text-2 truncate">{evento.titulo}</span>
-                </nav>
-                <h1 className="text-xl sm:text-2xl font-bold font-display text-text-1 tracking-tight">{seccion?.label ? t(seccion.label) : ''}</h1>
+                <p className="gk-eyebrow mb-1 flex items-center gap-2">
+                  <span>Organizador</span>
+                  <span className="w-1 h-1 rounded-full bg-text-3/70 inline-block" aria-hidden="true" />
+                  <span>{seccion?.label ? t(seccion.label) : 'Resumen'}</span>
+                </p>
+                <h1 className="gk-h1 text-text-1 truncate pb-1">
+                  {seccion?.id === 'resumen' ? evento.titulo : (seccion?.label ? t(seccion.label) : evento.titulo)}
+                </h1>
               </div>
-              <div className="flex items-center gap-2 flex-wrap">
-                <a href={`/explorar/${evento.slug}`} target="_blank" rel="noreferrer" className="btn-secondary btn-sm">
+              <div className="flex items-center gap-2.5 flex-wrap">
+                <button
+                  type="button"
+                  onClick={() => window.dispatchEvent(new CustomEvent('gestbot:abrir', {
+                    detail: {
+                      seccion: `${seccion?.label || 'Evento'} · ${tabActivo?.label || 'Resumen'}`,
+                    },
+                  }))}
+                  className="gk-btn gk-btn-gold !py-2 !px-4 !min-h-[40px] !text-[14px]"
+                >
+                  <SparkIcon className="w-4 h-4" />
+                  GestBot IA
+                </button>
+                {evento.page_json?.modulos && (
+                  <button
+                    type="button"
+                    onClick={() => setMostrarTodosModulos((v) => !v)}
+                    className="gk-btn !py-2 !px-4 !min-h-[40px] !text-[14px]"
+                  >
+                    {mostrarTodosModulos ? 'Vista por modalidad' : 'Todos los módulos'}
+                  </button>
+                )}
+                <a href={`/explorar/${evento.slug}`} target="_blank" rel="noreferrer" className="gk-btn !py-2 !px-4 !min-h-[40px] !text-[14px]">
                   <EyeIcon className="w-4 h-4" /> Ver sitio público
                 </a>
                 {/* Publicar va con `publicar_evento`, no con ser el dueño.
@@ -654,20 +776,17 @@ export default function EventWorkspace() {
               </div>
             </header>
 
-            {/* Sub-tabs de la sección */}
+            {/* Sub-tabs de la sección con píldora elástica deslizante y acento del evento */}
             {seccion && seccion.tabs.length > 1 && (
-              <div className="flex gap-1 overflow-x-auto no-scrollbar border-b border-border -mx-4 px-4 sm:mx-0 sm:px-0">
-                {seccion.tabs.map(tab => (
-                  <button
-                    key={tab.id}
-                    onClick={() => irA(seccion.id, tab.id)}
-                    className={`relative shrink-0 whitespace-nowrap px-4 py-2.5 text-[14px] font-medium transition-colors
-                                ${tabActivo?.id === tab.id ? 'text-text-1' : 'text-text-3 hover:text-text-2'}`}
-                  >
-                    {t(tab.label)}
-                    {tabActivo?.id === tab.id && <span className="absolute inset-x-3 -bottom-px h-0.5 rounded-full bg-accent" />}
-                  </button>
-                ))}
+              <div className="pb-2 border-b border-border -mx-4 px-4 sm:mx-0 sm:px-0">
+                <BarraPildoraElastica
+                  ariaLabel="Subsecciones del evento"
+                  acento={acentoEvento}
+                  textoAcento={textoAcentoEvento}
+                  activoId={tabActivo?.id}
+                  onChange={(tabId) => irA(seccion.id, tabId)}
+                  items={seccion.tabs.map((tab) => ({ id: tab.id, label: t(tab.label) }))}
+                />
               </div>
             )}
 
@@ -675,6 +794,7 @@ export default function EventWorkspace() {
                 un error acotado y el sidebar sigue usable (no se cae toda la app). */}
             <div key={`${seccion?.id}-${tabActivo?.id}`} className="animate-[fadeUp_0.3s_cubic-bezier(0.16,1,0.3,1)_both]">
               <ErrorBoundary key={`eb-${seccion?.id}-${tabActivo?.id}`} compact>
+                <Suspense fallback={<GLoader message="Cargando módulo..." />}>
                 {/* Un co-dueño manda igual: las pantallas de dentro reciben
                     `soyOwner` en true. Lo que NO recibe es `onEliminar` —ver
                     abajo—, porque borrar el evento se queda en quien lo creó y
@@ -683,6 +803,7 @@ export default function EventWorkspace() {
                 <Contenido seccion={seccion} tab={tabActivo} evento={evento} soyOwner={mandaTodo} reload={reload}
                   miRolId={miRolId} miUserId={usuario?.id || null}
                   permisos={permisos}
+                  subInicial={subInicial}
                   /* Ya vienen decididos: un atajo que abre un 403 es peor que
                      no ofrecerlo. `onEliminar` lo hacía así desde siempre;
                      estos dos iban sueltos y los tapaba un `soyOwner` dentro
@@ -692,27 +813,39 @@ export default function EventWorkspace() {
                   onEditar={puedeVer('editar_evento', mandaTodo, permisos) ? () => navigate(`/eventos/${evento.id}/editar`) : null}
                   onEliminar={soyOwner ? eliminar : null}
                   anunciosVersion={anunciosVersion} />
+                </Suspense>
               </ErrorBoundary>
             </div>
           </div>
         </main>
       </div>
 
+      {/* Barra inferior Cristal A en móvil (≤ 900px) dentro del evento */}
+      <MobileBottomNav
+        items={PERSPECTIVAS_EVENTO.admin.mobileBar}
+        activeId={PERSPECTIVAS_EVENTO.admin.mobileBar.find((m) => m.seccion === seccion?.id)?.id || null}
+        onSelect={(m) => irA(m.seccion, m.tab)}
+        onMore={() => setDrawer(true)}
+      />
+
       {broadcastOpen && (
-        <BroadcastModal
-          evento={evento}
-          onClose={() => setBroadcastOpen(false)}
-          onEnviado={() => setAnunciosVersion(v => v + 1)}
-        />
+        <Suspense fallback={null}>
+          <BroadcastModal
+            evento={evento}
+            onClose={() => setBroadcastOpen(false)}
+            onEnviado={() => setAnunciosVersion(v => v + 1)}
+          />
+        </Suspense>
       )}
     </div>
+    </EventProvider>
   );
 }
 
 /* `anunciosVersion` viaja como prop y no como variable suelta: es estado del
    componente de arriba, y aquí dentro no existía. Al abrir Comunicación →
    Anuncios se lanzaba un ReferenceError y la pestaña no se pintaba. */
-function Contenido({ seccion, tab, evento, soyOwner, reload, permisos, onAnuncio, onEditar, onEliminar, anunciosVersion, miRolId, miUserId }) {
+function Contenido({ seccion, tab, evento, soyOwner, reload, permisos, onAnuncio, onEditar, onEliminar, anunciosVersion, miRolId, miUserId, subInicial }) {
   const { t } = useI18n();
   if (!seccion || !tab) return null;
   if (tab.placeholder) return <PlaceholderTab title={t(tab.placeholder[0])} desc={t(tab.placeholder[1])} icon="spark" />;
@@ -720,22 +853,12 @@ function Contenido({ seccion, tab, evento, soyOwner, reload, permisos, onAnuncio
   const k = `${seccion.id}/${tab.id}`;
   switch (k) {
     case 'resumen/general'          : return <ResumenSection evento={evento} soyOwner={soyOwner} reload={reload} onEditar={onEditar} onAnuncio={onAnuncio} onEliminar={onEliminar} />;
-    case 'pagina/landing'       : return <PaginaPublicaTab evento={evento}
-                                  /* Lo que pone o quita algo del aire (publicar la página IA,
-                                     confirmar lo que pidió el agente, quitar una página
-                                     publicada) pide `publicar_evento` en el servidor. */
-                                  puedePublicar={puedeVer('publicar_evento', soyOwner, permisos)} />;
-    case 'pagina/publicacion'   : return <PublicacionSection evento={evento} reload={reload} />;
-    case 'pagina/formularios'   : return <FormularioTab evento={evento} />;
-    case 'comercial/checkout'   : return <CheckoutSection evento={evento} />;
-    case 'pagina/seo'           : return <SeoSection evento={evento} />;
+    case 'pagina/landing'       : return <TuPaginaEstudioSection evento={evento} reload={reload}
+                                  puedePublicar={puedeVer('publicar_evento', soyOwner, permisos)}
+                                  vistaInicial={subInicial} />;
+    case 'comercial/checkout'   : return <CheckoutSection evento={evento} vistaInicial={subInicial} />;
     case 'mensajes/emails'        : return <EmailsSection evento={evento} reload={reload} />;
-    case 'pagina/whitelabel'    : return <WhiteLabelSection evento={evento} reload={reload} />;
-    case 'equipo/equipo'      : return <EquipoTab evento={evento} />;
-    /* La pestaña ya dejaba entrar con `editar_evento` y el servidor pide
-       exactamente eso: el muro de dentro no lo pedia nadie. */
-    case 'equipo/vacantes'    : return <VacantesTab evento={evento} soyOwner={soyOwner}
-                                  puedeGestionar={puedeVer('editar_evento', soyOwner, permisos)} />;
+    case 'equipo/equipo'      : return <EquipoVacantesSection evento={evento} soyOwner={soyOwner} permisos={permisos} vistaInicial={subInicial} />;
     /* Repartir el trabajo se concede: 'gestionar_tareas' desde la 0123, y
        'editar_evento' porque los roles que ya existen lo tienen y hacian esto
        antes de que fuera un permiso. */
@@ -748,6 +871,7 @@ function Contenido({ seccion, tab, evento, soyOwner, reload, permisos, onAnuncio
        rechazar, que es peor que no ofrecerlos. */
     case 'equipo/solicitudes' : return <SolicitudesTab evento={evento}
                                          puedeAtender={puedeVer('gestionar_solicitudes', soyOwner, permisos)} />;
+    case 'equipo/operacion'   : return <OperacionStaffSection evento={evento} />;
     /* La pestana se abre con `ver_documentos` —que la 0122 dio a TODOS los
        roles, porque antes no pedia nada— pero subir o quitar un documento
        guarda `page_json`, y eso pide `editar_evento`. Sin separarlo, cualquiera
@@ -761,46 +885,27 @@ function Contenido({ seccion, tab, evento, soyOwner, reload, permisos, onAnuncio
                                      dejaba la zona de subir escondida. */
                                   puedeEditar={puedeVer('editar_evento', soyOwner, permisos)
                                     || puedeVer('gestionar_documentos', soyOwner, permisos)} />;
-    case 'resumen/reporte'     : return <ReporteTab evento={evento} />;
 
-    /* Espacio del evento: las cuatro vistas de lo mismo. */
-    case 'actividades/calendario'   : return <AgendaTab evento={evento} recargarEvento={reload} />;
-    case 'actividades/speakers'     : return <AgendaTab evento={evento} vistaFija="speakers" recargarEvento={reload} />;
+    /* Espacio del evento: Actividades y Zonas consolidadas. */
+    case 'actividades/calendario'   : return <AgendaTab evento={evento} vistaFija={subInicial === 'speakers' ? 'speakers' : null} recargarEvento={reload} />;
     case 'actividades/torneos'          : return <TorneoTab evento={evento} soyOwner={soyOwner} />;
     /* La rueda la operan los mismos permisos que la aceptan en el servidor
        (`PERMS_EXPOSITORES`), no la propiedad del evento. */
     case 'actividades/networking'       : return <NetworkingTab evento={evento} soyOwner={soyOwner}
                                             puedeGestionar={puedeVer('gestionar_expositores', soyOwner, permisos)
                                                          || puedeVer('editar_evento', soyOwner, permisos)} />;
-    case 'zonas/mapa'             : return <MapaSection evento={evento} />;
-    case 'zonas/accesos'          : return <AccesosSection evento={evento} />;
+    case 'zonas/gastronomia'      : return <CocinaPosWorkspace evento={evento} />;
     case 'actividades/ranking'          : return <RankingTab evento={evento} />;
-    case 'comercial/boletas'        : return <TicketsTab evento={evento} />;
-    case 'comercial/derechos'       : return <DerechosTab evento={evento} />;
-    case 'comercial/plano'          : return <PlanoTab evento={evento} recargarEvento={reload} />;
-    case 'comercial/pagos'          : return <PagosSection evento={evento} reload={reload} />;
-    case 'comercial/dinero'         : return <DineroSection evento={evento} />;
-    case 'resumen/analytics'      : return <AnalyticsTab evento={evento} />;
-    case 'comercial/promociones'    : return <PromocionesSection evento={evento} />;
-    case 'comercial/facturacion'    : return <FacturacionSection evento={evento} />;
+    case 'comercial/boletas'        : return <BoletasBeneficiosSection evento={evento} soyOwner={soyOwner} permisos={permisos} vistaInicial={subInicial} />;
+    case 'comercial/dinero'         : return <FinanzasCobrosSection evento={evento} reload={reload} soyOwner={soyOwner} permisos={permisos} vistaInicial={subInicial} />;
+    case 'resumen/analytics'      : return <AnaliticaReporteSection evento={evento} soyOwner={soyOwner} permisos={permisos} vistaInicial={subInicial} />;
     /* Borrar boletas va aparte de atender: la pantalla lo recibe para no
        ofrecer un botón que el servidor va a rechazar, que es peor que no
        ofrecerlo. Quien manda sigue siendo la ruta. */
-    case 'asistentes/clientes'      : return <ClientesTab evento={evento}
+    case 'asistentes/clientes'      : return <ListaAsistentesSection evento={evento} soyOwner={soyOwner} permisos={permisos}
                                         puedeBorrar={puedeVer('borrar_boletas', soyOwner, permisos)} />;
-    case 'asistentes/checkin'       : return <CheckinTab evento={evento} miRolId={miRolId} miUserId={miUserId} permisos={permisos} soyOwner={soyOwner} />;
-    case 'asistentes/acreditados'   : return <AcreditadosTab evento={evento} />;
-    case 'asistentes/porhora'       : return <IngresosPorHoraSection evento={evento} />;
-    /* Esta pantalla toca tres cosas con tres permisos distintos (la zona, la
-       agenda y los stands), así que recibe la lista y decide ella: la regla de
-       cada acción vive junto a la acción. */
-    case 'zonas/zonas'            : return <ZonasSection evento={evento} soyOwner={soyOwner} permisos={permisos} reload={reload} />;
-    /* Limpiar un aforo iba contra `soyOwner`, o sea que quien lleva la
-       logistica veia el numero y no podia ponerlo a cero al terminar una
-       charla: tenia que llamar a quien creo el evento. Ahora va por permiso
-       —el de las puertas y las zonas, o el de atender—, igual que el servidor.
-       Se pasan las dos cosas: la pantalla se ve, y el boton depende. */
-    case 'zonas/aforo'            : return <AforoSection evento={evento} soyOwner={soyOwner}
+    case 'asistentes/checkin'       : return <GestionIngresoSection evento={evento} miRolId={miRolId} miUserId={miUserId} permisos={permisos} soyOwner={soyOwner} />;
+    case 'zonas/zonas'            : return <RecintoMapaAforoSection evento={evento} soyOwner={soyOwner} permisos={permisos} reload={reload} vistaInicial={subInicial}
                                       puedeLimpiar={puedeVer('gestionar_accesos', soyOwner, permisos)
                                                  || puedeVer('gestionar_clientes', soyOwner, permisos)} />;
     /* Dos poderes: llevar el directorio de stands es trabajo de cada dia
@@ -814,12 +919,10 @@ function Contenido({ seccion, tab, evento, soyOwner, reload, permisos, onAnuncio
        juntarlas sin eso habría dado a quien escanea el diseñador del carné,
        y a quien lleva clientes la lista de espera del dueño. */
     case 'asistentes/acreditacion'  : return <AcreditacionSection evento={evento} soyOwner={soyOwner} permisos={permisos} />;
-    case 'asistentes/previos'       : return <PreviosSection evento={evento} soyOwner={soyOwner} permisos={permisos} />;
-    case 'mensajes/chat'        : return <ChatTab evento={evento} />;
-    case 'mensajes/anuncios'    : return <AnunciosSection evento={evento} onAnuncio={onAnuncio} recargar={anunciosVersion} />;
-    case 'configuracion/general'    : return <ConfigGeneral evento={evento} reload={reload} />;
-    case 'configuracion/automatizaciones': return <AutomatizacionesSection evento={evento} />;
-    case 'configuracion/integraciones': return <IntegracionesSection />;
+    case 'mensajes/chat'        : return <MensajesUnificadosSection evento={evento} onAnuncio={onAnuncio} recargarAnuncios={anunciosVersion}
+                                          puedeAnuncios={puedeVer('publicar_anuncios', soyOwner, permisos)} vistaInicial={subInicial} />;
+    case 'configuracion/general': return <ConfiguracionConsolidadaSection evento={evento} vistaInicial={subInicial}
+                                          renderGeneral={() => <ConfigGeneral evento={evento} reload={reload} />} />;
     default: return <PlaceholderTab title={t(tab.label)} desc={t('Módulo en construcción dentro del rework.')} icon="spark" />;
   }
 }
@@ -853,7 +956,7 @@ function ConfigGeneral({ evento, reload }) {
         <div className="card-body border-t border-border flex flex-wrap gap-2">
           <Link to={`/eventos/${evento.id}/editar`} className="btn-secondary btn-sm">Editar información completa</Link>
           <button onClick={togglePlantilla} disabled={guardando} className={`btn-sm ${esPlantilla ? 'btn-secondary' : 'btn-ghost'}`}>
-            {guardando ? 'Guardando…' : esPlantilla ? '✓ Es plantilla — quitar' : 'Usar como plantilla'}
+            {guardando ? 'Guardando…' : esPlantilla ? 'Plantilla activa (quitar)' : 'Usar como plantilla'}
           </button>
         </div>
       </div>

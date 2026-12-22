@@ -460,7 +460,10 @@ function ClienteRow({ cliente, currency, onCambiarEstado, onReembolsar, onVerDet
   const nombre = cliente.usuario?.nombre || cliente.guest_nombre || cliente.guest_email;
   const email  = cliente.usuario?.email || cliente.guest_email;
   const initials = (nombre || 'U').split(' ').slice(0,2).map(w => w[0]).join('').toUpperCase();
-  const fecha = new Date(cliente.created_at).toLocaleDateString('es-CO', { day: '2-digit', month: 'short', year: 'numeric' });
+  const dFecha = cliente.created_at ? new Date(cliente.created_at) : null;
+  const fecha = dFecha && !Number.isNaN(dFecha.getTime())
+    ? dFecha.toLocaleDateString('es-CO', { day: '2-digit', month: 'short', year: 'numeric' })
+    : 'Reciente';
 
   const toggleMenu = () => {
     if (!openMenu && btnRef.current) {
@@ -703,7 +706,7 @@ function DetalleModal({ cliente, evento = {}, currency, camposFormulario, onClos
               label="Precio pagado"
               value={textoPrecio(cliente, currency)}
             />
-            <DetalleRow label="Reservado el" value={new Date(cliente.created_at).toLocaleString('es-CO')} />
+            <DetalleRow label="Reservado el" value={cliente.created_at && !Number.isNaN(new Date(cliente.created_at).getTime()) ? new Date(cliente.created_at).toLocaleString('es-CO') : 'Reciente'} />
             {cliente.checked_in_at && (
               <DetalleRow label="Ingresó el" value={new Date(cliente.checked_in_at).toLocaleString('es-CO')} />
             )}

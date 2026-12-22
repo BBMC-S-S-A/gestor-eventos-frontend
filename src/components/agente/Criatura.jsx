@@ -104,7 +104,7 @@ const AURA = {
 const LATON      = '#C9A227';
 const LATON_CLARO = '#F2D66B';
 
-export default function Criatura({ mood = 'idle', size = 96, seguirCursor = false, conPortatil = true }) {
+export default function Criatura({ mood = 'idle', size = 96, seguirCursor = false, conPortatil = true, sinAura = false }) {
   useInjectCss();
   /* La mirada persigue el puntero un par de píxeles. Es lo que separa un
      dibujo de algo que parece estar mirándote. */
@@ -161,14 +161,21 @@ export default function Criatura({ mood = 'idle', size = 96, seguirCursor = fals
             <stop offset="50%"  stopColor={LATON_CLARO} stopOpacity="0.75" />
             <stop offset="100%" stopColor={LATON_CLARO} stopOpacity="0" />
           </linearGradient>
+          <radialGradient id="gb-aura-grad" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor={aura} stopOpacity="0.32" />
+            <stop offset="60%" stopColor={aura} stopOpacity="0.10" />
+            <stop offset="100%" stopColor={aura} stopOpacity="0" />
+          </radialGradient>
           <clipPath id="gb-visorClip">
             <rect x="40" y="36" width="60" height="46" rx="20" />
           </clipPath>
         </defs>
 
-        {/* aura + sombra */}
-        <ellipse className="gb-aura" cx="70" cy="68" rx="52" ry="52" fill={aura} opacity="0.4" />
-        <ellipse cx="70" cy="142" rx="30" ry="6.5" fill="#000" opacity="0.25" />
+        {/* aura suave radial + sombra */}
+        {!sinAura && (
+          <ellipse className="gb-aura" cx="70" cy="68" rx="58" ry="56" fill="url(#gb-aura-grad)" />
+        )}
+        <ellipse cx="70" cy="142" rx="30" ry="6.5" fill="#000" opacity="0.22" />
 
         <g className="gb-body">
           {/* antena */}

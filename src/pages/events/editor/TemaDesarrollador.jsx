@@ -50,8 +50,8 @@ const defectoDe = (ruta) => leerDe(TEMA_DEFECTO, ruta, undefined);
 
 function Etiqueta({ texto, children }) {
   return (
-    <label className="flex items-center justify-between gap-3 text-xs text-text-2 py-1">
-      <span className="min-w-0">{texto}</span>
+    <label className="flex items-center justify-between gap-3 text-[13.5px] text-text-2 py-1.5">
+      <span className="min-w-0 font-medium">{texto}</span>
       <span className="flex-shrink-0">{children}</span>
     </label>
   );
@@ -64,25 +64,29 @@ const Ctl = createContext(null);
 function Sel({ ruta, opciones }) {
   const { v, cambiar } = useContext(Ctl);
   return (
-    <select value={v(ruta) ?? opciones[0]} onChange={e => cambiar(ruta, e.target.value)} className="input !h-8 text-xs max-w-[150px]">
+    <select
+      value={v(ruta) ?? opciones[0]}
+      onChange={e => cambiar(ruta, e.target.value)}
+      className="input !h-9 !py-1 !px-3 text-[13.5px] min-w-[140px] max-w-[190px]"
+    >
       {opciones.map(o => <option key={o} value={o}>{o}</option>)}
     </select>
   );
 }
 function Chk({ ruta }) {
   const { v, cambiar } = useContext(Ctl);
-  return <input type="checkbox" checked={Boolean(v(ruta))} onChange={e => cambiar(ruta, e.target.checked)} />;
+  return <input type="checkbox" className="h-4 w-4 accent-[#FFDB65]" checked={Boolean(v(ruta))} onChange={e => cambiar(ruta, e.target.checked)} />;
 }
-function Txt({ ruta, ancho = 'w-36' }) {
+function Txt({ ruta, ancho = 'w-44' }) {
   const { v, cambiar } = useContext(Ctl);
-  return <input value={v(ruta) ?? ''} onChange={e => cambiar(ruta, e.target.value)} className={`input !h-8 text-xs ${ancho}`} />;
+  return <input value={v(ruta) ?? ''} onChange={e => cambiar(ruta, e.target.value)} className={`input !h-9 !py-1 !px-3 text-[13.5px] ${ancho}`} />;
 }
 function Col({ ruta, defecto = '#000000' }) {
   const { v, cambiar } = useContext(Ctl);
   return (
-    <span className="inline-flex items-center gap-1">
-      <input type="color" value={/^#[0-9a-f]{6}$/i.test(v(ruta) || '') ? v(ruta) : defecto} onChange={e => cambiar(ruta, e.target.value)} className="h-7 w-9 p-0 bg-transparent" />
-      {v(ruta) && <button type="button" onClick={() => cambiar(ruta, undefined)} className="text-[10px] text-text-3 hover:text-text-1">quitar</button>}
+    <span className="inline-flex items-center gap-1.5">
+      <input type="color" value={/^#[0-9a-f]{6}$/i.test(v(ruta) || '') ? v(ruta) : defecto} onChange={e => cambiar(ruta, e.target.value)} className="h-8 w-10 rounded-lg border border-border p-0.5 bg-transparent cursor-pointer" />
+      {v(ruta) && <button type="button" onClick={() => cambiar(ruta, undefined)} className="text-[12px] text-text-3 hover:text-text-1">quitar</button>}
     </span>
   );
 }
@@ -90,14 +94,14 @@ function Num({ ruta, min, max, paso = 1 }) {
   const { v, cambiar } = useContext(Ctl);
   return (
     <input type="number" min={min} max={max} step={paso} value={v(ruta)}
-      onChange={e => cambiar(ruta, e.target.value === '' ? undefined : Number(e.target.value))} className="input !h-8 text-xs w-20" />
+      onChange={e => cambiar(ruta, e.target.value === '' ? undefined : Number(e.target.value))} className="input !h-9 !py-1 !px-2.5 text-[13.5px] w-24" />
   );
 }
 function Grupo({ titulo, children }) {
   return (
-    <details className="rounded-xl border border-border bg-surface/30 px-3 py-2">
-      <summary className="cursor-pointer text-xs font-semibold text-text-1">{titulo}</summary>
-      <div className="mt-2 space-y-0.5">{children}</div>
+    <details className="rounded-2xl border border-border bg-surface/50 px-4 py-2.5">
+      <summary className="cursor-pointer text-[14px] font-semibold text-text-1 select-none">{titulo}</summary>
+      <div className="mt-2.5 pt-2 border-t border-border/60 space-y-1">{children}</div>
     </details>
   );
 }
@@ -315,17 +319,17 @@ export default function TemaDesarrollador({ evento, puedePublicar = true, tipos 
               <Etiqueta texto="Distribución"><Sel ruta="navbar.distribucion" opciones={['entre', 'inicio', 'centro', 'fin']} /></Etiqueta>
               <Etiqueta texto="Color de texto"><Col ruta="navbar.colores.texto" defecto="#ffffff" /></Etiqueta>
               <Etiqueta texto="Color de borde"><Col ruta="navbar.colores.borde" defecto="#888888" /></Etiqueta>
-              <Etiqueta texto="«Explorar eventos» visible"><Chk ruta="navbar.explorar.visible" /></Etiqueta>
+              <Etiqueta texto="Mostrar Explorar eventos"><Chk ruta="navbar.explorar.visible" /></Etiqueta>
               <Etiqueta texto="Texto de explorar"><Txt ruta="navbar.explorar.texto" /></Etiqueta>
-              <Etiqueta texto="«Mi panel» visible"><Chk ruta="navbar.panel.visible" /></Etiqueta>
+              <Etiqueta texto="Mostrar Mi panel"><Chk ruta="navbar.panel.visible" /></Etiqueta>
               <Etiqueta texto="Texto de panel"><Txt ruta="navbar.panel.texto" /></Etiqueta>
-              <Etiqueta texto="«Compartir» visible"><Chk ruta="navbar.compartir.visible" /></Etiqueta>
+              <Etiqueta texto="Mostrar Compartir"><Chk ruta="navbar.compartir.visible" /></Etiqueta>
               <Etiqueta texto="Texto de compartir"><Txt ruta="navbar.compartir.texto" /></Etiqueta>
-              <Etiqueta texto="Botones de secciones (torneo, mapa…)"><Chk ruta="navbar.secciones.visible" /></Etiqueta>
-              <p className="text-[11px] text-text-3 pt-1">Enlaces propios, orden de los grupos e iconos: en el JSON (<code>navbar.enlaces</code>, <code>navbar.orden</code>).</p>
+              <Etiqueta texto="Botones de secciones (torneo, mapa...)"><Chk ruta="navbar.secciones.visible" /></Etiqueta>
+              <p className="text-[12px] text-text-3 pt-1">Enlaces propios, orden e iconos disponibles en el JSON avanzado.</p>
             </Grupo>
 
-            <Grupo titulo="Aviso «Ver mi entrada»">
+            <Grupo titulo="Aviso Ver mi entrada">
               <Etiqueta texto="Mostrarlo"><Chk ruta="aviso_entrada.visible" /></Etiqueta>
               <Etiqueta texto="Estilo"><Sel ruta="aviso_entrada.estilo" opciones={['texto', 'boton', 'tarjeta']} /></Etiqueta>
               <Etiqueta texto="Alineación"><Sel ruta="aviso_entrada.alineacion" opciones={['izquierda', 'centro', 'derecha']} /></Etiqueta>
@@ -371,7 +375,7 @@ export default function TemaDesarrollador({ evento, puedePublicar = true, tipos 
               <Etiqueta texto="Escarapela en la boleta"><Chk ruta="escarapelas.mostrar_en_boletas" /></Etiqueta>
             </Grupo>
 
-            <Grupo titulo="Formulario de reserva / compra">
+            <Grupo titulo="Formulario de reserva y compra">
               <p className="text-[11px] text-text-3 pb-1">El recuadro que se abre al reservar. Vale para todas las boletas; un diseño de boleta puede cambiarlo para las suyas (abajo). Los campos que se piden se eligen en la pestaña Formulario.</p>
               <Etiqueta texto="Ancho"><Sel ruta="compra.ancho" opciones={['angosto', 'normal', 'ancho']} /></Etiqueta>
               <Etiqueta texto="Aspecto"><Sel ruta="compra.estilo" opciones={['predeterminado', 'plano', 'cristal', 'elevado']} /></Etiqueta>
@@ -382,7 +386,7 @@ export default function TemaDesarrollador({ evento, puedePublicar = true, tipos 
               <Etiqueta texto="Imagen de la cabecera (https)"><Txt ruta="compra.cabecera_imagen" ancho="w-44" /></Etiqueta>
               <Etiqueta texto="Campos"><Sel ruta="compra.campos" opciones={['relleno', 'contorno', 'linea']} /></Etiqueta>
               <Etiqueta texto="Columnas"><Sel ruta="compra.columnas" opciones={['auto', '1', '2']} /></Etiqueta>
-              <Etiqueta texto="«¿Ya te registraste antes?»"><Chk ruta="compra.mostrar_ya_registrado" /></Etiqueta>
+              <Etiqueta texto="Mostrar enlace Ya te registraste"><Chk ruta="compra.mostrar_ya_registrado" /></Etiqueta>
               <Etiqueta texto="Texto del botón"><Txt ruta="compra.texto_boton" /></Etiqueta>
               <Etiqueta texto="Texto de cancelar"><Txt ruta="compra.texto_cancelar" /></Etiqueta>
               <Etiqueta texto="Estilo del botón"><Sel ruta="compra.boton_estilo" opciones={['predeterminado', 'marca', 'contorno', 'suave']} /></Etiqueta>
@@ -396,19 +400,22 @@ export default function TemaDesarrollador({ evento, puedePublicar = true, tipos 
 
             <Grupo titulo="Pie">
               <Etiqueta texto="Mostrar el pie"><Chk ruta="pie.visible" /></Etiqueta>
-              <Etiqueta texto="«Volver a explorar»"><Chk ruta="pie.mostrar_volver" /></Etiqueta>
+              <Etiqueta texto="Mostrar Volver a explorar"><Chk ruta="pie.mostrar_volver" /></Etiqueta>
               <Etiqueta texto="Firma de GESTEK"><Chk ruta="pie.mostrar_firma" /></Etiqueta>
               <Etiqueta texto="Línea propia"><Txt ruta="pie.texto" ancho="w-44" /></Etiqueta>
             </Grupo>
           </div>
 
-          <textarea value={texto} onChange={e => { setTexto(e.target.value); setTocado(true); }}
-            spellCheck={false} rows={18} aria-label="Tema en JSON"
-            className="input w-full font-mono text-[11px] leading-relaxed resize-y" />
-
-          <details className="text-[11px] text-text-3">
-            <summary className="cursor-pointer hover:text-text-2">Iconos disponibles</summary>
-            <p className="mt-1.5 leading-relaxed">{ICONOS_TEMA.join(', ')}, por_defecto.</p>
+          <details className="rounded-2xl border border-border bg-surface/40 px-4 py-2.5">
+            <summary className="cursor-pointer text-[13.5px] font-semibold text-text-2 hover:text-text-1 select-none">
+              Ver y editar JSON avanzado
+            </summary>
+            <div className="mt-3 space-y-2">
+              <textarea value={texto} onChange={e => { setTexto(e.target.value); setTocado(true); }}
+                spellCheck={false} rows={14} aria-label="Tema en JSON"
+                className="input w-full font-mono text-[12px] leading-relaxed resize-y" />
+              <p className="text-[12px] text-text-3 leading-relaxed">Iconos disponibles: {ICONOS_TEMA.join(', ')}, por_defecto.</p>
+            </div>
           </details>
         </div>
 

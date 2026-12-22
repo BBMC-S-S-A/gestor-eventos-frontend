@@ -1,11 +1,10 @@
-/* La costura de los archivos: Supabase Storage o el almacén propio.
+/* La costura de los archivos: almacén propio de Gestek (cPanel) por defecto.
  *
  * Hermana de `src/lib/sesion.js` (que hace lo mismo con el login) y de
- * `lib/supabase.js` en el backend (que lo hace con los datos). Las tres
- * banderas se mueven por separado, a propósito.
+ * `lib/supabase.js` en el backend (que lo hace con los datos).
  *
- *   VITE_ARCHIVOS_PROPIOS apagada (hoy) → el navegador sube directo a Supabase
- *   VITE_ARCHIVOS_PROPIOS encendida     → PUT /archivos/<carpeta> al backend
+ *   VITE_ARCHIVOS_PROPIOS !== 'false' (por defecto) → PUT /archivos/<carpeta> al backend cPanel
+ *   VITE_ARCHIVOS_PROPIOS === 'false'               → stub heredado de compatibilidad
  *
  * ── Lo que NO es simétrico entre los dos caminos ─────────────────────────
  *
@@ -39,7 +38,7 @@ import {
   subirAlPropio, subirASupabase, dondeVive, borrarDelPropio, borrarDeSupabase,
 } from './subirArchivoTransporte.js';
 
-export const ARCHIVOS_PROPIOS = import.meta.env.VITE_ARCHIVOS_PROPIOS === 'true';
+export const ARCHIVOS_PROPIOS = import.meta.env.VITE_ARCHIVOS_PROPIOS !== 'false';
 
 async function token() {
   const { data } = await auth.getSession();

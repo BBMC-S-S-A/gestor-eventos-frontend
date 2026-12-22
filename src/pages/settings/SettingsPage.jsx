@@ -5,7 +5,7 @@ import { useToast } from '../../context/ToastContext.jsx';
 import { useTheme } from '../../context/ThemeContext.jsx';
 import Spinner from '../../components/ui/Spinner.jsx';
 import AvatarUploader from '../../components/ui/AvatarUploader.jsx';
-import { supabase } from '../../lib/supabase.js';
+import { meApi } from '../../api/me.js';
 import { pagosApi } from '../../api/pagos.js';
 import { usePush } from '../../hooks/usePush.js';
 import { guardarBrandingLocal } from '../../hooks/useBranding.js';
@@ -57,10 +57,7 @@ export default function SettingsPage() {
       if (hayNombre || hayTelefono || hayCiudad) {
         const r = await updateProfile({ nombre: perfil.nombre, telefono: perfil.telefono, ciudad: perfil.ciudad });
         if (!r.ok) throw new Error(r.error);
-        const { error: e2 } = await supabase.from('profiles')
-          .update({ nombre: perfil.nombre, telefono: perfil.telefono || null, ciudad: perfil.ciudad || null })
-          .eq('id', usuario.id);
-        if (e2) throw new Error(e2.message);
+        await meApi.actualizar({ nombre: perfil.nombre, telefono: perfil.telefono || null, ciudad: perfil.ciudad || null });
       }
       if (hayPassword) {
         const r = await updatePassword(perfil.password);
@@ -121,7 +118,7 @@ export default function SettingsPage() {
                 onChange={async (url) => {
                   try {
                     await auth.updateUser({ data: { foto: url } });
-                    await supabase.from('profiles').update({ avatar_url: url || null }).eq('id', usuario.id);
+                    await meApi.actualizar({ avatar_url: url || null });
                     success(url ? 'Avatar actualizado.' : 'Avatar quitado.');
                   } catch (e) { error(e.message); }
                 }}
@@ -301,10 +298,10 @@ export function WhiteLabelTab() {
       await auth.updateUser({
         data: { branding: newBranding, empresa_logo_url: logo || null },
       });
-      await supabase.from('profiles').update({
+      await meApi.actualizar({
         empresa_logo_url: logo || null,
         branding: newBranding,
-      }).eq('id', usuario.id);
+      });
       guardarBrandingLocal(newBranding);
       success('Branding guardado. Aplicado en tu panel y páginas públicas.');
     } catch (e) { error(e.message); }
@@ -764,7 +761,6 @@ function IntegracionesTab() {
 
 /* ──────────── Pagos Tab (Mercado Pago) ──────────── */
 export function PagosTab() {
-  const { usuario } = useAuth();
   const { success, error } = useToast();
 
   /* mp_* viven en la fila de profiles. AuthContext suele exponer raw user metadata,
@@ -779,19 +775,16 @@ export function PagosTab() {
   const cargar = async () => {
     setLoading(true);
     try {
-      const { data, error: e } = await supabase
-        .from('profiles')
-        .select('mp_user_id, mp_public_key, mp_connected_at')
-        .eq('id', usuario.id).single();
-      if (e) throw e;
+      const resp = await meApi.perfil();
+      const data = resp?.profile || resp?.usuario || resp || {};
       setEstado({
         conectado: !!data?.mp_user_id,
-        mp_user_id: data?.mp_user_id,
+        mp_user_id: data?.mp_user_id || null,
         mp_public_key: data?.mp_public_key || '',
-        mp_connected_at: data?.mp_connected_at,
+        mp_connected_at: data?.mp_connected_at || null,
       });
       setPublicKey(data?.mp_public_key || '');
-    } catch (e) { error(e.message); }
+    } catch (e) { error(e?.response?.data?.error || e.message); }
     finally    { setLoading(false); }
   };
 

@@ -1,4 +1,5 @@
 import { createContext, useContext, useState, useCallback } from 'react';
+import GestekEstadoAnimado from '../components/ui/GestekEstadoAnimado.jsx';
 
 const ToastContext = createContext(null);
 
@@ -8,21 +9,21 @@ export function ToastProvider({ children }) {
   const [toasts, setToasts] = useState([]);
 
   const dismiss = useCallback((id) => {
-    setToasts(t => t.map(x => x.id === id ? { ...x, leaving: true } : x));
-    setTimeout(() => setToasts(t => t.filter(x => x.id !== id)), 300);
+    setToasts((t) => t.map((x) => (x.id === id ? { ...x, leaving: true } : x)));
+    setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), 280);
   }, []);
 
-  const toast = useCallback((message, type = 'info', duration = 4000) => {
+  const toast = useCallback((message, type = 'info', duration = 4200, opts = {}) => {
     const id = ++_id;
-    setToasts(t => [...t, { id, message, type, leaving: false }]);
+    setToasts((t) => [...t.slice(-4), { id, message, type, duration, leaving: false, ...opts }]);
     if (duration > 0) setTimeout(() => dismiss(id), duration);
     return id;
   }, [dismiss]);
 
-  const success = useCallback((msg, d) => toast(msg, 'success', d), [toast]);
-  const error   = useCallback((msg, d) => toast(msg, 'error',   d), [toast]);
-  const warning = useCallback((msg, d) => toast(msg, 'warning', d), [toast]);
-  const info    = useCallback((msg, d) => toast(msg, 'info',    d), [toast]);
+  const success = useCallback((msg, d, opts) => toast(msg, 'success', d ?? 3800, opts), [toast]);
+  const error   = useCallback((msg, d, opts) => toast(msg, 'error',   d ?? 5400, opts), [toast]);
+  const warning = useCallback((msg, d, opts) => toast(msg, 'warning', d ?? 4600, opts), [toast]);
+  const info    = useCallback((msg, d, opts) => toast(msg, 'info',    d ?? 4000, opts), [toast]);
 
   return (
     <ToastContext.Provider value={{ toast, success, error, warning, info, dismiss }}>
@@ -34,65 +35,115 @@ export function ToastProvider({ children }) {
 
 export const useToast = () => useContext(ToastContext);
 
+/* Posicionado arriba a la derecha para no chocar con el escritorio de GestBot abajo a la derecha. */
 function ToastContainer({ toasts, dismiss }) {
   if (!toasts.length) return null;
   return (
-    <div className="fixed bottom-6 right-6 z-50 flex flex-col gap-2 pointer-events-none">
-      {toasts.map(t => (
+    <div
+      className="fixed top-[72px] right-4 sm:right-6 z-[9980] flex flex-col gap-2.5 pointer-events-none max-w-[92vw] w-[380px]"
+      aria-live="polite"
+    >
+      {toasts.map((t) => (
         <ToastItem key={t.id} toast={t} dismiss={dismiss} />
       ))}
     </div>
   );
 }
 
-const ICONS = {
-  success: (
-    <svg className="w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-      <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-    </svg>
-  ),
-  error: (
-    <svg className="w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-      <path strokeLinecap="round" strokeLinejoin="round" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
-    </svg>
-  ),
-  warning: (
-    <svg className="w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-      <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-    </svg>
-  ),
-  info: (
-    <svg className="w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-      <path strokeLinecap="round" strokeLinejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-    </svg>
-  ),
+const TONE = {
+  success: {
+    ring: 'bg-[#14644E]/15 text-[#14644E] dark:bg-[#39D38C]/15 dark:text-[#6EE2AC] border border-[#14644E]/25 dark:border-[#39D38C]/30',
+    bar: 'bg-[#14644E] dark:bg-[#39D38C]',
+    label: 'Listo',
+  },
+  error: {
+    ring: 'bg-[#9D3432]/15 text-[#9D3432] dark:bg-[#D9705E]/15 dark:text-[#F0A396] border border-[#9D3432]/25 dark:border-[#D9705E]/30',
+    bar: 'bg-[#9D3432] dark:bg-[#E99181]',
+    label: 'Algo salió mal',
+  },
+  warning: {
+    ring: 'bg-[#BE6A1A]/15 text-[#905114] dark:bg-[#E89A3D]/15 dark:text-[#F6BC4B] border border-[#BE6A1A]/25',
+    bar: 'bg-[#D8842D]',
+    label: 'Atención',
+  },
+  info: {
+    ring: 'bg-[#FFDB65]/25 text-[#715912] dark:bg-[#FFDB65]/20 dark:text-[#FFE48A] border border-[#C9A227]/30',
+    bar: 'bg-[#E0B12B]',
+    label: 'Gestek',
+  },
 };
 
-const STYLES = {
-  success: 'border-success/30 text-success-light bg-success/10',
-  error  : 'border-danger/30  text-danger-light  bg-danger/10',
-  warning: 'border-warning/30 text-warning        bg-warning/10',
-  info   : 'border-primary/30 text-primary-light  bg-primary/10',
-};
+function ToastIcon({ type, estado }) {
+  const mapa = {
+    success: 'hecho',
+    error: 'fallo',
+    warning: 'alerta',
+    info: 'conectando',
+  };
+  const estadoFinal = estado || mapa[type] || 'conectando';
+  const ring = TONE[type]?.ring || TONE.info.ring;
+  return (
+    <span className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 gk-pop-ring ${ring}`}>
+      <GestekEstadoAnimado estado={estadoFinal} size={30} />
+    </span>
+  );
+}
 
 function ToastItem({ toast, dismiss }) {
+  const tone = TONE[toast.type] || TONE.info;
+  const animCls = toast.leaving
+    ? 'animate-[toastOut_0.25s_ease_forwards]'
+    : toast.type === 'error'
+      ? 'animate-[toastIn_0.34s_cubic-bezier(0.34,1.56,0.64,1)_both] gk-error-shake'
+      : 'animate-[toastIn_0.36s_cubic-bezier(0.34,1.56,0.64,1)_both]';
+
   return (
     <div
-      className={`pointer-events-auto flex items-start gap-3 px-4 py-3 rounded-2xl border backdrop-blur-sm
-        shadow-card max-w-sm w-full text-sm font-medium
-        ${STYLES[toast.type]}
-        ${toast.leaving ? 'animate-[toastOut_0.25s_ease_forwards]' : 'animate-[toastIn_0.35s_cubic-bezier(0.34,1.56,0.64,1)_both]'}`}
+      role={toast.type === 'error' ? 'alert' : 'status'}
+      className={`pointer-events-auto relative overflow-hidden flex items-start gap-3 px-4 py-3.5 rounded-[20px]
+        bg-surface/95 backdrop-blur-2xl border border-border-2
+        shadow-[0_14px_38px_rgba(17,17,26,0.16)] dark:shadow-[0_16px_42px_rgba(0,0,0,0.55)]
+        text-text-1 ${animCls}`}
     >
-      {ICONS[toast.type]}
-      <span className="flex-1">{toast.message}</span>
+      <ToastIcon type={toast.type} estado={toast.estado} />
+      <div className="flex-1 min-w-0 pt-0.5">
+        <p className="text-[12px] font-bold uppercase tracking-wider text-text-3 leading-none mb-1">
+          {tone.label}
+        </p>
+        <p className="text-[14.5px] font-medium text-text-1 leading-snug break-words">
+          {toast.message}
+        </p>
+        {toast.type === 'error' && (
+          <button
+            type="button"
+            onClick={() => {
+              dismiss(toast.id);
+              window.dispatchEvent(new CustomEvent('gestek:abrir-soporte', { detail: { asunto: `Reporte: ${toast.message}` } }));
+            }}
+            className="mt-1.5 text-[13px] font-semibold text-primary hover:underline"
+          >
+            Reportar al buzón de soporte
+          </button>
+        )}
+      </div>
       <button
+        type="button"
         onClick={() => dismiss(toast.id)}
-        className="opacity-60 hover:opacity-100 transition-opacity flex-shrink-0 mt-0.5"
+        aria-label="Cerrar aviso"
+        className="w-7 h-7 rounded-full text-text-3 hover:text-text-1 hover:bg-surface-2 flex items-center justify-center shrink-0 transition-colors"
       >
         <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
           <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
         </svg>
       </button>
+
+      {toast.duration > 0 && !toast.leaving && (
+        <span
+          aria-hidden="true"
+          className={`absolute bottom-0 left-0 right-0 h-[3px] origin-left opacity-70 ${tone.bar}`}
+          style={{ animation: `gkToastProgress ${toast.duration}ms linear forwards` }}
+        />
+      )}
     </div>
   );
 }

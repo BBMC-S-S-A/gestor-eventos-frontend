@@ -6,9 +6,12 @@ import { equipoApi } from '../../api/equipo.js';
 import { useTheme } from '../../context/ThemeContext.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
 import ConectarClaude from './ConectarClaude.jsx';
+import IntegracionesCrmCard from './IntegracionesCrmCard.jsx';
 import { useI18n, IDIOMAS } from '../../context/I18nContext.jsx';
 import { pantallaInicial, setPantallaInicial } from '../../lib/prefs.js';
-import SettingsPage, { NotificacionesTab, PagosTab, WhiteLabelTab, AparienciaCard } from '../settings/SettingsPage.jsx';
+import { meApi } from '../../api/me.js';
+import { NotificacionesTab, PagosTab, WhiteLabelTab, AparienciaCard } from '../settings/SettingsPage.jsx';
+import AvatarUploader from '../../components/ui/AvatarUploader.jsx';
 import { auth } from '../../lib/sesion.js';
 
 /* ──────────────────────────────────────────────────────────────────
@@ -41,8 +44,7 @@ const I = (d) => ({ className }) => (
  * marcador no puede llevar a una pantalla en blanco.
  */
 const APARTADOS = [
-  /* oculto del menú: el perfil se abre desde el menú de la cuenta (evita duplicarlo) */
-  { id: 'perfil', oculto: true, label: 'Mi Perfil',          icon: I('M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z') },
+  { id: 'perfil',        label: 'Mi Perfil',          icon: I('M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z') },
   { id: 'organizacion',  label: 'Organización',       icon: I('M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4') },
   { id: 'espacio',       label: 'Espacio de Trabajo', icon: I('M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z') },
   { id: 'conexiones',    label: 'Conexiones',         icon: I('M13 10V3L4 14h7v7l9-11h-7z') },
@@ -89,7 +91,7 @@ export default function AjustesPage() {
         {/* La cuenta entera en un sitio: los datos y las dos cosas que eran
             «Seguridad» —la contraseña y cerrar las sesiones abiertas—. Se
             buscan aquí, no en una pestaña propia con dos botones. */}
-        {apartado === 'perfil'         && <><SettingsPage /><Seguridad /></>}
+        {apartado === 'perfil'         && <MiPerfilCuenta />}
         {apartado === 'organizacion'   && <Organizacion />}
         {apartado === 'espacio'        && <EspacioTrabajo />}
         {apartado === 'conexiones'     && <Conexiones />}
@@ -238,7 +240,7 @@ function EquipoDeLaOrganizacion() {
           Todavía no has invitado a nadie. Los equipos son de cada evento, no de la
           cuenta: se invita entrando al evento, en su pestaña
           <strong className="text-text-1"> Equipo y roles</strong>.{' '}
-          <Link to="/eventos" className="text-accent hover:underline">Ir a mis eventos →</Link>
+          <Link to="/eventos" className="text-accent hover:underline">Ir a mis eventos</Link>
         </p>
       ) : (
         <ul className="divide-y divide-border -mx-5">
@@ -326,13 +328,36 @@ function EspacioTrabajo() {
   );
 }
 
-/* ── 5. Seguridad ── */
-function Seguridad() {
-  const { updatePassword, logout } = useAuth();
+/* ── 1. Mi Perfil y Seguridad unificados (sin doble menú ni contraseñas repetidas) ── */
+function MiPerfilCuenta() {
+  const { usuario, updateProfile, updatePassword, logout } = useAuth();
   const { success, error } = useToast();
   const navigate = useNavigate();
+
+  const [nombre, setNombre] = useState(usuario?.nombre || '');
+  const [telefono, setTelefono] = useState(usuario?.telefono || '');
+  const [ciudad, setCiudad] = useState(usuario?.ciudad || '');
+  const [guardandoPerfil, setGuardandoPerfil] = useState(false);
+
   const [pass, setPass] = useState({ nueva: '', confirmar: '' });
   const [working, setWorking] = useState(false);
+
+  const initials = (usuario?.nombre || 'U').split(' ').slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+
+  const guardarDatos = async (e) => {
+    e.preventDefault();
+    setGuardandoPerfil(true);
+    try {
+      const r = await updateProfile({ nombre: nombre.trim(), telefono: telefono.trim(), ciudad: ciudad.trim() });
+      if (!r?.ok) throw new Error(r?.error || 'No pudimos actualizar tu perfil.');
+      await meApi.actualizar({ nombre: nombre.trim(), telefono: telefono.trim() || null, ciudad: ciudad.trim() || null });
+      success('Perfil actualizado.');
+    } catch (err) {
+      error(err?.response?.data?.error || err.message);
+    } finally {
+      setGuardandoPerfil(false);
+    }
+  };
 
   const cambiar = async (e) => {
     e.preventDefault();
@@ -351,23 +376,63 @@ function Seguridad() {
   };
 
   return (
-    <Seccion titulo="Seguridad" desc="Protección de tu cuenta y tus sesiones.">
-      <form onSubmit={cambiar} className="card p-5 space-y-3 max-w-md">
-        <h3 className="text-sm font-semibold text-text-1">Cambiar contraseña</h3>
-        <input type="password" className="input" placeholder="Nueva contraseña" value={pass.nueva} onChange={e => setPass(p => ({ ...p, nueva: e.target.value }))} autoComplete="new-password" />
-        <input type="password" className="input" placeholder="Confirmar contraseña" value={pass.confirmar} onChange={e => setPass(p => ({ ...p, confirmar: e.target.value }))} autoComplete="new-password" />
-        <button disabled={working} className="btn-primary btn-sm">Actualizar contraseña</button>
-      </form>
-
-      <div className="card p-5 max-w-md">
-        <h3 className="text-sm font-semibold text-text-1 mb-1.5">Sesiones</h3>
-        <p className="text-xs text-text-3 mb-3">Cierra la sesión en todos los dispositivos donde hayas entrado.</p>
-        <button onClick={cerrarTodas} disabled={working} className="btn-danger btn-sm">Cerrar todas las sesiones</button>
+    <Seccion titulo="Mi perfil y seguridad" desc="Tus datos personales, foto de cuenta, contraseña y sesiones activas.">
+      <div className="card p-5 flex items-center gap-5 flex-wrap">
+        <AvatarUploader
+          value={usuario?.foto}
+          onChange={async (url) => {
+            try {
+              await auth.updateUser({ data: { foto: url } });
+              await meApi.actualizar({ avatar_url: url || null });
+              success(url ? 'Foto actualizada.' : 'Foto eliminada.');
+            } catch (err) { error(err?.response?.data?.error || err.message); }
+          }}
+          userId={usuario?.id}
+          initials={initials}
+          size={84}
+        />
+        <div className="min-w-0">
+          <p className="text-lg font-bold text-text-1">{usuario?.nombre || 'Mi cuenta'}</p>
+          <p className="text-sm text-text-2">{usuario?.email}</p>
+        </div>
       </div>
 
-      <div className="card p-5 max-w-md">
-        <h3 className="text-sm font-semibold text-text-1 mb-1.5">Autenticación en dos pasos (2FA)</h3>
-        <p className="text-sm text-text-2">Verificación por app Authenticator y llaves físicas — en construcción dentro del rework.</p>
+      <form onSubmit={guardarDatos} className="card p-5 space-y-3.5 max-w-xl">
+        <h3 className="text-sm font-semibold text-text-1">Información personal</h3>
+        <div className="grid sm:grid-cols-2 gap-3">
+          <label className="block text-xs text-text-2">
+            Nombre completo
+            <input className="input mt-1 w-full" value={nombre} onChange={(e) => setNombre(e.target.value)} required />
+          </label>
+          <label className="block text-xs text-text-2">
+            Teléfono
+            <input className="input mt-1 w-full" value={telefono} onChange={(e) => setTelefono(e.target.value)} placeholder="+57 300..." />
+          </label>
+        </div>
+        <label className="block text-xs text-text-2">
+          Ciudad
+          <input className="input mt-1 w-full" value={ciudad} onChange={(e) => setCiudad(e.target.value)} placeholder="Bogotá, Ibagué, Honda..." />
+        </label>
+        <button type="submit" disabled={guardandoPerfil} className="btn-primary btn-sm">
+          {guardandoPerfil ? 'Guardando…' : 'Guardar cambios'}
+        </button>
+      </form>
+
+      <div className="grid sm:grid-cols-2 gap-4 max-w-2xl">
+        <form onSubmit={cambiar} className="card p-5 space-y-3">
+          <h3 className="text-sm font-semibold text-text-1">Cambiar contraseña</h3>
+          <input type="password" className="input w-full" placeholder="Nueva contraseña (mín. 8)" value={pass.nueva} onChange={(e) => setPass((p) => ({ ...p, nueva: e.target.value }))} autoComplete="new-password" />
+          <input type="password" className="input w-full" placeholder="Confirmar contraseña" value={pass.confirmar} onChange={(e) => setPass((p) => ({ ...p, confirmar: e.target.value }))} autoComplete="new-password" />
+          <button disabled={working} className="btn-primary btn-sm">Actualizar contraseña</button>
+        </form>
+
+        <div className="card p-5 flex flex-col justify-between gap-3">
+          <div>
+            <h3 className="text-sm font-semibold text-text-1 mb-1.5">Sesiones activas</h3>
+            <p className="text-xs text-text-3">Cierra la sesión en todos los dispositivos donde hayas entrado.</p>
+          </div>
+          <button onClick={cerrarTodas} disabled={working} className="btn-danger btn-sm self-start">Cerrar todas las sesiones</button>
+        </div>
       </div>
     </Seccion>
   );
@@ -387,15 +452,12 @@ function Seguridad() {
  */
 function Conexiones() {
   return (
-    <Seccion titulo="Conexiones" desc="Lo que tu cuenta conecta con fuera: cómo cobras y desde dónde se te puede operar. Las integraciones de cada evento viven en su Configuración.">
+    <Seccion titulo="Conexiones" desc="Lo que tu cuenta conecta con fuera: cómo cobras, tu API REST, webhooks firmados para CRM y el conector MCP.">
       <PagosTab />
+      <IntegracionesCrmCard />
       {/* Claude: la llave la pone el organizador (su gasto, no el de la
           plataforma) y el conector MCP deja operar la cuenta desde Claude. */}
       <ConectarClaude />
-      {/* La marca de la cuenta NO va aquí: vive en Organización, que es donde
-          se decidió que pertenece. Estaba en las dos pestañas —se movió allí y
-          esta copia se quedó—, así que el mismo formulario aparecía dos veces
-          y editabas sin saber cuál de los dos estabas guardando. */}
     </Seccion>
   );
 }

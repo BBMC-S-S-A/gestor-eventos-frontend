@@ -129,7 +129,9 @@ function AuditoriaSection({ eventoId }) {
         if (!activo) return;
         setLog(d.auditoria || []);
         setTramo({ total: d.total ?? (d.auditoria || []).length, paginas: d.paginas ?? 1 });
-        if (Array.isArray(d.acciones)) setAcciones(d.acciones);
+        if (Array.isArray(d.acciones)) {
+          setAcciones([...new Set(d.acciones.map((x) => (typeof x === 'string' ? x : x?.accion)).filter(Boolean))]);
+        }
       })
       .catch(e => {
         if (e.response?.status === 402) { if (activo) setPro(false); }

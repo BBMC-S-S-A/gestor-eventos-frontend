@@ -1,17 +1,22 @@
+/* src/components/layout/AppLayout.jsx — Contenedor principal Cristal A con barra lateral flotante. */
+
 import { useState, useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import Sidebar from './Sidebar.jsx';
 import TopBar from './TopBar.jsx';
-import Acompanante from '../agente/Acompanante.jsx';
+import MobileBottomNav from '../ui/MobileBottomNav.jsx';
+import { GLOBAL_NAV_ITEMS, GLOBAL_MOBILE_BAR } from '../../app/navigation.config.js';
 import { useAuth } from '../../context/AuthContext.jsx';
+
+const PIN_KEY = 'gestek-rail-pinned';
 
 export default function AppLayout() {
   const [open, setOpen] = useState(false);
+  const [pinned, setPinned] = useState(() => {
+    try { return localStorage.getItem(PIN_KEY) === '1'; } catch { return false; }
+  });
   const { pathname } = useLocation();
-  useAuth(); /* mantiene el contexto activo */
-
-  const bPrimary = '#C9A227';
-  const bAccent  = '#E0B12B';
+  useAuth();
 
   useEffect(() => { setOpen(false); }, [pathname]);
 
@@ -20,54 +25,62 @@ export default function AppLayout() {
     return () => { document.body.style.overflow = ''; };
   }, [open]);
 
+  const togglePin = () => {
+    setPinned((v) => {
+      const next = !v;
+      try { localStorage.setItem(PIN_KEY, next ? '1' : '0'); } catch { /* noop */ }
+      return next;
+    });
+  };
+
   return (
-    <div className="flex h-screen bg-bg overflow-hidden">
-      {/* Sidebar desktop — data-testid para que las pruebas automatizadas
-          (Playwright) puedan diferenciarla de la versión del drawer mobile,
-          que sigue en el DOM aunque esté oculta con opacity/transform. */}
-      <div className="hidden lg:flex" data-testid="sidebar-desktop">
-        <Sidebar />
+    <div className="min-h-screen bg-bg text-text-1">
+      {/* Barra lateral flotante de vidrio en escritorio (≥ 901px, 70px ↔ 236px) */}
+      <div
+        className="hidden lg:block fixed left-[10px] top-[11px] bottom-[11px] z-50"
+        data-testid="sidebar-desktop"
+      >
+        <Sidebar pinned={pinned} onTogglePin={togglePin} />
       </div>
 
-      {/* Drawer mobile */}
+      {/* Drawer móvil en vidrio */}
       <div
         inert={open ? undefined : ''}
-        className={`lg:hidden fixed inset-0 z-50 transition-opacity ${open ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'}`}
+        className={`lg:hidden fixed inset-0 z-50 transition-opacity ${
+          open ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
+        }`}
         data-testid="sidebar-mobile-overlay"
       >
-        <div className="absolute inset-0 bg-bg/70 backdrop-blur-md" onClick={() => setOpen(false)} />
-        <div className={`absolute top-0 left-0 h-full w-[280px] max-w-[85vw] transform transition-transform duration-300 ${open ? 'translate-x-0' : '-translate-x-full'}`}>
+        <div className="absolute inset-0 bg-[#141421]/45 backdrop-blur-sm" onClick={() => setOpen(false)} />
+        <div
+          className={`absolute top-0 left-0 h-full w-[272px] max-w-[85vw] transform transition-transform duration-300 ${
+            open ? 'translate-x-0' : '-translate-x-full'
+          }`}
+        >
           <Sidebar mobile onClose={() => setOpen(false)} />
         </div>
       </div>
 
-      <div className="flex flex-col flex-1 min-w-0 overflow-hidden">
+      {/* Área principal con margen reactivo al riel flotante */}
+      <div
+        className={`min-h-screen flex flex-col gk-rail-main ${
+          pinned ? 'lg:ml-[258px]' : 'lg:ml-[92px]'
+        }`}
+      >
         <TopBar onMenu={() => setOpen(o => !o)} />
-        <main className="relative flex-1 overflow-y-auto overflow-x-hidden">
-          <div
-            className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
-            style={{
-              transform: 'translateZ(0)',
-              backgroundImage: `radial-gradient(60rem 40rem at 85% -10%, ${bPrimary}1c, transparent 60%),`
-                + `radial-gradient(50rem 38rem at -10% 35%, ${bPrimary}14, transparent 60%),`
-                + `radial-gradient(46rem 34rem at 70% 110%, ${bAccent}16, transparent 60%)`,
-            }}
-          >
-            <div className="absolute inset-0 bg-grid-pattern opacity-[0.35]" />
-            <div className="absolute inset-x-0 top-0 h-px"
-                 style={{ background: `linear-gradient(90deg, transparent, ${bPrimary}55, transparent)` }} />
-          </div>
-          <div className="relative z-10 p-4 sm:p-6">
+        <main className="relative flex-1 px-4 sm:px-6 lg:px-8 pb-12 cristal-has-bottom-nav">
+          <div key={pathname} className="cristal-route-enter w-full">
             <Outlet />
           </div>
         </main>
       </div>
 
-      {/* El acompañante vive aquí, no en la landing: dentro de la plataforma
-          es donde puede ayudar. Va a la derecha porque el sidebar ocupa la
-          izquierda. Un solo bot — el hotspot estático del sidebar se quitó
-          para no tener dos. */}
-      <Acompanante lado="izquierda" />
+      {/* Barra flotante inferior en móvil (≤ 900px) */}
+      <MobileBottomNav
+        items={GLOBAL_MOBILE_BAR.map((id) => GLOBAL_NAV_ITEMS.find((i) => i.id === id)).filter(Boolean)}
+        activeId={GLOBAL_NAV_ITEMS.find((i) => pathname === i.to || pathname.startsWith(`${i.to}/`))?.id || null}
+        onMore={() => setOpen((o) => !o)}
+      />
     </div>
   );
 }

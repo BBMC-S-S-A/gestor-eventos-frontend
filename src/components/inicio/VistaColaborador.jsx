@@ -88,11 +88,11 @@ export default function VistaColaborador() {
         <section className="lg:col-span-2 rounded-3xl border border-border bg-surface/60 overflow-hidden">
           <header className="flex items-center justify-between px-5 py-3.5 border-b border-border">
             <h2 className="text-sm font-semibold text-text-1">Lo que me toca a mí</h2>
-            <Link to="/mi-espacio" className="text-xs text-accent hover:underline">Ir a Mi Espacio →</Link>
+            <Link to="/mi-espacio" className="text-xs text-accent hover:underline">Ir a Mi Espacio</Link>
           </header>
           {proximas.length === 0 ? (
             <p className="text-sm text-text-2 text-center py-10">
-              Nadie te ha asignado nada pendiente. ✦
+              Nadie te ha asignado nada pendiente.
             </p>
           ) : (
             <ul className="divide-y divide-border">
@@ -129,7 +129,7 @@ export default function VistaColaborador() {
                 que es lo que lo hace peor que una lista vacía. */}
             {colaborando.length > TOPE_EVENTOS && (
               <Link to="/eventos" className="text-xs text-accent hover:underline whitespace-nowrap">
-                Ver los {colaborando.length} →
+                Ver los {colaborando.length}
               </Link>
             )}
           </header>
@@ -178,7 +178,7 @@ export default function VistaColaborador() {
         <section className="rounded-3xl border border-border bg-surface/60 overflow-hidden">
           <header className="flex items-center justify-between px-5 py-3.5 border-b border-border">
             <h2 className="text-sm font-semibold text-text-1">Lo que pediste y sigue sin respuesta</h2>
-            <Link to="/mi-espacio" className="text-xs text-accent hover:underline">Ver todo →</Link>
+            <Link to="/mi-espacio" className="text-xs text-accent hover:underline">Ver todo</Link>
           </header>
           <ul className="divide-y divide-border">
             {misSolicitudesAbiertas.slice(0, 5).map(s => (

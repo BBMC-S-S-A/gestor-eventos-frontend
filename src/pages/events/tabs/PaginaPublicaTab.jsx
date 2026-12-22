@@ -52,39 +52,35 @@ export default function PaginaPublicaTab({ evento, puedePublicar = true }) {
   }
 
   return (
-    <div className="space-y-4">
-      {/* Toolbar */}
-      <div className="flex items-center justify-between gap-3 flex-wrap rounded-2xl border border-border bg-surface/40 px-4 py-3">
-        <div className="flex items-center gap-3 min-w-0">
+    <div className="space-y-3.5">
+      {/* Barra compacta y legible sobre el marco en vivo */}
+      <div className="flex items-center justify-between gap-3 flex-wrap rounded-[22px] border border-border bg-surface/80 backdrop-blur px-4 py-2.5">
+        <div className="flex items-center gap-2.5 min-w-0">
           {evento.estado !== 'publicado' && (
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-warning/10 border border-warning/30 text-[11px] text-warning font-medium">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-warning/10 border border-warning/30 text-[12px] text-warning font-semibold">
               <DotIcon className="w-1.5 h-1.5 fill-warning" />
-              Modo preview · solo tú ves esto
+              Borrador
             </span>
           )}
           {publicaFuera && (
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-accent/10 border border-accent/30 text-[11px] text-text-1 font-medium">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-accent/10 border border-accent/30 text-[12px] text-text-1 font-semibold">
               <DotIcon className="w-1.5 h-1.5 fill-accent" />
-              El público sale a tu web · esto es el respaldo
+              Web externa activa
             </span>
           )}
-          <span className="text-xs text-text-3 font-mono truncate hidden sm:inline">{url}</span>
+          <span className="text-[13.5px] text-text-2 font-mono truncate hidden sm:inline">{url}</span>
         </div>
 
-        {/* En el celular la barra no cabía en una línea y «Editar página
-            pública» —la acción principal— se salía por la derecha. Ahora
-            baja de línea, y el selector de dispositivo se esconde: en un
-            teléfono la vista previa ya ES la de teléfono. */}
-        <div className="flex flex-wrap items-center gap-1">
-          {/* Device selector */}
-          <div className="hidden sm:flex items-center gap-0.5 bg-surface-2 border border-border rounded-xl p-0.5 mr-2">
+        <div className="flex flex-wrap items-center gap-1.5">
+          {/* Selector de dispositivo */}
+          <div className="hidden sm:flex items-center gap-0.5 bg-surface-2 border border-border rounded-full p-0.5 mr-1">
             {DEVICES.map(d => (
               <button
                 key={d.id}
                 onClick={() => setDevice(d.id)}
                 aria-label={d.label}
                 title={d.label}
-                className={`p-1.5 rounded-lg transition-all ${device === d.id ? 'bg-surface-3 text-text-1' : 'text-text-3 hover:text-text-2'}`}
+                className={`p-1.5 rounded-full transition-all ${device === d.id ? 'bg-surface text-text-1 shadow-sm' : 'text-text-3 hover:text-text-1'}`}
               >
                 <d.icon className="w-4 h-4" />
               </button>
@@ -93,7 +89,7 @@ export default function PaginaPublicaTab({ evento, puedePublicar = true }) {
 
           <button
             onClick={() => setReloadKey(k => k + 1)}
-            className="btn-ghost btn-sm"
+            className="btn-ghost btn-sm rounded-full"
             title="Recargar preview"
           >
             <ReloadIcon className="w-3.5 h-3.5" />
@@ -104,57 +100,38 @@ export default function PaginaPublicaTab({ evento, puedePublicar = true }) {
             href={url}
             target="_blank"
             rel="noreferrer noopener"
-            className="btn-secondary btn-sm"
+            className="btn-secondary btn-sm rounded-full"
           >
             <ExternalIcon className="w-3.5 h-3.5" />
             Abrir
           </a>
 
-          {/* «Datos» no decía a quién le sirve.
-              Es la página en el formato que valida el servidor: se lee, se
-              edita, se copia entera o por bloques y se lleva a otra web. Eso no
-              es «datos» —lo que hay dentro de la página también son datos—, es
-              el modo en el que trabaja quien programa. Nombrarlo así lo hace
-              encontrable para quien lo necesita y deja de sonar a un botón que
-              es mejor no tocar. */}
-          <button onClick={() => setMode('datos')} className="btn-secondary btn-sm whitespace-nowrap"
-            title="La página en el formato que valida el servidor: leerla, editarla, copiarla entera o por bloques, y llevártela a otra web">
-            <span className="font-mono text-[11px]">{'{ }'}</span>
+          <button onClick={() => setMode('datos')} className="btn-secondary btn-sm rounded-full whitespace-nowrap"
+            title="Editar código HTML, JSON o generar con IA">
+            <span className="font-mono text-[12px]">{'{ }'}</span>
             <span className="hidden sm:inline">Modo desarrollador</span>
           </button>
 
-          <button onClick={() => setMode('edit')} className="btn-gradient btn-sm whitespace-nowrap">
+          <button onClick={() => setMode('edit')} className="btn-gradient btn-sm rounded-full whitespace-nowrap">
             <EditIcon className="w-3.5 h-3.5" />
             Editar página pública
           </button>
         </div>
       </div>
 
-      {/* Preview */}
-      <div className="rounded-3xl border border-border-2 bg-bg p-3 sm:p-5 overflow-x-auto">
-        <div className="mx-auto transition-all duration-500" style={{ maxWidth: previewWidth }}>
-          <div className="rounded-2xl overflow-hidden border border-border shadow-card">
+      {/* Vista previa limpia a ancho completo */}
+      <div className="rounded-[26px] border border-border-2 bg-bg/90 p-2 sm:p-3 overflow-hidden shadow-sm">
+        <div className="w-full mx-auto transition-all duration-300" style={{ maxWidth: previewWidth }}>
+          <div className="rounded-[20px] overflow-hidden border border-border bg-bg">
             <iframe
               key={reloadKey}
               src={url}
               title="Vista cliente del evento"
-              className="w-full bg-bg"
-              style={{ height: '75vh', minHeight: '600px' }}
+              className="block w-full border-0 bg-bg"
+              style={{ height: '78vh', minHeight: '640px' }}
             />
           </div>
         </div>
-      </div>
-
-      {/* El editor visual YA existe: está en el botón "Editor" de la barra de
-          arriba. Aquí antes decía "Próximamente: editor visual drag & drop",
-          anunciando como futuro algo construido y a diez centímetros. */}
-      <div className="rounded-2xl border border-border bg-surface/40 px-5 py-3 text-xs text-text-3 leading-relaxed">
-        Esto es <strong className="text-text-2">la página de GESTEK</strong>, tal cual la ve tu público
-        —no una imitación: es la página de verdad dentro de un marco—. Para cambiarla, el{' '}
-        <strong className="text-text-2">Editor</strong>: arrastras secciones y editas cada una. Y el{' '}
-        <strong className="text-text-2">Modo desarrollador</strong> la tiene escrita en el formato que
-        valida el servidor: se edita ahí mismo, se copia la página entera o un solo bloque, y se
-        incrusta en otra web.
       </div>
     </div>
   );

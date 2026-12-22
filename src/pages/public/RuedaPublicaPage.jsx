@@ -1,9 +1,74 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import client from '../../api/client.js';
+import { eventosApi } from '../../api/eventos.js';
 import GLoader from '../../components/ui/GLoader.jsx';
 import Volver from '../../components/ui/Volver.jsx';
+import BarraEvento from '../../components/public/BarraEvento.jsx';
 import { mensajePublico } from '../../lib/mensajeDeError.js';
+import { esEventoDemo } from '../../lib/esEventoDemo.js';
+import { eventoPublico } from '../../lib/eventoPublicoCache.js';
+import { resolverTemaModulo } from '../../lib/temaModulosEvento.js';
+
+const RUEDA_SOFA_DEMO = {
+  evento: { titulo: 'SOFA 2026 · Industrias Creativas y Cultura Geek' },
+  total: 4,
+  rueda: [
+    {
+      id: 'mesa-1',
+      nombre: 'Estudio Pixel Sur',
+      mesa: 'Mesa 01',
+      sector: 'Videojuegos Indie',
+      descripcion: 'Publicación de títulos indie colombianos, co-desarrollo y licencias.',
+      contacto: 'alianzas@pixelsur.co',
+      horarios: [
+        { hora: '10:30', libre: true },
+        { hora: '11:00', libre: false },
+        { hora: '11:30', libre: true },
+        { hora: '14:30', libre: true },
+      ],
+    },
+    {
+      id: 'mesa-2',
+      nombre: 'Editorial Manga Andina',
+      mesa: 'Mesa 02',
+      sector: 'Cómic y Novela Gráfica',
+      descripcion: 'Convocatoria de ilustradores, distribución nacional y derechos de autor.',
+      contacto: 'editorial@mangaandina.co',
+      horarios: [
+        { hora: '10:30', libre: false },
+        { hora: '11:00', libre: true },
+        { hora: '15:00', libre: true },
+      ],
+    },
+    {
+      id: 'mesa-3',
+      nombre: 'Cosplay Forge Colombia',
+      mesa: 'Mesa 03',
+      sector: 'Producción y Props 3D',
+      descripcion: 'Alianzas con marcas para activaciones, vestuario escénico e impresión 3D.',
+      contacto: 'hola@cosplayforge.co',
+      horarios: [
+        { hora: '11:00', libre: true },
+        { hora: '14:00', libre: true },
+        { hora: '16:00', libre: false },
+      ],
+    },
+    {
+      id: 'mesa-4',
+      nombre: 'Hardware Lab Bogotá',
+      mesa: 'Mesa 04',
+      sector: 'Esports y Tecnología',
+      descripcion: 'Patrocinios de equipos competitivos, PC modding y arenas de torneos.',
+      contacto: 'partners@hardwarelab.co',
+      horarios: [
+        { hora: '10:30', libre: true },
+        { hora: '14:30', libre: false },
+        { hora: '15:30', libre: true },
+      ],
+    },
+  ],
+};
 
 /* La rueda de negocios, para quien todavía no es nadie aquí.
  *
@@ -35,18 +100,125 @@ export default function RuedaPublicaPage() {
   const [datos, setDatos] = useState(null);
   const [error, setError] = useState(null);
   const [intento, setIntento] = useState(0);
+  const [eventoInfo, setEventoInfo] = useState(null);
+  const [solicitando, setSolicitando] = useState(null); // { mesa, horario, horaTexto }
+  const [enviandoCita, setEnviandoCita] = useState(false);
+  const [sincronizandoPendientes, setSincronizandoPendientes] = useState(false);
+  const [formCita, setFormCita] = useState({ nombre: '', empresa: '', boleta: '', nota: '' });
+  const [misCitas, setMisCitas] = useState(() => {
+    try {
+      const raw = localStorage.getItem(`gestek-citas-rueda-v1:${slug}`);
+      return raw ? JSON.parse(raw) : [];
+    } catch { return []; }
+  });
+
+  const sincronizarPendientes = useCallback(async () => {
+    if (sincronizandoPendientes) return;
+    const pendientes = misCitas.filter((c) => !c.sincronizado);
+    if (pendientes.length === 0) return;
+    setSincronizandoPendientes(true);
+    let huboCambio = false;
+    const actualizadas = [];
+    for (const cita of misCitas) {
+      if (cita.sincronizado) {
+        actualizadas.push(cita);
+        continue;
+      }
+      try {
+        await eventosApi.solicitarCitaRuedaPublica(slug, {
+          mesa_id: cita.mesaId,
+          horario_id: cita.horarioId || null,
+          horario: cita.hora,
+          nombre: cita.nombre,
+          empresa: cita.empresa || 'Visitante',
+          boleta: cita.boleta || '',
+          nota: cita.nota || '',
+        });
+        actualizadas.push({ ...cita, sincronizado: true });
+        huboCambio = true;
+      /* Permanece pendiente local si no hay conexión o el backend aún no responde. */
+      } catch {
+        actualizadas.push(cita);
+      }
+    }
+    if (huboCambio) {
+      setMisCitas(actualizadas);
+      try { localStorage.setItem(`gestek-citas-rueda-v1:${slug}`, JSON.stringify(actualizadas)); } catch { /* almacenamiento privado */ }
+    }
+    setSincronizandoPendientes(false);
+  }, [misCitas, slug, sincronizandoPendientes]);
+
+  useEffect(() => {
+    const alVolverRed = () => { sincronizarPendientes(); };
+    window.addEventListener('online', alVolverRed);
+    return () => window.removeEventListener('online', alVolverRed);
+  }, [sincronizarPendientes]);
+
+  const confirmarCita = async (e) => {
+    e.preventDefault();
+    if (!solicitando || !formCita.nombre.trim() || enviandoCita) return;
+    setEnviandoCita(true);
+    const payload = {
+      mesa_id: solicitando.mesa.id,
+      horario_id: solicitando.horario?.id || null,
+      horario: solicitando.horaTexto,
+      nombre: formCita.nombre.trim(),
+      empresa: formCita.empresa.trim() || 'Visitante',
+      boleta: formCita.boleta.trim().toUpperCase(),
+      nota: formCita.nota.trim(),
+    };
+    let sincronizado = false;
+    try {
+      await eventosApi.solicitarCitaRuedaPublica(slug, payload);
+      sincronizado = true;
+    /* Si el visitante está sin conexión o backend aún no publica la ruta, se guarda localmente. */
+    } catch {
+      sincronizado = false;
+    }
+    const nueva = {
+      id: `${solicitando.mesa.id}-${solicitando.horaTexto}`,
+      mesaId: solicitando.mesa.id,
+      horarioId: solicitando.horario?.id || null,
+      mesaNombre: solicitando.mesa.nombre,
+      mesaNum: solicitando.mesa.mesa || '',
+      hora: solicitando.horaTexto,
+      nombre: payload.nombre,
+      empresa: payload.empresa,
+      boleta: payload.boleta,
+      nota: payload.nota,
+      sincronizado,
+    };
+    const next = [nueva, ...misCitas.filter((c) => c.id !== nueva.id)];
+    setMisCitas(next);
+    try { localStorage.setItem(`gestek-citas-rueda-v1:${slug}`, JSON.stringify(next)); } catch { /* almacenamiento privado */ }
+    setEnviandoCita(false);
+    setSolicitando(null);
+    setFormCita({ nombre: '', empresa: '', boleta: '', nota: '' });
+  };
 
   useEffect(() => {
     let vivo = true;
     setError(null);
+    eventoPublico(slug)
+      .then((ev) => { if (vivo) setEventoInfo(ev || null); })
+      // Si el metadata del evento no responde se usan valores visuales por defecto
+      .catch(() => {});
     client.get(`/eventos/publicos/slug/${slug}/rueda`)
-      .then(r => { if (vivo) setDatos(r.data); })
-      /* El texto del servidor NO se pinta tal cual.
-         Esta página está hecha para quien no tiene cuenta, y a esa persona le
-         estaba diciendo «Token requerido.» — la conversación entre dos
-         máquinas, delante de quien vino a mirar si le interesa el evento. */
-      .catch(e => {
-        if (vivo) setError(mensajePublico(e, 'La rueda de negocios no está disponible ahora mismo.'));
+      .then((r) => {
+        if (!vivo) return;
+        if ((!r.data?.rueda || r.data.rueda.length === 0) && esEventoDemo(slug)) {
+          setDatos(RUEDA_SOFA_DEMO);
+          return;
+        }
+        setDatos(r.data);
+      })
+      .catch((e) => {
+        if (!vivo) return;
+        if (esEventoDemo(slug)) {
+          setDatos(RUEDA_SOFA_DEMO);
+          return;
+        }
+        setError(mensajePublico(e, 'La rueda de negocios no está disponible ahora mismo.'));
       });
     return () => { vivo = false; };
   }, [slug, intento]);
@@ -66,14 +238,25 @@ export default function RuedaPublicaPage() {
   );
   if (!datos) return <GLoader message="Cargando la rueda…" />;
 
+  const temaRueda = resolverTemaModulo(eventoInfo, 'rueda');
+
   return (
-    <section className="px-5 sm:px-8 py-8 sm:py-12 max-w-5xl mx-auto space-y-6">
-      <div>
-        <Volver a={`/explorar/${slug}`}>Volver al evento</Volver>
-        <h1 className="text-2xl sm:text-3xl font-bold font-display text-text-1 tracking-tight mt-3">
-          Rueda de negocios
-        </h1>
-        <p className="text-sm text-text-2 mt-1">{datos.evento?.titulo}</p>
+    <section className="px-4 sm:px-6 lg:px-10 py-8 sm:py-10 max-w-[1440px] mx-auto space-y-6">
+      <BarraEvento actual="rueda" />
+      <div className="flex items-end justify-between gap-3 flex-wrap">
+        <div>
+          <h1 className="text-2xl sm:text-3xl font-bold font-display text-text-1 tracking-tight">
+            {temaRueda.encabezado || 'Rueda de negocios'}
+          </h1>
+          <p className="text-sm text-text-2 mt-1">{temaRueda.subtitulo || datos.evento?.titulo}</p>
+        </div>
+        <Link
+          to={`/explorar/${slug}/mapa?destino=Rueda`}
+          style={{ borderColor: `${temaRueda.acento}73`, backgroundColor: `${temaRueda.acento}1F`, color: temaRueda.acento }}
+          className="inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-bold hover:opacity-90 transition-opacity"
+        >
+          Ubicar Lounge B2B en mapa 3D
+        </Link>
       </div>
 
       {datos.total === 0 ? (
@@ -97,24 +280,117 @@ export default function RuedaPublicaPage() {
             * en todas las tarjetas, y quien llegaba se quedaba sin saber a
             * dónde ir. El valor por defecto es el correcto; lo que estaba mal
             * era el texto, que prometía algo que ese valor impide. */}
-          <p className="text-sm text-text-2 leading-relaxed max-w-2xl">
-            Estas son las empresas que reciben, con su mesa y las horas que siguen libres.
-            Desde aquí no se reserva.{' '}
+          <p className="text-sm text-text-2 leading-relaxed max-w-3xl">
+            Toca cualquier horario libre en verde para solicitar una cita de 15 minutos con esa mesa.{' '}
             {datos.rueda.some(m => m.contacto)
-              ? 'Para pedir un espacio, escribe al contacto de la mesa que te interese; las que no lo muestran, a través de quien organiza el evento.'
-              : 'Para pedir un espacio hay que escribir a quien organiza el evento: estas empresas no han publicado un contacto directo.'}
+              ? 'También puedes escribir directo al contacto publicado de la mesa.'
+              : 'Si necesitas otro horario, coordínalo con quien organiza el evento.'}
           </p>
 
-          <div className="grid sm:grid-cols-2 gap-4">
-            {datos.rueda.map(m => <Mesa key={m.id} m={m} />)}
+          {misCitas.length > 0 && (
+            <div className="rounded-2xl border border-emerald-500/40 bg-emerald-500/10 p-4 space-y-2">
+              <div className="flex items-center justify-between gap-2 flex-wrap">
+                <p className="text-[12px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
+                  Tus citas solicitadas ({misCitas.length})
+                </p>
+                {misCitas.some((c) => !c.sincronizado) && (
+                  <button
+                    type="button"
+                    disabled={sincronizandoPendientes}
+                    onClick={sincronizarPendientes}
+                    className="rounded-full border border-[#D6A526]/45 bg-[#FFDB65]/20 px-3 py-1 text-[11px] font-bold text-[#7A5404] dark:text-[#FFE99E] hover:opacity-90 disabled:opacity-60"
+                  >
+                    {sincronizandoPendientes ? 'Sincronizando...' : 'Reintentar sincronización'}
+                  </button>
+                )}
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {misCitas.map((c) => (
+                  <span key={c.id} className="inline-flex items-center gap-2 rounded-xl border border-emerald-400/35 bg-bg/70 px-3 py-1.5 text-[12.5px] font-semibold text-text-1">
+                    <span>{c.mesaNombre} · {c.hora} ({c.nombre})</span>
+                    <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
+                      c.sincronizado
+                        ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300'
+                        : 'bg-[#FFDB65]/25 text-[#7A5404] dark:text-[#FFE99E]'
+                    }`}>
+                      {c.sincronizado ? 'Sincronizada' : 'Guardada local'}
+                    </span>
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {datos.rueda.map((m) => (
+              <Mesa
+                key={m.id}
+                m={m}
+                misCitas={misCitas}
+                onElegirHora={(horario, horaTexto) => {
+                  if (temaRueda.permitirCitas) setSolicitando({ mesa: m, horario, horaTexto });
+                }}
+              />
+            ))}
           </div>
+
+          {solicitando && (
+            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 backdrop-blur-sm p-4" onClick={() => setSolicitando(null)}>
+              <form
+                onSubmit={confirmarCita}
+                onClick={(e) => e.stopPropagation()}
+                className="w-full max-w-md rounded-3xl border border-[#FFDB65]/45 bg-surface p-6 space-y-4 shadow-2xl"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-[#FFDB65]">Solicitar cita B2B</p>
+                    <h3 className="text-lg font-bold text-text-1">{solicitando.mesa.nombre}</h3>
+                    <p className="text-xs text-text-2 mt-0.5">
+                      {solicitando.mesa.mesa ? `Mesa ${solicitando.mesa.mesa} · ` : ''}Horario: {solicitando.horaTexto}
+                    </p>
+                  </div>
+                  <button type="button" onClick={() => setSolicitando(null)} className="text-xs font-bold text-text-3 hover:text-text-1">Cerrar</button>
+                </div>
+
+                <input
+                  required
+                  value={formCita.nombre}
+                  onChange={(e) => setFormCita((f) => ({ ...f, nombre: e.target.value }))}
+                  placeholder="Tu nombre completo"
+                  className="input w-full"
+                />
+                <input
+                  value={formCita.empresa}
+                  onChange={(e) => setFormCita((f) => ({ ...f, empresa: e.target.value }))}
+                  placeholder="Empresa, proyecto o rol"
+                  className="input w-full"
+                />
+                <input
+                  value={formCita.boleta}
+                  onChange={(e) => setFormCita((f) => ({ ...f, boleta: e.target.value.toUpperCase() }))}
+                  placeholder="Código de tu boleta (opcional, ej. GTK-DEMO1)"
+                  className="input w-full font-mono"
+                />
+                <textarea
+                  rows={2}
+                  value={formCita.nota}
+                  onChange={(e) => setFormCita((f) => ({ ...f, nota: e.target.value }))}
+                  placeholder="Tema breve que quieres tratar en la reunión"
+                  className="input w-full"
+                />
+                <button type="submit" disabled={enviandoCita} className="w-full rounded-2xl bg-[#FFDB65] text-[#141417] py-2.5 text-sm font-bold hover:opacity-90 disabled:opacity-60">
+                  {enviandoCita ? 'Enviando solicitud...' : 'Confirmar solicitud de cita'}
+                </button>
+              </form>
+            </div>
+          )}
         </>
       )}
     </section>
   );
 }
 
-function Mesa({ m }) {
+function Mesa({ m, misCitas = [], onElegirHora }) {
   const libres = m.horarios.filter(h => h.libre);
 
   return (
@@ -148,21 +424,36 @@ function Mesa({ m }) {
             mesa está llena a las diez es tan útil como saber que a las once
             hay sitio, y esconderlas haría parecer que el día es más corto. */}
         <div className="flex flex-wrap gap-1.5">
-          {m.horarios.map(h => (
-            /* Libre u ocupado se decía sólo con el tachado y el color, que es
-               decir nada a quien usa un lector de pantalla: oía las doce horas
-               iguales y se llevaba una lista de huecos que no existen. El
-               `title` lo dice al pasar el ratón; el `sr-only`, en voz alta. */
-            <span key={h.id}
-              title={h.libre ? 'Libre' : 'Ocupado'}
-              className={`text-[11px] px-2 py-0.5 rounded-full border ${
-                h.libre
-                  ? 'border-success/40 bg-success/10 text-text-1'
-                  : 'border-border text-text-3 line-through'}`}>
-              {new Date(h.inicio).toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' })}
-              <span className="sr-only">{h.libre ? ' · libre' : ' · ocupado'}</span>
-            </span>
-          ))}
+          {m.horarios.map((h, idx) => {
+            const horaTexto = h.inicio
+              ? new Date(h.inicio).toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' })
+              : (h.hora || `Turno ${idx + 1}`);
+            const yaPedida = misCitas.some((c) => c.mesaId === m.id && c.hora === horaTexto);
+            if (!h.libre && !yaPedida) {
+              return (
+                <span key={h.id || idx} title="Ocupado" className="text-[11.5px] px-2.5 py-1 rounded-full border border-border text-text-3 line-through">
+                  {horaTexto}
+                  <span className="sr-only">{h.libre ? ' · libre' : ' · ocupado'}</span>
+                </span>
+              );
+            }
+            return (
+              <button
+                key={h.id || idx}
+                type="button"
+                onClick={() => onElegirHora?.(h, horaTexto)}
+                title={yaPedida ? 'Cita solicitada' : 'Libre'}
+                className={`text-[11.5px] px-2.5 py-1 rounded-full border font-semibold transition-all cursor-pointer ${
+                  yaPedida
+                    ? 'border-[#FFDB65] bg-[#FFDB65] text-[#141417]'
+                    : 'border-emerald-500/45 bg-emerald-500/12 text-emerald-300 hover:border-[#FFDB65] hover:bg-[#FFDB65]/20 hover:text-text-1'
+                }`}
+              >
+                {horaTexto}{yaPedida ? ' · Tu cita' : ''}
+                <span className="sr-only">{h.libre ? ' · libre' : ' · ocupado'}</span>
+              </button>
+            );
+          })}
         </div>
       </div>
 

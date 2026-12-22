@@ -60,7 +60,7 @@ const reubicadas = (() => {
 
 test('el menú reconoce su propia estructura', () => {
   const pares = delMenu();
-  assert.ok(pares.length > 25, `sólo reconozco ${pares.length} pestañas: la prueba se quedó vieja`);
+  assert.ok(pares.length >= 16, `sólo reconozco ${pares.length} pestañas: la prueba se quedó vieja`);
   assert.ok(reubicadas.length > 20, 'ya no reconozco el mapa de rutas viejas: revísalo');
 });
 

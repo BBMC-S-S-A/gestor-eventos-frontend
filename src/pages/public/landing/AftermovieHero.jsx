@@ -8,15 +8,15 @@ import { Link } from 'react-router-dom';
 
 const ESCENAS_AFTERMOVIE = [
   {
-    src: '/destacados/festech/01-ibague-latidos-de-futuro.webp',
+    src: '/destacados/festech/03-ibague-robot-publico.webp',
     etiqueta: 'Festech Ibagué',
-    titulo: 'Miles de personas, una sola plataforma',
-    sub: 'Boletería, acreditación y 4 puertas simultáneas bajo control.',
+    titulo: 'Más de 7.000 ingresos validados en 3 días',
+    sub: 'Más de 3.000 boletas emitidas y 2 puertas simultáneas operando sin caídas.',
   },
   {
-    src: '/destacados/honda/01-honda-portada.png',
-    etiqueta: 'Festech Honda',
-    titulo: 'Operación real en campo, incluso sin señal',
+    src: '/destacados/honda/05-honda-escenario.jpg',
+    etiqueta: 'IV Fittca · Honda',
+    titulo: 'Operación real en campo abierto, incluso sin señal',
     sub: 'Escaneo QR offline con sincronización automática al volver internet.',
   },
   {
@@ -27,14 +27,14 @@ const ESCENAS_AFTERMOVIE = [
   },
   {
     src: '/destacados/honda/04-honda-dia1.jpg',
-    etiqueta: 'Jornadas Honda',
-    titulo: 'Comunidad conectada de principio a fin',
+    etiqueta: 'Gala IV Fittca',
+    titulo: 'Delegaciones y comunidad conectadas de principio a fin',
     sub: 'Cada jornada registrada y trazable desde el panel.',
   },
   {
-    src: '/destacados/honda/05-honda-escenario.jpg',
-    etiqueta: 'Escenario y cierres',
-    titulo: 'De la idea al cierre sin hojas de cálculo',
+    src: '/destacados/honda/06-honda-cierre.jpg',
+    etiqueta: 'Rutas y experiencias',
+    titulo: 'De la apertura al cierre sin hojas de cálculo',
     sub: 'Tu marca adelante, Gestek operando detrás.',
   },
 ];
@@ -70,8 +70,8 @@ export default function AftermovieHero() {
   const actual = ESCENAS_AFTERMOVIE[indice];
 
   return (
-    <section id="aftermovie" className="px-4 sm:px-8 pb-10 sm:pb-16">
-      <div className="max-w-6xl mx-auto">
+    <section id="aftermovie" className="px-4 sm:px-6 lg:px-10 pb-10 sm:pb-16">
+      <div className="w-full">
         <div className="relative rounded-[28px] overflow-hidden border border-border-2 bg-[#0D1018] shadow-[0_24px_70px_rgba(0,0,0,0.28)]">
           <div className="relative aspect-[16/10] sm:aspect-[21/9] w-full overflow-hidden">
             {videoUrl && reproduciendoVideo ? (

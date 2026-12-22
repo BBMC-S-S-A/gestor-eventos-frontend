@@ -552,7 +552,10 @@ export default function FormularioTab({
           ['Teléfono', 'Para avisar por WhatsApp si el correo no llega', Boolean(requiereTelefono), onRequiereTelefono],
         ].map(([etiqueta, porque, obligatorio, onCambiar]) => (
           <div key={etiqueta} className="flex items-center gap-3 rounded-xl border border-border bg-surface/40 px-3 py-2.5">
-            <span className="text-text-3 text-sm" aria-hidden="true">🔒</span>
+            <svg className="w-4 h-4 text-text-3 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <rect x="4" y="11" width="16" height="10" rx="2.5" />
+              <path d="M8 11V7a4 4 0 018 0v4" />
+            </svg>
             <div className="flex-1 min-w-0">
               <p className="text-sm text-text-1">
                 {etiqueta}{obligatorio && <span className="text-danger-light"> *</span>}

@@ -438,7 +438,7 @@ export default function ZonasSection({ evento, soyOwner = false, permisos, reloa
                 {sinColocar === 1 ? 'Una zona no está' : `${sinColocar} zonas no están`} en el plano: sin colocarlas
                 no salen en el mapa ni en el tablero en vivo.{' '}
                 <Link to={`/eventos/${evento.id}?s=zonas&t=mapa`} className="text-primary-light hover:underline">
-                  Colocarlas →
+                  Colocarlas
                 </Link>
               </p>
             )}
@@ -557,7 +557,7 @@ function FilaZona({ z, activa, editable, onSelect, onEditar, onBorrar }) {
               {!z._enPlano && (<><span>·</span><span className="text-warning">No está en el plano</span></>)}
               {z.excedido > 0 && (<><span>·</span><span className="text-danger font-semibold">+{z.excedido} por encima</span></>)}
             </span>
-            <span className="text-primary-light flex-shrink-0 whitespace-nowrap">{activa ? 'Ocultar' : 'Ver zona'} →</span>
+            <span className="text-primary-light flex-shrink-0 whitespace-nowrap">{activa ? 'Ocultar' : 'Ver zona'}</span>
           </button>
         </>
       )}
@@ -620,7 +620,7 @@ function Puertas({ evento, lista }) {
         <p className="text-xs text-text-3">
           Ninguna puerta apunta a esta zona.{' '}
           <Link to={`/eventos/${evento.id}?s=zonas&t=accesos`} className="text-primary-light hover:underline">
-            Asignarla en Accesos e ingresos →
+            Asignarla en Accesos e ingresos
           </Link>
         </p>
       </div>
@@ -707,7 +707,7 @@ function Colgar({ titulo, vacio, dentro, fuera, etiqueta, nota, onMeter, onSacar
 function Enlace({ to, texto, nota }) {
   return (
     <Link to={to} className="block rounded-xl px-2.5 py-2 hover:bg-surface-2/60 transition-colors">
-      <p className="text-sm text-text-1">{texto} <span className="text-text-3">→</span></p>
+      <p className="text-sm text-text-1">{texto}</p>
       <p className="text-[11px] text-text-3">{nota}</p>
     </Link>
   );

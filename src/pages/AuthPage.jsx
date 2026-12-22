@@ -334,9 +334,14 @@ function LoginForm() {
         <div className="field">
           <div className="flex items-center justify-between mb-1.5">
             <label className="label !mb-0">Contraseña</label>
-            <Link to="/recuperar" className="text-xs text-text-2 hover:text-primary-light transition-colors py-1">
-              ¿Olvidaste tu contraseña?
-            </Link>
+            <div className="flex items-center gap-3">
+              <Link to="/recuperar-compra" className="text-xs text-text-2 hover:text-text-1 transition-colors py-1">
+                Recuperar boletas
+              </Link>
+              <Link to="/recuperar" className="text-xs text-text-2 hover:text-primary-light transition-colors py-1">
+                ¿Olvidaste tu contraseña?
+              </Link>
+            </div>
           </div>
           <div className="relative">
             <input

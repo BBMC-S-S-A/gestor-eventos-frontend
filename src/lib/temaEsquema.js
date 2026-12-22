@@ -241,6 +241,42 @@ export default {
       "mostrar_en_boletas": true,
       "posicion": "izquierda",
       "tamano": "normal"
+    },
+    "mapa": {
+      "preset": "feria_oro",
+      "acento": null,
+      "fondo": null,
+      "superficie": null,
+      "piso": null,
+      "pasillos": null,
+      "paredes": null,
+      "encabezado": "",
+      "subtitulo": "",
+      "avatar_defecto": "gestbot-oro"
+    },
+    "torneo": {
+      "preset": "feria_oro",
+      "acento": null,
+      "fondo": null,
+      "superficie": null,
+      "piso": null,
+      "pasillos": null,
+      "paredes": null,
+      "encabezado": "",
+      "subtitulo": "",
+      "permitir_inscripcion": true
+    },
+    "rueda": {
+      "preset": "feria_oro",
+      "acento": null,
+      "fondo": null,
+      "superficie": null,
+      "piso": null,
+      "pasillos": null,
+      "paredes": null,
+      "encabezado": "",
+      "subtitulo": "",
+      "permitir_citas": true
     }
   },
   "reglas": {
@@ -1492,6 +1528,151 @@ export default {
         "normal",
         "grande"
       ]
+    },
+    "mapa.preset": {
+      "t": "enum",
+      "def": "feria_oro",
+      "v": [
+        "feria_oro",
+        "congreso_azul",
+        "festival_neon",
+        "expo_natura"
+      ]
+    },
+    "mapa.acento": {
+      "t": "color",
+      "def": null
+    },
+    "mapa.fondo": {
+      "t": "color",
+      "def": null
+    },
+    "mapa.superficie": {
+      "t": "color",
+      "def": null
+    },
+    "mapa.piso": {
+      "t": "color",
+      "def": null
+    },
+    "mapa.pasillos": {
+      "t": "color",
+      "def": null
+    },
+    "mapa.paredes": {
+      "t": "color",
+      "def": null
+    },
+    "mapa.encabezado": {
+      "t": "str",
+      "def": "",
+      "max": 80
+    },
+    "mapa.subtitulo": {
+      "t": "str",
+      "def": "",
+      "max": 180
+    },
+    "mapa.avatar_defecto": {
+      "t": "str",
+      "def": "gestbot-oro",
+      "max": 40
+    },
+    "torneo.preset": {
+      "t": "enum",
+      "def": "feria_oro",
+      "v": [
+        "feria_oro",
+        "congreso_azul",
+        "festival_neon",
+        "expo_natura"
+      ]
+    },
+    "torneo.acento": {
+      "t": "color",
+      "def": null
+    },
+    "torneo.fondo": {
+      "t": "color",
+      "def": null
+    },
+    "torneo.superficie": {
+      "t": "color",
+      "def": null
+    },
+    "torneo.piso": {
+      "t": "color",
+      "def": null
+    },
+    "torneo.pasillos": {
+      "t": "color",
+      "def": null
+    },
+    "torneo.paredes": {
+      "t": "color",
+      "def": null
+    },
+    "torneo.encabezado": {
+      "t": "str",
+      "def": "",
+      "max": 80
+    },
+    "torneo.subtitulo": {
+      "t": "str",
+      "def": "",
+      "max": 180
+    },
+    "torneo.permitir_inscripcion": {
+      "t": "bool",
+      "def": true
+    },
+    "rueda.preset": {
+      "t": "enum",
+      "def": "feria_oro",
+      "v": [
+        "feria_oro",
+        "congreso_azul",
+        "festival_neon",
+        "expo_natura"
+      ]
+    },
+    "rueda.acento": {
+      "t": "color",
+      "def": null
+    },
+    "rueda.fondo": {
+      "t": "color",
+      "def": null
+    },
+    "rueda.superficie": {
+      "t": "color",
+      "def": null
+    },
+    "rueda.piso": {
+      "t": "color",
+      "def": null
+    },
+    "rueda.pasillos": {
+      "t": "color",
+      "def": null
+    },
+    "rueda.paredes": {
+      "t": "color",
+      "def": null
+    },
+    "rueda.encabezado": {
+      "t": "str",
+      "def": "",
+      "max": 80
+    },
+    "rueda.subtitulo": {
+      "t": "str",
+      "def": "",
+      "max": 180
+    },
+    "rueda.permitir_citas": {
+      "t": "bool",
+      "def": true
     }
   },
   "iconos": [

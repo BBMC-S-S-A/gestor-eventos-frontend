@@ -87,7 +87,7 @@ export default function GuiaConexionMcp({ eventoId = null }) {
 
       {pestana === 'claudeai' && (
         <ol className="space-y-1.5 text-xs text-text-2 list-decimal pl-5">
-          <li>En claude.ai: <b className="text-text-1">Ajustes → Conectores → «Añadir conector personalizado»</b>.</li>
+          <li>En claude.ai: <b className="text-text-1">Ajustes, Conectores, Añadir conector personalizado</b>.</li>
           <li>Pega la dirección de arriba.</li>
           <li>Pulsa <b className="text-text-1">«Conectar»</b>: Claude te trae a GESTEK para pedirte permiso.</li>
           <li>
@@ -106,7 +106,7 @@ export default function GuiaConexionMcp({ eventoId = null }) {
           </div>
           <p>
             El token se crea en{' '}
-            <Link to="/ajustes?a=conexiones" className="text-primary-light hover:underline">Ajustes → Conexiones</Link>
+            <Link to="/ajustes?a=conexiones" className="text-primary-light hover:underline">Ajustes y Conexiones</Link>
             {' '}(«Conectar desde Claude Code o Claude Desktop»), eligiendo qué podrá hacer.
           </p>
         </div>

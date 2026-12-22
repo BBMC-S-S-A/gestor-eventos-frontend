@@ -19,7 +19,7 @@ export default function NotificacionesWidget() {
         ))}
       </ul>
       <Link to="/notificaciones" className="block text-center text-sm text-accent hover:underline py-3 border-t border-border">
-        Ver todas →
+        Ver todas
       </Link>
     </div>
   );

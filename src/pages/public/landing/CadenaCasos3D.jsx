@@ -203,7 +203,7 @@ export default function CadenaCasos3D() {
 
   return (
     <section className="cc-sec px-4 sm:px-8 py-14 sm:py-20" aria-labelledby="cc-titulo">
-      <div className="max-w-6xl mx-auto">
+      <div className="w-full">
         <header className="text-center max-w-2xl mx-auto mb-8 sm:mb-10">
           <p className="text-xs font-semibold uppercase tracking-[0.28em] text-primary mb-4">{t('Eventos destacados')}</p>
           <h2 id="cc-titulo" className="text-3xl sm:text-5xl font-bold font-display tracking-tight text-text-1 leading-tight">
@@ -274,7 +274,7 @@ export default function CadenaCasos3D() {
                         <span className="cc-halo" />
                         <span className="cc-rotulo" style={rotuloPos}>
                           <b>{t('El próximo eslabón puede ser tu evento')}</b>
-                          <i>{t('Cotiza tu evento')} <span aria-hidden="true">→</span></i>
+                          <i>{t('Cotiza tu evento')}</i>
                         </span>
                       </Link>
                     );
@@ -288,7 +288,7 @@ export default function CadenaCasos3D() {
                       <span className="cc-rotulo" style={rotuloPos}>
                         <b>{f.titulo}</b>
                         {f.linea && <small>{f.linea}</small>}
-                        <i>{t('Entrar al caso')} <span aria-hidden="true">→</span></i>
+                        <i>{t('Entrar al caso')}</i>
                       </span>
                     </button>
                   );

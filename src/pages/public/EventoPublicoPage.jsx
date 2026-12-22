@@ -47,6 +47,7 @@ import AvisoYaRegistrado from '../../components/public/AvisoYaRegistrado.jsx';
 import { sinBoletaQueMostrar } from '../../lib/confirmacionReserva.js';
 import { loQueQueda, textoDeLoQueFalta } from '../../lib/loQueFalta.js';
 import Volver from '../../components/ui/Volver.jsx';
+import { esEventoDemo } from '../../lib/esEventoDemo.js';
 
 /* Tamaño del recuadro de compra/confirmación, configurable por el organizador en
    Event Experience → Proceso de compra (`page_json.checkout.modal_ancho` /
@@ -111,6 +112,20 @@ export default function EventoPublicoPage() {
   const [sitioInicial, setSitioInicial] = useState(null);
   const [reservaOk,   setReservaOk]   = useState(null);
   const [waitlistTipo, setWaitlistTipo] = useState(null);
+  const [boletasEnVista, setBoletasEnVista] = useState(false);
+
+  /* Oculta la barra móvil "Entradas desde $X · Comprar" cuando el usuario ya está viendo las boletas */
+  useEffect(() => {
+    if (typeof IntersectionObserver === 'undefined') return undefined;
+    const el = document.getElementById('boletas-de-la-pagina');
+    if (!el) return undefined;
+    const io = new IntersectionObserver(
+      (entries) => setBoletasEnVista(Boolean(entries[0]?.isIntersecting)),
+      { threshold: 0.15 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [evento?.id, loading]);
 
   const isStandalone = params.get('standalone') === '1';
   /* Pantalla táctil del recinto. Ver `lib/kiosco.js`: la MISMA landing, sin
@@ -449,7 +464,7 @@ export default function EventoPublicoPage() {
         una pantalla del recinto no puede acabar en Instagram y quedarse ahí
         hasta que alguien del equipo lo note. */}
     <section {...atributosLienzo(tema)} style={estiloLienzo(tema)}
-      className={`${completa ? 'w-full' : 'px-5 sm:px-8 py-8 sm:py-12 max-w-6xl mx-auto'}${kiosco ? ' pantalla-kiosco' : ''}`}>
+      className={`${completa ? 'w-full' : 'px-4 sm:px-6 lg:px-10 py-5 sm:py-8 max-w-[1440px] mx-auto'}${kiosco ? ' pantalla-kiosco' : ''}`}>
 
     {/* La cuenta atrás, sólo mientras avisa. Tocar cualquier sitio la cancela
         —lo hace el propio `useVueltaAlInicio`—, así que esto sólo informa; no
@@ -631,7 +646,7 @@ export default function EventoPublicoPage() {
             {/* Si la página pide registrarse sin decir en qué boleta y hay
                 varias, se baja aquí a elegirla. */}
             {!completa && ((datosPagina?.boletas?.length ?? (evento.ticket_types || []).filter(t => t.activo).length) > 1) && (
-              <div id="boletas-de-la-pagina" className="px-4 sm:px-0 mt-6">
+              <div id="boletas-de-la-pagina" className="px-4 sm:px-0 mt-6 scroll-mt-24">
                 <BloqueBoletasCanvas evento={evento} onReservar={setReservaTipo} onWaitlist={setWaitlistTipo} />
               </div>
             )}
@@ -642,7 +657,7 @@ export default function EventoPublicoPage() {
               canvas={activePage.canvas}
               evento={evento}
               boletasRender={
-                <div id="boletas-de-la-pagina"><BloqueBoletasCanvas evento={evento} onReservar={setReservaTipo} onWaitlist={setWaitlistTipo} /></div>
+                <div id="boletas-de-la-pagina" className="scroll-mt-24"><BloqueBoletasCanvas evento={evento} onReservar={setReservaTipo} onWaitlist={setWaitlistTipo} /></div>
               }
             />
           </div>
@@ -676,7 +691,7 @@ export default function EventoPublicoPage() {
             const ancho = block.data?._ancho === 'full' ? '' : block.data?._ancho === 'angosto' ? 'max-w-xl mx-auto' : (ANCHO_BLOQUE[tema.disposicion.ancho] ?? 'max-w-4xl mx-auto');
             return (
               <CajaAnimada key={block.id} revelar={!propia && animTema.revelar} id={block.type === 'tickets' ? 'boletas-de-la-pagina' : undefined}
-                className={`gk-bloque ${animCls} ${ancho}`} style={animStyle}>
+                className={`gk-bloque ${block.type === 'tickets' ? 'scroll-mt-24' : ''} ${animCls} ${ancho}`} style={animStyle}>
                 <BloqueSeguro nombre={block.type}>
                   <Preview data={block.data || {}} evento={evento} onReservar={setReservaTipo} onWaitlist={setWaitlistTipo} />
                 </BloqueSeguro>
@@ -685,6 +700,9 @@ export default function EventoPublicoPage() {
           })}
         </div>
         )}
+
+        {/* Hub conectado del evento: muestra Mapa 3D/2D, Torneos, Plazoleta POS, Programa y Rueda directo en la página */}
+        {!completa && !kiosco && <ModulosDelEventoHub evento={evento} slug={slug} />}
 
         {/* Volver a explorar (oculto en modo standalone).
             El enlace va `inline-block` con aire: siendo `inline`, su caja medía
@@ -727,16 +745,16 @@ export default function EventoPublicoPage() {
       {barraCompra && (
         <>
           <div className="sm:hidden h-24" aria-hidden="true" />
-          <div className="sm:hidden fixed inset-x-0 bottom-0 z-30 border-t border-border bg-bg/95 backdrop-blur-md px-4 pt-3 flex items-center gap-3"
+          <div className={`sm:hidden fixed inset-x-0 bottom-0 z-30 border-t border-border bg-bg/95 backdrop-blur-md px-4 pt-3 flex items-center gap-3 transition-all duration-200 ${boletasEnVista ? 'translate-y-full opacity-0 pointer-events-none' : 'translate-y-0 opacity-100'}`}
                style={{ paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 0.75rem)' }}>
             <div className="min-w-0 flex-1">
-              <p className="text-[10px] uppercase tracking-widest text-text-3 font-semibold">{barraCompra.desde > 0 ? 'Desde' : 'Entrada'}</p>
-              <p className="text-base font-bold text-text-1 truncate">
-                {barraCompra.desde > 0 ? `$${barraCompra.desde.toLocaleString('es-CO', { maximumFractionDigits: 0 })}` : 'Gratis'}
+              <p className="text-[10.5px] uppercase tracking-widest text-text-3 font-semibold">{barraCompra.desde > 0 ? 'Entradas desde' : 'Entrada'}</p>
+              <p className="text-lg font-bold text-[#FFDB65] tabular-nums truncate">
+                {barraCompra.desde > 0 ? `$${barraCompra.desde.toLocaleString('es-CO', { maximumFractionDigits: 0 })} COP` : 'Gratis'}
               </p>
             </div>
             <button type="button" onClick={irAComprar}
-              className="btn-marca px-6 py-3 rounded-full text-sm font-semibold flex-shrink-0">
+              className="bg-[#FFDB65] text-[#141417] hover:opacity-90 transition-opacity px-6 py-2.5 rounded-full text-sm font-bold flex-shrink-0">
               {barraCompra.etiqueta}
             </button>
           </div>
@@ -2439,5 +2457,117 @@ function TraerMisDatos({ slug, campos, onEncontrado }) {
         )
       )}
     </div>
+  );
+}
+
+/* Hub interactivo conectado dentro de la página oficial del evento:
+ * muestra mapa 3D/2D, torneos, plazoleta gastronómica, programa, rueda B2B y app visitante
+ * justo debajo de la boletería para que todo el evento esté unido en un solo lugar. */
+function ModulosDelEventoHub({ evento, slug }) {
+  const mods = Array.isArray(evento?.page_json?.modulos) ? evento.page_json.modulos : [];
+  const esSofa = esEventoDemo(slug || evento?.slug);
+  const tieneMapa = Boolean(evento?.page_json?.mapa || mods.includes('mapa') || esSofa);
+  const tieneTorneos = Boolean(evento?.tiene_torneo || mods.includes('torneos') || esSofa);
+  const tieneGastro = Boolean(mods.includes('gastronomia') || evento?.page_json?.escalaGastro || esSofa);
+  const tieneAgenda = Boolean(evento?.tiene_espacio || evento?.tiene_agenda || mods.includes('agenda') || esSofa);
+  const tieneRueda = Boolean(evento?.tiene_networking || mods.includes('networking') || esSofa);
+
+  const tarjetas = [
+    tieneMapa && {
+      id: 'mapa',
+      etiqueta: 'Recinto interactivo',
+      titulo: 'Mapa 3D con Avatar y Mapa 2D',
+      desc: 'Camina por el recinto con tu GestBot, desbloquea Paradas en los stands o toca el plano 2D para ver qué hay en cada lugar.',
+      cta: 'Abrir mapa',
+      to: `/explorar/${slug}/mapa`,
+      destacada: true,
+    },
+    tieneTorneos && {
+      id: 'torneo',
+      etiqueta: 'Competencias',
+      titulo: 'Torneos y Arena en vivo',
+      desc: 'Consulta llaves actualizadas, resultados en tiempo real, equipos inscritos y ubicación de la arena.',
+      cta: 'Ver torneos',
+      to: `/explorar/${slug}/torneo`,
+    },
+    tieneGastro && {
+      id: 'gastronomia',
+      etiqueta: 'Sin hacer fila',
+      titulo: 'Plazoleta Gastronómica POS',
+      desc: 'Explora los locales abiertos, pide desde tu celular y retira en barra mostrando tu código QR.',
+      cta: 'Pedir comida',
+      to: `/explorar/${slug}/gastronomia`,
+    },
+    tieneAgenda && {
+      id: 'agenda',
+      etiqueta: 'Cronograma',
+      titulo: 'Programa y Agenda',
+      desc: 'Revisa charlas, pasarelas, talleres y guarda tus actividades favoritas para organizar tu visita.',
+      cta: 'Ver programa',
+      to: `/explorar/${slug}/agenda`,
+    },
+    tieneRueda && {
+      id: 'rueda',
+      etiqueta: 'Networking',
+      titulo: 'Rueda de Negocios B2B',
+      desc: 'Conoce las empresas y mesas participantes, consulta horarios libres y conecta tu tarjeta QR.',
+      cta: 'Ver mesas B2B',
+      to: `/explorar/${slug}/rueda`,
+    },
+  ].filter(Boolean);
+
+  if (tarjetas.length <= 1) return null;
+
+  return (
+    <section className="mt-12 max-w-[1440px] mx-auto space-y-5" aria-label="Experiencias dentro del evento">
+      <div className="space-y-1">
+        <p className="text-[12px] font-bold uppercase tracking-widest text-[#FFDB65]">
+          Dentro del evento
+        </p>
+        <h2 className="text-2xl sm:text-3xl font-bold font-display tracking-tight text-text-1">
+          Explora todo lo que pasa en {evento.titulo}
+        </h2>
+        <p className="text-[15px] text-text-2">
+          Todas las zonas, actividades y servicios del recinto conectados en una sola plataforma.
+        </p>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        {tarjetas.map((item) => (
+          <Link
+            key={item.id}
+            to={item.to}
+            className={`group rounded-3xl border p-5 flex flex-col justify-between gap-4 transition-all hover:scale-[1.01] ${
+              item.destacada
+                ? 'border-[#FFDB65]/60 bg-gradient-to-br from-[#FFDB65]/15 via-surface to-surface shadow-lg'
+                : 'border-border-2 bg-surface/80 hover:border-[#FFDB65]/50'
+            }`}
+          >
+            <div className="space-y-2">
+              <span className={`inline-block rounded-full px-3 py-0.5 text-[11px] font-bold uppercase tracking-wider ${
+                item.destacada
+                  ? 'bg-[#FFDB65] text-[#141417]'
+                  : 'bg-surface-2 text-text-2'
+              }`}>
+                {item.etiqueta}
+              </span>
+              <h3 className="text-[18px] font-bold text-text-1 leading-snug group-hover:text-[#FFDB65] transition-colors">
+                {item.titulo}
+              </h3>
+              <p className="text-[13.5px] text-text-2 leading-relaxed">
+                {item.desc}
+              </p>
+            </div>
+            <span className={`inline-flex items-center justify-center rounded-2xl px-4 py-2.5 text-[13.5px] font-bold transition-colors ${
+              item.destacada
+                ? 'bg-[#FFDB65] text-[#141417]'
+                : 'border border-border-2 bg-bg text-text-1 group-hover:border-[#FFDB65] group-hover:text-[#FFDB65]'
+            }`}>
+              {item.cta}
+            </span>
+          </Link>
+        ))}
+      </div>
+    </section>
   );
 }

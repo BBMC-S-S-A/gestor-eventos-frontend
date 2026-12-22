@@ -20,6 +20,7 @@ export default function MisBoletasPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError]     = useState('');
   const [abierta, setAbierta] = useState(null);
+  const [pasePantallaCompleta, setPasePantallaCompleta] = useState(null);
   const [transferirId, setTransferirId] = useState(null);
   /* Código de una boleta que se transfirió pero cuyo correo no salió. */
   const [avisoTransferencia, setAvisoTransferencia] = useState(null);
@@ -34,6 +35,20 @@ export default function MisBoletasPage() {
 
   useEffect(() => { cargar(); }, []);
 
+  /* Mantiene la pantalla encendida mientras el usuario enseña su QR en la puerta */
+  useEffect(() => {
+    if (!pasePantallaCompleta || typeof navigator === 'undefined' || !navigator.wakeLock) return undefined;
+    let lock = null;
+    navigator.wakeLock.request('screen')
+      .then((l) => { lock = l; })
+      // Wake Lock puede no estar permitido en modo ahorro de batería
+      .catch(() => {});
+    return () => {
+      // Liberar Wake Lock al cerrar puede fallar si ya fue liberado por el sistema
+      lock?.release?.().catch(() => {});
+    };
+  }, [pasePantallaCompleta]);
+
   if (loading) return <div className="py-20"><GLoader message="Cargando tus boletas..." /></div>;
 
   if (error) return (
@@ -46,9 +61,20 @@ export default function MisBoletasPage() {
 
   return (
     <div className="space-y-6 animate-[fadeUp_0.4s_ease_both]">
-      <div>
-        <h1 className="text-3xl sm:text-4xl font-bold font-display text-text-1 tracking-tight">Mis boletas</h1>
-        <p className="text-base text-text-2 mt-1">{boletas.length} boleta{boletas.length !== 1 ? 's' : ''} en total</p>
+      <div className="flex items-end justify-between gap-3 flex-wrap">
+        <div>
+          <p className="gk-kicker">Mi espacio · Compras</p>
+          <h1 className="gk-h1 text-text-1 mt-1">Mis boletas</h1>
+          <p className="text-[16px] text-text-2 mt-1">{boletas.length} boleta{boletas.length !== 1 ? 's' : ''} en total</p>
+        </div>
+        <div className="flex items-center gap-2.5 flex-wrap">
+          <Link to="/mi-cadena" className="gk-btn gk-btn-primary">
+            Ver mi cadena 3D
+          </Link>
+          <Link to="/recuperar-compra" className="gk-btn">
+            Vincular compra
+          </Link>
+        </div>
       </div>
 
       {boletas.length === 0 ? (
@@ -98,17 +124,27 @@ export default function MisBoletasPage() {
                     </span>
                   </div>
 
-                  {/* QR expandible */}
-                  <button
-                    onClick={() => setAbierta(isOpen ? null : b.id)}
-                    className="w-full py-2.5 rounded-xl border border-border text-sm font-medium text-text-2 hover:text-text-1 hover:bg-surface-2 transition flex items-center justify-center gap-2"
-                  >
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                      <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
-                      <rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3m0 4h4m-4-4v4m-3-4h.01M17 14h.01"/>
-                    </svg>
-                    {isOpen ? 'Ocultar QR' : 'Ver QR'}
-                  </button>
+                  {/* Acciones de QR: desplegable rápido + Modo Puerta brillo máximo */}
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setAbierta(isOpen ? null : b.id)}
+                      className="py-2.5 px-3 rounded-xl border border-border-2 text-[13.5px] font-semibold text-text-1 hover:bg-surface-2 transition flex items-center justify-center gap-1.5"
+                    >
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                        <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
+                        <rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3m0 4h4m-4-4v4m-3-4h.01M17 14h.01"/>
+                      </svg>
+                      {isOpen ? 'Ocultar QR' : 'Ver QR'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setPasePantallaCompleta(b)}
+                      className="py-2.5 px-3 rounded-xl bg-[#FFDB65] text-[#141417] text-[13.5px] font-bold hover:opacity-90 transition"
+                    >
+                      Modo puerta
+                    </button>
+                  </div>
 
                   {isOpen && (
                     <div className="flex flex-col items-center gap-3 pt-2 animate-[fadeUp_0.3s_ease_both]">
@@ -129,12 +165,20 @@ export default function MisBoletasPage() {
                     </button>
                   )}
 
-                  <Link
-                    to={`/mi-ticket/${b.codigo}`}
-                    className="text-center text-xs text-text-3 hover:text-primary-light transition-colors"
-                  >
-                    Ver boleta completa →
-                  </Link>
+                  <div className="flex items-center justify-between gap-2 pt-1">
+                    <Link
+                      to="/mi-cadena"
+                      className="text-[14px] font-semibold text-text-1 hover:underline"
+                    >
+                      Ver mi cadena 3D
+                    </Link>
+                    <Link
+                      to={`/mi-ticket/${b.codigo}`}
+                      className="text-[14px] text-text-2 hover:text-text-1 transition-colors"
+                    >
+                      Ver boleta completa
+                    </Link>
+                  </div>
                 </div>
               </div>
             );
@@ -147,7 +191,7 @@ export default function MisBoletasPage() {
           <p className="text-sm font-semibold text-text-1">La boleta se transfirió, pero el correo no salió.</p>
           <p className="text-sm text-text-2 mt-1 leading-relaxed">
             Ya no es tuya y la otra persona todavía no tiene cómo abrirla. Pásale este código
-            tú mismo — con él entra desde «Mi boleta»:
+            tú mismo para que entre desde "Mi boleta":
           </p>
           {avisoTransferencia
             ? <p className="text-lg font-mono font-bold text-text-1 mt-2 tracking-wider">{avisoTransferencia}</p>
@@ -176,6 +220,62 @@ export default function MisBoletasPage() {
             cargar();
           }}
         />
+      )}
+
+      {pasePantallaCompleta && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Pase QR en modo puerta"
+          className="fixed inset-0 z-[9998] bg-white text-[#141417] flex flex-col items-center justify-between p-6 sm:p-10 animate-[fadeIn_0.2s_ease_both]"
+        >
+          <div className="w-full max-w-md flex items-center justify-between gap-3">
+            <span className="inline-flex items-center gap-2 rounded-full bg-emerald-100 text-emerald-900 px-3.5 py-1.5 text-[13px] font-bold">
+              <span className="h-2.5 w-2.5 rounded-full bg-emerald-500 animate-pulse" />
+              Listo para escanear
+            </span>
+            <button
+              type="button"
+              onClick={() => setPasePantallaCompleta(null)}
+              className="rounded-full border border-black/15 px-4 py-2 text-[14px] font-bold text-[#141417] hover:bg-black/5"
+            >
+              Cerrar
+            </button>
+          </div>
+
+          <div className="w-full max-w-md flex flex-col items-center text-center space-y-5 my-auto">
+            <div>
+              <p className="text-[12.5px] font-bold uppercase tracking-wider text-neutral-500">
+                {pasePantallaCompleta.tipo?.nombre || 'Pase de ingreso'}
+              </p>
+              <h2 className="text-[24px] sm:text-[28px] font-bold font-display text-[#141417] leading-tight mt-1">
+                {pasePantallaCompleta.evento?.titulo}
+              </h2>
+            </div>
+
+            <div className="rounded-3xl border-4 border-[#141417] bg-white p-5 shadow-xl">
+              <QRCodeSVG
+                value={pasePantallaCompleta.qr_token || pasePantallaCompleta.codigo}
+                size={260}
+                level="M"
+                includeMargin={false}
+              />
+            </div>
+
+            <div className="space-y-1">
+              <p className="font-mono text-[26px] font-bold tracking-[0.18em] text-[#141417]">
+                {pasePantallaCompleta.codigo}
+              </p>
+              {pasePantallaCompleta.guest_nombre && (
+                <p className="text-[16px] font-semibold text-neutral-700">{pasePantallaCompleta.guest_nombre}</p>
+              )}
+            </div>
+          </div>
+
+          <p className="text-[13px] text-neutral-500 text-center">
+            Pantalla mantenida activa para lectura rápida en puerta.
+          </p>
+        </div>
       )}
     </div>
   );

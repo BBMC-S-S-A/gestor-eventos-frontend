@@ -349,7 +349,7 @@ export default function EventsListPage() {
 /* ════════ VISTA GRID ════════ */
 function VistaGrid({ eventos, favoritos, acciones, accionando }) {
   return (
-    <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-5">
+    <div className="grid sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-5">
       {eventos.map(e => <TarjetaEvento key={e.id} e={e} fav={favoritos.includes(e.id)} acciones={acciones} ocupado={accionando === e.id} />)}
     </div>
   );
@@ -361,7 +361,7 @@ function TarjetaEvento({ e, fav, acciones, ocupado }) {
   return (
     <div className="group relative rounded-3xl border border-border bg-surface/60 overflow-hidden hover:border-border-2 hover:shadow-card transition-all">
       <button onClick={() => acciones.abrir(e)} className="block w-full text-left">
-        <div className="relative h-36 bg-gradient-dark overflow-hidden">
+        <div className="relative h-36 sm:h-40 bg-gradient-dark overflow-hidden">
           {e.cover_url
             ? <img src={e.cover_url} alt="" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
             : <div className="w-full h-full bg-gradient-to-br from-accent/30 to-primary/20 flex items-center justify-center">

@@ -299,10 +299,9 @@ export default function PlanoTab({ evento, recargarEvento }) {
   return (
     <div className="max-w-3xl mx-auto space-y-5">
       <div>
-        <h2 className="text-xl font-bold font-display text-text-1 tracking-tight mb-1">Plano de venta</h2>
+        <h2 className="text-xl font-bold font-display text-text-1 tracking-tight mb-1">Puestos numerados y plano de venta</h2>
         <p className="text-sm text-text-3 leading-relaxed">
-          Para eventos donde se compra un sitio concreto: una silla, una mesa, un palco.
-          Si tu evento se vende por aforo —lo normal— no necesitas nada de esto.
+          Para eventos donde se compra un sitio concreto como una silla, una mesa o un palco. Si tu evento se vende por aforo general puedes omitir esta sección.
         </p>
       </div>
 
@@ -321,14 +320,17 @@ export default function PlanoTab({ evento, recargarEvento }) {
       )}
 
       {(datos.arbol || []).length === 0 && !creando && (
-        <div className="rounded-3xl border border-border bg-surface/40 px-6 py-12 text-center">
-          <p className="text-sm text-text-1 font-medium mb-1">Todavía no hay plano.</p>
-          <p className="text-xs text-text-3 leading-relaxed max-w-sm mx-auto mb-4">
-            Empieza por una zona —«Ringside», «Platea», «Palcos»— y dentro genera las
-            unidades que se venden. Se pueden crear de una vez: «1 fila de 20 mesas».
-          </p>
-          <div className="flex flex-wrap gap-2 justify-center">
-            <button onClick={() => setCreando(true)} className="btn-ghost btn-sm">Crear una zona a mano</button>
+        <div className="rounded-3xl border border-border bg-surface/40 px-6 py-12 text-center space-y-4">
+          <div>
+            <p className="text-base text-text-1 font-semibold mb-1">Aún no has configurado puestos numerados</p>
+            <p className="text-sm text-text-3 leading-relaxed max-w-md mx-auto">
+              Crea una localidad como Ringside, Platea o Palcos y genera sus puestos en lote en pocos segundos.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2.5 justify-center">
+            <button type="button" onClick={() => setCreando(true)} className="gk-btn !min-h-[40px]">
+              Crear zona manualmente
+            </button>
           </div>
 
           {/* Lo primero que se ofrece es lo que menos trabajo cuesta: si el

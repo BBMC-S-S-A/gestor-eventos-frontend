@@ -175,8 +175,8 @@ export default function EnviarEntrada({ evento = {}, ticket = {}, qrValue, class
                 </button>
                 <p className="text-[11px] text-text-3 mt-1.5 leading-relaxed">
                   Se abre el menú de tu teléfono o de Windows. Va el{' '}
-                  <b className="text-text-2">enlace</b> a su entrada —y la tarjeta como imagen, si el
-                  sistema deja adjuntarla—.
+                  <b className="text-text-2">enlace</b> a su entrada (y la tarjeta como imagen, si el
+                  sistema deja adjuntarla).
                 </p>
               </>) : (<>
                 {/* Sin menú del sistema no queda más que WhatsApp web, y ahí sí

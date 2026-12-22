@@ -11,6 +11,10 @@ import AsistenciaContador from '../../../components/ui/AsistenciaContador.jsx';
 import { zonasDelEvento, etiquetaZona } from '../../../lib/zonas.js';
 import { encolar, leerCola, quitar, cantidadCola, TIPO_INGRESO, TIPO_SESION, TIPO_ENTREGA } from '../../../lib/checkinOffline.js';
 import { leerQr } from '../../../lib/qrEscaneado.js';
+import { trazabilidadApi } from '../../../api/trazabilidad.js';
+import { iniciarLecturaNfc, soportaWebNfc } from '../../../lib/webNfc.js';
+import TarjetaQrOverlay from '../workspace/asistentes/TarjetaQrOverlay.jsx';
+import { activarIngresoRecinto } from '../../../lib/estadoIngresoRecinto.js';
 
 /* Tab Escanear — el ÚNICO sitio donde se pasa una escarapela por un móvil.
 
@@ -45,7 +49,15 @@ import { leerQr } from '../../../lib/qrEscaneado.js';
    Quien no esté inscrito no se marca a la fuerza: se registra primero y se
    vuelve a escanear. */
 
-export default function CheckinTab({ evento, miRolId = null, miUserId = null, permisos = [], soyOwner = false }) {
+export default function CheckinTab({
+  evento,
+  miRolId = null,
+  miUserId = null,
+  permisos = [],
+  soyOwner = false,
+  soloPuerta = false,
+  soloStands = false,
+}) {
   /* Los dos trabajos de esta pantalla tienen dueños distintos.
    *
    * Quien reparte el almuerzo puede no poder abrir la puerta —`entregar` sin
@@ -58,7 +70,7 @@ export default function CheckinTab({ evento, miRolId = null, miUserId = null, pe
   const puedeEntrar   = mandaTodo || permisos.includes('checkin');
   const puedeEntregar = mandaTodo || permisos.includes('entregar');
 
-  const [mode, setMode]       = useState(() => {
+  const [mode] = useState(() => {
     /* En el móvil lo normal es escanear con la cámara; se recuerda la elección. */
     try {
       const g = localStorage.getItem('gestek-modo-escaneo');
@@ -67,11 +79,105 @@ export default function CheckinTab({ evento, miRolId = null, miUserId = null, pe
     try { return window.matchMedia('(pointer: coarse)').matches ? 'camara' : 'manual'; } catch { return 'manual'; }
   }); // manual | camara
   /* Se abre en lo único que esta persona puede hacer. */
-  const [accion, setAccion]   = useState(puedeEntrar ? 'checkin' : 'entregar'); // checkin | reingreso | subevento | puntos | canjear | entregar
+  const [accion, setAccion]   = useState(() => (
+    soloStands ? 'puntos' : (puedeEntrar ? 'checkin' : 'entregar')
+  )); // checkin | reingreso | subevento | puntos | canjear | entregar
+  const [nfcEscuchando, setNfcEscuchando] = useState(false);
+  const detenerNfcRef = useRef(null);
+  const [overlayTarjeta, setOverlayTarjeta] = useState(null); // { ticket, perfilQr, estado, mensaje }
+  const { error: toastErr, success: toastOk } = useToast();
+
   const [working, setWorking] = useState(false);
   const [last, setLast]       = useState(null); // { ok, ticket, error, sound }
   const [historial, setHistorial] = useState([]); // últimos check-ins de esta sesión
-  const { error: toastErr } = useToast();
+
+  useEffect(() => {
+    try { localStorage.setItem('gestek-modo-escaneo', mode); } catch { /* modo privado */ }
+  }, [mode]);
+
+  useEffect(() => () => {
+    detenerNfcRef.current?.();
+  }, []);
+
+  const alternarLecturaNfc = async () => {
+    if (nfcEscuchando) {
+      detenerNfcRef.current?.();
+      detenerNfcRef.current = null;
+      setNfcEscuchando(false);
+      return;
+    }
+    if (!soportaWebNfc()) {
+      toastErr('Este navegador no soporta Web NFC. Usa la cámara QR o ingresa el código.');
+      return;
+    }
+    try {
+      setNfcEscuchando(true);
+      toastOk('Acerca la manilla NFC a la parte trasera del teléfono.');
+      const detener = await iniciarLecturaNfc({
+        onLectura: async ({ nfcUid, ndefPayload }) => {
+          try {
+            const resp = await trazabilidadApi.leerNfc(evento.id, {
+              nfc_uid: nfcUid,
+              ndef_payload: ndefPayload || null,
+              registrar_movimiento: accion === 'checkin' || accion === 'reingreso',
+              tipo: accion === 'reingreso' ? 'reingreso' : 'entrada',
+              puerta: puertaId || null,
+            });
+            if (resp?.ticket) {
+              setLast({ ok: true, ticket: resp.ticket, mensaje: 'Manilla NFC validada' });
+              if (evento?.slug) {
+                activarIngresoRecinto(evento.slug, {
+                  codigo: resp.ticket.codigo,
+                  nombre: resp.ticket.nombre || resp.ticket.guest_nombre || '',
+                });
+              }
+              setHistorial((prev) => [{
+                ok: true,
+                codigo: resp.ticket.codigo,
+                nombre: resp.ticket.nombre,
+                hora: new Date().toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' }),
+                tipo: 'NFC',
+              }, ...prev.slice(0, 29)]);
+              setOverlayTarjeta({
+                ticket: resp.ticket,
+                perfilQr: resp.perfil_qr || null,
+                estado: 'hecho',
+                mensaje: 'Manilla NFC validada correctamente',
+              });
+            }
+          } catch (err) {
+            toastErr(err?.response?.data?.error || 'Esa manilla NFC no está vinculada a ninguna boleta.');
+          }
+        },
+        onError: (err) => toastErr(err?.message || 'Error al leer la manilla NFC.'),
+      });
+      detenerNfcRef.current = detener;
+    } catch (err) {
+      setNfcEscuchando(false);
+      toastErr(err?.message || 'No se pudo activar el lector Web NFC.');
+    }
+  };
+
+  /* Cuando un escaneo QR resulta válido, cargamos en segundo plano su Tarjeta QR opt-in si existe */
+  useEffect(() => {
+    if (!last?.ok || !last?.ticket?.codigo) return undefined;
+    let vivo = true;
+    trazabilidadApi.obtenerPerfilQr(last.ticket.codigo)
+      .then((d) => {
+        if (!vivo) return;
+        if (d?.opt_in && d?.perfil) {
+          setOverlayTarjeta({
+            ticket: last.ticket,
+            perfilQr: d.perfil,
+            estado: 'hecho',
+            mensaje: last.mensaje || 'Ingreso validado',
+          });
+        }
+      })
+      /* boleta sin perfil QR opt-in configurado */
+      .catch(() => {});
+    return () => { vivo = false; };
+  }, [last]);
 
   /* Puertas configuradas (page_json.accesos). El escáner recuerda la suya en
      localStorage; se envía en cada check-in para validar y registrar. */
@@ -213,6 +319,12 @@ export default function CheckinTab({ evento, miRolId = null, miUserId = null, pe
     try {
       const r = await clientesApi.checkin(evento.id, { ...payload, acceso_id: puertaRef.current || undefined });
       setLast({ ok: true, ...r });
+      if (evento?.slug && r?.ticket) {
+        activarIngresoRecinto(evento.slug, {
+          codigo: r.ticket.codigo || payload.codigo || '',
+          nombre: r.ticket.guest_nombre || r.ticket.nombre || '',
+        });
+      }
       setHistorial(h => [{ ...r.ticket, at: new Date(), ok: true }, ...h].slice(0, 10));
       bumpOptimista();
     } catch (e) {
@@ -723,17 +835,22 @@ export default function CheckinTab({ evento, miRolId = null, miUserId = null, pe
               necesita: da sus puntos por su propio enlace, donde se le
               identifica. Lo de aquí son los puntos DEL EVENTO. */}
           {[
-            ...(puedeEntrar ? [
-              ['Ingreso', [['checkin', 'Check-in'], ['reingreso', 'Reingreso'], ['subevento', 'Sub-evento']]],
-              ['Puntos del evento', [['puntos', 'Puntos'], ['canjear', 'Canjear']]],
-            ] : []),
-            /* El tercer grupo aparece sólo si hay algo que entregar. Un botón
-               «Entregar» en un evento sin derechos configurados manda a una
-               pantalla que sólo sabe decir «elige primero qué vas a entregar»,
-               y no hay nada que elegir. */
-            ...(puedeEntregar && derechos.length
-              ? [['Lo que incluye', [['entregar', 'Entregar']]]]
-              : []),
+            ...(soloStands
+              ? [['Puntos y premios', [['puntos', 'Dar puntos'], ['canjear', 'Canjear premio']]]]
+              : soloPuerta
+                ? [
+                    ...(puedeEntrar ? [['Ingreso de puerta', [['checkin', 'Entrada'], ['reingreso', 'Salida y reingreso'], ['subevento', 'Actividad']]]] : []),
+                    ...(!puedeEntrar && puedeEntregar && derechos.length ? [['Lo que incluye', [['entregar', 'Entregar']]]] : []),
+                  ]
+                : [
+                    ...(puedeEntrar ? [
+                      ['Ingreso', [['checkin', 'Check-in'], ['reingreso', 'Reingreso'], ['subevento', 'Sub-evento']]],
+                      ['Puntos del evento', [['puntos', 'Puntos'], ['canjear', 'Canjear']]],
+                    ] : []),
+                    ...(puedeEntregar && derechos.length
+                      ? [['Lo que incluye', [['entregar', 'Entregar']]]]
+                      : []),
+                  ]),
           ].map(([grupo, opciones]) => (
             <div key={grupo} className="flex flex-col gap-1">
               <span className="text-[10px] uppercase tracking-widest text-text-3 font-semibold px-1">{grupo}</span>
@@ -747,14 +864,21 @@ export default function CheckinTab({ evento, miRolId = null, miUserId = null, pe
               </div>
             </div>
           ))}
-          <div className="flex items-center gap-1 bg-surface-2 border border-border rounded-xl p-1">
-            {[['manual', 'Código'], ['camara', 'Cámara']].map(([k, l]) => (
-              <button key={k} onClick={() => { setMode(k); try { localStorage.setItem('gestek-modo-escaneo', k); } catch { /* noop */ } }}
-                className={`min-h-10 sm:min-h-0 px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${mode === k ? 'bg-surface-3 text-text-1' : 'text-text-3 hover:text-text-2'}`}>
-                {l}
+          {Boolean(evento?.page_json?.nfcActivo || evento?.modulos?.nfc) && (
+            <div className="flex items-center gap-1 bg-surface-2 border border-border rounded-xl p-1">
+              <button
+                type="button"
+                onClick={alternarLecturaNfc}
+                className={`min-h-10 sm:min-h-0 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                  nfcEscuchando
+                    ? 'bg-[#FFDB65] text-[#141417]'
+                    : 'text-text-2 hover:text-text-1 hover:bg-surface-3/60'
+                }`}
+              >
+                {nfcEscuchando ? 'NFC activo' : 'Manilla NFC'}
               </button>
-            ))}
-          </div>
+            </div>
+          )}
         </div>
       </div>
 
@@ -817,7 +941,7 @@ export default function CheckinTab({ evento, miRolId = null, miUserId = null, pe
             ? <p className="text-[11px] text-text-3">Cargando sub-eventos…</p>
             : sesiones.length === 0
               ? <p className="text-[11px] text-warning">
-                  Ningún sub-evento pide inscripción todavía. Actívala en <b>Espacio del evento → Calendario</b>: sin inscripción no hay a quién marcarle asistencia.
+                  Ningún sub-evento pide inscripción todavía. Actívala en <b>Programa y Calendario</b>: sin inscripción no hay a quién marcarle asistencia.
                 </p>
               : <p className="text-[11px] text-text-3">
                   La persona tiene que estar inscrita en este sub-evento. Si no lo está, se registra primero y se vuelve a escanear.
@@ -843,7 +967,7 @@ export default function CheckinTab({ evento, miRolId = null, miUserId = null, pe
             <p className="text-[11px] text-text-3">Cargando motivos…</p>
           ) : motivos.length === 0 ? (
             <p className="text-[11px] text-warning">
-              No hay motivos definidos. Créalos en <b>Espacio del evento → Stands</b>: sin motivo no se sabe por qué se dieron los puntos, y el historial queda sin explicación.
+              No hay motivos definidos. Créalos en <b>Stands y Expositores</b>: sin motivo no se sabe por qué se dieron los puntos, y el historial queda sin explicación.
             </p>
           ) : (
             <div className="flex flex-wrap gap-2">
@@ -916,16 +1040,19 @@ export default function CheckinTab({ evento, miRolId = null, miUserId = null, pe
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-5">
-        {/* Scanner / input */}
+        {/* Cámara QR y código manual juntos en la misma vista */}
         <div className="space-y-4">
-          {mode === 'camara'
-            ? <QrScanner onScan={onScanQr} overlay={last ? <TarjetaResultado result={last} compact onCanjear={confirmarCanje} /> : null} />
-            : <ManualInput onSubmit={onSubmitCodigo} disabled={working} />
-          }
+          <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 items-stretch">
+            <QrScanner
+              onScan={onScanQr}
+              overlay={last ? <TarjetaResultado result={last} compact onCanjear={confirmarCanje} /> : null}
+            />
+            <div className="flex flex-col justify-center">
+              <ManualInput onSubmit={onSubmitCodigo} disabled={working} />
+            </div>
+          </div>
 
-          {/* Resultado del último scan (solo se muestra aquí fuera de pantalla completa,
-              ya que en modo cámara el resultado aparece flotando sobre el video) */}
-          {mode !== 'camara' && last && <TarjetaResultado result={last} onCanjear={confirmarCanje} />}
+          {last && <TarjetaResultado result={last} onCanjear={confirmarCanje} />}
         </div>
 
         {/* Historial */}
@@ -947,6 +1074,15 @@ export default function CheckinTab({ evento, miRolId = null, miUserId = null, pe
           )}
         </aside>
       </div>
+
+      <TarjetaQrOverlay
+        abierto={Boolean(overlayTarjeta)}
+        ticket={overlayTarjeta?.ticket}
+        perfilQr={overlayTarjeta?.perfilQr}
+        estado={overlayTarjeta?.estado || 'hecho'}
+        mensaje={overlayTarjeta?.mensaje || ''}
+        onCerrar={() => setOverlayTarjeta(null)}
+      />
     </div>
   );
 }

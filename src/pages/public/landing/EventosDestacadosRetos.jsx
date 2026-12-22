@@ -1,5 +1,5 @@
 /* src/pages/public/landing/EventosDestacadosRetos.jsx
- * Vitrina Cristal A de Eventos destacados culminados (Festech Ibagué + Festech Honda)
+ * Vitrina Cristal A de Eventos destacados culminados (Festech Ibagué y Espinal + IV Fittca Honda)
  * mostrando galería real de jornadas, problemática real vivida en campo, solución aplicada
  * y confirmación de que hoy ya está cubierto de forma nativa en Gestek. */
 import { useState } from 'react';
@@ -8,24 +8,24 @@ import { CASOS_DESTACADOS_OFICIALES } from '../../../data/casosDestacadosCatalog
 
 export default function EventosDestacadosRetos() {
   return (
-    <section id="eventos-destacados" className="px-4 sm:px-8 py-12 sm:py-20">
-      <div className="max-w-6xl mx-auto space-y-8">
+    <section id="eventos-destacados" className="scroll-mt-24 px-4 sm:px-6 lg:px-10 py-12 sm:py-20">
+      <div className="w-full space-y-8">
         <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-          <div className="max-w-2xl">
-            <span className="inline-flex items-center gap-2 rounded-full border border-[#D6A526]/45 bg-[#FFDB65]/15 px-3.5 py-1 text-[12px] font-bold uppercase tracking-wider text-text-1">
+          <div className="max-w-3xl">
+            <span className="inline-flex items-center gap-2 rounded-full border border-[#D6A526]/45 bg-[#FFDB65]/15 px-4 py-1.5 text-[13px] font-bold uppercase tracking-wider text-text-1">
               <span className="w-2 h-2 rounded-full bg-[#D6A526]" />
               Eventos destacados · Probado en campo
             </span>
-            <h2 className="mt-3 text-[28px] sm:text-[40px] font-bold font-display tracking-tight text-text-1 leading-[1.12]">
+            <h2 className="mt-3 text-[30px] sm:text-[44px] font-bold font-display tracking-tight text-text-1 leading-[1.1]">
               Retos reales que resolvimos en vivo
             </h2>
-            <p className="mt-2 text-[15px] sm:text-[16px] text-text-2 leading-relaxed">
+            <p className="mt-2.5 text-[16px] sm:text-[18px] text-text-2 leading-relaxed">
               Cada evento nos dejó aprendizaje real en operación. Aquí ves la problemática que enfrentamos, la solución que construimos y cómo hoy ya viene cubierta para tu evento.
             </p>
           </div>
           <Link
             to="/casos"
-            className="self-start sm:self-auto rounded-full border border-border bg-surface hover:bg-surface-2 px-5 py-2.5 text-[14px] font-semibold text-text-1 transition-colors"
+            className="gk-btn self-start sm:self-auto !px-6 !py-3 !text-[15px]"
           >
             Ver galería de casos
           </Link>

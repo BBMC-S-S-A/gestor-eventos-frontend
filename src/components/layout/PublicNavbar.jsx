@@ -35,7 +35,7 @@ export default function PublicNavbar() {
   return (
     <header className="fixed top-0 inset-x-0 z-50 px-3 sm:px-6 pt-3 sm:pt-4">
       <nav
-        className={`mx-auto max-w-7xl flex items-center justify-between gap-3 rounded-full pl-3 pr-2 py-2.5
+        className={`mx-auto max-w-[1440px] flex items-center justify-between gap-3 rounded-full pl-3 pr-2 py-2.5
           transition-all duration-300 ${scrolled
             ? 'bg-surface/85 backdrop-blur-xl border border-border-2 shadow-card'
             : 'bg-surface/60 backdrop-blur-md border border-border'}`}
@@ -80,18 +80,18 @@ export default function PublicNavbar() {
 
         {/* Right side: auth */}
         <div className="hidden md:flex items-center gap-2 flex-shrink-0">
-          <Link to="/login" className="whitespace-nowrap px-3 py-2.5 text-sm xl:text-base text-text-2 hover:text-text-1 transition-colors rounded-full">
+          <Link to="/login" className="whitespace-nowrap px-3.5 py-2.5 text-[15px] text-text-2 hover:text-text-1 transition-colors rounded-full">
             {t('Iniciar sesión')}
           </Link>
           <Link
             to="/register"
-            className="hidden 2xl:inline-flex whitespace-nowrap px-4 py-2.5 text-base font-medium text-text-1 border border-border-2 hover:bg-surface-2 rounded-full transition-colors"
+            className="hidden xl:inline-flex whitespace-nowrap px-4 py-2.5 text-[15px] font-medium text-text-1 border border-border-2 hover:bg-surface-2 rounded-full transition-colors"
           >
             {t('Empieza gratis')}
           </Link>
           <Link
             to="/cotizar"
-            className="whitespace-nowrap px-4 xl:px-5 py-2.5 text-sm xl:text-base font-semibold text-[#15171C] bg-gradient-primary rounded-full transition-all shadow-glow-sm hover:shadow-glow"
+            className="gk-btn gk-btn-primary !min-h-[42px] !py-2 !px-5 !text-[15px]"
           >
             {t('Cotiza tu evento')}
           </Link>
