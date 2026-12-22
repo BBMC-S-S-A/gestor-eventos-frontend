@@ -494,7 +494,7 @@ export default function VideoBot() {
   };
 
   return (
-    <section data-video-bot aria-labelledby="video-bot-titulo" className="px-4 sm:px-8 pb-10 sm:pb-20">
+    <section id="video-gestek" data-video-bot aria-labelledby="video-bot-titulo" className="scroll-mt-24 px-4 sm:px-8 pb-10 sm:pb-20">
       <div ref={ref} className="max-w-5xl mx-auto">
         <header className="text-center max-w-2xl mx-auto mb-5 sm:mb-8">
           <p className="text-[12px] font-bold uppercase tracking-widest text-primary mb-2">

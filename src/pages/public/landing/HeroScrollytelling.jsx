@@ -153,6 +153,9 @@ export default function HeroScrollytelling({ modo, onCambiarModo }) {
                 <Link to="/login" className="gk-btn w-full sm:w-auto justify-center !px-6 !py-3.5 !text-[16px] !bg-white/10 !text-white !border-white/25 hover:!bg-white/20">
                   {t('Probar panel')}
                 </Link>
+                <a href="#video-gestek" className="gk-btn w-full sm:w-auto justify-center !px-5 !py-3.5 !text-[15.5px] !bg-black/45 !text-[#FFDB65] !border-[#FFDB65]/40 hover:!bg-black/65">
+                  Ver video (42 s)
+                </a>
               </div>
 
               {/* Selector 2 en 1: Interactiva con scroll vs Clásica estática */}

@@ -166,6 +166,9 @@ function Hero({ modo, onCambiarModo }) {
             <Link to="/login" className="gk-btn w-full sm:w-auto justify-center !px-6 !py-3.5 !text-[16px]">
               {t('Probar panel')}
             </Link>
+            <a href="#video-gestek" className="gk-btn w-full sm:w-auto justify-center !px-5 !py-3.5 !text-[15.5px]">
+              Ver video (42 s)
+            </a>
           </div>
 
           {/* Selector 2 en 1: Experiencia Interactiva 3D con Scroll vs Landing Clásica */}

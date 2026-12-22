@@ -7,6 +7,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 
 export const BENTO_BLOQUES_DEF = [
   { id: 'hero',       label: 'Portada y métricas clave',         span: 12, visible: true },
+  { id: 'flujo',      label: 'Registros e ingresos por día',     span: 12, visible: true },
   { id: 'ocupacion',  label: 'Ocupación de boletería',           span: 6,  visible: true },
   { id: 'actividad',  label: 'Centro de actividad y avisos',     span: 6,  visible: true },
   { id: 'calendario', label: 'Agenda semanal',                   span: 6,  visible: true },
@@ -21,6 +22,7 @@ export const BENTO_PRESETS = [
     descripcion: 'Vista completa equilibrada sin espacios vacíos.',
     bloques: [
       { id: 'hero',       span: 12, visible: true },
+      { id: 'flujo',      span: 12, visible: true },
       { id: 'ocupacion',  span: 6,  visible: true },
       { id: 'actividad',  span: 6,  visible: true },
       { id: 'calendario', span: 6,  visible: true },
@@ -34,6 +36,7 @@ export const BENTO_PRESETS = [
     descripcion: 'Enfocado en la jornada, avisos y agenda del día.',
     bloques: [
       { id: 'hero',       span: 12, visible: true },
+      { id: 'flujo',      span: 12, visible: true },
       { id: 'actividad',  span: 6,  visible: true },
       { id: 'calendario', span: 6,  visible: true },
       { id: 'motores3d',  span: 12, visible: true },
@@ -47,6 +50,7 @@ export const BENTO_PRESETS = [
     descripcion: 'Prioriza boletería, recaudo y comparativa de eventos.',
     bloques: [
       { id: 'hero',       span: 12, visible: true },
+      { id: 'flujo',      span: 12, visible: true },
       { id: 'ocupacion',  span: 6,  visible: true },
       { id: 'eventos',    span: 6,  visible: true },
       { id: 'actividad',  span: 12, visible: true },

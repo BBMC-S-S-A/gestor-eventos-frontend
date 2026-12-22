@@ -9,7 +9,11 @@ import { useI18n } from '../../../context/I18nContext.jsx';
 import { useAsistenciaEnVivo } from '../../../hooks/useAsistenciaEnVivo.js';
 import VidaDelEventoCadena from '../../../components/cristal/VidaDelEventoCadena.jsx';
 import NumeroOdometro from '../../../components/dashboard/NumeroOdometro.jsx';
-import { TarjetaOcupacionBoletas } from '../../../components/dashboard/GraficasEventoBento.jsx';
+import {
+  TarjetaOcupacionBoletas,
+  TarjetaFlujoProduccionBento,
+  TarjetaCalendarioSemanal,
+} from '../../../components/dashboard/GraficasEventoBento.jsx';
 import { colorAcentoEvento } from '../../../lib/temaModulosEvento.js';
 
 /* ──────────────────────────────────────────────────────────────────
@@ -244,6 +248,18 @@ export default function ResumenSection({ evento, soyOwner, onEditar, onAnuncio, 
             vendidas={vendidas}
             acento={acento}
             onIrABoletas={() => setSearchParams({ s: 'comercial', t: 'boletas' })}
+          />
+          <TarjetaFlujoProduccionBento
+            evento={evento}
+            acento={acento}
+            onVerAnalytics={() => setSearchParams({ s: 'resumen', t: 'analytics' })}
+            onVerPuerta={() => setSearchParams({ s: 'asistentes', t: 'checkin' })}
+          />
+          <TarjetaCalendarioSemanal
+            sesiones={sesiones}
+            fechaEvento={evento?.fecha_inicio}
+            acento={acento}
+            onVerAgenda={() => setSearchParams({ s: 'actividades', t: 'calendario' })}
           />
           {/* Mi trabajo */}
           <Card titulo={t('Mi trabajo')} accion={<button onClick={irATareas} className="text-sm font-medium text-accent hover:underline">{t('Ver tareas')}</button>}>

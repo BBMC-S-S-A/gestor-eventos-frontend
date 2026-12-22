@@ -29,8 +29,10 @@ import { EspacioDataProvider } from '../../components/widgets/espacio/EspacioDat
 import { InicioDataProvider, useInicioData } from '../../components/inicio/InicioDataContext.jsx';
 import NumeroOdometro from '../../components/dashboard/NumeroOdometro.jsx';
 import BarraPildoraElastica from '../../components/dashboard/BarraPildoraElastica.jsx';
+import { agendaApi } from '../../api/agenda.js';
 import {
   TarjetaOcupacionBoletas,
+  TarjetaFlujoProduccionBento,
   TarjetaCalendarioSemanal,
   TarjetaNotificacionesPestanas,
   TarjetaMisEventosBento,
@@ -70,6 +72,7 @@ function InicioContent() {
   const [editandoTablero, setEditandoTablero] = useState(false);
   const [tab3D, setTab3D] = useState('vida'); // 'vida' | 'cadena' | 'recinto'
   const [eventoActivoId, setEventoActivoId] = useState('');
+  const [sesionesEvento, setSesionesEvento] = useState([]);
   const { eventos, notifs, solicitudes, loading } = useInicioData();
 
   useEffect(() => {
@@ -87,6 +90,29 @@ function InicioContent() {
   const sinLeer = notifs.filter((n) => !n.leida).length;
 
   const eventoPrincipal = elegirEventoActivo(eventos, eventoActivoId);
+  useEffect(() => {
+    const id = eventoPrincipal?.id;
+    if (!id) {
+      setSesionesEvento([]);
+      return undefined;
+    }
+    let activo = true;
+    agendaApi.sessions(id)
+      .then((d) => {
+        if (!activo) return;
+        const lista = d?.sesiones || d?.sessions || [];
+        setSesionesEvento(Array.isArray(lista) ? lista : []);
+      })
+      /* Sin agenda disponible, se usa lo que traiga el objeto del evento o lista vacía. */
+      .catch(() => {
+        if (activo) {
+          setSesionesEvento(
+            Array.isArray(eventoPrincipal?.agenda_sessions) ? eventoPrincipal.agenda_sessions : [],
+          );
+        }
+      });
+    return () => { activo = false; };
+  }, [eventoPrincipal?.id, eventoPrincipal?.agenda_sessions]);
   const acentoEvento = colorAcentoEvento(eventoPrincipal);
   const textoAcentoEvento = textoContraste(acentoEvento);
   const tiposPrincipal = Array.isArray(eventoPrincipal?.ticket_types) ? eventoPrincipal.ticket_types : [];
@@ -231,6 +257,15 @@ function InicioContent() {
           </div>
         </div>
       );
+    } else if (bloque.id === 'flujo') {
+      contenido = (
+        <TarjetaFlujoProduccionBento
+          evento={eventoPrincipal}
+          acento={acentoEvento}
+          onVerAnalytics={() => navigate(eventoPrincipal ? `/eventos/${eventoPrincipal.id}?s=resumen&t=analytics` : '/eventos')}
+          onVerPuerta={() => navigate(eventoPrincipal ? `/eventos/${eventoPrincipal.id}?s=asistentes&t=checkin` : '/eventos')}
+        />
+      );
     } else if (bloque.id === 'ocupacion') {
       contenido = (
         <TarjetaOcupacionBoletas
@@ -252,7 +287,8 @@ function InicioContent() {
     } else if (bloque.id === 'calendario') {
       contenido = (
         <TarjetaCalendarioSemanal
-          sesiones={Array.isArray(eventoPrincipal?.agenda_sessions) ? eventoPrincipal.agenda_sessions : []}
+          sesiones={sesionesEvento}
+          fechaEvento={eventoPrincipal?.fecha_inicio}
           acento={acentoEvento}
           onVerAgenda={() => navigate(eventoPrincipal ? `/eventos/${eventoPrincipal.id}?s=actividades&t=calendario` : '/app/explorar')}
         />

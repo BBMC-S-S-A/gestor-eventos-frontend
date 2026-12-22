@@ -182,6 +182,9 @@
 - [x] [Fase G] Liberar ancho completo en pantallas ultrawide y rehacer video promocional VideoBot estilo Reel 5 en 4 actos !alta @2026-12-22 #fase-g #frontend
   - [x] Retirar max-w-[1920px] en AppLayout, TopBar y EventWorkspace y ampliar cuadrícula de EventsListPage a 2xl:grid-cols-4
   - [x] Rehacer VideoBot.jsx con 4 actos animados (mesh salvia, puente editorial portátil y teléfono, giro esmeralda y oro, Bento flotante y cierre)
+- [x] [Fase G] Hacer agenda semanal clicable por día, añadir diagrama diario de registros vs puerta y ancla directa #video-gestek !alta @2026-12-22 #fase-g #frontend
+  - [x] Mejorar TarjetaCalendarioSemanal con navegación semanal, días clicables y detalle de agenda real por día
+  - [x] Crear TarjetaFlujoProduccionBento en InicioPage y ResumenSection y enlazar botón Ver video (42 s) a #video-gestek
 - [ ] [Fase G] Conectar endpoints MySQL reales para inscripciones públicas de Torneos, citas B2B y Paradas QR cuando backend publique rutas !alta @2026-12-28 #fase-g #frontend
   - [ ] Reemplazar persistencia local en TorneoPublicoPage y RuedaPublicaPage por llamadas REST
   - [ ] Sincronizar Paradas coleccionables y conexiones QR con backend cPanel
