@@ -12,7 +12,6 @@ const NAV_LINKS = [
   { to: '/casos',         label: 'Eventos destacados' },
   { to: '/precios',       label: 'Precios'       },
   { to: '/explorar',      label: 'Explorar'      },
-  { to: '/cotizar',       label: 'Cotiza tu evento' },
 ];
 
 export default function PublicNavbar() {
@@ -85,10 +84,10 @@ export default function PublicNavbar() {
             {t('Iniciar sesión')}
           </Link>
           <Link
-            to="/register"
+            to="/cotizar"
             className="gk-btn gk-btn-primary !rounded-full !min-h-[42px] !py-2 !px-5 !text-[15px]"
           >
-            {t('Registrarse')}
+            {t('Cotiza tu evento')}
           </Link>
         </div>
 
@@ -133,8 +132,8 @@ export default function PublicNavbar() {
             <Link to="/login" className="block w-full text-center py-3 rounded-2xl text-base text-text-2 hover:bg-surface-2 transition-colors">
               {t('Iniciar sesión')}
             </Link>
-            <Link to="/register" className="block w-full text-center py-3 rounded-2xl text-base font-semibold text-[#15171C] bg-gradient-primary transition-colors">
-              {t('Registrarse')}
+            <Link to="/cotizar" className="block w-full text-center py-3 rounded-2xl text-base font-semibold text-[#15171C] bg-gradient-primary transition-colors">
+              {t('Cotiza tu evento')}
             </Link>
           </div>
         </div>
