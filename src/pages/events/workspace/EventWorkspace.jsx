@@ -233,27 +233,6 @@ export default function EventWorkspace() {
   const [mostrarTodosModulos, setMostrarTodosModulos] = useState(false);
   const [broadcastOpen, setBroadcastOpen] = useState(false);
   const [anunciosVersion, setAnunciosVersion] = useState(0);
-  const [selectorEventoAbierto, setSelectorEventoAbierto] = useState(false);
-  const [misEventosLista, setMisEventosLista] = useState(null);
-  const [cargandoEventos, setCargandoEventos] = useState(false);
-
-  const toggleSelectorEvento = () => {
-    setSelectorEventoAbierto((abierto) => {
-      const next = !abierto;
-      if (next && misEventosLista === null && !cargandoEventos) {
-        setCargandoEventos(true);
-        eventosApi.list()
-          .then((d) => {
-            const arr = Array.isArray(d) ? d : (d?.eventos || []);
-            setMisEventosLista(arr);
-          })
-          /* si falla la lista seguimos mostrando las acciones rápidas del evento actual */
-          .catch(() => setMisEventosLista([]))
-          .finally(() => setCargandoEventos(false));
-      }
-      return next;
-    });
-  };
 
   const copiarEnlacePublico = () => {
     if (!evento?.slug) return;
@@ -262,7 +241,6 @@ export default function EventWorkspace() {
       .then(() => success('Enlace público copiado.'))
       /* portapapeles restringido por el navegador */
       .catch(() => toastErr('No se pudo copiar el enlace.'));
-    setSelectorEventoAbierto(false);
   };
   const [gruposAbiertos, setGruposAbiertos] = useState({
     diseno: true,
@@ -519,7 +497,6 @@ export default function EventWorkspace() {
     </div>
   );
 
-  const rolLabel = soyOwner ? t('Administrando') : t('Trabajando en');
   const acentoEvento = colorAcentoEvento(evento);
   const textoAcentoEvento = textoContraste(acentoEvento);
 
@@ -548,120 +525,6 @@ export default function EventWorkspace() {
         {esMovil && (
           <button type="button" onClick={() => setDrawer(false)} aria-label="Cerrar"
             className="w-9 h-9 rounded-full bg-surface-2 flex items-center justify-center text-text-1 text-lg">×</button>
-        )}
-      </div>
-
-      {/* Evento activo interactivo: cambiar de evento, recargar o abrir acciones rápidas */}
-      <div className="mb-2 space-y-1.5">
-        <button
-          type="button"
-          onClick={toggleSelectorEvento}
-          aria-expanded={selectorEventoAbierto}
-          title="Cambiar de evento o recargar"
-          className={`w-full text-left flex items-center gap-3 p-1.5 rounded-[16px] border transition-all min-h-[46px] cursor-pointer ${
-            selectorEventoAbierto
-              ? 'border-[#D6A526]/65 bg-[#FFDB65]/12 shadow-sm'
-              : 'border-border bg-surface/80 hover:border-[#D6A526]/50 hover:bg-surface-2'
-          }`}
-        >
-          <span
-            className="w-9 h-9 rounded-[11px] shrink-0 bg-cover bg-center border border-black/10"
-            style={{
-              backgroundImage: `url("${evento.cover_url || '/destacados/festech/01-ibague-latidos-de-futuro.webp'}")`,
-            }}
-          />
-          <span className="gk-rail-text min-w-0 flex-1 overflow-hidden">
-            <strong className="block text-[14px] font-semibold text-text-1 truncate leading-tight">
-              {evento.titulo}
-            </strong>
-            <small className="block text-[12px] text-text-2 truncate">{rolLabel}</small>
-          </span>
-          <svg
-            className={`gk-rail-text w-4 h-4 shrink-0 text-text-3 transition-transform duration-200 mr-1 ${selectorEventoAbierto ? 'rotate-180 text-[#D6A526]' : ''}`}
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-            strokeWidth={2}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M6 9l6 6 6-6" />
-          </svg>
-        </button>
-
-        {selectorEventoAbierto && (
-          <div className="gk-rail-text rounded-[18px] border border-border bg-surface/95 p-2 space-y-2 shadow-lg animate-[fadeUp_0.18s_ease_both]">
-            {/* Acciones rápidas del evento actual */}
-            <div className="grid grid-cols-2 gap-1.5">
-              <button
-                type="button"
-                onClick={() => { reload(); setSelectorEventoAbierto(false); success('Datos del evento actualizados.'); }}
-                className="rounded-xl border border-border bg-surface-2/80 hover:bg-surface-3 px-2.5 py-1.5 text-[12px] font-semibold text-text-1 transition-colors text-center"
-              >
-                Recargar
-              </button>
-              <button
-                type="button"
-                onClick={copiarEnlacePublico}
-                className="rounded-xl border border-border bg-surface-2/80 hover:bg-surface-3 px-2.5 py-1.5 text-[12px] font-semibold text-text-1 transition-colors text-center"
-              >
-                Copiar link
-              </button>
-            </div>
-
-            {/* Cambiar entre mis eventos */}
-            <div className="border-t border-border/70 pt-1.5 space-y-1">
-              <p className="px-2 text-[10.5px] font-bold uppercase tracking-wider text-text-3">Cambiar de evento</p>
-              {cargandoEventos ? (
-                <p className="px-2 py-1 text-[12px] text-text-3">Cargando eventos...</p>
-              ) : (misEventosLista || []).length === 0 ? (
-                <p className="px-2 py-1 text-[12px] text-text-3">No hay otros eventos aún.</p>
-              ) : (
-                <div className="max-h-36 overflow-y-auto space-y-0.5 pr-0.5">
-                  {(misEventosLista || []).map((ev) => {
-                    const actual = String(ev.id) === String(evento.id);
-                    return (
-                      <button
-                        key={ev.id}
-                        type="button"
-                        onClick={() => {
-                          setSelectorEventoAbierto(false);
-                          setDrawer(false);
-                          if (!actual) navigate(`/eventos/${ev.id}`);
-                        }}
-                        className={`w-full text-left flex items-center gap-2 rounded-xl px-2 py-1.5 text-[12.5px] transition-colors ${
-                          actual
-                            ? 'bg-[#FFDB65]/18 text-text-1 font-semibold'
-                            : 'text-text-2 hover:bg-surface-2 hover:text-text-1'
-                        }`}
-                      >
-                        <span className={`w-2 h-2 rounded-full shrink-0 ${actual ? 'bg-[#D6A526]' : 'bg-border-2'}`} />
-                        <span className="truncate flex-1">{ev.titulo}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-
-            <div className="border-t border-border/70 pt-1.5 flex items-center justify-between gap-1.5">
-              <button
-                type="button"
-                onClick={() => { setSelectorEventoAbierto(false); setDrawer(false); navigate('/eventos/nuevo'); }}
-                className="flex-1 rounded-xl bg-[#141417] text-white dark:bg-[#FFDB65] dark:text-[#141417] px-2.5 py-1.5 text-[12px] font-semibold text-center"
-              >
-                + Nuevo evento
-              </button>
-              <button
-                type="button"
-                onClick={() => { setSelectorEventoAbierto(false); setDrawer(false); navigate('/eventos'); }}
-                className="rounded-xl border border-border bg-surface-2 hover:bg-surface-3 px-2.5 py-1.5 text-[12px] font-medium text-text-2 hover:text-text-1"
-              >
-                Todos
-              </button>
-            </div>
-          </div>
         )}
       </div>
 
@@ -820,7 +683,13 @@ export default function EventWorkspace() {
       </div>
 
       <div className={`min-h-screen flex flex-col transition-[margin-left] duration-300 ease-out ${railPinned ? 'lg:ml-[258px]' : 'lg:ml-[92px]'}`}>
-        <TopBar onMenu={() => setDrawer(true)} eventoContexto={evento} perspectivaActual="admin" />
+        <TopBar
+          onMenu={() => setDrawer(true)}
+          eventoContexto={evento}
+          perspectivaActual="admin"
+          onRecargar={() => { reload(); success('Datos del evento actualizados.'); }}
+          onCopiarEnlace={copiarEnlacePublico}
+        />
         <main className="relative flex-1 px-4 sm:px-6 lg:px-8 pb-14">
           <div className="relative z-10 w-full max-w-[1920px] mx-auto space-y-6 cristal-has-bottom-nav">
 

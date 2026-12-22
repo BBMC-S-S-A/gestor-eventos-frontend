@@ -103,7 +103,13 @@ function useHoverDropdown() {
   };
 }
 
-export default function TopBar({ onMenu, eventoContexto = null, perspectivaActual = null }) {
+export default function TopBar({
+  onMenu,
+  eventoContexto = null,
+  perspectivaActual = null,
+  onRecargar = null,
+  onCopiarEnlace = null,
+}) {
   const { pathname } = useLocation();
   const { usuario, logout } = useAuth();
   const { theme, toggle: toggleTheme } = useTheme();
@@ -222,7 +228,8 @@ export default function TopBar({ onMenu, eventoContexto = null, perspectivaActua
   const seccionActual = crumbs[crumbs.length - 1]?.label || 'Panel';
 
   return (
-    <header className="sticky top-0 z-40 h-[66px] px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3 bg-bg/90 backdrop-blur-xl border-b border-transparent">
+    <header className="sticky top-0 z-40 h-[66px] px-4 sm:px-6 lg:px-8 flex items-center bg-bg/90 backdrop-blur-xl border-b border-transparent">
+      <div className="w-full max-w-[1920px] mx-auto flex items-center justify-between gap-3">
       {/* Izquierda: menú móvil + selector unificado de proyecto activo */}
       <div className="flex items-center gap-3 min-w-0">
         {onMenu && (
@@ -337,6 +344,29 @@ export default function TopBar({ onMenu, eventoContexto = null, perspectivaActua
                         </button>
                       );
                     })}
+                  </div>
+                )}
+
+                {(onRecargar || onCopiarEnlace) && (
+                  <div className="grid grid-cols-2 gap-1.5 border-t border-border/70 pt-2">
+                    {onRecargar && (
+                      <button
+                        type="button"
+                        onClick={() => { proyectoMenu.cerrarAhora(); onRecargar(); }}
+                        className="rounded-xl border border-border bg-surface-2 hover:bg-surface-3 px-2.5 py-1.5 text-[12px] font-semibold text-text-1"
+                      >
+                        Recargar
+                      </button>
+                    )}
+                    {onCopiarEnlace && (
+                      <button
+                        type="button"
+                        onClick={() => { proyectoMenu.cerrarAhora(); onCopiarEnlace(); }}
+                        className="rounded-xl border border-border bg-surface-2 hover:bg-surface-3 px-2.5 py-1.5 text-[12px] font-semibold text-text-1"
+                      >
+                        Copiar link
+                      </button>
+                    )}
                   </div>
                 )}
 
@@ -624,6 +654,7 @@ export default function TopBar({ onMenu, eventoContexto = null, perspectivaActua
             </div>
           )}
         </div>
+      </div>
       </div>
     </header>
   );

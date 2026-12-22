@@ -205,29 +205,6 @@ export default function Sidebar({ mobile = false, onClose, pinned = false, onTog
         )}
       </div>
 
-      {/* Selector rápido de evento activo */}
-      <Link
-        to={eventoActivo ? `/eventos/${eventoActivo.id}` : '/eventos'}
-        onClick={mobile ? onClose : undefined}
-        title={eventoActivo ? eventoActivo.titulo : 'Mis eventos'}
-        className="flex items-center gap-3 p-1.5 rounded-[16px] border border-border bg-surface/80 hover:bg-surface transition-colors mb-2 min-h-[46px]"
-      >
-        <span
-          className="w-9 h-9 rounded-[11px] shrink-0 bg-cover bg-center border border-black/5"
-          style={{
-            backgroundImage: `url("${eventoActivo?.cover_url || '/destacados/festech/03-ibague-robot-publico.webp'}")`,
-          }}
-        />
-        <span className="gk-rail-text min-w-0 flex-1 overflow-hidden">
-          <strong className="block text-[14.5px] font-semibold text-text-1 truncate leading-tight">
-            {eventoActivo?.titulo?.split('—')[0]?.trim() || 'Mis eventos'}
-          </strong>
-          <small className="block text-[12px] text-primary font-semibold truncate">
-            Proyecto · {ETIQUETA_ROL[perspectiva] || 'Organizador'}
-          </small>
-        </span>
-      </Link>
-
       {/* Navegación principal en secciones desplegables */}
       <nav className="flex-1 overflow-y-auto no-scrollbar space-y-1 py-0.5" aria-label="Navegación principal">
         {navGrupos.map((grupo) => {
