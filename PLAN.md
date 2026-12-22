@@ -190,7 +190,7 @@
   - [x] Crear audioPromoGestek.js (Web Audio API) y reescribir VideoBot.jsx (34 s, 6 actos, cero verde, cero eventos reales, caída de cadena y formación del logo)
 - [ ] [Fase G] Conectar endpoints MySQL reales para inscripciones públicas de Torneos, citas B2B y Paradas QR cuando backend publique rutas !alta @2026-12-28 #fase-g #frontend
   - [ ] Reemplazar persistencia local en TorneoPublicoPage y RuedaPublicaPage por llamadas REST
-  - [ ] Sincronizar Paradas coleccionables y conexiones QR con backend cPanel
+  - [x] Sincronizar Paradas coleccionables y conexiones QR con backend cPanel
 - [ ] [Fase G] Verificar esquema MCP extendido (mapa.tema, torneoTema, ruedaTema) contra backend cPanel antes de pasar a main !media @2026-12-29 #fase-g #frontend
   - [ ] Regenerar temaEsquema.js una vez backend actualice lib/temaPagina.js
   - [ ] Probar flujo completo en entorno local antes de promover update hacia main
@@ -200,5 +200,6 @@
   - [ ] Exportar volcado JSON de auth.users y auth.identities desde Supabase y correr dry-run y --aplicar con scripts/migrar-usuarios-a-mysql.js
   - [ ] Migrar datos restantes con scripts/migrar-datos.js y borrar inmediatamente el archivo temporal de volcado
 - [ ] [Fase H] Activar corte 100 por ciento cPanel (AUTH_PROPIA, ARCHIVOS_PROPIOS, DATOS_PROPIOS, Google OAuth propio y VITE_ARCHIVOS_PROPIOS=true) y validar Go/No-Go !urgente @2026-12-31 #fase-h #cpanel #migracion
+  - [x] Activar ARCHIVOS_PROPIOS por defecto en frontend (src/lib/subirArchivo.js) alineado con AUTH_PROPIA
   - [ ] Configurar GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET y GOOGLE_AUTH_REDIRECT fuera de supabase.co en cPanel
   - [ ] Ejecutar node scripts/verificar-sin-supabase.js en verde y compilar frontend con VITE_ARCHIVOS_PROPIOS=true antes de promover update a main

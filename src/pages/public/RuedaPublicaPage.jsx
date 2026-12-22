@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import client from '../../api/client.js';
+import { eventosApi } from '../../api/eventos.js';
 import GLoader from '../../components/ui/GLoader.jsx';
 import Volver from '../../components/ui/Volver.jsx';
 import BarraEvento from '../../components/public/BarraEvento.jsx';
@@ -101,6 +102,7 @@ export default function RuedaPublicaPage() {
   const [intento, setIntento] = useState(0);
   const [eventoInfo, setEventoInfo] = useState(null);
   const [solicitando, setSolicitando] = useState(null); // { mesa, horario, horaTexto }
+  const [enviandoCita, setEnviandoCita] = useState(false);
   const [formCita, setFormCita] = useState({ nombre: '', empresa: '', boleta: '', nota: '' });
   const [misCitas, setMisCitas] = useState(() => {
     try {
@@ -109,23 +111,42 @@ export default function RuedaPublicaPage() {
     } catch { return []; }
   });
 
-  const confirmarCita = (e) => {
+  const confirmarCita = async (e) => {
     e.preventDefault();
-    if (!solicitando || !formCita.nombre.trim()) return;
+    if (!solicitando || !formCita.nombre.trim() || enviandoCita) return;
+    setEnviandoCita(true);
+    const payload = {
+      mesa_id: solicitando.mesa.id,
+      horario: solicitando.horaTexto,
+      nombre: formCita.nombre.trim(),
+      empresa: formCita.empresa.trim() || 'Visitante',
+      boleta: formCita.boleta.trim().toUpperCase(),
+      nota: formCita.nota.trim(),
+    };
+    let sincronizado = false;
+    try {
+      await eventosApi.solicitarCitaRuedaPublica(slug, payload);
+      sincronizado = true;
+    /* Si el visitante está sin conexión o backend aún no publica la ruta, se guarda localmente. */
+    } catch {
+      sincronizado = false;
+    }
     const nueva = {
       id: `${solicitando.mesa.id}-${solicitando.horaTexto}`,
       mesaId: solicitando.mesa.id,
       mesaNombre: solicitando.mesa.nombre,
       mesaNum: solicitando.mesa.mesa || '',
       hora: solicitando.horaTexto,
-      nombre: formCita.nombre.trim(),
-      empresa: formCita.empresa.trim() || 'Visitante',
-      boleta: formCita.boleta.trim().toUpperCase(),
-      nota: formCita.nota.trim(),
+      nombre: payload.nombre,
+      empresa: payload.empresa,
+      boleta: payload.boleta,
+      nota: payload.nota,
+      sincronizado,
     };
     const next = [nueva, ...misCitas.filter((c) => c.id !== nueva.id)];
     setMisCitas(next);
     try { localStorage.setItem(`gestek-citas-rueda-v1:${slug}`, JSON.stringify(next)); } catch { /* almacenamiento privado */ }
+    setEnviandoCita(false);
     setSolicitando(null);
     setFormCita({ nombre: '', empresa: '', boleta: '', nota: '' });
   };
@@ -228,8 +249,15 @@ export default function RuedaPublicaPage() {
               </p>
               <div className="flex flex-wrap gap-2">
                 {misCitas.map((c) => (
-                  <span key={c.id} className="rounded-xl border border-emerald-400/35 bg-bg/70 px-3 py-1.5 text-[12.5px] font-semibold text-text-1">
-                    {c.mesaNombre} · {c.hora} ({c.nombre})
+                  <span key={c.id} className="inline-flex items-center gap-2 rounded-xl border border-emerald-400/35 bg-bg/70 px-3 py-1.5 text-[12.5px] font-semibold text-text-1">
+                    <span>{c.mesaNombre} · {c.hora} ({c.nombre})</span>
+                    <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
+                      c.sincronizado
+                        ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300'
+                        : 'bg-[#FFDB65]/25 text-[#7A5404] dark:text-[#FFE99E]'
+                    }`}>
+                      {c.sincronizado ? 'Sincronizada' : 'Guardada local'}
+                    </span>
                   </span>
                 ))}
               </div>
@@ -293,8 +321,8 @@ export default function RuedaPublicaPage() {
                   placeholder="Tema breve que quieres tratar en la reunión"
                   className="input w-full"
                 />
-                <button type="submit" className="w-full rounded-2xl bg-[#FFDB65] text-[#141417] py-2.5 text-sm font-bold hover:opacity-90">
-                  Confirmar solicitud de cita
+                <button type="submit" disabled={enviandoCita} className="w-full rounded-2xl bg-[#FFDB65] text-[#141417] py-2.5 text-sm font-bold hover:opacity-90 disabled:opacity-60">
+                  {enviandoCita ? 'Enviando solicitud...' : 'Confirmar solicitud de cita'}
                 </button>
               </form>
             </div>

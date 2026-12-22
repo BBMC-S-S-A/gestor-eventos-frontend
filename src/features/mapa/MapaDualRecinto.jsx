@@ -9,6 +9,7 @@ import { useState, useMemo, useEffect, lazy, Suspense } from 'react';
 import GLoader from '../../components/ui/GLoader.jsx';
 import { calcularRutaRecinto } from '../../lib/rutaRecinto.js';
 import { eventosApi } from '../../api/eventos.js';
+import { trazabilidadApi } from '../../api/trazabilidad.js';
 import {
   useIngresoRecinto,
   activarIngresoRecinto,
@@ -113,6 +114,13 @@ export default function MapaDualRecinto({
       guardarParadasVisitadas(claveEvento, next);
       return next;
     });
+    if (claveEvento) {
+      /* Respaldo optimista en localStorage si el backend aún no sincroniza la parada o no hay red. */
+      trazabilidadApi.registrarVisitaStand(claveEvento, lugar.id, {
+        origen: 'mapa_3d_parada',
+        puntos: Number(lugar.puntos || 15),
+      }).catch(() => {});
+    }
   };
 
   const conectarPersona = (persona) => {
@@ -123,6 +131,10 @@ export default function MapaDualRecinto({
       guardarConexionesEvento(claveEvento, next);
       return next;
     });
+    if (claveEvento) {
+      /* Respaldo optimista local si el visitante no tiene red o la conexión es demo. */
+      eventosApi.conectar(claveEvento, persona.codigo || persona.id).catch(() => {});
+    }
   };
 
   const filtrados = useMemo(() => {

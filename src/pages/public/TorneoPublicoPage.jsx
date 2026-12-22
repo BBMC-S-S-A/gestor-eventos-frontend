@@ -55,6 +55,7 @@ export default function TorneoPublicoPage() {
   const [error, setError] = useState('');
   const [eventoInfo, setEventoInfo] = useState(null);
   const [abrirInscripcion, setAbrirInscripcion] = useState(false);
+  const [enviandoInscripcion, setEnviandoInscripcion] = useState(false);
   const [formEquipo, setFormEquipo] = useState({ nombre: '', capitan: '', boleta: '' });
   const [equiposLocales, setEquiposLocales] = useState([]);
 
@@ -66,18 +67,36 @@ export default function TorneoPublicoPage() {
     } catch { setEquiposLocales([]); }
   }, [slug, selId]);
 
-  const inscribirEquipo = (e) => {
+  const inscribirEquipo = async (e) => {
     e.preventDefault();
-    if (!formEquipo.nombre.trim() || !selId) return;
-    const nuevo = {
-      id: `loc-${Date.now()}`,
+    if (!formEquipo.nombre.trim() || !selId || enviandoInscripcion) return;
+    setEnviandoInscripcion(true);
+    const payload = {
       nombre: formEquipo.nombre.trim(),
       capitan: formEquipo.capitan.trim(),
       boleta: formEquipo.boleta.trim().toUpperCase(),
     };
+    let sincronizado = false;
+    let idRemoto = null;
+    try {
+      const resp = await eventosApi.inscribirTorneoPublico(slug, selId, payload);
+      idRemoto = resp?.equipo?.id || null;
+      sincronizado = true;
+    /* Si el usuario está sin red o el backend aún no publica la ruta, se guarda localmente. */
+    } catch {
+      sincronizado = false;
+    }
+    const nuevo = {
+      id: idRemoto || `loc-${Date.now()}`,
+      nombre: payload.nombre,
+      capitan: payload.capitan,
+      boleta: payload.boleta,
+      sincronizado,
+    };
     const next = [nuevo, ...equiposLocales];
     setEquiposLocales(next);
     try { localStorage.setItem(`gestek-torneo-equipos-v1:${slug}:${selId}`, JSON.stringify(next)); } catch { /* modo privado */ }
+    setEnviandoInscripcion(false);
     setFormEquipo({ nombre: '', capitan: '', boleta: '' });
     setAbrirInscripcion(false);
   };
@@ -212,11 +231,29 @@ export default function TorneoPublicoPage() {
         )}
 
         {equiposLocales.length > 0 && (
-          <div className="mt-4 rounded-2xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-3 flex items-center justify-between gap-3 flex-wrap">
-            <p className="text-[13.5px] font-semibold text-emerald-300">
-              Inscripción confirmada en {torneo.nombre}: {equiposLocales.map((x) => x.nombre).join(', ')}
-            </p>
-            <span className="text-[11.5px] font-bold uppercase tracking-wider text-emerald-400">Cupo registrado</span>
+          <div className="mt-4 rounded-2xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-3 space-y-2">
+            <div className="flex items-center justify-between gap-3 flex-wrap">
+              <p className="text-[13.5px] font-semibold text-emerald-700 dark:text-emerald-300">
+                Equipos inscritos en {torneo.nombre}
+              </p>
+              <span className="text-[11.5px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
+                {equiposLocales.length} registrado{equiposLocales.length === 1 ? '' : 's'}
+              </span>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {equiposLocales.map((x) => (
+                <span key={x.id} className="inline-flex items-center gap-2 rounded-xl border border-emerald-500/30 bg-bg/70 px-3 py-1.5 text-[12.5px] font-semibold text-text-1">
+                  <span>{x.nombre}</span>
+                  <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
+                    x.sincronizado
+                      ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300'
+                      : 'bg-[#FFDB65]/25 text-[#7A5404] dark:text-[#FFE99E]'
+                  }`}>
+                    {x.sincronizado ? 'Sincronizado' : 'Guardado local'}
+                  </span>
+                </span>
+              ))}
+            </div>
           </div>
         )}
       </div>
@@ -256,8 +293,8 @@ export default function TorneoPublicoPage() {
               placeholder="Código de boleta (opcional, ej. GTK-DEMO1)"
               className="input w-full font-mono"
             />
-            <button type="submit" className="w-full rounded-2xl bg-[#FFDB65] text-[#141417] py-2.5 text-sm font-bold hover:opacity-90">
-              Confirmar inscripción
+            <button type="submit" disabled={enviandoInscripcion} className="w-full rounded-2xl bg-[#FFDB65] text-[#141417] py-2.5 text-sm font-bold hover:opacity-90 disabled:opacity-60">
+              {enviandoInscripcion ? 'Registrando equipo...' : 'Confirmar inscripción'}
             </button>
           </form>
         </div>

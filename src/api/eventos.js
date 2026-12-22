@@ -167,10 +167,12 @@ export const eventosApi = {
   /* La rueda, del lado de quien participa: inscribirse con el código de su
      boleta y ver después su agenda con el mismo código. */
   inscribirRueda      : (slug, body)      => client.post(`/eventos/publicos/slug/${slug}/rueda/inscribir`, body).then(r => r.data),
+  solicitarCitaRuedaPublica: (slug, body) => client.post(`/eventos/publicos/slug/${encodeURIComponent(slug)}/rueda/citas`, body).then(r => r.data),
   agendaRueda         : (codigo)          => client.get(`/eventos/publicos/expositor/${encodeURIComponent(codigo)}/citas`).then(r => r.data),
   guardarFichaExpositor: (codigo, body)   => client.put(`/eventos/publicos/expositor/${codigo}`, body).then(r => r.data),
   torneoPublico: (slug) => client.get(`/eventos/publicos/slug/${slug}/torneo`).then(r => r.data),
   torneoPublicoUno: (slug, torneoId) => client.get(`/eventos/publicos/slug/${slug}/torneos/${torneoId}`).then(r => r.data),
+  inscribirTorneoPublico: (slug, torneoId, body) => client.post(`/eventos/publicos/slug/${encodeURIComponent(slug)}/torneos/${encodeURIComponent(torneoId)}/inscribir`, body).then(r => r.data),
   torneosResumen: (slug) => client.get(`/eventos/publicos/slug/${slug}/torneos-resumen`).then(r => r.data),
   rankingPublico: (slug) => client.get(`/eventos/publicos/slug/${slug}/ranking`).then(r => r.data),
   agendaPublica: (slug) => client.get(`/eventos/publicos/slug/${slug}/agenda`).then(r => r.data),
