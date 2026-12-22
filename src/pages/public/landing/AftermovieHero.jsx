@@ -71,7 +71,7 @@ export default function AftermovieHero() {
 
   return (
     <section id="aftermovie" className="px-4 sm:px-6 lg:px-10 pb-10 sm:pb-16">
-      <div className="max-w-[1440px] mx-auto">
+      <div className="w-full">
         <div className="relative rounded-[28px] overflow-hidden border border-border-2 bg-[#0D1018] shadow-[0_24px_70px_rgba(0,0,0,0.28)]">
           <div className="relative aspect-[16/10] sm:aspect-[21/9] w-full overflow-hidden">
             {videoUrl && reproduciendoVideo ? (

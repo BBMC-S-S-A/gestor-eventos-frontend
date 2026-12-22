@@ -135,10 +135,10 @@ function Hero({ modo, onCambiarModo }) {
   }
 
   return (
-    <section className="relative px-4 sm:px-6 lg:px-10 pt-6 sm:pt-12 pb-10 sm:pb-16 overflow-x-clip">
+    <section className="relative px-4 sm:px-6 lg:px-10 xl:px-14 pt-6 sm:pt-12 pb-10 sm:pb-16 overflow-x-clip">
       <div
         ref={ref}
-        className="relative max-w-[1440px] mx-auto grid lg:grid-cols-[1.02fr_1.08fr] gap-8 lg:gap-12 items-center"
+        className="relative w-full grid lg:grid-cols-[1.02fr_1.08fr] gap-8 lg:gap-12 items-center"
       >
         <div className={`text-center lg:text-left min-w-0 ${aparece(visible, !esInteractiva)}`}>
           <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2.5">
@@ -153,23 +153,8 @@ function Hero({ modo, onCambiarModo }) {
           </h1>
 
           <p className="mt-5 text-[17px] sm:text-[20px] text-text-2 leading-relaxed max-w-2xl mx-auto lg:mx-0">
-            {t('Boletería, puerta offline, ciclo de vida 3D, cadena QR metálica, recinto .glb, plazoleta POS, torneos y GestBot en una sola cuenta.')}
+            {t('Boletería, puerta offline, ciclo de vida 3D, cadena QR metálica, recinto 3D, plazoleta POS, torneos y GestBot en una sola cuenta.')}
           </p>
-
-          <div className="mt-7 grid grid-cols-1 sm:flex sm:flex-row items-center justify-center lg:justify-start gap-3">
-            <Link to="/cotizar" className="gk-btn gk-btn-gold w-full sm:w-auto justify-center !px-7 !py-3.5 !text-[16px]">
-              {t('Cotiza tu evento')}
-            </Link>
-            <Link to="/register" className="gk-btn gk-btn-primary w-full sm:w-auto justify-center !px-7 !py-3.5 !text-[16px]">
-              {t('Empieza gratis')}
-            </Link>
-            <Link to="/login" className="gk-btn w-full sm:w-auto justify-center !px-6 !py-3.5 !text-[16px]">
-              {t('Probar panel')}
-            </Link>
-            <a href="#video-gestek" className="gk-btn w-full sm:w-auto justify-center !px-5 !py-3.5 !text-[15.5px]">
-              Ver video (42 s)
-            </a>
-          </div>
 
           {/* Selector 2 en 1: Experiencia Interactiva 3D con Scroll vs Landing Clásica */}
           <div className="mt-6 inline-flex flex-wrap items-center justify-center lg:justify-start gap-1.5 rounded-2xl border border-border-2 bg-surface/85 p-1.5">
@@ -232,8 +217,8 @@ function Hero({ modo, onCambiarModo }) {
 function Vitrina3DLanding() {
   const [vista, setVista] = useState('vida');
   return (
-    <section className="px-4 sm:px-6 lg:px-10 py-10 sm:py-16 overflow-x-clip" data-testid="vitrina-3d-landing">
-      <div className="max-w-[1440px] mx-auto space-y-6">
+    <section className="px-4 sm:px-6 lg:px-10 xl:px-14 py-10 sm:py-16 overflow-x-clip" data-testid="vitrina-3d-landing">
+      <div className="w-full space-y-6">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
           <div className="max-w-3xl">
             <p className="gk-kicker">Propuesta 3D en vivo</p>
@@ -241,14 +226,14 @@ function Vitrina3DLanding() {
               Forja el ciclo de vida, transforma la cadena en QR y recorre el recinto 3D
             </h2>
             <p className="mt-2.5 text-[16px] sm:text-[18px] text-text-2 leading-relaxed">
-              Toca un eslabón pendiente para soldarlo con sonido real, eleva la cámara de la cadena 3D hasta revelar el QR escaneable o explora el recinto .glb desde cada tribuna.
+              Toca un eslabón pendiente para soldarlo con sonido real, eleva la cámara de la cadena 3D hasta revelar el QR escaneable o explora el recinto 3D desde cada tribuna.
             </p>
           </div>
           <div className="grid grid-cols-3 sm:inline-flex rounded-2xl bg-surface border border-border-2 p-1.5 gap-1.5 w-full sm:w-auto">
             {[
               { id: 'vida', corto: 'Ciclo 3D', largo: 'Vida del evento (6)' },
               { id: 'cadena', corto: 'Cadena QR', largo: 'Mi cadena 3D y QR' },
-              { id: 'recinto', corto: 'Recinto 3D', largo: 'Recinto 3D (.glb)' },
+              { id: 'recinto', corto: 'Recinto 3D', largo: 'Recinto 3D' },
             ].map((tab) => (
               <button
                 key={tab.id}
@@ -320,7 +305,7 @@ function VitrinaGestBotDemo({ estatico = false }) {
     <section className="px-4 sm:px-6 lg:px-10 py-10 sm:py-16">
       <div
         ref={ref}
-        className={`max-w-[1440px] mx-auto rounded-3xl border border-border-2 bg-surface/65 p-6 sm:p-10 ${aparece(visible, estatico)}`}
+        className={`w-full rounded-3xl border border-border-2 bg-surface/65 p-6 sm:p-10 ${aparece(visible, estatico)}`}
       >
         <div className="grid lg:grid-cols-[0.95fr_1.05fr] gap-8 lg:gap-12 items-center">
           <div className="space-y-5">
@@ -420,8 +405,8 @@ function EcosistemaCristal({ estatico = false }) {
   const { t } = useI18n();
   const [ref, visible] = useReveal(0.08, estatico);
   return (
-    <section className="px-4 sm:px-6 lg:px-10 py-10 sm:py-16">
-      <div ref={ref} className={`max-w-[1440px] mx-auto space-y-6 ${aparece(visible, estatico)}`}>
+    <section className="px-4 sm:px-6 lg:px-10 xl:px-14 py-10 sm:py-16">
+      <div ref={ref} className={`w-full space-y-6 ${aparece(visible, estatico)}`}>
         <div className="flex items-end justify-between gap-4 flex-wrap">
           <div className="max-w-3xl">
             <span className="inline-block rounded-full bg-[#FFDB65]/35 px-3.5 py-1 text-[13px] font-bold text-[#141417]">
@@ -462,8 +447,8 @@ function Problema() {
   const { t } = useI18n();
   const [ref, visible] = useReveal();
   return (
-    <section className="px-4 sm:px-6 lg:px-10 py-10 sm:py-20">
-      <div className="max-w-[1440px] mx-auto" ref={ref}>
+    <section className="px-4 sm:px-6 lg:px-10 xl:px-14 py-10 sm:py-20">
+      <div className="w-full" ref={ref}>
         <header className={`text-center max-w-3xl mx-auto mb-8 sm:mb-12 ${aparece(visible)}`}>
           <h2 className="text-[30px] sm:text-[44px] font-bold font-display tracking-tight text-text-1 leading-tight">
             {t('Ya tienes el lugar. Te falta el software.')}
@@ -505,8 +490,8 @@ function ComoFunciona({ estatico = false }) {
   const { t } = useI18n();
   const [ref, visible] = useReveal(0.12, estatico);
   return (
-    <section id="como-funciona" className="px-4 sm:px-6 lg:px-10 py-12 sm:py-20 border-y border-border bg-surface/25">
-      <div className="max-w-[1440px] mx-auto" ref={ref}>
+    <section id="como-funciona" className="px-4 sm:px-6 lg:px-10 xl:px-14 py-12 sm:py-20 border-y border-border bg-surface/25">
+      <div className="w-full" ref={ref}>
         <header className={`text-center max-w-2xl mx-auto mb-10 ${aparece(visible, estatico)}`}>
           <h2 className="text-[30px] sm:text-[44px] font-bold font-display tracking-tight text-text-1 leading-tight">
             {t('Cómo funciona')}
@@ -547,8 +532,8 @@ function Producto({ estatico = false }) {
   const { t } = useI18n();
   const [ref, visible] = useReveal(0.05, estatico);
   return (
-    <section className="px-4 sm:px-6 lg:px-10 py-12 sm:py-20">
-      <div className="max-w-[1440px] mx-auto" ref={ref}>
+    <section className="px-4 sm:px-6 lg:px-10 xl:px-14 py-12 sm:py-20">
+      <div className="w-full" ref={ref}>
         <header className={`text-center max-w-3xl mx-auto mb-8 sm:mb-12 ${aparece(visible, estatico)}`}>
           <h2 className="text-[30px] sm:text-[44px] font-bold font-display tracking-tight text-text-1 leading-tight">
             {t('Así se ve por dentro')}
@@ -583,14 +568,17 @@ function Precio({ estatico = false }) {
   const { t } = useI18n();
   const [ref, visible] = useReveal(0.12, estatico);
   return (
-    <section className="px-4 sm:px-6 lg:px-10 py-12 sm:py-16">
-      <div ref={ref} className={`max-w-[1440px] mx-auto text-center rounded-3xl border border-border-2 bg-surface/60 px-6 py-10 sm:py-14 ${aparece(visible, estatico)}`}>
+    <section className="px-4 sm:px-6 lg:px-10 xl:px-14 py-12 sm:py-16">
+      <div ref={ref} className={`w-full text-center rounded-3xl border border-border-2 bg-surface/60 px-6 py-10 sm:py-14 ${aparece(visible, estatico)}`}>
         <h2 className="text-[26px] sm:text-[38px] font-bold font-display tracking-tight text-text-1 leading-snug max-w-3xl mx-auto">
           {t('Gratis hasta 100 entradas por evento. Para eventos grandes, cotiza.')}
         </h2>
         <div className="mt-7 flex flex-col sm:flex-row items-center justify-center gap-3.5">
           <Link to="/cotizar" className="gk-btn gk-btn-gold w-full sm:w-auto justify-center !px-8 !py-3.5 !text-[16px]">
             {t('Cotiza tu evento')}
+          </Link>
+          <Link to="/register" className="gk-btn gk-btn-primary w-full sm:w-auto justify-center !px-8 !py-3.5 !text-[16px]">
+            {t('Empieza gratis')}
           </Link>
           <Link to="/precios" className="gk-btn w-full sm:w-auto justify-center !px-8 !py-3.5 !text-[16px]">
             {t('Ver precios')}
@@ -614,8 +602,8 @@ function Preguntas() {
   const { t } = useI18n();
   const [open, setOpen] = useState(-1);
   return (
-    <section className="px-4 sm:px-6 lg:px-10 py-12 sm:py-20">
-      <div className="max-w-[1100px] mx-auto">
+    <section className="px-4 sm:px-6 lg:px-10 xl:px-14 py-12 sm:py-20">
+      <div className="w-full">
         <h2 className="text-center mb-9 text-[30px] sm:text-[42px] font-bold font-display text-text-1 tracking-tight">
           {t('Preguntas frecuentes')}
         </h2>

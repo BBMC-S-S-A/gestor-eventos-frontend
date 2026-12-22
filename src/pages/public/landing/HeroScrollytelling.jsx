@@ -124,7 +124,7 @@ export default function HeroScrollytelling({ modo, onCambiarModo }) {
 
         {/* Contenido principal en ancho completo */}
         <div className="relative z-10 flex-1 flex items-center px-4 sm:px-6 lg:px-10 pt-20 pb-14">
-          <div className="w-full max-w-[1440px] mx-auto grid lg:grid-cols-[1.02fr_0.98fr] gap-8 lg:gap-12 items-center">
+          <div className="w-full grid lg:grid-cols-[1.02fr_0.98fr] gap-8 lg:gap-12 items-center">
             {/* Columna izquierda: titular fijo + narrativa reactiva al scroll */}
             <div className="text-center lg:text-left space-y-5 min-w-0">
               <p className="inline-flex items-center gap-2 rounded-full border border-[#FFDB65]/40 bg-black/55 backdrop-blur-md px-4 py-1.5 text-[12.5px] font-bold tracking-wider uppercase text-[#FFDB65]">
@@ -138,25 +138,9 @@ export default function HeroScrollytelling({ modo, onCambiarModo }) {
 
               <p className="text-[17px] sm:text-[20px] text-white/85 leading-relaxed max-w-2xl mx-auto lg:mx-0">
                 {indice === 0
-                  ? t('Boletería, puerta offline, ciclo de vida 3D, cadena QR metálica, recinto .glb, plazoleta POS, torneos y GestBot en una sola cuenta.')
+                  ? t('Boletería, puerta offline, ciclo de vida 3D, cadena QR metálica, recinto 3D, plazoleta POS, torneos y GestBot en una sola cuenta.')
                   : cap.detalle}
               </p>
-
-              {/* CTAs principales */}
-              <div className="pt-1 grid grid-cols-1 sm:flex sm:flex-row items-center justify-center lg:justify-start gap-3">
-                <Link to="/cotizar" className="gk-btn gk-btn-gold w-full sm:w-auto justify-center !px-7 !py-3.5 !text-[16px]">
-                  {t('Cotiza tu evento')}
-                </Link>
-                <Link to="/register" className="gk-btn gk-btn-primary w-full sm:w-auto justify-center !px-7 !py-3.5 !text-[16px]">
-                  {t('Empieza gratis')}
-                </Link>
-                <Link to="/login" className="gk-btn w-full sm:w-auto justify-center !px-6 !py-3.5 !text-[16px] !bg-white/10 !text-white !border-white/25 hover:!bg-white/20">
-                  {t('Probar panel')}
-                </Link>
-                <a href="#video-gestek" className="gk-btn w-full sm:w-auto justify-center !px-5 !py-3.5 !text-[15.5px] !bg-black/45 !text-[#FFDB65] !border-[#FFDB65]/40 hover:!bg-black/65">
-                  Ver video (42 s)
-                </a>
-              </div>
 
               {/* Selector 2 en 1: Interactiva con scroll vs Clásica estática */}
               <div className="flex flex-wrap items-center justify-center lg:justify-start gap-3 pt-1">
@@ -288,7 +272,7 @@ export default function HeroScrollytelling({ modo, onCambiarModo }) {
 
         {/* Barra inferior estilo FITTCA: capítulo activo + línea de progreso dorada + indicador */}
         <div className="relative z-20 px-4 sm:px-6 lg:px-10 pb-5 pt-3 border-t border-white/10 bg-black/55 backdrop-blur-md">
-          <div className="max-w-[1440px] mx-auto flex flex-col sm:flex-row sm:items-center gap-3">
+          <div className="w-full flex flex-col sm:flex-row sm:items-center gap-3">
             <div className="flex items-center justify-between sm:justify-start gap-4 sm:min-w-[270px]">
               <span className="text-[13.5px] font-bold text-[#FFDB65]">{cap.etiqueta}</span>
               <span className="sm:hidden text-[12px] font-semibold text-white/70">{progresoPct}%</span>

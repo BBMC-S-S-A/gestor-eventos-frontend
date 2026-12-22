@@ -9,7 +9,7 @@ import { CASOS_DESTACADOS_OFICIALES } from '../../../data/casosDestacadosCatalog
 export default function EventosDestacadosRetos() {
   return (
     <section id="eventos-destacados" className="px-4 sm:px-6 lg:px-10 py-12 sm:py-20">
-      <div className="max-w-[1440px] mx-auto space-y-8">
+      <div className="w-full space-y-8">
         <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div className="max-w-3xl">
             <span className="inline-flex items-center gap-2 rounded-full border border-[#D6A526]/45 bg-[#FFDB65]/15 px-4 py-1.5 text-[13px] font-bold uppercase tracking-wider text-text-1">

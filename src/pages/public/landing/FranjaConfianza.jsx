@@ -45,7 +45,7 @@ export default function FranjaConfianza() {
 
   return (
     <section aria-label={t('Cifras de eventos en GESTEK')} className="px-5 sm:px-8 py-8 border-y border-border bg-surface/30">
-      <dl className="max-w-3xl mx-auto grid grid-cols-3 gap-4 text-center">
+      <dl className="w-full grid grid-cols-3 gap-4 text-center">
         {items.map(([n, etiqueta]) => (
           <div key={etiqueta}>
             <dd className="order-first text-2xl sm:text-4xl font-bold font-display text-primary leading-none">{fmtNum(n)}</dd>

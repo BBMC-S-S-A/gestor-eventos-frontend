@@ -185,6 +185,9 @@
 - [x] [Fase G] Hacer agenda semanal clicable por día, añadir diagrama diario de registros vs puerta y ancla directa #video-gestek !alta @2026-12-22 #fase-g #frontend
   - [x] Mejorar TarjetaCalendarioSemanal con navegación semanal, días clicables y detalle de agenda real por día
   - [x] Crear TarjetaFlujoProduccionBento en InicioPage y ResumenSection y enlazar botón Ver video (42 s) a #video-gestek
+- [x] [Fase G] Landing a ancho completo sin sangrías, retirar botones duplicados del Hero y etiquetas .glb, y rehacer VideoBot oscuro + oro con sonido en 6 actos !urgente @2026-12-22 #fase-g #frontend
+  - [x] Retirar max-w laterales en portada y navbar, quitar botones repetidos en Hero y remover .glb de textos visibles
+  - [x] Crear audioPromoGestek.js (Web Audio API) y reescribir VideoBot.jsx (34 s, 6 actos, cero verde, cero eventos reales, caída de cadena y formación del logo)
 - [ ] [Fase G] Conectar endpoints MySQL reales para inscripciones públicas de Torneos, citas B2B y Paradas QR cuando backend publique rutas !alta @2026-12-28 #fase-g #frontend
   - [ ] Reemplazar persistencia local en TorneoPublicoPage y RuedaPublicaPage por llamadas REST
   - [ ] Sincronizar Paradas coleccionables y conexiones QR con backend cPanel

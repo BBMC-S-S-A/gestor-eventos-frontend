@@ -1,4 +1,4 @@
-/* El hueco de video de la portada: Conoce a GESTEK en menos de un minuto (42 s).
+/* El hueco de video de la portada: Conoce a GESTEK en 34 segundos.
  *
  * Va justo después de la sección Problema en LandingHomePage.
  *
@@ -6,13 +6,14 @@
  *   · Sin reproducción automática: arranca sólo con el toque de quien lo pulsa.
  *   · Si public/video-bot.json trae una URL MP4 real, reproduce video con subtítulos.
  *   · Si aún no se ha subido un MP4 externo, al pulsar play reproduce la promo
- *     interactiva en 4 actos con fondos mesh orgánicos, tipografía cinética,
- *     puente editorial en portátil y teléfono, y tablero Bento flotante. */
+ *     interactiva en 6 actos en paleta oscuro carbón y oro Gestek con sonido
+ *     sintetizado en tiempo real mediante Web Audio API. */
 
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useI18n } from '../../../context/I18nContext.jsx';
 import { configVideoBot } from '../../../lib/videoBot.js';
+import { crearMotorAudioPromo } from '../../../lib/audioPromoGestek.js';
 import GestekMark from '../../../components/layout/GestekMark.jsx';
 
 const ENV = {
@@ -21,35 +22,81 @@ const ENV = {
   subtitulos: import.meta.env.VITE_VIDEO_BOT_SUBTITULOS,
 };
 
-const DURACION_PROMO_SEG = 42;
+const DURACION_PROMO_SEG = 34;
 
 const ACTOS_PROMO = [
-  { id: 1, etiqueta: '1. El caos', inicio: 0, fin: 9 },
-  { id: 2, etiqueta: '2. En campo', inicio: 9, fin: 19 },
-  { id: 3, etiqueta: '3. Conectado', inicio: 19, fin: 28 },
-  { id: 4, etiqueta: '4. Gestek', inicio: 28, fin: 42 },
+  { id: 1, etiqueta: '1. Problema', inicio: 0, fin: 6.5 },
+  { id: 2, etiqueta: '2. Solución', inicio: 6.5, fin: 10.5 },
+  { id: 3, etiqueta: '3. Boleta y QR', inicio: 10.5, fin: 18 },
+  { id: 4, etiqueta: '4. Marca blanca', inicio: 18, fin: 23 },
+  { id: 5, etiqueta: '5. Eslabones', inicio: 23, fin: 28.5 },
+  { id: 6, etiqueta: '6. Somos Gestek', inicio: 28.5, fin: 34 },
 ];
 
 const SUBTITULOS_PROMO = [
-  { inicio: 0, fin: 4.5, texto: 'Organizar un evento no debería obligarte a saltar entre diez hojas y chats sueltos.' },
-  { inicio: 4.5, fin: 9, texto: 'Cuando cada puerta, stand y boleta va por su lado, todo se vuelve un caos.' },
-  { inicio: 9, fin: 19, texto: 'Lleva tu operación del escritorio al recinto real con diseño marca blanca y pases QR.' },
-  { inicio: 19, fin: 23.5, texto: 'Con Gestek, todo queda conectado en una sola plataforma en tiempo real.' },
-  { inicio: 23.5, fin: 28, texto: 'Boletería propia, puerta QR sin señal, mapa 3D y 2D, plazoleta POS y tu equipo.' },
-  { inicio: 28, fin: 37.5, texto: 'Mira ingresos, ocupación por zona, conversión y tus 6 eslabones desde un tablero Bento.' },
-  { inicio: 37.5, fin: 42.5, texto: 'Tu marca. Tu evento. Probado en Festech Ibagué y Festech Honda.' },
+  { inicio: 0, fin: 2.2, texto: '¿No sabes cómo organizar tu evento?' },
+  { inicio: 2.2, fin: 4.5, texto: 'Buscas distribuir boletas, registrar pagos y entradas, armar tu web y dinamizar actividades.' },
+  { inicio: 4.5, fin: 6.5, texto: 'Todo disperso, sin saber por dónde empezar ni cómo juntar la información.' },
+  { inicio: 6.5, fin: 10.5, texto: 'Gestek tiene la solución. Todo conectado en un solo lugar.' },
+  { inicio: 10.5, fin: 13.0, texto: 'Edita tu boleta con tu marca y genera su QR al instante.' },
+  { inicio: 13.0, fin: 15.2, texto: 'Escanea en la puerta con validación rápida.' },
+  { inicio: 15.2, fin: 18.0, texto: 'Al entrar, cada asistente ve lo que necesita: torneos, mapa 3D, agenda, comida y networking.' },
+  { inicio: 18.0, fin: 23.0, texto: 'Diseña lo visual desde cero o vía MCP con tu IA favorita. Nosotros ponemos toda la lógica de negocio.' },
+  { inicio: 23.0, fin: 28.5, texto: 'Página web, taquilla, mapa 3D, programa, accesos y vida del evento. Todo conectado. Eso somos nosotros.' },
+  { inicio: 28.5, fin: 34.5, texto: 'Somos Gestek. El gestor de eventos marca blanca perfecto para tu evento.' },
 ];
 
-const PILARES_ACTO_3 = [
-  'Boletería marca blanca',
-  'Puerta QR sin señal',
-  'Mapa 3D y 2D',
-  'Plazoleta POS y equipo',
+const TARJETAS_PROBLEMA = [
+  { titulo: 'Distribución de boletas', detalle: 'Cupos, categorías y precios' },
+  { titulo: 'Entradas y pagos', detalle: 'Control de compras y registros' },
+  { titulo: 'Tu propia página web', detalle: 'Con la identidad de tu evento' },
+  { titulo: 'Dinamizar actividades', detalle: 'Torneos, charlas y recorridos' },
 ];
 
-function FraseCinetica({ palabras, className = '', pasoMs = 110, delayBaseMs = 0 }) {
+const MODULOS_ASISTENTE = [
+  'Inscribirse a torneos',
+  'Mapa 3D interactivo',
+  'Agenda y programa',
+  'Plazoleta POS',
+  'Rueda de negocios',
+];
+
+const ESLABONES_CADENA = [
+  'Página web',
+  'Taquilla',
+  'Mapa 3D',
+  'Programa',
+  'Accesos',
+  'Vida del evento',
+];
+
+const HITOS_AUDIO = [
+  { id: 'a1-inicio', t: 0.05, tipo: 'pop' },
+  { id: 'a1-t1', t: 2.05, tipo: 'pop' },
+  { id: 'a1-t2', t: 2.55, tipo: 'pop' },
+  { id: 'a1-t3', t: 3.05, tipo: 'pop' },
+  { id: 'a1-t4', t: 3.55, tipo: 'pop' },
+  { id: 'a2-sol', t: 6.55, tipo: 'whoosh' },
+  { id: 'a2-con', t: 8.2, tipo: 'pop' },
+  { id: 'a3-bol1', t: 10.6, tipo: 'click' },
+  { id: 'a3-bol2', t: 11.4, tipo: 'click' },
+  { id: 'a3-bol3', t: 12.1, tipo: 'click' },
+  { id: 'a3-qr', t: 13.35, tipo: 'qr' },
+  { id: 'a3-app', t: 15.3, tipo: 'pop' },
+  { id: 'a4-split', t: 18.05, tipo: 'whoosh' },
+  { id: 'a5-e0', t: 23.2, tipo: 'eslabon', extra: 0 },
+  { id: 'a5-e1', t: 23.85, tipo: 'eslabon', extra: 1 },
+  { id: 'a5-e2', t: 24.5, tipo: 'eslabon', extra: 2 },
+  { id: 'a5-e3', t: 25.15, tipo: 'eslabon', extra: 3 },
+  { id: 'a5-e4', t: 25.8, tipo: 'eslabon', extra: 4 },
+  { id: 'a5-e5', t: 26.45, tipo: 'eslabon', extra: 5 },
+  { id: 'a6-drop', t: 28.6, tipo: 'caida' },
+  { id: 'a6-logo', t: 30.8, tipo: 'logo' },
+];
+
+function FraseCinetica({ palabras, className = '', pasoMs = 75, delayBaseMs = 0 }) {
   return (
-    <span className={`inline-flex flex-wrap items-baseline justify-center gap-x-[0.28em] gap-y-1 ${className}`}>
+    <span className={`inline-flex flex-wrap items-baseline justify-center gap-x-[0.26em] gap-y-1 ${className}`}>
       {palabras.map((palabra, i) => (
         <span
           key={`${palabra.texto}-${i}`}
@@ -63,180 +110,358 @@ function FraseCinetica({ palabras, className = '', pasoMs = 110, delayBaseMs = 0
   );
 }
 
-function EscenaActo1({ tiempo }) {
-  const fase2 = tiempo >= 4.5;
+function FondoOscuroOro({ intensidad = 0.35 }) {
   return (
-    <div
-      className="absolute inset-0 flex items-center justify-center px-6 sm:px-14 overflow-hidden transition-opacity duration-700 motion-reduce:transition-none"
-      style={{
-        background: 'linear-gradient(135deg, #E9F0EB 0%, #D4E4DA 48%, #F6F1DF 100%)',
-      }}
-    >
+    <>
       <div
-        aria-hidden="true"
-        className="gk-promo-drift-a motion-reduce:animate-none pointer-events-none absolute -top-24 -left-16 h-80 w-80 rounded-full opacity-75 blur-3xl"
-        style={{ background: 'radial-gradient(circle, rgba(167,214,186,0.9) 0%, rgba(233,240,235,0) 70%)' }}
+        className="absolute inset-0"
+        style={{
+          background: 'radial-gradient(circle at 50% 42%, #181B24 0%, #101219 48%, #090A0E 100%)',
+        }}
       />
       <div
         aria-hidden="true"
-        className="gk-promo-drift-b motion-reduce:animate-none pointer-events-none absolute -bottom-24 -right-10 h-96 w-96 rounded-full opacity-80 blur-3xl"
-        style={{ background: 'radial-gradient(circle, rgba(255,219,101,0.65) 0%, rgba(246,241,223,0) 70%)' }}
+        className="gk-promo-drift-a motion-reduce:animate-none pointer-events-none absolute -top-24 left-[12%] h-72 w-72 rounded-full blur-3xl"
+        style={{
+          opacity: intensidad,
+          background: 'radial-gradient(circle, rgba(255,219,101,0.52) 0%, rgba(214,165,38,0) 70%)',
+        }}
       />
-      <div className="relative z-10 max-w-2xl text-center">
-        {!fase2 ? (
-          <div key="a1-f1" className="space-y-3">
-            <h3 className="text-[26px] sm:text-[42px] md:text-[48px] font-display font-semibold tracking-[-0.03em] leading-[1.1] text-[#14201B]">
-              <FraseCinetica
-                palabras={[
-                  { texto: 'Organizar' },
-                  { texto: 'un' },
-                  { texto: 'evento...' },
-                ]}
-              />
-            </h3>
+      <div
+        aria-hidden="true"
+        className="gk-promo-drift-b motion-reduce:animate-none pointer-events-none absolute -bottom-24 right-[10%] h-80 w-80 rounded-full blur-3xl"
+        style={{
+          opacity: intensidad * 0.9,
+          background: 'radial-gradient(circle, rgba(214,165,38,0.46) 0%, rgba(16,18,25,0) 70%)',
+        }}
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 opacity-[0.06]"
+        style={{
+          backgroundImage: 'radial-gradient(#FFDB65 1px, transparent 1px)',
+          backgroundSize: '30px 30px',
+        }}
+      />
+    </>
+  );
+}
+
+function MatrizQrDecorativa({ oscuro = true }) {
+  const celdas = [1, 1, 1, 0, 1, 1, 0, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 0, 1, 0, 1, 1];
+  return (
+    <div className={`grid grid-cols-5 gap-[3px] p-2 rounded-xl ${oscuro ? 'bg-white' : 'bg-[#0E1016]'}`}>
+      {celdas.map((activo, idx) => (
+        <span
+          key={idx}
+          className={`aspect-square rounded-[2px] ${
+            activo
+              ? (oscuro ? 'bg-[#11131A]' : 'bg-[#FFDB65]')
+              : 'bg-transparent'
+          }`}
+        />
+      ))}
+    </div>
+  );
+}
+
+function EscenaActo1({ tiempo }) {
+  const fase = tiempo < 2.0 ? 0 : tiempo < 4.4 ? 1 : 2;
+  const visibles = Math.min(4, Math.max(0, Math.floor((tiempo - 1.95) / 0.5) + 1));
+
+  return (
+    <div className="absolute inset-0 flex flex-col items-center justify-center px-6 sm:px-14 overflow-hidden">
+      <FondoOscuroOro intensidad={0.34} />
+      <div className="relative z-10 w-full max-w-3xl text-center space-y-5">
+        {fase === 0 && (
+          <h3 key="p1-a" className="text-[28px] sm:text-[48px] md:text-[56px] font-display font-bold tracking-[-0.03em] leading-[1.08] text-white">
+            <FraseCinetica
+              palabras={[
+                { texto: '¿No' },
+                { texto: 'sabes' },
+                { texto: 'cómo' },
+                { texto: 'organizar', clase: 'text-[#FFDB65]' },
+                { texto: 'tu', clase: 'text-[#FFDB65]' },
+                { texto: 'evento?', clase: 'text-[#FFDB65]' },
+              ]}
+            />
+          </h3>
+        )}
+
+        {fase === 1 && (
+          <div key="p1-b" className="space-y-4">
+            <p className="text-[13px] sm:text-[15px] font-semibold uppercase tracking-[0.16em] text-[#FFDB65]">
+              Todo lo que necesitas resolver
+            </p>
+            <div className="grid grid-cols-2 gap-2.5 sm:gap-4 max-w-2xl mx-auto">
+              {TARJETAS_PROBLEMA.map((item, idx) => (
+                <div
+                  key={item.titulo}
+                  className={`rounded-2xl border px-3.5 py-3 sm:px-5 sm:py-4 text-left transition-all duration-300 motion-reduce:transition-none ${
+                    idx < visibles
+                      ? 'opacity-100 translate-y-0 border-[#FFDB65]/45 bg-[#151822]/90 shadow-[0_12px_30px_rgba(0,0,0,0.45)]'
+                      : 'opacity-0 translate-y-4 border-white/10 bg-white/5'
+                  }`}
+                >
+                  <p className="text-[13.5px] sm:text-[17px] font-bold text-white leading-tight">{item.titulo}</p>
+                  <p className="text-[11px] sm:text-[13px] text-[#C8CCD8] mt-1">{item.detalle}</p>
+                </div>
+              ))}
+            </div>
           </div>
-        ) : (
-          <div key="a1-f2" className="space-y-3">
-            <h3 className="text-[24px] sm:text-[38px] md:text-[44px] font-display font-semibold tracking-[-0.03em] leading-[1.14] text-[#14201B]">
-              <FraseCinetica
-                palabras={[
-                  { texto: '...no' },
-                  { texto: 'debería' },
-                  { texto: 'sentirse' },
-                  { texto: 'como' },
-                  { texto: 'un' },
-                  { texto: 'caos.', clase: 'text-[#176447]' },
-                ]}
-                pasoMs={95}
-              />
-            </h3>
-          </div>
+        )}
+
+        {fase === 2 && (
+          <h3 key="p1-c" className="text-[24px] sm:text-[42px] md:text-[48px] font-display font-bold tracking-[-0.025em] leading-[1.12] text-white">
+            <FraseCinetica
+              palabras={[
+                { texto: 'Todo' },
+                { texto: 'disperso,' },
+                { texto: 'sin' },
+                { texto: 'saber' },
+                { texto: 'cómo' },
+                { texto: 'juntar', clase: 'text-[#FFDB65]' },
+                { texto: 'la', clase: 'text-[#FFDB65]' },
+                { texto: 'información.', clase: 'text-[#FFDB65]' },
+              ]}
+              pasoMs={60}
+            />
+          </h3>
         )}
       </div>
     </div>
   );
 }
 
-function EscenaActo2() {
+function EscenaActo2({ tiempo }) {
+  const mostrarTodo = tiempo >= 8.1;
   return (
-    <div
-      className="absolute inset-0 flex flex-col items-center justify-center px-5 sm:px-10 pb-16 pt-12 overflow-hidden"
-      style={{
-        background: 'linear-gradient(140deg, #EFE5D5 0%, #DFCEB4 50%, #CBB79B 100%)',
-      }}
-    >
+    <div className="absolute inset-0 flex flex-col items-center justify-center px-6 sm:px-14 overflow-hidden">
+      <FondoOscuroOro intensidad={0.62} />
       <div
         aria-hidden="true"
-        className="gk-promo-drift-a motion-reduce:animate-none pointer-events-none absolute top-6 left-10 h-56 w-56 rounded-full bg-[#FFF7E3]/70 blur-3xl"
+        className="pointer-events-none absolute h-64 w-64 sm:h-96 sm:w-96 rounded-full blur-3xl"
+        style={{ background: 'radial-gradient(circle, rgba(255,219,101,0.32) 0%, rgba(255,219,101,0) 70%)' }}
       />
-      <div
-        aria-hidden="true"
-        className="gk-promo-drift-b motion-reduce:animate-none pointer-events-none absolute bottom-10 right-8 h-64 w-64 rounded-full bg-[#9FC5B2]/45 blur-3xl"
-      />
-
-      <div className="relative z-10 w-full max-w-[600px] flex items-end justify-center gap-3 sm:gap-5 gk-promo-float motion-reduce:animate-none">
-        {/* Maqueta minimalista de portátil */}
-        <div className="w-[78%] sm:w-[76%] flex flex-col items-center">
-          <div className="relative w-full rounded-t-[14px] sm:rounded-t-[18px] bg-[#16181D] p-[5px] sm:p-[7px] shadow-[0_24px_60px_-15px_rgba(20,20,23,0.55)] border border-white/15">
-            <div className="mx-auto mb-1 h-[4px] w-10 rounded-full bg-[#0A0B0D]" aria-hidden="true" />
-            <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[8px] sm:rounded-[10px] bg-[#0B1210]">
-              <img
-                src="/destacados/festech/01-ibague-latidos-de-futuro.webp"
-                alt="Operación real de Festech Ibagué en Gestek"
-                loading="lazy"
-                className="h-full w-full object-cover"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#071812]/85 via-transparent to-[#071812]/25" />
-              <div className="absolute top-2 left-2.5 inline-flex items-center gap-1.5 rounded-full bg-black/55 backdrop-blur-md px-2 py-0.5 text-[9px] sm:text-[10px] font-semibold text-white">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#34D399]" />
-                Recinto en vivo
-              </div>
-              <div className="absolute bottom-2 left-2.5 right-2.5 flex items-end justify-between text-white">
-                <div>
-                  <p className="text-[9px] sm:text-[10px] font-medium text-[#FFDB65]">Festech Ibagué</p>
-                  <p className="text-[11px] sm:text-[13px] font-semibold leading-tight">7.420 ingresos controlados</p>
-                </div>
-                <span className="hidden sm:inline-block rounded-full bg-white/20 backdrop-blur px-2 py-0.5 text-[9px] font-semibold">
-                  2 puertas
-                </span>
-              </div>
-            </div>
-          </div>
-          <div className="h-[8px] sm:h-[10px] w-[112%] rounded-b-[10px] bg-gradient-to-b from-[#3A3D45] via-[#22242A] to-[#141519] shadow-[0_14px_26px_rgba(20,20,23,0.4)]" />
-        </div>
-
-        {/* Teléfono lateral con pase QR activo */}
-        <div className="w-[24%] sm:w-[21%] rounded-[16px] sm:rounded-[22px] bg-[#15171C] p-[4px] sm:p-[5px] shadow-[0_20px_45px_-10px_rgba(20,20,23,0.6)] border border-white/20">
-          <div className="rounded-[12px] sm:rounded-[17px] bg-[#0B1F18] px-2 py-2.5 sm:py-3 flex flex-col items-center gap-1.5 text-center">
-            <span className="h-1 w-6 rounded-full bg-white/25" aria-hidden="true" />
-            <span className="text-[8px] sm:text-[9px] font-semibold text-[#FFDB65] tracking-tight">Pase QR</span>
-            <div className="w-full max-w-[54px] aspect-square rounded-lg bg-white p-1.5 grid grid-cols-3 gap-[2px]">
-              <span className="rounded-[1px] bg-[#141417]" />
-              <span className="rounded-[1px] bg-transparent" />
-              <span className="rounded-[1px] bg-[#141417]" />
-              <span className="rounded-[1px] bg-[#141417]" />
-              <span className="rounded-[1px] bg-[#141417]" />
-              <span className="rounded-[1px] bg-transparent" />
-              <span className="rounded-[1px] bg-transparent" />
-              <span className="rounded-[1px] bg-[#141417]" />
-              <span className="rounded-[1px] bg-[#141417]" />
-            </div>
-            <span className="inline-flex items-center gap-1 rounded-full bg-[#34D399]/20 px-1.5 py-0.5 text-[7px] sm:text-[8px] font-semibold text-[#6EE7B7]">
-              Validado
-            </span>
-          </div>
-        </div>
+      <div className="relative z-10 text-center space-y-4">
+        <p className="text-[13px] sm:text-[16px] font-semibold uppercase tracking-[0.2em] text-[#FFE99E] gk-promo-word motion-reduce:animate-none motion-reduce:opacity-100">
+          Gestek tiene la solución
+        </p>
+        {!mostrarTodo ? (
+          <h3 key="a2-1" className="text-[32px] sm:text-[56px] font-display font-bold tracking-[-0.035em] leading-none text-white">
+            <FraseCinetica palabras={[{ texto: 'Un' }, { texto: 'solo' }, { texto: 'sistema.' }]} pasoMs={95} />
+          </h3>
+        ) : (
+          <h3 key="a2-2" className="text-[38px] sm:text-[64px] font-display font-bold tracking-[-0.035em] leading-none">
+            <FraseCinetica
+              palabras={[
+                { texto: 'Todo', clase: 'text-white' },
+                { texto: 'conectado.', clase: 'text-[#FFDB65]' },
+              ]}
+              pasoMs={120}
+            />
+          </h3>
+        )}
       </div>
-
-      <p className="relative z-10 mt-4 sm:mt-5 rounded-full bg-[#181614]/80 backdrop-blur-md px-3.5 py-1 text-[11px] sm:text-[13px] font-medium text-[#FBF8F1] gk-promo-word motion-reduce:animate-none motion-reduce:opacity-100">
-        De la planeación al recinto en vivo
-      </p>
     </div>
   );
 }
 
 function EscenaActo3({ tiempo }) {
-  const mostrarPilares = tiempo >= 23.5;
+  const etapa = tiempo < 13.0 ? 'editar' : tiempo < 15.2 ? 'escanear' : 'dentro';
+  const varianteBoleta = tiempo < 11.4 ? 0 : tiempo < 12.1 ? 1 : 2;
+  const etiquetasBoleta = ['Acceso General', 'Pase VIP', 'Pase Acceso Total'];
+  const cuposBoleta = ['250 cupos', '100 cupos', '500 cupos'];
+  const coloresAcento = ['#D6A526', '#FFE99E', '#FFDB65'];
+  const modulosVisibles = Math.min(MODULOS_ASISTENTE.length, Math.max(0, Math.floor((tiempo - 15.25) / 0.35) + 1));
+
   return (
-    <div
-      className="absolute inset-0 flex flex-col items-center justify-center px-6 sm:px-14 overflow-hidden"
-      style={{
-        background: 'linear-gradient(135deg, #07231A 0%, #104F3A 52%, #0E1E19 100%)',
-      }}
-    >
-      <div
-        aria-hidden="true"
-        className="gk-promo-drift-a motion-reduce:animate-none pointer-events-none absolute -top-20 right-4 h-80 w-80 rounded-full opacity-55 blur-3xl"
-        style={{ background: 'radial-gradient(circle, rgba(255,219,101,0.55) 0%, rgba(16,79,58,0) 70%)' }}
-      />
-      <div
-        aria-hidden="true"
-        className="gk-promo-drift-b motion-reduce:animate-none pointer-events-none absolute -bottom-24 -left-10 h-96 w-96 rounded-full opacity-60 blur-3xl"
-        style={{ background: 'radial-gradient(circle, rgba(52,211,153,0.48) 0%, rgba(7,35,26,0) 70%)' }}
-      />
+    <div className="absolute inset-0 flex items-center justify-center px-5 sm:px-12 pt-10 pb-14 overflow-hidden">
+      <FondoOscuroOro intensidad={0.42} />
 
-      <div className="relative z-10 text-center space-y-5">
-        <h3 className="text-[34px] sm:text-[54px] md:text-[62px] font-display font-semibold tracking-[-0.035em] leading-none">
-          <FraseCinetica
-            palabras={[
-              { texto: 'Todo', clase: 'text-[#E7F5EE]' },
-              { texto: 'conectado.', clase: 'text-[#FFDB65]' },
-            ]}
-            pasoMs={180}
-          />
-        </h3>
-
-        {mostrarPilares && (
-          <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-2.5 max-w-xl mx-auto">
-            {PILARES_ACTO_3.map((pilar, idx) => (
-              <span
-                key={pilar}
-                className="gk-promo-word motion-reduce:animate-none motion-reduce:opacity-100 rounded-full border border-white/20 bg-white/10 backdrop-blur-md px-3 sm:px-4 py-1 sm:py-1.5 text-[11px] sm:text-[13px] font-medium text-[#F4FBF7]"
-                style={{ animationDelay: `${idx * 100}ms` }}
-              >
-                {pilar}
+      {etapa === 'editar' && (
+        <div key="a3-edit" className="relative z-10 w-full max-w-2xl grid sm:grid-cols-[1.15fr_0.85fr] gap-4 items-center">
+          <div className="rounded-3xl border border-[#FFDB65]/45 bg-[#151822]/95 p-4 sm:p-6 shadow-[0_24px_60px_rgba(0,0,0,0.6)] space-y-3 gk-promo-word motion-reduce:animate-none motion-reduce:opacity-100">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#FFDB65]">Editor de boleta en vivo</span>
+              <span className="rounded-full bg-[#FFDB65]/15 border border-[#FFDB65]/35 px-2 py-0.5 text-[10px] font-semibold text-[#FFE99E]">
+                Marca blanca
               </span>
-            ))}
+            </div>
+            <div className="rounded-2xl border border-white/10 bg-[#0C0E14] p-3.5 sm:p-4 flex items-center justify-between gap-3">
+              <div className="space-y-1 min-w-0">
+                <p className="text-[11px] text-[#9EA4B4] uppercase tracking-wider">Entrada digital</p>
+                <p className="text-[17px] sm:text-[21px] font-display font-bold text-white truncate">
+                  {etiquetasBoleta[varianteBoleta]}
+                </p>
+                <p className="text-[12px] font-semibold tabular-nums" style={{ color: coloresAcento[varianteBoleta] }}>
+                  {cuposBoleta[varianteBoleta]} · QR dinámico
+                </p>
+              </div>
+              <div className="w-16 h-16 sm:w-20 sm:h-20 shrink-0">
+                <MatrizQrDecorativa oscuro />
+              </div>
+            </div>
+          </div>
+
+          <div className="hidden sm:flex flex-col gap-2 text-left">
+            <p className="text-[12px] font-bold uppercase tracking-[0.15em] text-[#FFDB65]">Paso 1 de 3</p>
+            <h3 className="text-[26px] font-display font-bold text-white leading-tight">
+              Diseña la boleta y se genera su QR al instante
+            </h3>
+            <div className="flex gap-1.5 pt-1">
+              {[0, 1, 2].map((i) => (
+                <span
+                  key={i}
+                  className="h-2.5 w-8 rounded-full transition-colors duration-200 motion-reduce:transition-none"
+                  style={{ backgroundColor: i <= varianteBoleta ? '#FFDB65' : 'rgba(255,255,255,0.16)' }}
+                />
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {etapa === 'escanear' && (
+        <div key="a3-scan" className="relative z-10 flex flex-col sm:flex-row items-center justify-center gap-6 sm:gap-10">
+          <div className="relative w-36 h-36 sm:w-48 sm:h-48 rounded-3xl border-2 border-[#FFDB65] bg-[#11131A]/95 p-4 shadow-[0_0_50px_rgba(255,219,101,0.28)] overflow-hidden">
+            <MatrizQrDecorativa oscuro />
+            <div className="gk-promo-scan motion-reduce:animate-none absolute inset-x-2 top-3 h-1.5 rounded-full bg-[#FFDB65] shadow-[0_0_16px_#FFDB65]" />
+          </div>
+          <div className="text-center sm:text-left space-y-2 max-w-xs gk-promo-word motion-reduce:animate-none motion-reduce:opacity-100">
+            <p className="text-[12px] font-bold uppercase tracking-[0.15em] text-[#FFDB65]">Paso 2 de 3</p>
+            <h3 className="text-[26px] sm:text-[34px] font-display font-bold text-white leading-tight">
+              Escaneo ágil en puerta
+            </h3>
+            <span className="inline-flex items-center gap-2 rounded-full bg-[#FFDB65] text-[#11131A] px-3.5 py-1 text-[12.5px] font-bold">
+              Entrada validada
+            </span>
+          </div>
+        </div>
+      )}
+
+      {etapa === 'dentro' && (
+        <div key="a3-in" className="relative z-10 w-full max-w-2xl grid sm:grid-cols-[0.85fr_1.15fr] gap-5 items-center">
+          <div className="mx-auto w-[190px] sm:w-[220px] rounded-[26px] border-2 border-[#FFDB65]/60 bg-[#0D0F15] p-3 shadow-[0_24px_60px_rgba(0,0,0,0.65)] space-y-2">
+            <div className="mx-auto h-1 w-10 rounded-full bg-white/25" aria-hidden="true" />
+            <p className="text-[10.5px] font-bold uppercase tracking-wider text-[#FFDB65] text-center">Dentro del evento</p>
+            <div className="space-y-1.5">
+              {MODULOS_ASISTENTE.map((mod, idx) => (
+                <div
+                  key={mod}
+                  className={`rounded-xl border px-2.5 py-1.5 text-[11px] sm:text-[12px] font-semibold transition-all duration-200 motion-reduce:transition-none ${
+                    idx < modulosVisibles
+                      ? 'opacity-100 translate-x-0 bg-[#1A1D28] border-[#FFDB65]/35 text-white'
+                      : 'opacity-0 translate-x-3 bg-white/5 border-white/10 text-white/40'
+                  }`}
+                >
+                  {mod}
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="hidden sm:block text-left space-y-2">
+            <p className="text-[12px] font-bold uppercase tracking-[0.15em] text-[#FFDB65]">Paso 3 de 3</p>
+            <h3 className="text-[28px] font-display font-bold text-white leading-tight">
+              Tu asistente desbloquea solo lo que tu evento requiere
+            </h3>
+            <p className="text-[14px] text-[#C8CCD8]">
+              Desde inscribirse a torneos hasta explorar el mapa 3D o pedir comida.
+            </p>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function EscenaActo4() {
+  return (
+    <div className="absolute inset-0 flex flex-col items-center justify-center px-5 sm:px-12 pt-10 pb-14 overflow-hidden">
+      <FondoOscuroOro intensidad={0.48} />
+      <div className="relative z-10 w-full max-w-3xl space-y-4 sm:space-y-5">
+        <div className="grid sm:grid-cols-[1fr_auto_1fr] gap-3 sm:gap-4 items-center">
+          <div className="gk-promo-word motion-reduce:animate-none motion-reduce:opacity-100 rounded-3xl border border-[#FFDB65] bg-gradient-to-br from-[#FFDB65] to-[#D6A526] text-[#11131A] p-4 sm:p-6 shadow-[0_18px_45px_rgba(255,219,101,0.2)]">
+            <p className="text-[11px] font-bold uppercase tracking-[0.14em] opacity-80">Frontend y marca</p>
+            <h3 className="text-[20px] sm:text-[26px] font-display font-bold leading-tight mt-1">
+              Tu diseño visual
+            </h3>
+            <p className="text-[12px] sm:text-[13.5px] font-medium mt-2 opacity-90">
+              Desde cero, en nuestro editor o vía MCP con tu IA de confianza.
+            </p>
+          </div>
+
+          <div className="hidden sm:flex flex-col items-center gap-1 text-[#FFDB65]" aria-hidden="true">
+            <span className="h-3 w-3 rounded-full bg-[#FFDB65] shadow-[0_0_16px_#FFDB65]" />
+            <span className="h-8 w-0.5 bg-gradient-to-b from-[#FFDB65] to-[#D6A526]" />
+            <span className="text-[10px] font-bold uppercase tracking-widest">MCP</span>
+            <span className="h-8 w-0.5 bg-gradient-to-b from-[#D6A526] to-[#FFDB65]" />
+            <span className="h-3 w-3 rounded-full bg-[#FFDB65] shadow-[0_0_16px_#FFDB65]" />
+          </div>
+
+          <div
+            className="gk-promo-word motion-reduce:animate-none motion-reduce:opacity-100 rounded-3xl border border-white/20 bg-[#141720]/95 text-white p-4 sm:p-6 shadow-[0_18px_45px_rgba(0,0,0,0.55)]"
+            style={{ animationDelay: '180ms' }}
+          >
+            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#FFDB65]">Backend y operación</p>
+            <h3 className="text-[20px] sm:text-[26px] font-display font-bold leading-tight mt-1">
+              Nuestra lógica de negocio
+            </h3>
+            <p className="text-[12px] sm:text-[13.5px] text-[#CFD3DF] mt-2">
+              Boletería, pagos, puertas offline, analítica y control en vivo.
+            </p>
+          </div>
+        </div>
+
+        <p
+          className="gk-promo-word motion-reduce:animate-none motion-reduce:opacity-100 text-center text-[15px] sm:text-[22px] font-display font-semibold text-white"
+          style={{ animationDelay: '320ms' }}
+        >
+          Tú pones el diseño. <span className="text-[#FFDB65]">Nosotros ponemos el motor completo.</span>
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function EscenaActo5({ tiempo }) {
+  const conectados = Math.min(ESLABONES_CADENA.length, Math.max(0, Math.floor((tiempo - 23.15) / 0.65) + 1));
+  const todosListos = conectados >= ESLABONES_CADENA.length;
+
+  return (
+    <div className="absolute inset-0 flex flex-col items-center justify-center px-5 sm:px-10 pt-10 pb-14 overflow-hidden">
+      <FondoOscuroOro intensidad={todosListos ? 0.6 : 0.38} />
+      <div className="relative z-10 w-full max-w-4xl space-y-6 text-center">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3 items-center">
+          {ESLABONES_CADENA.map((nombre, idx) => {
+            const visible = idx < conectados;
+            return (
+              <div
+                key={nombre}
+                className={`relative rounded-full border-2 px-3 py-3 sm:py-4 flex flex-col items-center justify-center transition-all duration-300 motion-reduce:transition-none ${
+                  visible
+                    ? 'gk-promo-link-snap motion-reduce:animate-none border-[#FFDB65] bg-gradient-to-b from-[#3A2E0E] to-[#1A160C] shadow-[0_0_24px_rgba(255,219,101,0.3)]'
+                    : 'opacity-20 scale-90 border-white/15 bg-white/5'
+                }`}
+              >
+                <span className="text-[10px] font-bold text-[#FFDB65] tabular-nums">0{idx + 1}</span>
+                <span className="text-[11.5px] sm:text-[12.5px] font-display font-bold text-white leading-tight mt-0.5">
+                  {nombre}
+                </span>
+              </div>
+            );
+          })}
+        </div>
+
+        {todosListos && (
+          <div className="space-y-1.5 gk-promo-word motion-reduce:animate-none motion-reduce:opacity-100">
+            <h3 className="text-[30px] sm:text-[52px] font-display font-bold tracking-[-0.03em] leading-none text-[#FFDB65]">
+              Todo conectado.
+            </h3>
+            <p className="text-[16px] sm:text-[24px] font-display font-semibold text-white">
+              Eso somos nosotros.
+            </p>
           </div>
         )}
       </div>
@@ -244,181 +469,66 @@ function EscenaActo3({ tiempo }) {
   );
 }
 
-function EscenaActo4({ tiempo }) {
-  const mostrarCierre = tiempo >= 37.5;
-  const progresoBento = Math.min(1, Math.max(0, (tiempo - 28) / 2.2));
-  const anilloCirc = 2 * Math.PI * 24;
-  const anilloOffset = anilloCirc * (1 - 0.88 * Math.min(1, Math.max(0.18, progresoBento)));
-  const ingresosAnim = Math.round(7420 * Math.min(1, Math.max(0.25, progresoBento)));
+function EscenaActo6({ tiempo }) {
+  const faseCaida = tiempo < 30.0;
+  const faseUnion = tiempo >= 30.0 && tiempo < 31.4;
 
   return (
-    <div
-      className="absolute inset-0 flex items-center justify-center px-4 sm:px-10 pt-10 pb-14 overflow-hidden"
-      style={{
-        background: 'linear-gradient(135deg, #07231A 0%, #11533D 48%, #0C1B16 100%)',
-      }}
-    >
-      <div
-        aria-hidden="true"
-        className="gk-promo-drift-a motion-reduce:animate-none pointer-events-none absolute -top-24 -left-16 h-80 w-80 rounded-full opacity-55 blur-3xl"
-        style={{ background: 'radial-gradient(circle, rgba(52,211,153,0.5) 0%, rgba(7,35,26,0) 70%)' }}
-      />
-      <div
-        aria-hidden="true"
-        className="gk-promo-drift-b motion-reduce:animate-none pointer-events-none absolute -bottom-24 right-0 h-96 w-96 rounded-full opacity-55 blur-3xl"
-        style={{ background: 'radial-gradient(circle, rgba(255,219,101,0.55) 0%, rgba(16,79,58,0) 70%)' }}
-      />
+    <div className="absolute inset-0 flex flex-col items-center justify-center px-6 sm:px-14 overflow-hidden">
+      <FondoOscuroOro intensidad={faseCaida ? 0.35 : 0.72} />
 
-      {!mostrarCierre ? (
+      {faseCaida && (
         <div
-          key="a4-bento"
-          className="relative z-10 w-full max-w-[650px] gk-promo-float motion-reduce:animate-none gk-promo-word motion-reduce:opacity-100 rounded-2xl bg-white/90 backdrop-blur-2xl shadow-[0_32px_80px_-20px_rgba(4,18,13,0.65)] border border-white/70 p-2.5 sm:p-3.5 text-[#14201B]"
+          key="a6-drop"
+          className="relative z-10 w-full max-w-4xl grid grid-cols-3 sm:grid-cols-6 gap-2.5 gk-promo-chain-drop motion-reduce:animate-none"
         >
-          <div className="flex gap-2.5 sm:gap-3">
-            {/* Mini riel izquierdo */}
-            <div className="hidden sm:flex flex-col items-center gap-2 rounded-xl bg-[#EBF3EE]/90 border border-[#14201B]/5 p-1.5 w-9 shrink-0">
-              <span className="h-6 w-6 rounded-lg bg-[#14201B] text-[#FFDB65] flex items-center justify-center">
-                <GestekMark size={14} />
-              </span>
-              {[0, 1, 2].map((dot) => (
-                <span
-                  key={dot}
-                  className={`h-5 w-5 rounded-full border ${dot === 0 ? 'bg-[#10B981]/20 border-[#10B981]/50' : 'bg-white/80 border-[#14201B]/10'}`}
-                />
-              ))}
+          {ESLABONES_CADENA.map((nombre, idx) => (
+            <div
+              key={nombre}
+              className="rounded-full border-2 border-[#FFDB65] bg-gradient-to-b from-[#3A2E0E] to-[#1A160C] px-2.5 py-3 text-center"
+            >
+              <span className="block text-[9.5px] font-bold text-[#FFDB65]">0{idx + 1}</span>
+              <span className="block text-[11px] font-display font-bold text-white truncate">{nombre}</span>
             </div>
-
-            {/* Cuerpo Bento */}
-            <div className="flex-1 min-w-0 space-y-2 sm:space-y-2.5">
-              <div className="flex items-center justify-between gap-2 px-0.5">
-                <div className="flex items-center gap-2 min-w-0">
-                  <span className="sm:hidden shrink-0"><GestekMark size={18} /></span>
-                  <div className="min-w-0">
-                    <p className="text-[12px] sm:text-[13.5px] font-display font-bold leading-none text-[#111C17]">Gestek</p>
-                    <p className="text-[9px] sm:text-[10px] text-[#4B6156] truncate mt-0.5">SOFA y Festech 2026 · En vivo</p>
-                  </div>
-                </div>
-                <span className="inline-flex items-center gap-1 rounded-full bg-[#10B981]/15 border border-[#10B981]/30 px-2 py-0.5 text-[9px] sm:text-[10px] font-semibold text-[#0B6A4A] shrink-0">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#10B981]" />
-                  En línea
-                </span>
-              </div>
-
-              {/* Fila superior Bento */}
-              <div className="grid grid-cols-3 gap-2">
-                {/* Ingresos hoy + anillo */}
-                <div className="rounded-xl bg-white/85 border border-[#14201B]/8 p-2 sm:p-2.5 flex items-center justify-between gap-1.5">
-                  <div className="min-w-0">
-                    <p className="text-[8.5px] sm:text-[9.5px] font-medium text-[#52695E]">Ingresos hoy</p>
-                    <p className="text-[14px] sm:text-[20px] font-display font-bold tracking-tight text-[#111C17] tabular-nums leading-tight mt-0.5">
-                      {ingresosAnim.toLocaleString('es-CO')}
-                    </p>
-                    <p className="text-[8px] sm:text-[9px] font-semibold text-[#0E7A56] mt-0.5">88% aforo</p>
-                  </div>
-                  <svg className="h-9 w-9 sm:h-12 sm:w-12 shrink-0 -rotate-90" viewBox="0 0 60 60" aria-hidden="true">
-                    <circle cx="30" cy="30" r="24" fill="none" stroke="#E4ECE7" strokeWidth="6" />
-                    <circle
-                      cx="30" cy="30" r="24" fill="none" stroke="#10B981" strokeWidth="6" strokeLinecap="round"
-                      strokeDasharray={anilloCirc}
-                      strokeDashoffset={anilloOffset}
-                      className="transition-all duration-300 motion-reduce:transition-none"
-                    />
-                  </svg>
-                </div>
-
-                {/* Puertas activas */}
-                <div className="rounded-xl bg-white/85 border border-[#14201B]/8 p-2 sm:p-2.5 flex flex-col justify-between">
-                  <p className="text-[8.5px] sm:text-[9.5px] font-medium text-[#52695E]">Puertas activas</p>
-                  <p className="text-[16px] sm:text-[22px] font-display font-bold text-[#111C17] leading-tight">2</p>
-                  <span className="inline-flex w-fit items-center rounded-full bg-[#FFDB65]/40 px-1.5 py-0.5 text-[7.5px] sm:text-[8.5px] font-semibold text-[#5C4300]">
-                    Offline listo
-                  </span>
-                </div>
-
-                {/* Conversión + arco */}
-                <div className="rounded-xl bg-white/85 border border-[#14201B]/8 p-2 sm:p-2.5 flex flex-col justify-between overflow-hidden">
-                  <div className="flex items-center justify-between gap-1">
-                    <p className="text-[8.5px] sm:text-[9.5px] font-medium text-[#52695E]">Conversión</p>
-                    <p className="text-[10px] sm:text-[12px] font-display font-bold text-[#0E7A56]">94%</p>
-                  </div>
-                  <svg className="w-full h-7 sm:h-9" viewBox="0 0 120 44" aria-hidden="true">
-                    <path d="M10 38 A50 50 0 0 1 110 38" fill="none" stroke="#E4ECE7" strokeWidth="7" strokeLinecap="round" />
-                    <path d="M10 38 A50 50 0 0 1 104 26" fill="none" stroke="#10B981" strokeWidth="7" strokeLinecap="round" />
-                  </svg>
-                </div>
-              </div>
-
-              {/* Fila inferior Bento */}
-              <div className="grid grid-cols-[1.55fr_1fr] gap-2">
-                {/* Cadena del evento + onda POS */}
-                <div className="rounded-xl bg-white/85 border border-[#14201B]/8 p-2 sm:p-2.5 space-y-2">
-                  <div className="flex items-center justify-between gap-2">
-                    <p className="text-[9px] sm:text-[10.5px] font-semibold text-[#14201B]">Cadena del evento</p>
-                    <span className="text-[8px] sm:text-[9px] font-semibold text-[#7A5900] bg-[#FFDB65]/35 rounded-full px-1.5 py-0.5">
-                      6 de 6 listos
-                    </span>
-                  </div>
-                  <div className="grid grid-cols-6 gap-1">
-                    {[0, 1, 2, 3, 4, 5].map((eslabon) => (
-                      <span
-                        key={eslabon}
-                        className="h-2.5 sm:h-3 rounded-full bg-gradient-to-r from-[#E2B233] to-[#FFDB65] border border-[#C6931B]/40"
-                      />
-                    ))}
-                  </div>
-                  <svg className="w-full h-7 sm:h-9" viewBox="0 0 220 40" preserveAspectRatio="none" aria-hidden="true">
-                    <path d="M0 30 Q 32 10, 62 24 T 124 14 T 186 20 T 220 8 L 220 40 L 0 40 Z" fill="rgba(16,185,129,0.16)" />
-                    <path d="M0 30 Q 32 10, 62 24 T 124 14 T 186 20 T 220 8" fill="none" stroke="#10B981" strokeWidth="2.5" strokeLinecap="round" />
-                  </svg>
-                </div>
-
-                {/* Resumen anillos concéntricos */}
-                <div className="rounded-xl bg-white/85 border border-[#14201B]/8 p-2 sm:p-2.5 flex items-center justify-between gap-2">
-                  <div className="space-y-1 min-w-0">
-                    <p className="text-[9px] sm:text-[10.5px] font-semibold text-[#14201B]">Resumen</p>
-                    <div className="space-y-0.5 text-[7.5px] sm:text-[8.5px] text-[#4B6156]">
-                      <p className="flex items-center gap-1"><span className="h-1.5 w-1.5 rounded-full bg-[#10B981]" />Boletas</p>
-                      <p className="flex items-center gap-1"><span className="h-1.5 w-1.5 rounded-full bg-[#E2B233]" />Mapa 3D</p>
-                      <p className="flex items-center gap-1"><span className="h-1.5 w-1.5 rounded-full bg-[#14201B]" />POS</p>
-                    </div>
-                  </div>
-                  <svg className="h-12 w-12 sm:h-16 sm:w-16 shrink-0" viewBox="0 0 70 70" aria-hidden="true">
-                    <circle cx="35" cy="35" r="28" fill="none" stroke="#E4ECE7" strokeWidth="5" />
-                    <circle cx="35" cy="35" r="28" fill="none" stroke="#10B981" strokeWidth="5" strokeLinecap="round" strokeDasharray="130 180" transform="rotate(-90 35 35)" />
-                    <circle cx="35" cy="35" r="20" fill="none" stroke="#E4ECE7" strokeWidth="5" />
-                    <circle cx="35" cy="35" r="20" fill="none" stroke="#E2B233" strokeWidth="5" strokeLinecap="round" strokeDasharray="96 130" transform="rotate(-90 35 35)" />
-                    <circle cx="35" cy="35" r="12" fill="none" stroke="#E4ECE7" strokeWidth="5" />
-                    <circle cx="35" cy="35" r="12" fill="none" stroke="#14201B" strokeWidth="5" strokeLinecap="round" strokeDasharray="58 80" transform="rotate(-90 35 35)" />
-                  </svg>
-                </div>
-              </div>
-            </div>
-          </div>
+          ))}
         </div>
-      ) : (
-        <div key="a4-cierre" className="relative z-10 text-center space-y-3 sm:space-y-4 max-w-xl px-4">
-          <div className="mx-auto flex h-12 w-12 sm:h-14 sm:w-14 items-center justify-center rounded-2xl bg-white/10 border border-white/20 backdrop-blur-md gk-promo-word motion-reduce:animate-none motion-reduce:opacity-100">
-            <GestekMark size={30} />
+      )}
+
+      {faseUnion && (
+        <div key="a6-merge" className="relative z-10 flex items-center justify-center h-40 w-64">
+          <div className="gk-promo-merge-left motion-reduce:animate-none absolute h-12 w-28 rounded-full border-[6px] border-[#FFDB65] shadow-[0_0_28px_rgba(255,219,101,0.55)]" />
+          <div className="gk-promo-merge-right motion-reduce:animate-none absolute h-12 w-28 rounded-full border-[6px] border-[#D6A526] shadow-[0_0_28px_rgba(214,165,38,0.55)]" />
+        </div>
+      )}
+
+      {!faseCaida && !faseUnion && (
+        <div key="a6-final" className="relative z-10 text-center space-y-3 sm:space-y-4 max-w-2xl">
+          <div className="mx-auto flex h-16 w-16 sm:h-20 sm:w-20 items-center justify-center rounded-3xl bg-[#151822]/90 border border-[#FFDB65]/50 shadow-[0_0_50px_rgba(255,219,101,0.35)] gk-promo-word motion-reduce:animate-none motion-reduce:opacity-100">
+            <GestekMark size={50} />
           </div>
-          <h3 className="text-[28px] sm:text-[46px] font-display font-semibold tracking-[-0.03em] leading-[1.08] text-white">
+          <h3 className="text-[34px] sm:text-[56px] font-display font-bold tracking-[-0.035em] leading-none text-white">
             <FraseCinetica
               palabras={[
-                { texto: 'Tu' },
-                { texto: 'marca.' },
-                { texto: 'Tu', clase: 'text-[#FFDB65]' },
-                { texto: 'evento.', clase: 'text-[#FFDB65]' },
+                { texto: 'Somos' },
+                { texto: 'Gestek', clase: 'text-[#FFDB65]' },
               ]}
               pasoMs={120}
             />
           </h3>
-          <p className="text-[12.5px] sm:text-[15px] text-[#DCEEE5] gk-promo-word motion-reduce:animate-none motion-reduce:opacity-100" style={{ animationDelay: '320ms' }}>
-            Probado en Festech Ibagué y Festech Honda
+          <p
+            className="gk-promo-word motion-reduce:animate-none motion-reduce:opacity-100 text-[14.5px] sm:text-[20px] font-medium text-[#E5E8F0]"
+            style={{ animationDelay: '220ms' }}
+          >
+            El gestor de eventos marca blanca perfecto para tu evento.
           </p>
-          <div className="pt-1 flex items-center justify-center gap-2.5 flex-wrap gk-promo-word motion-reduce:animate-none motion-reduce:opacity-100" style={{ animationDelay: '460ms' }}>
-            <Link to="/cotizar" className="rounded-full bg-[#FFDB65] text-[#141417] px-4 py-1.5 sm:px-5 sm:py-2 text-[12.5px] sm:text-[13.5px] font-bold hover:brightness-105 transition">
+          <div
+            className="gk-promo-word motion-reduce:animate-none motion-reduce:opacity-100 pt-2 flex items-center justify-center gap-3 flex-wrap"
+            style={{ animationDelay: '360ms' }}
+          >
+            <Link to="/cotizar" className="rounded-full bg-[#FFDB65] text-[#11131A] px-5 py-2 text-[13px] sm:text-[14px] font-bold hover:brightness-105 transition">
               Cotiza tu evento
             </Link>
-            <Link to="/register" className="rounded-full bg-white text-[#141417] px-4 py-1.5 sm:px-5 sm:py-2 text-[12.5px] sm:text-[13.5px] font-bold hover:bg-white/90 transition">
+            <Link to="/register" className="rounded-full border border-white/25 bg-white/10 text-white px-5 py-2 text-[13px] sm:text-[14px] font-bold hover:bg-white/20 transition">
               Empieza gratis
             </Link>
           </div>
@@ -431,12 +541,19 @@ function EscenaActo4({ tiempo }) {
 export default function VideoBot() {
   const { t } = useI18n();
   const ref = useRef(null);
+  const audioRef = useRef(null);
+  const hitosDisparadosRef = useRef(new Set());
   const [cerca, setCerca] = useState(false);
   const [cfg, setCfg] = useState(() => configVideoBot(null, ENV));
   const [jugando, setJugando] = useState(false);
   const [pausado, setPausado] = useState(false);
+  const [conSonido, setConSonido] = useState(true);
   const [verSubtitulos, setVerSubtitulos] = useState(true);
   const [tiempo, setTiempo] = useState(0);
+
+  if (!audioRef.current) {
+    audioRef.current = crearMotorAudioPromo();
+  }
 
   /* Cerca de la pantalla: a partir de aquí se pide lo demás. */
   useEffect(() => {
@@ -459,20 +576,30 @@ export default function VideoBot() {
     return () => { vivo = false; };
   }, [cerca]);
 
+  useEffect(() => () => { audioRef.current?.detener(); }, []);
+
   const hayVideo = Boolean(cfg.url);
 
-  /* Reloj fluido de 100 ms para los 4 actos cuando aún no hay MP4 externo. */
+  /* Reloj ágil de 50 ms con disparo de efectos de sonido en cada hito. */
   useEffect(() => {
     if (!jugando || hayVideo || pausado) return undefined;
     const id = setInterval(() => {
       setTiempo((prev) => {
-        if (prev + 0.1 >= DURACION_PROMO_SEG) {
+        const next = prev + 0.05;
+        for (const hito of HITOS_AUDIO) {
+          if (next >= hito.t && !hitosDisparadosRef.current.has(hito.id)) {
+            hitosDisparadosRef.current.add(hito.id);
+            audioRef.current?.reproducirEfecto(hito.tipo, hito.extra);
+          }
+        }
+        if (next >= DURACION_PROMO_SEG) {
           setPausado(true);
+          audioRef.current?.detener();
           return DURACION_PROMO_SEG;
         }
-        return prev + 0.1;
+        return next;
       });
-    }, 100);
+    }, 50);
     return () => clearInterval(id);
   }, [jugando, hayVideo, pausado]);
 
@@ -480,35 +607,76 @@ export default function VideoBot() {
   const actoActual = ACTOS_PROMO.find((a) => tiempo >= a.inicio && tiempo < a.fin) || ACTOS_PROMO[ACTOS_PROMO.length - 1];
   const subtituloActual = SUBTITULOS_PROMO.find((s) => tiempo >= s.inicio && tiempo < s.fin) || SUBTITULOS_PROMO[SUBTITULOS_PROMO.length - 1];
   const fmtSeg = (s) => `0:${String(Math.floor(s)).padStart(2, '0')}`;
-  const esFondoClaro = actoActual.id === 1 || actoActual.id === 2;
+
+  const sincronizarHitosHasta = (instante) => {
+    hitosDisparadosRef.current = new Set(
+      HITOS_AUDIO.filter((h) => h.t < instante).map((h) => h.id),
+    );
+  };
 
   const iniciarPromo = () => {
+    hitosDisparadosRef.current = new Set();
     setTiempo(0);
     setPausado(false);
     setJugando(true);
+    if (!hayVideo && conSonido) {
+      audioRef.current?.setHabilitado(true);
+      audioRef.current?.activar();
+    }
+  };
+
+  const alternarSonido = () => {
+    setConSonido((prev) => {
+      const next = !prev;
+      audioRef.current?.setHabilitado(next);
+      if (next && jugando && !pausado && !hayVideo) audioRef.current?.activar();
+      return next;
+    });
+  };
+
+  const alternarPausa = () => {
+    if (tiempo >= DURACION_PROMO_SEG) {
+      iniciarPromo();
+      return;
+    }
+    setPausado((prev) => {
+      const next = !prev;
+      if (next) audioRef.current?.detener();
+      else if (conSonido && !hayVideo) audioRef.current?.activar();
+      return next;
+    });
+  };
+
+  const cerrarPromo = () => {
+    audioRef.current?.detener();
+    setJugando(false);
+    setPausado(false);
+    setTiempo(0);
   };
 
   const irAlActo = (acto) => {
+    sincronizarHitosHasta(acto.inicio);
     setTiempo(acto.inicio);
     setPausado(false);
+    if (conSonido && !hayVideo) audioRef.current?.activar();
   };
 
   return (
-    <section id="video-gestek" data-video-bot aria-labelledby="video-bot-titulo" className="scroll-mt-24 px-4 sm:px-8 pb-10 sm:pb-20">
-      <div ref={ref} className="max-w-5xl mx-auto">
-        <header className="text-center max-w-2xl mx-auto mb-5 sm:mb-8">
+    <section id="video-gestek" data-video-bot aria-labelledby="video-bot-titulo" className="scroll-mt-24 px-4 sm:px-6 lg:px-10 xl:px-14 pb-10 sm:pb-20">
+      <div ref={ref} className="w-full">
+        <header className="text-center max-w-3xl mx-auto mb-5 sm:mb-8">
           <p className="text-[12px] font-bold uppercase tracking-widest text-primary mb-2">
-            Video promocional · 42 segundos
+            Video promocional · 34 segundos
           </p>
-          <h2 id="video-bot-titulo" className="text-2xl sm:text-3xl font-bold font-display tracking-tight text-text-1 leading-tight">
+          <h2 id="video-bot-titulo" className="text-2xl sm:text-3xl lg:text-4xl font-bold font-display tracking-tight text-text-1 leading-tight">
             {titulo}
           </h2>
           <p className="mt-2.5 text-sm sm:text-base text-text-2">
-            {cfg.texto || t('Un recorrido en cuatro actos por el problema real, el recinto en vivo, la conexión total y el tablero Bento de Gestek.')}
+            {cfg.texto || t('De la boleta al QR, de la puerta al asistente y de tu diseño visual a toda la lógica de negocio.')}
           </p>
         </header>
 
-        <div className="relative aspect-video rounded-3xl overflow-hidden border border-border-2 bg-[#082018] shadow-card-hover">
+        <div className="relative aspect-video rounded-3xl overflow-hidden border border-[#FFDB65]/30 bg-[#090A0E] shadow-[0_24px_70px_-20px_rgba(0,0,0,0.7)]">
           {hayVideo && jugando ? (
             <video
               className="absolute inset-0 h-full w-full bg-black"
@@ -523,65 +691,72 @@ export default function VideoBot() {
           ) : !hayVideo && jugando ? (
             <div className="absolute inset-0">
               {actoActual.id === 1 && <EscenaActo1 tiempo={tiempo} />}
-              {actoActual.id === 2 && <EscenaActo2 />}
+              {actoActual.id === 2 && <EscenaActo2 tiempo={tiempo} />}
               {actoActual.id === 3 && <EscenaActo3 tiempo={tiempo} />}
-              {actoActual.id === 4 && <EscenaActo4 tiempo={tiempo} />}
+              {actoActual.id === 4 && <EscenaActo4 />}
+              {actoActual.id === 5 && <EscenaActo5 tiempo={tiempo} />}
+              {actoActual.id === 6 && <EscenaActo6 tiempo={tiempo} />}
 
-              {/* Cabecera discreta del reproductor */}
-              <div className="absolute top-3 left-3.5 right-3.5 z-20 flex items-center justify-between gap-2">
-                <span className={`inline-flex items-center gap-2 rounded-full backdrop-blur-md px-3 py-1 text-[11px] sm:text-[12px] font-semibold border transition-colors motion-reduce:transition-none ${
-                  esFondoClaro
-                    ? 'bg-[#14201B]/80 text-white border-white/15'
-                    : 'bg-black/50 text-[#FFDB65] border-white/15'
-                }`}>
+              {/* Cabecera del reproductor */}
+              <div className="absolute top-3 left-3.5 right-3.5 z-20 flex items-center justify-between gap-2 flex-wrap">
+                <span className="inline-flex items-center gap-2 rounded-full bg-black/60 backdrop-blur-md border border-[#FFDB65]/30 px-3 py-1 text-[11px] sm:text-[12px] font-semibold text-[#FFDB65]">
                   <GestekMark size={15} />
-                  <span>Conoce Gestek · {fmtSeg(tiempo)} de 0:42</span>
+                  <span>Somos Gestek · {fmtSeg(tiempo)} de 0:34</span>
                 </span>
 
-                <div className="flex items-center gap-1.5">
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  <button
+                    type="button"
+                    onClick={alternarSonido}
+                    aria-pressed={conSonido}
+                    className={`rounded-full backdrop-blur-md border px-2.5 sm:px-3 py-1 text-[11px] sm:text-[12px] font-semibold transition-colors motion-reduce:transition-none ${
+                      conSonido
+                        ? 'bg-[#FFDB65] text-[#11131A] border-[#FFDB65]'
+                        : 'bg-black/60 text-white border-white/20 hover:bg-black/80'
+                    }`}
+                  >
+                    {conSonido ? 'Sonido: Sí' : 'Sonido: No'}
+                  </button>
                   <button
                     type="button"
                     onClick={() => setVerSubtitulos((v) => !v)}
                     aria-pressed={verSubtitulos}
                     className={`rounded-full backdrop-blur-md border px-2.5 sm:px-3 py-1 text-[11px] sm:text-[12px] font-semibold transition-colors motion-reduce:transition-none ${
                       verSubtitulos
-                        ? 'bg-[#FFDB65] text-[#141417] border-[#FFDB65]'
-                        : 'bg-black/55 text-white border-white/20 hover:bg-black/75'
+                        ? 'bg-white text-[#11131A] border-white'
+                        : 'bg-black/60 text-white border-white/20 hover:bg-black/80'
                     }`}
                   >
                     Subtítulos
                   </button>
                   <button
                     type="button"
-                    onClick={() => {
-                      if (tiempo >= DURACION_PROMO_SEG) { setTiempo(0); setPausado(false); }
-                      else setPausado((p) => !p);
-                    }}
-                    className="rounded-full bg-black/55 backdrop-blur-md border border-white/20 px-2.5 sm:px-3 py-1 text-[11px] sm:text-[12px] font-semibold text-white hover:bg-black/75 transition-colors motion-reduce:transition-none"
+                    onClick={alternarPausa}
+                    className="rounded-full bg-black/60 backdrop-blur-md border border-white/20 px-2.5 sm:px-3 py-1 text-[11px] sm:text-[12px] font-semibold text-white hover:bg-black/80 transition-colors motion-reduce:transition-none"
                   >
                     {tiempo >= DURACION_PROMO_SEG ? 'Repetir' : (pausado ? 'Continuar' : 'Pausar')}
                   </button>
                   <button
                     type="button"
-                    onClick={() => { setJugando(false); setTiempo(0); }}
-                    className="rounded-full bg-black/55 backdrop-blur-md border border-white/20 px-2.5 sm:px-3 py-1 text-[11px] sm:text-[12px] font-semibold text-white hover:bg-black/75 transition-colors motion-reduce:transition-none"
+                    onClick={cerrarPromo}
+                    className="rounded-full bg-black/60 backdrop-blur-md border border-white/20 px-2.5 sm:px-3 py-1 text-[11px] sm:text-[12px] font-semibold text-white hover:bg-black/80 transition-colors motion-reduce:transition-none"
                   >
                     Cerrar
                   </button>
                 </div>
               </div>
 
-              {/* Subtítulo sincronizado en vivo */}
+              {/* Subtítulo sincronizado */}
               {verSubtitulos && (
-                <div className="pointer-events-none absolute inset-x-4 bottom-11 sm:bottom-12 z-20 flex justify-center">
-                  <p className="rounded-xl bg-[#0D1411]/82 backdrop-blur-md border border-white/10 px-3.5 py-1.5 text-[11.5px] sm:text-[13.5px] text-white/95 text-center max-w-2xl leading-snug">
+                <div className="pointer-events-none absolute inset-x-4 bottom-12 sm:bottom-13 z-20 flex justify-center">
+                  <p className="rounded-xl bg-black/80 backdrop-blur-md border border-[#FFDB65]/20 px-3.5 py-1.5 text-[11.5px] sm:text-[13.5px] text-white/95 text-center max-w-2xl leading-snug">
                     {subtituloActual.texto}
                   </p>
                 </div>
               )}
 
-              {/* Barra inferior interactiva de 4 actos */}
-              <div className="absolute inset-x-3.5 bottom-2.5 z-20 grid grid-cols-4 gap-1.5 sm:gap-2">
+              {/* Barra inferior interactiva de 6 actos */}
+              <div className="absolute inset-x-3.5 bottom-2.5 z-20 grid grid-cols-6 gap-1.5 sm:gap-2">
                 {ACTOS_PROMO.map((acto) => {
                   const durActo = acto.fin - acto.inicio;
                   const avance = tiempo >= acto.fin
@@ -598,16 +773,14 @@ export default function VideoBot() {
                       aria-label={`Ir a ${acto.etiqueta}`}
                       className="group text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFDB65] rounded-md"
                     >
-                      <span className={`block text-[9.5px] sm:text-[10.5px] font-semibold mb-1 truncate transition-colors motion-reduce:transition-none ${
-                        esFondoClaro
-                          ? (activo ? 'text-[#111C17]' : 'text-[#14201B]/60 group-hover:text-[#111C17]')
-                          : (activo ? 'text-[#FFDB65]' : 'text-white/60 group-hover:text-white')
+                      <span className={`hidden sm:block text-[10px] font-semibold mb-1 truncate transition-colors motion-reduce:transition-none ${
+                        activo ? 'text-[#FFDB65]' : 'text-white/55 group-hover:text-white'
                       }`}>
                         {acto.etiqueta}
                       </span>
-                      <span className={`block h-1.5 w-full rounded-full overflow-hidden ${esFondoClaro ? 'bg-[#14201B]/18' : 'bg-white/20'}`}>
+                      <span className="block h-1.5 w-full rounded-full overflow-hidden bg-white/20">
                         <span
-                          className={`block h-full rounded-full transition-all duration-100 motion-reduce:transition-none ${esFondoClaro ? 'bg-[#104F3A]' : 'bg-[#FFDB65]'}`}
+                          className="block h-full rounded-full bg-[#FFDB65] transition-all duration-75 motion-reduce:transition-none"
                           style={{ width: `${avance}%` }}
                         />
                       </span>
@@ -617,50 +790,47 @@ export default function VideoBot() {
               </div>
             </div>
           ) : (
-            <div
-              className="absolute inset-0"
-              style={{
-                background: 'linear-gradient(135deg, #07231A 0%, #104F3A 55%, #0C1C17 100%)',
-              }}
-            >
-              {cerca && (
+            <div className="absolute inset-0">
+              <FondoOscuroOro intensidad={0.5} />
+              {cerca && cfg.poster && (
                 <img
-                  src={cfg.poster || '/destacados/festech/01-ibague-latidos-de-futuro.webp'}
+                  src={cfg.poster}
                   alt=""
                   loading="lazy"
                   decoding="async"
-                  className="absolute inset-0 h-full w-full object-cover opacity-28 mix-blend-luminosity"
+                  className="absolute inset-0 h-full w-full object-cover opacity-20 mix-blend-luminosity"
                 />
               )}
-              <div
-                aria-hidden="true"
-                className="gk-promo-drift-a motion-reduce:animate-none pointer-events-none absolute -top-20 -left-10 h-72 w-72 rounded-full opacity-45 blur-3xl"
-                style={{ background: 'radial-gradient(circle, rgba(52,211,153,0.5) 0%, rgba(7,35,26,0) 70%)' }}
-              />
-              <div
-                aria-hidden="true"
-                className="gk-promo-drift-b motion-reduce:animate-none pointer-events-none absolute -bottom-24 right-0 h-80 w-80 rounded-full opacity-45 blur-3xl"
-                style={{ background: 'radial-gradient(circle, rgba(255,219,101,0.55) 0%, rgba(16,79,58,0) 70%)' }}
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#061812]/80 via-[#061812]/25 to-[#061812]/35" />
-
+              {cerca && !cfg.poster && (
+                <img
+                  src="/destacados/festech/01-ibague-latidos-de-futuro.webp"
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                  className="absolute inset-0 h-full w-full object-cover opacity-[0.06] grayscale"
+                />
+              )}
               <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-6 gap-4 sm:gap-5">
+                <div className="flex items-center gap-2.5 rounded-full border border-[#FFDB65]/35 bg-black/55 backdrop-blur-md px-3.5 py-1 text-[11.5px] font-semibold text-[#FFDB65]">
+                  <GestekMark size={16} />
+                  <span>Gestor de eventos marca blanca</span>
+                </div>
                 <button
                   type="button"
                   onClick={iniciarPromo}
                   aria-label={t('Ver el video')}
-                  className="h-16 w-16 sm:h-20 sm:w-20 rounded-full bg-[#FFDB65] text-[#141417] shadow-[0_14px_40px_rgba(255,219,101,0.38)] flex items-center justify-center
+                  className="h-16 w-16 sm:h-20 sm:w-20 rounded-full bg-[#FFDB65] text-[#11131A] shadow-[0_14px_45px_rgba(255,219,101,0.42)] flex items-center justify-center
                              hover:scale-105 transition-transform motion-reduce:transition-none motion-reduce:hover:scale-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#FFDB65]"
                 >
                   <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>
                 </button>
-                <span className="text-xs sm:text-sm text-white/95 bg-black/50 backdrop-blur-md border border-white/15 rounded-full px-4 py-1.5 font-medium">
-                  {hayVideo ? t('Con subtítulos · el sonido empieza al darle play') : t('Reproducir promo interactiva · 0:42 con subtítulos')}
+                <span className="text-xs sm:text-sm text-white/95 bg-black/60 backdrop-blur-md border border-white/15 rounded-full px-4 py-1.5 font-medium">
+                  {hayVideo ? t('Con subtítulos · el sonido empieza al darle play') : t('Reproducir promo · 0:34 con sonido y subtítulos')}
                 </span>
-                <div className="hidden sm:flex items-center gap-2 text-[11.5px] font-medium text-[#DCEEE5]/85">
+                <div className="hidden md:flex items-center gap-2.5 text-[11.5px] font-medium text-[#D6DAE6]">
                   {ACTOS_PROMO.map((acto, idx) => (
-                    <span key={acto.id} className="inline-flex items-center gap-2">
-                      {idx > 0 && <span className="h-1 w-1 rounded-full bg-[#FFDB65]/60" aria-hidden="true" />}
+                    <span key={acto.id} className="inline-flex items-center gap-2.5">
+                      {idx > 0 && <span className="h-1 w-1 rounded-full bg-[#FFDB65]/70" aria-hidden="true" />}
                       <span>{acto.etiqueta}</span>
                     </span>
                   ))}

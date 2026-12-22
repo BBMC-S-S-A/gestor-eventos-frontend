@@ -315,7 +315,7 @@ function InicioContent() {
                   ? 'Ciclo de vida del evento en 6 eslabones 3D'
                   : tab3D === 'cadena'
                     ? 'Mi cadena metálica 3D y código QR'
-                    : 'Recinto interactivo en 3D (.glb)'}
+                    : 'Recinto interactivo 3D'}
               </h2>
             </div>
 
@@ -328,7 +328,7 @@ function InicioContent() {
               items={[
                 { id: 'vida', label: 'Vida del evento (6 eslabones)' },
                 { id: 'cadena', label: 'Mi cadena 3D y QR' },
-                { id: 'recinto', label: 'Recinto 3D (.glb)' },
+                { id: 'recinto', label: 'Recinto 3D' },
               ]}
             />
           </div>
@@ -361,10 +361,10 @@ function InicioContent() {
               {!modelo3d ? (
                 <div className="py-10 text-center space-y-3">
                   <p className="text-[16px] font-semibold text-text-1">
-                    Este evento aún no tiene modelo 3D (.glb) cargado.
+                    Este evento aún no tiene recinto 3D cargado.
                   </p>
                   <p className="text-[14px] text-text-2">
-                    Sube un archivo .glb desde el editor del mapa para recorrer el recinto en 3D.
+                    Carga el modelo desde el editor del mapa para recorrer el recinto 3D.
                   </p>
                   {eventoPrincipal && (
                     <Link

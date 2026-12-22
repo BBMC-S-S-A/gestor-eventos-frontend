@@ -224,7 +224,7 @@ export default function VidaDelEventoCadena({
       'Corferias · Bogotá · 16 al 18 oct',
       'Portada publicada · Vista pública activa',
       '3 tipos de boleta · 4.420 cupos',
-      '5 zonas activas · Plano 2D y 3D .glb',
+      '5 zonas activas · Plano 2D y Recinto 3D',
       'Agenda publicada · 4 actividades',
       'Puerta Norte · Escáner QR offline listo',
     ];
