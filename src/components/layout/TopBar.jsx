@@ -229,7 +229,7 @@ export default function TopBar({
 
   return (
     <header className="sticky top-0 z-40 h-[66px] px-4 sm:px-6 lg:px-8 flex items-center bg-bg/90 backdrop-blur-xl border-b border-transparent">
-      <div className="w-full max-w-[1920px] mx-auto flex items-center justify-between gap-3">
+      <div className="w-full flex items-center justify-between gap-3">
       {/* Izquierda: menú móvil + selector unificado de proyecto activo */}
       <div className="flex items-center gap-3 min-w-0">
         {onMenu && (

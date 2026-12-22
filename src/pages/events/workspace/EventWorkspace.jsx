@@ -691,7 +691,7 @@ export default function EventWorkspace() {
           onCopiarEnlace={copiarEnlacePublico}
         />
         <main className="relative flex-1 px-4 sm:px-6 lg:px-8 pb-14">
-          <div className="relative z-10 w-full max-w-[1920px] mx-auto space-y-6 cristal-has-bottom-nav">
+          <div className="relative z-10 w-full space-y-6 cristal-has-bottom-nav">
 
             {/* Lo que se está viendo salió de una copia guardada.
                 Se dice arriba del todo y con la hora: quien está en la puerta

@@ -69,7 +69,7 @@ export default function AppLayout() {
       >
         <TopBar onMenu={() => setOpen(o => !o)} />
         <main className="relative flex-1 px-4 sm:px-6 lg:px-8 pb-12 cristal-has-bottom-nav">
-          <div key={pathname} className="cristal-route-enter w-full max-w-[1920px] mx-auto">
+          <div key={pathname} className="cristal-route-enter w-full">
             <Outlet />
           </div>
         </main>
