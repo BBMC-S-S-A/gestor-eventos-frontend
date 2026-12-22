@@ -63,7 +63,7 @@ export default function AppLayout() {
 
       {/* Área principal con margen reactivo al riel flotante */}
       <div
-        className={`min-h-screen flex flex-col transition-[margin-left] duration-300 ease-out ${
+        className={`min-h-screen flex flex-col gk-rail-main ${
           pinned ? 'lg:ml-[258px]' : 'lg:ml-[92px]'
         }`}
       >

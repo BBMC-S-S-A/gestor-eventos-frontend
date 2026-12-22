@@ -114,6 +114,7 @@ export default function Sidebar({ mobile = false, onClose, pinned = false, onTog
   const [eventoActivo, setEventoActivo] = useState(null);
   const [eventosLista, setEventosLista] = useState([]);
   const [perspectiva, setPerspectiva] = useState(() => leerPerspectiva(pathname));
+  const [suprimirHover, setSuprimirHover] = useState(false);
   const [gruposAbiertos, setGruposAbiertos] = useState({
     principal: true,
     herramientas: true,
@@ -174,10 +175,14 @@ export default function Sidebar({ mobile = false, onClose, pinned = false, onTog
 
   const containerCls = mobile
     ? 'gk-rail-mobile h-full w-full bg-surface/95 backdrop-blur-2xl border-r border-border-2 flex flex-col p-4 overflow-y-auto'
-    : `gk-rail-shell ${pinned ? 'gk-rail-pinned' : ''} h-full flex flex-col px-2.5 py-3.5`;
+    : `gk-rail-shell ${pinned ? 'gk-rail-pinned' : ''} ${suprimirHover ? 'gk-rail-suppressed' : ''} h-full flex flex-col px-2.5 py-3.5`;
 
   return (
-    <aside className={containerCls} data-cristal="sidebar">
+    <aside
+      className={containerCls}
+      data-cristal="sidebar"
+      onMouseLeave={mobile ? undefined : () => setSuprimirHover(false)}
+    >
       {/* Logo Gestek */}
       <div className="flex items-center justify-between gap-2 px-1.5 pb-3">
         <NavLink
@@ -281,7 +286,11 @@ export default function Sidebar({ mobile = false, onClose, pinned = false, onTog
         {!mobile && onTogglePin && (
           <button
             type="button"
-            onClick={onTogglePin}
+            onClick={(e) => {
+              if (pinned) setSuprimirHover(true);
+              e.currentTarget.blur();
+              onTogglePin();
+            }}
             aria-pressed={pinned}
             title={pinned ? 'Contraer menú' : 'Fijar menú'}
             className="gk-rail-item w-full flex items-center gap-3.5 px-3 py-2.5 min-h-[43px] rounded-[14px] text-[14.5px] font-medium"

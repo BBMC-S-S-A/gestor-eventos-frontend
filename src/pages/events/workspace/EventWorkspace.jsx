@@ -223,6 +223,7 @@ export default function EventWorkspace() {
   const [railPinned, setRailPinned] = useState(() => {
     try { return localStorage.getItem('gestek-rail-pinned') === '1'; } catch { return false; }
   });
+  const [suprimirRailHover, setSuprimirRailHover] = useState(false);
   const toggleRailPin = () => {
     setRailPinned((v) => {
       const next = !v;
@@ -506,10 +507,11 @@ export default function EventWorkspace() {
      `whitespace-nowrap` de las pestañas, el texto se salía del panel. */
   const renderSidebar = (esMovil = false) => (
     <aside
+      onMouseLeave={esMovil ? undefined : () => setSuprimirRailHover(false)}
       className={
         esMovil
           ? 'gk-rail-mobile h-full w-full bg-surface/95 backdrop-blur-2xl border-r border-border-2 flex flex-col p-4 overflow-y-auto'
-          : `gk-rail-shell ${railPinned ? 'gk-rail-pinned' : ''} h-full flex flex-col px-2.5 py-3.5`
+          : `gk-rail-shell ${railPinned ? 'gk-rail-pinned' : ''} ${suprimirRailHover ? 'gk-rail-suppressed' : ''} h-full flex flex-col px-2.5 py-3.5`
       }
     >
       {/* Logo → volver al dashboard */}
@@ -645,7 +647,11 @@ export default function EventWorkspace() {
         {!esMovil && (
           <button
             type="button"
-            onClick={toggleRailPin}
+            onClick={(e) => {
+              if (railPinned) setSuprimirRailHover(true);
+              e.currentTarget.blur();
+              toggleRailPin();
+            }}
             aria-pressed={railPinned}
             title={railPinned ? 'Contraer menú' : 'Fijar menú'}
             className="gk-rail-item w-full flex items-center gap-3.5 px-3 py-2.5 min-h-[43px] rounded-[14px] text-[14.5px] font-medium"
@@ -682,7 +688,7 @@ export default function EventWorkspace() {
         </div>
       </div>
 
-      <div className={`min-h-screen flex flex-col transition-[margin-left] duration-300 ease-out ${railPinned ? 'lg:ml-[258px]' : 'lg:ml-[92px]'}`}>
+      <div className={`min-h-screen flex flex-col gk-rail-main ${railPinned ? 'lg:ml-[258px]' : 'lg:ml-[92px]'}`}>
         <TopBar
           onMenu={() => setDrawer(true)}
           eventoContexto={evento}
