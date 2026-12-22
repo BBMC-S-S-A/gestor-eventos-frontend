@@ -116,7 +116,9 @@ export function resolverTemaModulo(evento, modulo = 'mapa') {
     paredes: hexSeguro(cfg?.paredes, basePreset.paredes),
     encabezado: typeof cfg?.encabezado === 'string' ? cfg.encabezado.trim() : '',
     subtitulo: typeof cfg?.subtitulo === 'string' ? cfg.subtitulo.trim() : '',
-    avatarDefecto: typeof cfg?.avatarDefecto === 'string' ? cfg.avatarDefecto : basePreset.avatarDefecto,
+    avatarDefecto: typeof cfg?.avatarDefecto === 'string'
+      ? cfg.avatarDefecto
+      : (typeof cfg?.['avatar_defecto'] === 'string' ? cfg['avatar_defecto'] : basePreset.avatarDefecto),
     permitirInscripcion: cfg?.permitirInscripcion !== false && cfg?.['permitir_inscripcion'] !== false,
     permitirCitas: cfg?.permitirCitas !== false && cfg?.['permitir_citas'] !== false,
   };

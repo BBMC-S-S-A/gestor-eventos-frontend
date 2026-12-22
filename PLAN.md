@@ -188,12 +188,12 @@
 - [x] [Fase G] Landing a ancho completo sin sangrías, retirar botones duplicados del Hero y etiquetas .glb, y rehacer VideoBot oscuro + oro con sonido en 6 actos !urgente @2026-12-22 #fase-g #frontend
   - [x] Retirar max-w laterales en portada y navbar, quitar botones repetidos en Hero y remover .glb de textos visibles
   - [x] Crear audioPromoGestek.js (Web Audio API) y reescribir VideoBot.jsx (34 s, 6 actos, cero verde, cero eventos reales, caída de cadena y formación del logo)
-- [ ] [Fase G] Conectar endpoints MySQL reales para inscripciones públicas de Torneos, citas B2B y Paradas QR cuando backend publique rutas !alta @2026-12-28 #fase-g #frontend
-  - [ ] Reemplazar persistencia local en TorneoPublicoPage y RuedaPublicaPage por llamadas REST
+- [x] [Fase G] Conectar endpoints MySQL reales para inscripciones públicas de Torneos, citas B2B y Paradas QR cuando backend publique rutas !alta @2026-12-22 #fase-g #frontend
+  - [x] Reemplazar persistencia local en TorneoPublicoPage y RuedaPublicaPage por llamadas REST (con horario_id y reintento online)
   - [x] Sincronizar Paradas coleccionables y conexiones QR con backend cPanel
-- [ ] [Fase G] Verificar esquema MCP extendido (mapa.tema, torneoTema, ruedaTema) contra backend cPanel antes de pasar a main !media @2026-12-29 #fase-g #frontend
-  - [ ] Regenerar temaEsquema.js una vez backend actualice lib/temaPagina.js
-  - [ ] Probar flujo completo en entorno local antes de promover update hacia main
+- [x] [Fase G] Verificar esquema MCP extendido (mapa.tema, torneoTema, ruedaTema) contra backend cPanel antes de pasar a main !media @2026-12-22 #fase-g #frontend
+  - [x] Regenerar temaEsquema.js una vez backend actualice lib/temaPagina.js
+  - [x] Probar flujo completo en entorno local antes de promover update hacia main
 
 ## Fase H · Corte definitivo a cPanel + MySQL y migración de cuentas Supabase
 - [x] [Fase H] Migrar cuentas existentes de Supabase Auth (UUID, hashes bcrypt e identidades Google OAuth) hacia MySQL en cPanel !urgente @2026-12-22 #fase-h #cpanel #migracion

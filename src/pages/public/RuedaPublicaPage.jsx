@@ -127,6 +127,7 @@ export default function RuedaPublicaPage() {
       try {
         await eventosApi.solicitarCitaRuedaPublica(slug, {
           mesa_id: cita.mesaId,
+          horario_id: cita.horarioId || null,
           horario: cita.hora,
           nombre: cita.nombre,
           empresa: cita.empresa || 'Visitante',
@@ -159,6 +160,7 @@ export default function RuedaPublicaPage() {
     setEnviandoCita(true);
     const payload = {
       mesa_id: solicitando.mesa.id,
+      horario_id: solicitando.horario?.id || null,
       horario: solicitando.horaTexto,
       nombre: formCita.nombre.trim(),
       empresa: formCita.empresa.trim() || 'Visitante',
@@ -176,6 +178,7 @@ export default function RuedaPublicaPage() {
     const nueva = {
       id: `${solicitando.mesa.id}-${solicitando.horaTexto}`,
       mesaId: solicitando.mesa.id,
+      horarioId: solicitando.horario?.id || null,
       mesaNombre: solicitando.mesa.nombre,
       mesaNum: solicitando.mesa.mesa || '',
       hora: solicitando.horaTexto,
